@@ -74,9 +74,11 @@ fn lexical_causative(deinflector: &mut deinflect::Deinflector, base: &str) -> Op
 }
 
 /// The points shown inside a longer point that ends with them (see
-/// `text_matches`): ます and the particles の, に, は, か.
+/// `text_matches`): ます, ている, たい and the particles の, に, は, か.
 const NESTED_SHOWN: &[&str] = &[
     "masu",
+    "te-iru",
+    "tai",
     "no-particle",
     "ni-particle",
     "wa-particle",
@@ -904,9 +906,10 @@ impl<'a> Analyzer<'a> {
             }
         }
         // てもいい holds the particle も; only the pattern is worth showing.
-        // But ます and the particles の, に, は, か ending a point its own
-        // pattern doesn't spell are shown too: the ます of ています (a
-        // form of ている), the か of ですか; not the に of による.
+        // But ます, ている, たい and the particles の, に, は, か ending a
+        // point its own pattern doesn't spell are shown too: the ます of
+        // ています (a form of ている), the たい of てみたい, the てる of
+        // くなってる, the か of ですか; not the に of による.
         // A は, に or の a listed form spells (の割には, ことは) stays in
         // it; ます and か show unless the pattern itself spells them
         // (ませんか): ですか is a form of です, but its か is a question.
