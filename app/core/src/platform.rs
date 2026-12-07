@@ -108,6 +108,12 @@ pub struct BreakdownGrammar {
     pub entries: Vec<GrammarEntry>,
 }
 
+/// Whether the breakdown often misreads grammar point `id` on new text
+/// ([`sentence_core::UNSURE`]): the page marks it rather than hiding it.
+pub fn unsure_point(id: &str) -> bool {
+    sentence_core::unsure(id)
+}
+
 /// One word of a sentence: where it is, in chars, and its entry.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 pub struct SentenceWord {

@@ -20,7 +20,7 @@ use crate::components::EntryCard;
 use crate::dict::{self, primary_headword};
 use crate::icons::{Icon, IconName};
 use crate::idb::{get_cards_of, reset_card};
-use crate::platform::{BreakdownGrammar, BreakdownWord, Platform, SentenceBreakdown};
+use crate::platform::{BreakdownGrammar, BreakdownWord, Platform, SentenceBreakdown, unsure_point};
 use crate::routes::kanji_finder::{LookupMode, LookupModeTabs};
 use crate::routes::lookup::search_on_open;
 use crate::routes::lookup::{add_or_bump, status_of};
@@ -590,10 +590,25 @@ fn GrammarList(
                                 span { class: "sentence-grammar-text", lang: "ja", "{text}" }
                                 span { class: "sentence-grammar-points",
                                     for entry in m.entries.iter() {
-                                        span { key: "{entry.id}", class: "sentence-grammar-point",
-                                            span { class: "pattern", lang: "ja", "{entry.pattern}" }
-                                            span { class: "freq-badge", "{entry.jlpt}" }
-                                            span { class: "meaning", "{entry.meaning}" }
+                                        {
+                                            // Often misread on new text: shown, but marked.
+                                            let unsure = unsure_point(&entry.id);
+                                            rsx! {
+                                                span {
+                                                    key: "{entry.id}",
+                                                    class: if unsure { "sentence-grammar-point unsure" } else { "sentence-grammar-point" },
+                                                    span { class: "pattern", lang: "ja", "{entry.pattern}" }
+                                                    span { class: "freq-badge", "{entry.jlpt}" }
+                                                    if unsure {
+                                                        span {
+                                                            class: "unsure-badge",
+                                                            title: "This reading is often wrong in sentences like this one: check the card.",
+                                                            "maybe"
+                                                        }
+                                                    }
+                                                    span { class: "meaning", "{entry.meaning}" }
+                                                }
+                                            }
                                         }
                                     }
                                 }

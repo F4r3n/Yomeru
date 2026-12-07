@@ -772,6 +772,16 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .sentence-grammar-point { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .sentence-grammar-point .pattern { font-size: 14px; }
 .sentence-grammar-point .meaning { font-size: 13px; color: var(--subtext); }
+/* A point the breakdown often reads wrong: shown, but muted and marked. */
+.sentence-grammar-point.unsure .pattern,
+.sentence-grammar-point.unsure .meaning { opacity: 0.7; }
+.sentence-grammar-point .unsure-badge {
+    font-size: 11px;
+    padding: 0 6px;
+    border-radius: 999px;
+    border: 1px dashed var(--subtext);
+    color: var(--subtext);
+}
 .sentence-grammar-row .grammar-chevron { flex: none; color: var(--subtext); transition: transform 0.15s; }
 .sentence-grammar-row .grammar-chevron.open { transform: rotate(180deg); }
 /* The word being built: one box per kanji. */
