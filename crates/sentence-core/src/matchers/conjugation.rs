@@ -11,6 +11,33 @@ pub(crate) fn lexical_causative(
     if !(base.ends_with("せる") || base.ends_with("させる")) {
         return None;
     }
+    // Unless the dictionary's first sense of it isn't "make" or "let":
+    // 合わせる "to match", 知らせる "to notify", 見せる "to show" are
+    // verbs of their own, 働かせる "to make someone work" a causative.
+    let own = jmdict_core::lookup(base).iter().any(|e| {
+        segment::classes(e).contains(&Class::Verb)
+            && (e.kanji_forms.iter().any(|f| f.text.as_str() == base)
+                || e.reading_forms.iter().any(|f| f.text.as_str() == base))
+            && e.senses.first().is_some_and(|s| {
+                !s.glosses.iter().any(|g| {
+                    let g = g.text.to_lowercase();
+                    [
+                        "make ",
+                        "let ",
+                        "cause",
+                        "allow",
+                        "force",
+                        "have someone",
+                        "keep ",
+                    ]
+                    .iter()
+                    .any(|k| g.contains(k))
+                })
+            })
+    });
+    if own {
+        return None;
+    }
     let root = deinflector
         .run_with_reasons(base)
         .filter(|(_, r)| *r == Reasons::of(&[Reason::Causative]))

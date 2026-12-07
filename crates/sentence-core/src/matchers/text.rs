@@ -215,6 +215,11 @@ impl Analyzer<'_> {
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
                 "amari-ni" => head.is("amount"),
+                // でも after など is で + も "also at, also by" (店などでも);
+                // after こと it can be "even" (ちょっとしたことでも).
+                "demo" => ["など", "等"].iter().any(|w| {
+                    text.slice(start.saturating_sub(w.chars().count()), start) == Some(*w)
+                }),
                 // もう before one or a little is "another, more" (もう1人,
                 // もう一つ, もう少し), not "already".
                 "mou" => {
@@ -306,7 +311,13 @@ impl Analyzer<'_> {
                         .is_some_and(|w| {
                             w.class == Class::Verb || w.reasons.contains(Reason::SuruStem)
                         });
-                    before || demonstrative || (head.is("amount") && verb_next)
+                    // A date's より is "from, since" (22日より、ベイルートを).
+                    let date = head.is("amount")
+                        && text
+                            .chars
+                            .get(start.wrapping_sub(1))
+                            .is_some_and(|c| "日月年時".contains(*c));
+                    before || demonstrative || (head.is("amount") && verb_next) || date
                 }
                 // 前に after an amount is "ago", "ahead" (10年前に, 数分前に),
                 // not "before (doing)"; a bare 前 before a noun is "former"
