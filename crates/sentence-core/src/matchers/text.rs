@@ -215,6 +215,38 @@ impl Analyzer<'_> {
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
                 "amari-ni" => head.is("amount"),
+                // The feeling's ことに follows a feeling in the past or an
+                // adjective (驚いたことに, 残念なことに); after a plain verb
+                // it is こと + に (働くことに同意した).
+                "koto-ni-emotion" => {
+                    matches!(&head, Head::Word(w, ..)
+                    if w.class == Class::Verb && w.reasons.is_empty())
+                        // ことにより, ことによる: "by", not "how (surprising)".
+                        || text.chars.get(start + matched.chars().count()) == Some(&'よ')
+                }
+                // 中 after a verb is なか, "while" (調査を行う中で); before
+                // の and a number, "among" (18チーム中の14位).
+                "chuu-juu" => {
+                    let rest: String = text.chars.iter().skip(start + 1).take(2).collect();
+                    // 中 after a particle stands alone: なか "inside"
+                    // (業務の中で), not じゅう or ちゅう.
+                    words
+                        .iter()
+                        .any(|w| w.start + w.len == start && w.class == Class::Particle)
+                        || matches!(&head, Head::Word(w, ..) if w.class == Class::Verb)
+                        || rest
+                            .strip_prefix('の')
+                            .is_some_and(|r| r.starts_with(is_numeral))
+                }
+                // と after an amount, right before a verb, is the result
+                // "as, at" (14位と低迷, 削減と強化した), not "and", "with".
+                "to-particle" => {
+                    head.is("amount")
+                        && words.iter().any(|w| {
+                            w.start == start + 1
+                                && (w.class == Class::Verb || w.reasons.contains(Reason::SuruStem))
+                        })
+                }
                 // After an amount 以上の is "N or more" (50人以上の), not
                 // "more than expected" (予想以上の).
                 "ijou-ni" => matched == "以上の" && head.is("amount"),
@@ -327,16 +359,6 @@ impl Analyzer<'_> {
                 "to-quote" => words
                     .iter()
                     .any(|w| w.start == start + matched.chars().count() && w.base == "なる"),
-                // ことにより, ことによる: "by", not "how (surprising)".
-                "koto-ni-emotion" => text
-                    .chars
-                    .get(start + matched.chars().count())
-                    .is_some_and(|&c| c == 'よ'),
-                // 中 after a particle stands alone: なか "inside" (業務の中で),
-                // not じゅう or ちゅう.
-                "chuu-juu" => words
-                    .iter()
-                    .any(|w| w.start + w.len == start && w.class == Class::Particle),
                 "itasu" => words
                     .iter()
                     .any(|w| w.start < start && start < w.start + w.len),

@@ -12440,6 +12440,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "一度決めたことはやり{通す}つもりだ。", en = "Once I decide something, I intend to see it through." },
 ]
 after = ["masu-stem"]
+inside_glosses = ["through", "to the end", "all the way", "whole", "keep", "persist", "continu", "nothing but"]
 
 [[point]]
 id = "mawaru"
