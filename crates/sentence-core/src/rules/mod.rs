@@ -19,6 +19,9 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
         w.start + w.len + 1 == end
             && matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
     });
+    // ものと見ている, ものと受け止めた: "take it that", any verb quotes.
+    let after_mono = end >= 3 && chars.get(end - 3..end - 1) == Some(&['も', 'の'][..]);
+    let after_predicate = after_predicate || after_mono;
     let talk = talk || after_predicate;
     const VERBS: [&str; 40] = [
         "言う",
@@ -66,7 +69,7 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
     // Beyond the list, a verb whose first sense says, thinks, judges,
     // expects or finds out (と見込まれている, と断言した, とわかった):
     // and not "with" (新品と交換, 友達と相談) or "when" (押すと開く).
-    const SAYING: [&str; 46] = [
+    const SAYING: [&str; 50] = [
         "to say",
         "to think",
         "to consider",
@@ -113,6 +116,11 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
         "to be aware",
         "to find out",
         "worry",
+        // The nouns of する verbs: 期待, 供述.
+        "expectation",
+        "anticipation",
+        "testimony",
+        "deposition",
     ];
     // Not "X as Y" (人格者とみなす "regard (as)", "consider (to be)"):
     // there と is the particle.
@@ -143,9 +151,11 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
                 && (VERBS.contains(&base.as_str())
                     || (talk && base == "話す")
                     || (at == end
-                        && w.class == Class::Verb
+                        && (w.class == Class::Verb || w.reasons.contains(Reason::SuruStem))
                         && ((after_predicate
-                            && (w.reasons.contains(Reason::SuruStem) || w.base == "見る"))
+                            && (w.reasons.contains(Reason::SuruStem)
+                                || w.base == "見る"
+                                || after_mono))
                             // 乗員と見られる "taken to be": 見る's passive.
                             || (["見る", "みる"].contains(&w.base.as_str())
                                 && w.reasons.contains(Reason::Passive))))
@@ -162,6 +172,14 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
             })
         }
     };
+    // とのこと, との認識 after a predicate; 」などと.
+    if end > 0
+        && chars.get(end - 1) == Some(&'と')
+        && ((after_predicate && chars.get(end) == Some(&'の'))
+            || (end >= 4 && chars.get(end - 4..end - 1) == Some(&['」', 'な', 'ど'][..])))
+    {
+        return true;
+    }
     end > 0 && chars.get(end - 1) == Some(&'と') && {
         // The verb may come past adverbs, a 、 and the subject:
         // としばしば言われる, と、私はふと思った.
@@ -187,7 +205,18 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
             let Some(w) = words.iter().find(|w| w.start == at && w.len > 0) else {
                 break false;
             };
-            let next = words.iter().find(|n| n.start == at + w.len);
+            let mut next = words.iter().find(|n| n.start == at + w.len);
+            // テレビ朝日などは報じた: など between the subject and は.
+            if let Some(n) = next
+                && n.class == Class::Particle
+                && n.base == "など"
+                && let Some(after) = words.iter().find(|a| a.start == n.start + n.len)
+                && after.class == Class::Particle
+                && ["は", "が", "も"].contains(&after.base.as_str())
+            {
+                at += n.len;
+                next = Some(after);
+            }
             let subject = matches!(w.class, Class::Noun | Class::Unknown)
                 && next.is_some_and(|n| {
                     n.class == Class::Particle && ["は", "が", "も"].contains(&n.base.as_str())
