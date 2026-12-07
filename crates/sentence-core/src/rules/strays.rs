@@ -207,6 +207,17 @@ impl Analyzer<'_> {
                     continue;
                 }
             }
+            // 悩んでも, 選んでも, 言わないでも: a verb's ても (voiced after ん).
+            if has("demo")
+                && spelled == "でも"
+                && words.iter().any(|w| {
+                    w.class == Class::Verb && w.start < m.start && m.start <= w.start + w.len
+                })
+                && let Some(e) = entry("temo")
+            {
+                m.entries = vec![e];
+                continue;
+            }
             // 茶魔のです: a noun's の and です (んです needs な after a noun).
             if has("n-desu")
                 && spelled.starts_with('の')

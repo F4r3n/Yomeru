@@ -244,7 +244,7 @@ impl Analyzer<'_> {
                             w.start >= end
                                 && w.start < clause_end
                                 && (w.reasons.contains(Reason::Potential)
-                                    || ["できる", "出来る", "わかる", "分かる"].contains(&w.base.as_str()))
+                                    || ["できる", "出来る"].contains(&w.base.as_str()))
                         })
                         && words.iter().any(|w| {
                             w.class == Class::Particle
