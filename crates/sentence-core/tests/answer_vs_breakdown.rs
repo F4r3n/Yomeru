@@ -81,7 +81,11 @@ fn corpus_accepts() {
     let all = std::env::var("ALL").is_ok();
     let file = std::env::var("ANSWER_SENTENCES").expect("set ANSWER_SENTENCES");
     let (mut sentences, mut found, mut extra) = (0, 0, 0);
-    for s in std::fs::read_to_string(file).unwrap().lines().filter(|l| !l.is_empty()) {
+    for s in std::fs::read_to_string(file)
+        .unwrap()
+        .lines()
+        .filter(|l| !l.is_empty())
+    {
         sentences += 1;
         let breakdown: BTreeSet<String> = analyzer
             .analyze(s)
@@ -111,4 +115,3 @@ fn corpus_accepts() {
     }
     eprintln!("{sentences} sentences: {found} accepts the breakdown finds, {extra} it doesn't");
 }
-

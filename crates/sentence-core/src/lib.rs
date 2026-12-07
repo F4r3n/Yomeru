@@ -107,13 +107,15 @@ fn lexical_potential(base: &str) -> bool {
 }
 
 /// The points shown inside a longer point that ends with them (see
-/// `text_matches`): ます, ている, ていた, たい, ば, なさい and the particles
-/// の, に, は, か.
+/// `text_matches`): ます, ている, ていた, ていく, てくる, たい, ば, なさい
+/// and the particles の, に, は, か.
 const NESTED_SHOWN: &[&str] = &[
     "masu",
     "nasai",
     "te-iru",
     "te-ita",
+    "te-iku",
+    "te-kuru",
     "tai",
     "ba",
     "no-particle",
@@ -1265,6 +1267,116 @@ impl<'a> Analyzer<'a> {
             });
         }
         grammar.retain(|m| !m.entries.is_empty());
+        // The ending of a conjugated word no match shows: ます of
+        // 散歩しませんか, ている of 読んでる, たい of すみたい. The dictionary
+        // returns only the longest point at a place (ませんか), and a
+        // longer point (にかかっている) holds these forms whole.
+        const ENDINGS: [(Reason, &str, &[&str]); 5] = [
+            (
+                Reason::Polite,
+                "masu",
+                &["ませんでした", "ません", "ました", "ます"],
+            ),
+            (
+                Reason::Progressive,
+                "te-iru",
+                &[
+                    "ていた",
+                    "でいた",
+                    "ている",
+                    "でいる",
+                    "ていま",
+                    "でいま",
+                    "ていな",
+                    "でいな",
+                    "てた",
+                    "でた",
+                    "てる",
+                    "でる",
+                    "てい",
+                    "でい",
+                ],
+            ),
+            (
+                Reason::Desiderative,
+                "tai",
+                &["たかった", "たくない", "たくて", "たい", "たく"],
+            ),
+            (
+                Reason::TeIku,
+                "te-iku",
+                &[
+                    "ていっ",
+                    "て行っ",
+                    "ていき",
+                    "て行き",
+                    "ていく",
+                    "て行く",
+                    "でいっ",
+                    "でいく",
+                ],
+            ),
+            (
+                Reason::TeKuru,
+                "te-kuru",
+                &["てきた", "て来た", "てくる", "て来る", "てきて", "て来て"],
+            ),
+        ];
+        for w in words {
+            let spelled = text.slice(w.start, w.start + w.len).unwrap_or_default();
+            for &(reason, id, endings) in &ENDINGS {
+                // ていった is ていく's: no ている in it.
+                if !w.reasons.contains(reason)
+                    || (reason == Reason::Progressive && w.reasons.contains(Reason::TeIku))
+                {
+                    continue;
+                }
+                let Some((byte, ending)) = endings
+                    .iter()
+                    .find_map(|e| spelled.rfind(e).map(|b| (b, *e)))
+                else {
+                    continue;
+                };
+                let start = w.start + spelled[..byte].chars().count();
+                let len = ending.chars().count();
+                // てい of たどっていった is ていく's.
+                if reason == Reason::Progressive
+                    && text
+                        .chars
+                        .get(start + len)
+                        .is_some_and(|c| "っくきけこ".contains(*c))
+                {
+                    continue;
+                }
+                // ていた is ていた's own point.
+                let id =
+                    if id == "te-iru" && w.reasons.contains(Reason::Past) && ending.contains('た')
+                    {
+                        "te-ita"
+                    } else {
+                        id
+                    };
+                let kin: &[&str] = match id {
+                    "masu" => &["masu", "mashou"],
+                    "te-iru" | "te-ita" => &["te-iru", "te-ita"],
+                    _ => &[id],
+                };
+                let shown = grammar.iter().chain(added.iter()).any(|m| {
+                    m.start <= start
+                        && start < m.start + m.len
+                        && m.entries.iter().any(|e| kin.contains(&e.id.as_str()))
+                });
+                if !shown && let Some(e) = entry(id) {
+                    added.push(GrammarMatch {
+                        start,
+                        len,
+                        entries: vec![e],
+                        pieces: vec![(start, len)],
+                        kind: MatchKind::Text,
+                    });
+                }
+            }
+        }
         for (start, id) in particle {
             if !grammar.iter().any(|m| m.start == start && m.len == 1)
                 && let Some(e) = entry(id)
@@ -1743,8 +1855,9 @@ impl<'a> Analyzer<'a> {
         // ています (a form of ている), the たい of てみたい, the てる of
         // くなってる, the か of ですか; not the に of による.
         // A は, に or の a listed form spells (の割には, ことは) stays in
-        // it; ます and か show unless the pattern itself spells them
-        // (ませんか): ですか is a form of です, but its か is a question.
+        // it; か shows unless the pattern itself spells it: ですか is a
+        // form of です, but its か is a question. ます always shows: the
+        // polite ending of ませんか, くれませんか is worth seeing.
         // Only a point that is itself shown hides a longer one: みたい
         // inside てみたい doesn't hide the たい. Any point hides a particle
         // (ずに, itself inside a point, still holds its に).
@@ -1791,10 +1904,18 @@ impl<'a> Analyzer<'a> {
             let inner = text.slice(m.start, m.start + m.len).unwrap_or_default();
             let end = m.start + m.len;
             !outer.iter().any(|(s, l, entries, top)| {
-                let spelled = entries.iter().any(|e| {
-                    e.pattern.contains(inner)
-                        || (!pattern_only && e.keys().any(|k| k.contains(inner)))
-                });
+                // ます of a polite word, not of ますます.
+                let masu = m.entries.iter().any(|e| e.id == "masu")
+                    && words.iter().any(|w| {
+                        w.start <= m.start
+                            && end <= w.start + w.len
+                            && w.reasons.contains(Reason::Polite)
+                    });
+                let spelled = !masu
+                    && entries.iter().any(|e| {
+                        e.pattern.contains(inner)
+                            || (!pattern_only && e.keys().any(|k| k.contains(inner)))
+                    });
                 // Ending it, or but for a question か (いただけますか).
                 let ends = end == s + l || (end + 1 == s + l && text.chars.get(end) == Some(&'か'));
                 (*s, *l) != (m.start, m.len)

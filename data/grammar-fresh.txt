@@ -397,6 +397,7 @@
 
 # 2080036
 彼は何をしようとしているのか。
+ている te-iru
 は wa-particle
 を wo-particle
 ようとしている you-to-suru
