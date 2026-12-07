@@ -63,6 +63,69 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
         "否定する",
         "語る",
     ];
+    // Beyond the list, a verb whose first sense says, thinks, judges,
+    // expects or finds out (と見込まれている, と断言した, とわかった):
+    // and not "with" (新品と交換, 友達と相談) or "when" (押すと開く).
+    const SAYING: [&str; 41] = [
+        "to say",
+        "to think",
+        "to consider",
+        "to believe",
+        "to expect",
+        "to anticipate",
+        "to count on",
+        "estimat",
+        "assert",
+        "declar",
+        "judg",
+        "conclu",
+        "report",
+        "announc",
+        "to state",
+        "statement",
+        "to claim",
+        "suppos",
+        "assum",
+        "presum",
+        "to guess",
+        "suspect",
+        "understand",
+        "realiz",
+        "predict",
+        "to call",
+        "explain",
+        "explanation",
+        "comment",
+        "to insist",
+        "to admit",
+        "to deny",
+        "conjectur",
+        "infer",
+        "convict",
+        "confiden",
+        "to hope",
+        "to doubt",
+        "criticiz",
+        "blame",
+        "condemn",
+    ];
+    // Not "X as Y" (人格者とみなす "regard (as)", "consider (to be)"):
+    // there と is the particle.
+    let says = |w: &Word| {
+        w.entry.is_some_and(|e| {
+            e.senses.iter().take(1).any(|sense| {
+                let glosses: Vec<String> = sense
+                    .glosses
+                    .iter()
+                    .map(|g| g.text.as_str().to_lowercase())
+                    .collect();
+                !glosses
+                    .iter()
+                    .any(|g| g.contains("(as)") || g.contains("(to be)"))
+                    && glosses.iter().any(|g| SAYING.iter().any(|k| g.contains(k)))
+            })
+        })
+    };
     let verb_at = |at: usize| {
         words.iter().any(|w| {
             // 主張している reads as the noun 主張 and its する.
@@ -79,7 +142,11 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
                         && ((after_predicate
                             && (w.reasons.contains(Reason::SuruStem) || w.base == "見る"))
                             // 乗員と見られる "taken to be": 見る's passive.
-                            || (w.base == "見る" && w.reasons.contains(Reason::Passive)))))
+                            || (["見る", "みる"].contains(&w.base.as_str())
+                                && w.reasons.contains(Reason::Passive))))
+                    || ((at == end || chars.get(end) == Some(&'も'))
+                        && (w.class == Class::Verb || w.reasons.contains(Reason::SuruStem))
+                        && says(w)))
         }) || {
             // A verb's stem ending its clause: と考え、, と思い、.
             words.iter().any(|w| {
