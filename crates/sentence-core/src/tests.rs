@@ -294,13 +294,23 @@ fn a_point_is_read_off_a_words_form() {
     // 高く: the lattice's own deinflection; 高さ: an entry of its own, read
     // by its head; 静かに: a な adjective and に.
     for (sentence, text, id) in [
-        ("高く", "高く", "ku-adverb"),
+        ("高く飛ぶ", "高く", "ku-adverb"),
         ("高さ", "高さ", "sa-noun"),
-        ("静かに", "静かに", "ku-adverb"),
+        ("静かに話す", "静かに", "ku-adverb"),
     ] {
         let found = grammar(sentence);
         assert!(
             found.contains(&(text.to_owned(), vec![id.to_owned()], MatchKind::Conjugation)),
+            "{sentence}: {found:?}"
+        );
+    }
+    // Not before の, から, a comma or the end: there く isn't "-ly".
+    for sentence in ["高くの", "高く、", "高く"] {
+        let found = grammar(sentence);
+        assert!(
+            !found
+                .iter()
+                .any(|(_, ids, _)| ids.contains(&"ku-adverb".to_owned())),
             "{sentence}: {found:?}"
         );
     }

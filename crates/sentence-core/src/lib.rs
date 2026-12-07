@@ -348,7 +348,14 @@ impl<'a> Analyzer<'a> {
             m.entries.retain(|e| e.reads.is_empty());
         }
         grammar.retain(|m| !m.entries.is_empty());
-        grammar.extend(self.read_matches(&words));
+        // A word that is a point of its own (まったく) isn't also read
+        // off its form.
+        let reads: Vec<GrammarMatch> = self
+            .read_matches(&words)
+            .into_iter()
+            .filter(|r| !grammar.iter().any(|m| (m.start, m.len) == (r.start, r.len)))
+            .collect();
+        grammar.extend(reads);
         drop_misreads(&text, &words, &mut grammar);
         self.unask_invitations(&words, &mut grammar);
         let mut slots = self.slot_matches(&text);
@@ -1067,6 +1074,16 @@ fn reads_form(words: &[Word], i: usize, reasons: Reasons) -> Option<usize> {
     if only(Reason::Adverbial) && becomes(i + 1, w.start + w.len) {
         return None;
     }
+    // The adverb describes the verb or adjective after it: not before の
+    // or から (多くの人, 古くからの), nor before a comma or the end, where
+    // く joins clauses (顔は青白く、…).
+    if only(Reason::Adverbial)
+        && words.get(i + 1).is_none_or(|n| {
+            n.start != w.start + w.len || ["の", "から", "まで"].contains(&n.base.as_str())
+        })
+    {
+        return None;
+    }
     if w.reasons.contains_all(reasons) {
         return Some(w.len);
     }
@@ -1096,7 +1113,9 @@ fn reads_form(words: &[Word], i: usize, reasons: Reasons) -> Option<usize> {
             return Some(w.len);
         }
         let next = words.get(i + 1)?;
+        // そのように, どのように: ように's, not an adverb.
         let na = w.reasons.is_empty()
+            && !w.base.ends_with("よう")
             && w.entry
                 .is_some_and(|e| segment::classes(e).contains(&Class::NaAdjective))
             && next.start == w.start + w.len
