@@ -12085,6 +12085,7 @@ id = "de-wa-conj"
 seq = 413
 pattern = "では"
 forms = ["それでは", "じゃあ", "それじゃあ", "それじゃ"]
+after = ["clause-start"]
 jlpt = "N3"
 hover = false
 meaning = "well then, in that case, now"

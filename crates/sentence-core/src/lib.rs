@@ -407,6 +407,7 @@ impl<'a> Analyzer<'a> {
         grammar.retain(|m| !m.entries.is_empty());
         grammar.extend(self.read_matches(&words));
         drop_misreads(&text, &words, &mut grammar);
+        self.unask_invitations(&words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
             // は〜が describes the topic: its が clause is the sentence's,
@@ -467,6 +468,61 @@ impl<'a> Analyzer<'a> {
             grammar,
             phrases,
         }
+    }
+
+    /// ませんか invites only to do something one chooses to: on a verb of
+    /// receiving or a potential (いただけませんか, もらえませんか: a
+    /// request) or one nobody chooses (ありませんか, わかりませんか: a
+    /// question), it is ます's negative and a question か.
+    fn unask_invitations(&self, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
+        const NOT_CHOSEN: [&str; 14] = [
+            "いただける",
+            "頂ける",
+            "もらえる",
+            "貰える",
+            "くれる",
+            "くださる",
+            "下さる",
+            "ある",
+            "いる",
+            "できる",
+            "わかる",
+            "分かる",
+            "見える",
+            "聞こえる",
+        ];
+        let mut added = Vec::new();
+        for m in grammar.iter_mut() {
+            if !m.entries.iter().any(|e| e.id == "masen-ka") || m.len != 4 {
+                continue;
+            }
+            let verb = words
+                .iter()
+                .find(|w| w.start < m.start && m.start + 3 == w.start + w.len);
+            if !verb.is_some_and(|w| {
+                w.reasons.contains(Reason::Potential) || NOT_CHOSEN.contains(&w.base.as_str())
+            }) {
+                continue;
+            }
+            m.entries.retain(|e| e.id != "masen-ka");
+            let entries = |ids: &[&str]| -> Vec<GrammarEntry> {
+                ids.iter().filter_map(|id| self.dict.by_id(id)).collect()
+            };
+            for (start, len, ids) in [
+                (m.start, 3, &["masu"][..]),
+                (m.start + 3, 1, &["ka-particle", "question-ka"][..]),
+            ] {
+                added.push(GrammarMatch {
+                    start,
+                    len,
+                    entries: entries(ids),
+                    pieces: vec![(start, len)],
+                    kind: MatchKind::Text,
+                });
+            }
+        }
+        grammar.retain(|m| !m.entries.is_empty());
+        grammar.extend(added.into_iter().filter(|m| !m.entries.is_empty()));
     }
 
     /// The longest text pattern at each point that ends where it may,
@@ -1334,6 +1390,9 @@ impl Head<'_> {
                 || e.reading_forms.iter().any(|r| r.text.as_str() == t)
         };
         match (self, kind) {
+            // Nothing before it in its clause: the sentence's start, or
+            // punctuation (では、始めましょう).
+            (Head::Nothing, "clause-start") => true,
             // An amount: a word that starts with a numeral (三十分, 一度,
             // 五つ), a word right after one (二|リットル), or digits.
             (Head::Word(_, t, numeral_before, _), "amount") => {
@@ -1575,7 +1634,8 @@ impl<'s> Text<'s> {
         }
         // ですか, ますよ… are words of their own, but a point ends on their
         // です or ます (お待ちですか), and their か is a point too.
-        // には is one word, but its に and は are particles each.
+        // には and では are one word, but their に, で and は are particles
+        // each (では "well then" opens a clause: 交渉では is で|は).
         for w in words {
             let text: String = chars.iter().skip(w.start).take(w.len).collect();
             let inner = if w.len == 3
@@ -1583,7 +1643,7 @@ impl<'s> Text<'s> {
                 && text.ends_with(['か', 'よ', 'ね'])
             {
                 Some((w.start + 2, text.ends_with('か')))
-            } else if text == "には" {
+            } else if text == "には" || text == "では" {
                 Some((w.start + 1, true))
             } else {
                 None

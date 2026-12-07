@@ -97,8 +97,10 @@ pub struct GrammarEntry {
 /// conjugated or not: 行くの, 高いの, 行ったのか; a form starting with な
 /// also after a noun or な-adjective: 休みなの), `adjective-stem` (寒,
 /// 欲し, 嫌, 行きた: what がる follows), `te-form` (a verb's て-form: 見て
-/// of 見て回る).
-pub const AFTER_KINDS: [&str; 9] = [
+/// of 見て回る), `clause-start` (nothing: the start of a sentence or a
+/// clause, after punctuation: the では of では、始めましょう, not of
+/// 交渉では).
+pub const AFTER_KINDS: [&str; 10] = [
     "verb-plain",
     "masu-stem",
     "suru-noun",
@@ -108,6 +110,7 @@ pub const AFTER_KINDS: [&str; 9] = [
     "predicate",
     "adjective-stem",
     "te-form",
+    "clause-start",
 ];
 
 /// How a production review checks that the typed answer uses the point.
