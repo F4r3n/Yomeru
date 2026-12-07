@@ -31,7 +31,7 @@ sentence ──► segment (jmdict-core)    words: entry, base form, conjugation
 | Learned weights (where words split) | `crates/jmdict-core/src/segment/learned.rs`, `crates/jmdict-core/data/segment-weights.bin` |
 | Deinflection (conjugated → dictionary form) | `crates/deinflect` |
 | IPADIC word costs, put on JMdict spellings at build time | `crates/jmdict-build/src/ipadic.rs` |
-| Grammar matching | `crates/sentence-core/src/lib.rs` |
+| Grammar matching | `crates/sentence-core/src/`: `lib.rs` (`analyze`), `matchers/` (text, slots, conjugations, word forms), `rules/` (the general rules; `rules/strays.rs` for points out of place), `head.rs` (`after` kinds, `inside_glosses`), `text.rs` (word edges) |
 | Answer check | `crates/sentence-core/src/check.rs` |
 | Grammar data and its per-point flags | `data/grammar.toml`, `crates/grammar-core/src/types.rs` |
 | Server endpoint | `POST /api/sentence-breakdown` (`server/src/api/lookup.rs`) |
@@ -216,7 +216,7 @@ verb's ending.
 
 ### Filters
 
-The same text can mean several things, so most of `lib.rs` decides
+The same text can mean several things, so most of `sentence-core` decides
 where a point *doesn't* apply. Prefer per-point data in `grammar.toml`
 to new code:
 
@@ -232,7 +232,7 @@ to new code:
 | `inside_glosses` | inside a whole word only when its first sense's gloss fits (食べかける "start *ing", not 出かける) |
 | `homographs` | spellings shared with other points, shown together |
 
-The general rules in code (each comment in `lib.rs` names its example):
+The general rules in code (each comment in `rules/` and `matchers/` names its example):
 
 - a conjugated verb's sound change (持っ|て, 選ん|だ) opens no point, and its
   て/た alone is only the て-form point, not the copula だ;
@@ -403,5 +403,5 @@ Unit tests with a small fixture dictionary are in
   `SEG_COSTS`. Broad conditions break fixed expressions, so exempt
   `Class::Expression`.
 - **A point in the wrong place, or missing**: set a flag on that point
-  in `grammar.toml` first. A new general rule in `lib.rs` is a last
+  in `grammar.toml` first. A new general rule in `rules/` is a last
   resort; they have broken other points before.

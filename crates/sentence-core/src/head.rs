@@ -1,0 +1,321 @@
+//! What a point comes after (its `after` kinds), and the glosses a word's
+//! first sense holds (`inside_glosses`).
+
+use crate::*;
+
+/// What comes before a match: the word before it, with its text, or, for a
+/// match starting inside a word (釣り|に行く of 釣りに行く), the text of
+/// that word before it.
+pub(crate) enum Head<'w> {
+    /// The word, its text, whether a numeral comes right before it (the
+    /// counter of 二|リットル, ５００００|円), and whether it follows a verb
+    /// or adjective (る of 走って|る).
+    Word(&'w Word, String, bool, bool),
+    Text(String),
+    /// Digits, which the lattice leaves between words (１００は).
+    Digits,
+    /// A word in Latin letters (Claude Codeでは, AIによって): a noun.
+    Latin,
+    Nothing,
+}
+
+pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> Head<'w> {
+    let gap_digits = |from: usize| {
+        let gap = chars.get(from..at).unwrap_or_default();
+        !gap.is_empty() && gap.iter().all(|&c| is_numeral(c))
+    };
+    let latin = |from: usize| {
+        chars
+            .get(from..at)
+            .unwrap_or_default()
+            .iter()
+            .rev()
+            .find(|c| !c.is_whitespace())
+            .is_some_and(|c| c.is_ascii_alphanumeric() || ('Ａ'..='ｚ').contains(c))
+    };
+    let Some(w) = words.iter().rfind(|w| w.start < at) else {
+        return if gap_digits(0) {
+            Head::Digits
+        } else if latin(0) {
+            Head::Latin
+        } else {
+            Head::Nothing
+        };
+    };
+    let text = |end: usize| chars.get(w.start..end).unwrap_or_default().iter().collect();
+    match (w.start + w.len).cmp(&at) {
+        std::cmp::Ordering::Equal => {
+            let numeral_before = w
+                .start
+                .checked_sub(1)
+                .and_then(|i| chars.get(i))
+                .is_some_and(|&c| is_numeral(c));
+            let after_verb = words
+                .iter()
+                .rfind(|p| p.start + p.len == w.start)
+                .is_some_and(|p| {
+                    matches!(p.class, Class::Verb | Class::Adjective | Class::Auxiliary)
+                });
+            Head::Word(w, text(at), numeral_before, after_verb)
+        }
+        // A gap between it and the match: digits, or punctuation.
+        std::cmp::Ordering::Less if gap_digits(w.start + w.len) => Head::Digits,
+        std::cmp::Ordering::Less if latin(w.start + w.len) => Head::Latin,
+        std::cmp::Ordering::Less => Head::Nothing,
+        std::cmp::Ordering::Greater => Head::Text(text(at)),
+    }
+}
+
+/// Whether a sentence may end at `at`: the end, punctuation, a line
+/// break, or a sentence-ending particle (よ, ね, さ, な, かな…) closing it.
+/// 、 counts only with `comma`.
+pub(crate) fn ends_here(chars: &[char], words: &[Word], at: usize, comma: bool) -> bool {
+    let Some(&next) = chars.get(at) else {
+        return true;
+    };
+    if next == '、' {
+        return comma;
+    }
+    if !japanese_utils::is_japanese(next) || "。！？!?」』）…・〜".contains(next) {
+        return true;
+    }
+    words.iter().find(|w| w.start == at).is_some_and(|w| {
+        let t: String = chars.iter().skip(w.start).take(w.len).collect();
+        ["よ", "ね", "さ", "な", "かな", "かしら", "よね"].contains(&t.as_str())
+            && ends_here(chars, words, w.start + w.len, comma)
+    })
+}
+
+/// The leads a matched form of `e` may hold its own verb stem in: あり,
+/// ありえ… of ありえない (the uru point written whole). Not the start of
+/// the point's own text: 得 of 得よう, に of に行く.
+pub(crate) fn own_heads<'m>(
+    matched: &'m str,
+    e: &'m GrammarEntry,
+) -> impl Iterator<Item = String> + 'm {
+    let first = e.pattern.chars().next();
+    matched
+        .char_indices()
+        .skip(1)
+        .map(|(i, _)| matched[..i].to_owned())
+        .filter(move |lead| {
+            !e.keys()
+                .filter(|k| k.chars().next() == first)
+                .any(|k| k.starts_with(lead.as_str()))
+        })
+}
+
+/// Whether a point may be read inside the word `entry` (`inside_glosses`):
+/// with none, anywhere; else only where the word's first sense holds one.
+pub(crate) fn said_inside(e: &GrammarEntry, entry: &segment::Entry) -> bool {
+    e.inside_glosses.is_empty()
+        || entry.senses.iter().take(1).any(|sense| {
+            sense.glosses.iter().any(|g| {
+                e.inside_glosses
+                    .iter()
+                    .any(|want| gloss_has(g.text.as_str(), want))
+            })
+        })
+}
+
+/// Whether `gloss` holds `want`, where a `*` in `want` stands for one
+/// word: `start *ing` holds in "to start eating", not in "to start".
+pub(crate) fn gloss_has(gloss: &str, want: &str) -> bool {
+    let Some((head, tail)) = want.split_once('*') else {
+        return gloss.contains(want);
+    };
+    gloss.match_indices(head).any(|(i, _)| {
+        let rest = &gloss[i + head.len()..];
+        let word_end = rest
+            .find(|c: char| !c.is_alphabetic())
+            .unwrap_or(rest.len());
+        !rest.is_empty()
+            && word_end > 0
+            && rest[..word_end].ends_with(tail)
+            && word_end > tail.len()
+    })
+}
+
+/// A digit or a kanji numeral: 3, ３, 三, 十, 万.
+pub(crate) fn is_numeral(c: char) -> bool {
+    c.is_ascii_digit()
+        || ('０'..='９').contains(&c)
+        || "〇一二三四五六七八九十百千万億兆".contains(c)
+}
+
+impl Head<'_> {
+    /// Whether this is a word of `kind` ([`grammar_core::AFTER_KINDS`]).
+    pub(crate) fn is(&self, kind: &str) -> bool {
+        let spelled = |e: &jmdict_core::segment::Entry, t: &str| {
+            e.kanji_forms.iter().any(|k| k.text.as_str() == t)
+                || e.reading_forms.iter().any(|r| r.text.as_str() == t)
+        };
+        match (self, kind) {
+            // Nothing before it in its clause: the sentence's start, or
+            // punctuation (では、始めましょう).
+            (Head::Nothing, "clause-start") => true,
+            (Head::Latin, k) => matches!(k, "noun-or-demonstrative" | "noun-or-particle" | "noun"),
+            // An amount: a word that starts with a numeral (三十分, 一度,
+            // 五つ), a word right after one (二|リットル), or digits.
+            (Head::Word(_, t, numeral_before, _), "amount") => {
+                *numeral_before || t.chars().next().is_some_and(is_numeral)
+            }
+            (Head::Text(t), "amount") => t.chars().next().is_some_and(is_numeral),
+            (Head::Digits, "amount") => true,
+            // A noun (東京のような, 雪のように), a name in katakana, or
+            // この, その, あの, どの (このような).
+            (Head::Word(w, _, _, _), "noun-or-demonstrative") => {
+                // こんな, そんな too (こんな風に).
+                matches!(w.class, Class::Noun | Class::Suffix | Class::Unknown)
+                    || (w.class == Class::Prenominal && w.base.ends_with(['の', 'な']))
+            }
+            (Head::Digits, "noun-or-demonstrative" | "noun-or-particle") => true,
+            // A noun (私の), a suffix (由利さんの), a name in katakana, or
+            // a particle (東京からの): not a verb or adjective, whose の
+            // explains or asks (得たのか).
+            (Head::Word(w, _, _, after_verb), "noun-or-particle") => {
+                // Unconjugated (失敗した is a verb), and a suffix on a noun
+                // (さん of 由利さん, not る of 走って|る).
+                w.reasons.is_empty()
+                    && match w.class {
+                        Class::Noun | Class::Unknown | Class::Particle => true,
+                        Class::Suffix => !after_verb,
+                        // A noun read as an adverb (夜 of 夜型, 今日).
+                        Class::Adverb => w
+                            .entry
+                            .is_some_and(|e| segment::classes(e).contains(&Class::Noun)),
+                        _ => false,
+                    }
+            }
+            (Head::Text(t), "noun-or-particle") => jmdict_core::lookup(t)
+                .iter()
+                .any(|e| spelled(e, t) && segment::classes(e).contains(&Class::Noun)),
+            (Head::Text(t), "noun-or-demonstrative") => {
+                ["こ", "そ", "あ", "ど"].contains(&t.as_str())
+                    || jmdict_core::lookup(t)
+                        .iter()
+                        .any(|e| spelled(e, t) && segment::classes(e).contains(&Class::Noun))
+            }
+            // A verb, adjective or ending, conjugated or not (行くの,
+            // 行ったのか, 高いの, 走って|る|の).
+            (Head::Word(w, _, _, after_verb), "predicate") => match w.class {
+                Class::Verb | Class::Adjective | Class::Auxiliary => true,
+                Class::Suffix => *after_verb,
+                _ => !w.reasons.is_empty(),
+            },
+            (Head::Text(t), "predicate") => jmdict_core::lookup(t).iter().any(|e| {
+                spelled(e, t)
+                    && segment::classes(e)
+                        .iter()
+                        .any(|c| matches!(c, Class::Verb | Class::Adjective | Class::Auxiliary))
+            }),
+            // An adjective's stem (寒|がる, 欲し|がる), a な adjective
+            // (嫌|がる), or a verb's stem + た (行きた|がる).
+            (Head::Word(_, t, _, _) | Head::Text(t), "adjective-stem") => {
+                let is =
+                    |e: &jmdict_core::segment::Entry, c: Class| segment::classes(e).contains(&c);
+                jmdict_core::lookup(&format!("{t}い"))
+                    .iter()
+                    .any(|e| is(e, Class::Adjective))
+                    || jmdict_core::lookup(t)
+                        .iter()
+                        .any(|e| spelled(e, t) && is(e, Class::NaAdjective))
+                    || t.strip_suffix('た')
+                        .is_some_and(|stem| !segment::masu_stem_verbs(stem).is_empty())
+            }
+            // Not a kind of its own: a noun or な-adjective before the な of
+            // a predicate (休みなの, 好きなのか).
+            (Head::Word(w, _, _, _), "noun") => {
+                w.reasons.is_empty()
+                    && matches!(w.class, Class::Noun | Class::NaAdjective | Class::Unknown)
+            }
+            (Head::Word(w, _, _, _), "verb-plain") => {
+                (w.class == Class::Verb && w.reasons.is_empty())
+                    || w.reasons == Reasons::of(&[Reason::SuruStem])
+            }
+            // Or text read otherwise that is a verb's stem too: 取れ, 取る's
+            // command, is 取れる's stem (取れかける).
+            // 来, 来る's stem, which is irregular (来そうだ).
+            (Head::Word(_, t, _, _) | Head::Text(t), "masu-stem") if t == "来" => true,
+            // The み of てみたい, split off as a word of its own.
+            (Head::Word(_, t, _, _) | Head::Text(t), "masu-stem") if t == "み" => true,
+            (Head::Word(w, t, _, _), "masu-stem") => {
+                w.reasons == Reasons::of(&[Reason::MasuStem])
+                    // Not a particle spelling one (で, 出る's).
+                    || ((w.reasons.is_empty() || w.reasons == Reasons::of(&[Reason::Imperative]))
+                        && w.class != Class::Particle
+                        && !segment::masu_stem_verbs(t).is_empty())
+            }
+            (Head::Word(w, _, _, _), "te-form") => w.reasons.contains(Reason::TeForm),
+            (Head::Word(w, _, _, _), "suru-noun") => {
+                w.reasons.is_empty() && w.entry.is_some_and(segment::takes_suru)
+            }
+            (Head::Text(t), "verb-plain") => jmdict_core::lookup(t)
+                .iter()
+                .any(|e| segment::classes(e).contains(&Class::Verb) && spelled(e, t)),
+            // A する noun's し too (休憩し|たい), or する's own.
+            (Head::Text(t), "masu-stem") => {
+                !segment::masu_stem_verbs(t).is_empty()
+                    || t == "し"
+                    || t.strip_suffix('し').is_some_and(|n| {
+                        jmdict_core::lookup(n)
+                            .iter()
+                            .any(|e| spelled(e, n) && segment::takes_suru(e))
+                    })
+            }
+            (Head::Text(t), "suru-noun") => jmdict_core::lookup(t)
+                .iter()
+                .any(|e| segment::takes_suru(e) && spelled(e, t)),
+            _ => false,
+        }
+    }
+}
+
+/// Whether `e` may come after `head`, where the text it matched is
+/// `matched`.
+pub(crate) fn fits_after(e: &GrammarEntry, head: &Head<'_>, matched: &str) -> bool {
+    e.after.is_empty()
+        || e.after.iter().any(|k| head.is(k))
+        // The copula a noun takes before a predicate's ending (休みなの,
+        // 雨だから, 学生ですから), or opening a sentence (だから、…).
+        || (e.after.iter().any(|k| k == "predicate")
+            && matched.starts_with(['な', 'だ', 'で'])
+            && (head.is("noun") || matches!(head, Head::Nothing)))
+        // A form holding its verb: あり of ありえない, 泣く of 泣くに泣けない.
+        // A key holds that verb and goes on as the text does (ありえない for
+        // ありえなかった): not any stem the text opens with (抜け of
+        // 抜けません for 抜く).
+        || e.after.iter().any(|k| {
+            ["masu-stem", "verb-plain"].contains(&k.as_str())
+                && own_heads(matched, e).any(|lead| {
+                    let next = matched[lead.len()..].chars().next();
+                    Head::Text(lead.clone()).is(k)
+                        && e.keys().any(|key| {
+                            key.strip_prefix(lead.as_str())
+                                .is_some_and(|rest| rest.chars().next() == next)
+                        })
+                })
+        })
+}
+
+/// The verbs `stem` is the ます-stem of, which the deinflection rules
+/// don't read: 信じ (信じる), 歌い (歌う), 乗り (乗る).
+pub(crate) fn masu_stem_of(stem: &str) -> Vec<String> {
+    let mut out = vec![format!("{stem}る")];
+    if let Some((i, last)) = stem.char_indices().next_back() {
+        let u = match last {
+            'い' => 'う',
+            'き' => 'く',
+            'ぎ' => 'ぐ',
+            'し' => 'す',
+            'ち' => 'つ',
+            'に' => 'ぬ',
+            'び' => 'ぶ',
+            'み' => 'む',
+            'り' => 'る',
+            _ => return out,
+        };
+        out.push(format!("{}{u}", &stem[..i]));
+    }
+    out
+}

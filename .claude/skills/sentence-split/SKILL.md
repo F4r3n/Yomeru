@@ -6,7 +6,7 @@ description: Improve the sentence breakdown (the Sentence tab's word split and g
 # Sentence split improvement
 
 The Sentence tab shows a sentence's words (`crates/jmdict-core/src/segment.rs`,
-a cost lattice) and its grammar points (`crates/sentence-core/src/lib.rs`, with
+a cost lattice) and its grammar points (`crates/sentence-core/src/`, with
 `data/grammar.toml`). A pasted text is a test set: find where the breakdown is
 wrong, then fix the code without making the corpus worse.
 
@@ -147,7 +147,7 @@ Grammar (`sentence-core`, `data/grammar.toml`):
   `continues`, `no_suru`, `homographs`. Edit `grammar.toml` the way the
   grammar-points skill says (python `str.replace` with count asserts, never
   Read the whole file); `check.py` in that skill validates it.
-- A general rule in `lib.rs` (a filter for every point) is a last resort: it
+- A general rule in `sentence-core` (a filter for every point) is a last resort: it
   failed before (に before する dropped for all points broke 抜きにしましょう).
 
 ## Last scores
