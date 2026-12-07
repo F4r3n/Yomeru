@@ -12380,6 +12380,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "二人は顔を見て笑い{合った}。", en = "The two of them looked at each other and laughed together." },
 ]
 after = ["masu-stem"]
+inside_glosses = ["each other", "one another", "together", "mutual", "share"]
 
 [[point]]
 id = "agaru"

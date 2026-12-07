@@ -100,7 +100,6 @@
 の no-particle
 は wa-particle
 と to-particle
-あわない au
 
 # 2321242
 トムは二度と遅刻しないと誓った。
