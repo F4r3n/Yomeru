@@ -211,12 +211,42 @@ fn entry_is(e: &ArchivedWordEntry, g: &Gold) -> bool {
 }
 
 /// The words of `sentence` as `segment::segment_with` reads them, with
-/// the costs of `SEG_COSTS`.
+/// the costs of `SEG_COSTS`; with `SEG_MODEL` (a weights file written by
+/// `train_segmenter`, feature `train`), as that model reads them.
 fn split(sentence: &str) -> Vec<Word> {
     let costs = jmdict_core::segment::Costs::default()
         .with(&std::env::var("SEG_COSTS").unwrap_or_default())
         .unwrap();
+    #[cfg(feature = "train")]
+    if let Some(model) = model() {
+        return model.segment_with(sentence, &costs);
+    }
     jmdict_core::segment::segment_with(sentence, &costs)
+}
+
+#[cfg(feature = "train")]
+fn model() -> Option<&'static jmdict_core::segment::train::Model> {
+    static MODEL: std::sync::OnceLock<Option<jmdict_core::segment::train::Model>> =
+        std::sync::OnceLock::new();
+    MODEL
+        .get_or_init(|| {
+            let path = std::env::var("SEG_MODEL").ok()?;
+            let text =
+                std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("can't read {path}: {e}"));
+            Some(jmdict_core::segment::train::Model::from_tsv(&text))
+        })
+        .as_ref()
+}
+
+/// Whether corpus sentence `i` is scored: `SEG_SPLIT=test` keeps every
+/// 10th (the held-out tenth `train_segmenter` never sees), `train` the
+/// rest; unset, all.
+fn in_split(i: usize) -> bool {
+    match std::env::var("SEG_SPLIT").as_deref() {
+        Ok("test") => i.is_multiple_of(10),
+        Ok("train") => !i.is_multiple_of(10),
+        _ => true,
+    }
 }
 
 fn kana(chars: &[char]) -> bool {
@@ -258,6 +288,15 @@ fn convention(
             && (function(&t.class)
                 || t.entry
                     .is_some_and(|e| jmdict_core::segment::classes(e).iter().any(function)))
+        {
+            return true;
+        }
+        // An adjective's さ noun (高さ, 大きさ): the corpus splits off its
+        // さ (大きい{大き} さ).
+        if t.class == C::Noun
+            && surface.len() >= 2
+            && p + 1 == t.start + t.len
+            && surface.last() == Some(&'さ')
         {
             return true;
         }
@@ -332,7 +371,10 @@ fn segmentation_against_the_corpus() {
     let mut misses: HashMap<(String, String), usize> = HashMap::new();
     let mut report = String::new();
 
-    for (sentence, b_line) in &corpus {
+    for (i, (sentence, b_line)) in corpus.iter().enumerate() {
+        if !in_split(i) {
+            continue;
+        }
         let Some(gold) = align(sentence, b_line) else {
             unaligned += 1;
             continue;
@@ -484,6 +526,210 @@ fn segmentation_against_the_corpus() {
         std::fs::write(&out, report).unwrap();
         eprintln!("\nevery disagreement written to {out}");
     }
+}
+
+/// What the corpus says of each boundary of `sentence` (`gold` its
+/// words), for training: a gold boundary is required and a gold word's
+/// inside forbidden, but for the boundaries [`convention`] forgives
+/// against the hand-tuned lattice's split, and what the corpus skips
+/// (names, punctuation), which are free.
+#[cfg(feature = "train")]
+fn trusted_bounds(sentence: &str, gold: &[Gold]) -> Vec<jmdict_core::segment::train::Boundary> {
+    use jmdict_core::segment::train::Boundary;
+    let chars: Vec<char> = sentence.chars().collect();
+    let mut covered = vec![false; chars.len()];
+    for g in gold {
+        covered[g.start..g.start + g.len].fill(true);
+    }
+    let words: Vec<Word> =
+        jmdict_core::segment::segment_with(sentence, &jmdict_core::segment::Costs::default())
+            .into_iter()
+            .filter(|w| covered[w.start..w.start + w.len].iter().any(|&c| c))
+            .collect();
+    let inside = |p: usize| p > 0 && p < chars.len() && covered[p - 1] && covered[p];
+    let edges = |s: &BTreeSet<(usize, usize)>| -> BTreeSet<usize> {
+        s.iter()
+            .flat_map(|&(st, l)| [st, st + l])
+            .filter(|&p| inside(p))
+            .collect()
+    };
+    let gold_trim: BTreeSet<(usize, usize)> = gold
+        .iter()
+        .map(|g| {
+            let d = chars[g.start..g.start + g.len]
+                .iter()
+                .take_while(|&&c| digit(c))
+                .count()
+                .min(g.len - 1);
+            (g.start + d, g.len - d)
+        })
+        .collect();
+    let gold_list: Vec<(usize, usize)> = gold_trim.iter().copied().collect();
+    let pred_spans: BTreeSet<(usize, usize)> = words.iter().map(|w| (w.start, w.len)).collect();
+    let (gb, pb) = (edges(&gold_trim), edges(&pred_spans));
+    let forgiven: BTreeSet<usize> = gb
+        .symmetric_difference(&pb)
+        .copied()
+        .filter(|&p| convention(p, &chars, &gold_list, &words, gb.contains(&p)))
+        .collect();
+    let mut out = vec![Boundary::Free; chars.len() + 1];
+    for &(s, l) in &gold_trim {
+        for (p, b) in out.iter_mut().enumerate().take(s + l).skip(s + 1) {
+            if inside(p) && !forgiven.contains(&p) {
+                *b = Boundary::Forbidden;
+            }
+        }
+    }
+    for &p in gb.difference(&forgiven) {
+        if let Some(b) = out.get_mut(p) {
+            *b = Boundary::Required;
+        }
+    }
+    out
+}
+
+/// H1 of the sentence-split skill: learns corrections to the lattice's
+/// costs from the corpus (`segment::train`), on the nine tenths
+/// `SEG_SPLIT=test` leaves out, and writes them to `SEG_MODEL_OUT`.
+/// `SEG_EPOCHS` (5) and `SEG_STEP` (100, cost units per update) tune it.
+///
+/// ```sh
+/// JMDICT_BIN=… SEG_MODEL_OUT=model.tsv cargo test --release -p jmdict-core \
+///     --features train --test segmentation train_segmenter -- --ignored --nocapture
+/// ```
+#[cfg(feature = "train")]
+#[test]
+#[ignore = "needs JMDICT_BIN (a `full` build) and examples.utf"]
+fn train_segmenter() {
+    use jmdict_core::segment::train::{Example, Model, Settings};
+    let path = std::env::var("JMDICT_BIN").expect("set JMDICT_BIN to a full jmdict.bin");
+    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("can't read {path}: {e}"));
+    jmdict_core::init(&bytes).expect("init: is JMDICT_BIN a `full` build?");
+    let out = std::env::var("SEG_MODEL_OUT").expect("set SEG_MODEL_OUT");
+    let env = |k: &str, d: &str| std::env::var(k).unwrap_or_else(|_| d.to_owned());
+    let settings = Settings {
+        epochs: env("SEG_EPOCHS", "5").parse().unwrap(),
+        step: env("SEG_STEP", "100").parse().unwrap(),
+    };
+    let started = std::time::Instant::now();
+    let examples: Vec<Example> = corpus()
+        .into_iter()
+        .enumerate()
+        .filter(|(i, _)| !i.is_multiple_of(10))
+        .filter_map(|(_, (sentence, b_line))| {
+            let gold = align(&sentence, &b_line)?;
+            let bounds = trusted_bounds(&sentence, &gold);
+            Some(Example { sentence, bounds })
+        })
+        .collect();
+    eprintln!(
+        "{} training sentences ({:.0?})",
+        examples.len(),
+        started.elapsed()
+    );
+    let model = Model::train(&examples, &settings, |e| {
+        eprintln!(
+            "epoch {}: {} of {} broke a constraint, {} unreachable ({:.0?})",
+            e.epoch,
+            e.wrong,
+            e.seen,
+            e.unreachable,
+            started.elapsed()
+        );
+    });
+    let tsv = model.to_tsv();
+    eprintln!("\nlargest weights:");
+    for line in tsv.lines().take(40) {
+        eprintln!("  {}", line.split_once('\t').map_or(line, |(_, r)| r));
+    }
+    std::fs::write(&out, tsv).unwrap();
+    eprintln!("\nweights written to {out}");
+}
+
+/// A blind comparison of the hand-tuned lattice and a learned model
+/// (`SEG_MODEL`): `SEG_AB_N` (100) random held-out sentences where they
+/// split differently, each with the two splits as 1 and 2 in random order,
+/// to judge by hand; which is which goes to `SEG_AB_KEY`.
+#[cfg(feature = "train")]
+#[test]
+#[ignore = "needs JMDICT_BIN, examples.utf and SEG_MODEL"]
+fn seg_ab() {
+    let path = std::env::var("JMDICT_BIN").expect("set JMDICT_BIN");
+    jmdict_core::init(&std::fs::read(&path).unwrap()).unwrap();
+    let model = model().expect("set SEG_MODEL");
+    let n: usize = std::env::var("SEG_AB_N")
+        .unwrap_or_else(|_| "100".into())
+        .parse()
+        .unwrap();
+    let key_path = std::env::var("SEG_AB_KEY").expect("set SEG_AB_KEY");
+    let text = std::fs::read_to_string(
+        std::env::var("EXAMPLES_UTF")
+            .unwrap_or_else(|_| concat!(env!("CARGO_MANIFEST_DIR"), "/../../examples.utf").into()),
+    )
+    .unwrap();
+    // Held-out sentences with their translation.
+    let pairs: Vec<(String, String)> = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("A: "))
+        .map(|a| {
+            let mut f = a.split('\t');
+            let ja = f.next().unwrap_or_default().to_owned();
+            let en = f.next().unwrap_or_default();
+            (ja, en.split("#ID").next().unwrap_or_default().to_owned())
+        })
+        .enumerate()
+        .filter(|(i, _)| i.is_multiple_of(10))
+        .map(|(_, p)| p)
+        .collect();
+    let show = |s: &str, words: &[Word]| -> String {
+        let chars: Vec<char> = s.chars().collect();
+        words
+            .iter()
+            .map(|w| chars[w.start..w.start + w.len].iter().collect::<String>())
+            .collect::<Vec<_>>()
+            .join("|")
+    };
+    let costs = jmdict_core::segment::Costs::default();
+    let mut differ = Vec::new();
+    for (ja, en) in &pairs {
+        let a = show(ja, &jmdict_core::segment::segment_with(ja, &costs));
+        let b = show(ja, &model.segment_with(ja, &costs));
+        if a != b {
+            differ.push((ja.clone(), en.clone(), a, b));
+        }
+    }
+    eprintln!(
+        "{} of {} held-out sentences split differently",
+        differ.len(),
+        pairs.len()
+    );
+    // A fixed shuffle, then the first n; the order of each pair from it too.
+    let mut seed: u64 = 0x9E37_79B9_7F4A_7C15;
+    let mut next = || {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        seed
+    };
+    for i in (1..differ.len()).rev() {
+        let j = (next() % (i as u64 + 1)) as usize;
+        differ.swap(i, j);
+    }
+    let mut key = String::new();
+    for (k, (ja, en, hand, learned)) in differ.iter().take(n).enumerate() {
+        let swap = next() % 2 == 1;
+        let (one, two) = if swap {
+            (learned, hand)
+        } else {
+            (hand, learned)
+        };
+        eprintln!("#{k} {ja}\n   en: {en}\n   1: {one}\n   2: {two}");
+        key.push_str(&format!(
+            "{k}\t{}\n",
+            if swap { "1=learned" } else { "1=hand" }
+        ));
+    }
+    std::fs::write(&key_path, key).unwrap();
 }
 
 #[test]

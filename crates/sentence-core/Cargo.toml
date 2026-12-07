@@ -6,6 +6,11 @@ edition = "2024"
 
 # A sentence's breakdown: its words (jmdict-core's lattice) and the grammar
 # points they make up (grammar-core).
+[features]
+# jmdict-core's cost-learning experiment: `SEG_MODEL` swaps the split, for
+# the grammar scores.
+train = ["jmdict-core/train"]
+
 [dependencies]
 jmdict-core    = { path = "../jmdict-core" }
 grammar-core   = { path = "../grammar-core" }

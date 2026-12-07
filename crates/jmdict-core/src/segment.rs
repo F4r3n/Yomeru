@@ -13,6 +13,9 @@ use jmdict_types::{ArchivedFreqKind, ArchivedMisc, ArchivedPartOfSpeech as P, Ar
 
 use crate::dictionary::{FstWalk, get_entry, get_entry_group};
 
+#[cfg(feature = "train")]
+pub mod train;
+
 /// The longest word tried, in chars.
 const MAX_WORD_CHARS: usize = 20;
 
@@ -658,6 +661,10 @@ struct Node {
     kanji_expression: bool,
     /// See [`Word::phrase`].
     phrase: bool,
+    /// The frequency cost the node pays (0 for text no word covers): a
+    /// feature of [`train`].
+    #[cfg_attr(not(feature = "train"), allow(dead_code))]
+    freq: i32,
 }
 
 /// The candidates for one dictionary form of `surface`, one per class its
@@ -752,14 +759,15 @@ fn push_nodes(
                     }
                     _ => freq,
                 };
+                let paid_freq = if function {
+                    freq * costs.function_freq_percent / 100
+                } else {
+                    content_freq
+                };
                 out.push(Node {
                     len,
                     cost: base_cost
-                        + if function {
-                            freq * costs.function_freq_percent / 100
-                        } else {
-                            content_freq
-                        }
+                        + paid_freq
                         + costs.later_sense * (rank.min(3) as i32)
                         + if lone { costs.lone_kana } else { 0 }
                         // Function words are written in kana anyway: the
@@ -782,6 +790,7 @@ fn push_nodes(
                         && kana_for_kanji,
                     kanji_expression,
                     phrase,
+                    freq: paid_freq,
                 });
             }
         }
@@ -964,6 +973,7 @@ fn unknown(run: &[char], len: usize, cost: i32) -> Node {
         kana_head: false,
         kanji_expression: false,
         phrase: false,
+        freq: 0,
     }
 }
 
@@ -1003,6 +1013,12 @@ impl Table {
 /// digits, Latin letters) isn't listed; Japanese text no dictionary word
 /// covers is, with no entry.
 pub fn segment(sentence: &str) -> Vec<Word> {
+    // The cost-learning experiment: a model's split instead, for the
+    // grammar scores.
+    #[cfg(feature = "train")]
+    if let Some(model) = train::env_model() {
+        return model.segment(sentence);
+    }
     segment_with(sentence, &Costs::default())
 }
 
@@ -1087,14 +1103,11 @@ pub fn split_phrase(surface: &str, after: &str) -> Option<Vec<Word>> {
         .then_some(words)
 }
 
-/// [`segment`] with other costs, for tuning them.
-pub fn segment_with(sentence: &str, costs: &Costs) -> Vec<Word> {
-    let chars: Vec<char> = sentence.chars().collect();
-    let n = chars.len();
+/// The candidates at each char of `chars`; none where no word can start.
+fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
     let mut walk = FstWalk::default();
     let mut deinflector = deinflect::Deinflector::default();
-    // The candidates at each char; none where no word can start.
-    let mut nodes: Vec<Vec<Node>> = Vec::with_capacity(n);
+    let mut nodes: Vec<Vec<Node>> = Vec::with_capacity(chars.len());
     for (at, &c) in chars.iter().enumerate() {
         let rest = chars.get(at..).unwrap_or_default();
         if !wordy(c) {
@@ -1107,6 +1120,31 @@ pub fn segment_with(sentence: &str, costs: &Costs) -> Vec<Word> {
         mid_imperative(costs, &mut here, rest);
         nodes.push(here);
     }
+    nodes
+}
+
+/// The [`Word`] `node` reads at char `start` of `chars`.
+fn word_of(chars: &[char], start: usize, node: &Node) -> Word {
+    let surface = chars.get(start..start + node.len).unwrap_or_default();
+    let (stem, attach) = stem_len(surface, node);
+    Word {
+        start,
+        len: node.len,
+        entry: node.entry,
+        base: node.base.clone(),
+        reasons: node.reasons,
+        class: node.class,
+        stem,
+        attach,
+        phrase: node.phrase,
+    }
+}
+
+/// [`segment`] with other costs, for tuning them.
+pub fn segment_with(sentence: &str, costs: &Costs) -> Vec<Word> {
+    let chars: Vec<char> = sentence.chars().collect();
+    let n = chars.len();
+    let nodes = lattice_nodes(&chars, costs);
 
     let mut best = Table(vec![[None; STATES]; n + 1]);
     best.relax(
@@ -1177,20 +1215,7 @@ pub fn segment_with(sentence: &str, costs: &Costs) -> Vec<Word> {
             .node
             .and_then(|(start, i)| nodes.get(start).and_then(|ns| ns.get(i)))
         {
-            let start = b.from.0;
-            let surface = chars.get(start..start + node.len).unwrap_or_default();
-            let (stem, attach) = stem_len(surface, node);
-            out.push(Word {
-                start,
-                len: node.len,
-                entry: node.entry,
-                base: node.base.clone(),
-                reasons: node.reasons,
-                class: node.class,
-                stem,
-                attach,
-                phrase: node.phrase,
-            });
+            out.push(word_of(&chars, b.from.0, node));
         }
         (pos, st) = b.from;
     }
