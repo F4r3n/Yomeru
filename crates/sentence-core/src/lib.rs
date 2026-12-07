@@ -138,7 +138,7 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
             w.start + w.len + 1 == end
                 && matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
         });
-    const VERBS: [&str; 32] = [
+    const VERBS: [&str; 40] = [
         "言う",
         "いう",
         "云う",
@@ -172,6 +172,14 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
         "強調する",
         "批判する",
         "推定する",
+        "予想する",
+        "予測する",
+        "推測する",
+        "確定する",
+        "決定する",
+        "確認する",
+        "否定する",
+        "語る",
     ];
     let verb_at = |at: usize| {
         words.iter().any(|w| {
@@ -583,6 +591,24 @@ impl<'a> Analyzer<'a> {
                                 && ['だ', 'す'].contains(text.chars.get(s - 1).unwrap_or(&' '))
                                 && words.iter().any(|w| w.start + w.len == s && w.len >= 2))
                 })
+            {
+                m.entries.clear();
+            }
+        }
+        // として〜ない "not even one" counts one of something first (一人
+        // として, 誰一人として): not として "as" (証拠が無いとして).
+        for m in &mut slots {
+            if m.entries.iter().all(|e| e.id == "to-shite-nai")
+                && !words
+                    .iter()
+                    .rfind(|w| w.start + w.len <= m.start)
+                    .is_some_and(|w| {
+                        text.slice(w.start, w.start + w.len)
+                            .is_some_and(|t| t.contains('一'))
+                    })
+                && !text
+                    .slice(m.start, m.start + m.len)
+                    .is_some_and(|t| t.starts_with('一') || t.contains("一つ"))
             {
                 m.entries.clear();
             }
@@ -1394,6 +1420,25 @@ impl<'a> Analyzer<'a> {
         ];
         for w in words {
             let spelled = text.slice(w.start, w.start + w.len).unwrap_or_default();
+            // する's passive written apart from its noun (創設|され,
+            // 立件は|されなかった): される is the passive.
+            if w.base == "される"
+                && text.slice(w.start, w.start + 2) == Some("され")
+                && !grammar.iter().chain(added.iter()).any(|m| {
+                    m.start <= w.start
+                        && w.start < m.start + m.len
+                        && m.entries.iter().any(|e| e.id == "passive")
+                })
+                && let Some(e) = entry("passive")
+            {
+                added.push(GrammarMatch {
+                    start: w.start,
+                    len: 2,
+                    entries: vec![e],
+                    pieces: vec![(w.start, 2)],
+                    kind: MatchKind::Text,
+                });
+            }
             for &(reason, id, endings) in &ENDINGS {
                 // ていった is ていく's: no ている in it.
                 if !w.reasons.contains(reason)
@@ -1678,6 +1723,52 @@ impl<'a> Analyzer<'a> {
                         && !(start >= 2 && text.slice(start - 2, start) == Some("その"))
                 }
                 // 致 of 一致して: the word's own kanji, not 致す "do".
+                // 結果 "as a result" closes its clause (調査の結果、, た結果,
+                // 結果として), unlike the noun (結果次第, 最終結果発表).
+                "kekka" => {
+                    !(matched.starts_with('た')
+                        || matched.ends_with("として")
+                        || text
+                            .chars
+                            .get(start + matched.chars().count())
+                            .is_some_and(|&c| "、。".contains(c)))
+                }
+                // ところで "by the way" opens its clause: 上がるところで
+                // is ところ + で.
+                "tokorode" => {
+                    start > 0
+                        && !text
+                            .chars
+                            .get(start - 1)
+                            .is_some_and(|&c| "、。「".contains(c))
+                }
+                // あまり after an amount is "over" (1,200人あまりの).
+                "amari-ni" => head.is("amount"),
+                // A verb's form inside a verb that is plain (免れる): the
+                // word's own spelling, unless it reads as another verb's
+                // form too (取れる, 取る's potential).
+                "passive" | "potential-form" | "causative" => words.iter().any(|w| {
+                    w.class == Class::Verb
+                        && w.start < start
+                        && start + matched.chars().count() <= w.start + w.len
+                        && w.reasons.is_empty()
+                        && !deinflect::deinflect_with_reasons(&w.base).iter().any(|d| {
+                            d.text != w.base
+                                && d.reasons.iter().any(|r| {
+                                    matches!(
+                                        r,
+                                        Reason::Passive | Reason::Potential | Reason::Causative
+                                    )
+                                })
+                                && jmdict_core::lookup(&d.text)
+                                    .iter()
+                                    .any(|e| segment::classes(e).contains(&Class::Verb))
+                        })
+                }),
+                // と before なる is the result (「…条約」となった), not a quote.
+                "to-quote" => words
+                    .iter()
+                    .any(|w| w.start == start + matched.chars().count() && w.base == "なる"),
                 // ことにより, ことによる: "by", not "how (surprising)".
                 "koto-ni-emotion" => text
                     .chars
@@ -2106,6 +2197,19 @@ impl<'a> Analyzer<'a> {
             });
             if object && reasons.contains(Reason::Potential) && lexical_potential(&w.base) {
                 reasons = reasons.iter().filter(|r| *r != Reason::Potential).collect();
+            }
+            // A command ends its sentence, or is quoted (自作せよと, 来い
+            // よ): 含め、 and 刺され、 mid-sentence are stems.
+            let end = w.start + w.len;
+            let commands = chars.get(end).is_none_or(|c| "。！？!?」…』".contains(*c))
+                || ["と", "って", "よ", "や", "ね"]
+                    .iter()
+                    .any(|k| chars.iter().skip(end).collect::<String>().starts_with(k));
+            if reasons.contains(Reason::Imperative) && !commands {
+                reasons = reasons
+                    .iter()
+                    .filter(|r| *r != Reason::Imperative)
+                    .collect();
             }
             if reasons.is_empty() {
                 continue;

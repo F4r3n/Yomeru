@@ -271,6 +271,7 @@
 
 # 575609
 日本経済新聞によると、レパードは2006年末から07年はじめにかけて発売される予定という。
+から kara-from
 によると ni-yoru-to
 は wa-particle
 れる passive
@@ -625,6 +626,7 @@
 
 # 742803
 投票は県内504ヶ所の投票所で午前7時から午後8時まで行われ、即日開票が行われた。
+から kara-from
 は wa-particle
 の no-particle
 で de-particle

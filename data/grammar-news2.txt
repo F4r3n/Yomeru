@@ -308,6 +308,7 @@
 
 # 1104504
 この最終戦で浦和は勝てば優勝が決まるが、引き分けや負けの場合は鹿島の結果次第による。
+の@3 no-particle
 この ko-so-a-do
 で de-particle
 は wa-particle
@@ -397,6 +398,7 @@
 
 # 866804
 このように、Jリーグ側が提示した諸条件のいくつかを、今年度満たした。
+いくつか nan-counter-ka
 この ko-so-a-do
 が ga-particle
 の@2 no-particle
@@ -410,6 +412,7 @@
 
 # 656310
 今回の死刑廃止により、同国の1,200人あまりの死刑囚が死刑を免れることとなった。
+の@3 no-particle
 の no-particle
 により ni-yotte
 の@2 no-particle
@@ -701,6 +704,7 @@
 
 # 604203
 アメリカ海軍台風情報センターでは香港に到達するのは17日から18日にかけてと予想している。
+から kara-from
 で de-particle
 は wa-particle
 に ni-particle
