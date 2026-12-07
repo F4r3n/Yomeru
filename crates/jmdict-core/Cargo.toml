@@ -1,6 +1,6 @@
 [package]
 name = "jmdict-core"
-version = "0.24.1"
+version = "0.25.0"
 license.workspace = true
 edition = "2024"
 
