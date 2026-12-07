@@ -1751,7 +1751,6 @@
 は wa-particle
 まるで marude
 その ko-so-a-do
-こと koto-nominalizer
 について ni-tsuite
 ている te-iru
 かのように ka-no-you-da

@@ -92,10 +92,11 @@ const NESTED_SHOWN: &[&str] = &[
 
 /// Whether the と ending at `end` quotes: a verb of saying, thinking or
 /// naming follows it (いいと言う, ケンと呼ぶ, 言われる too: the base is
-/// 言う), maybe past one adverb (としばしば言われる). `talk` counts 話す,
+/// 言う), maybe past adverbs, a 、 and the subject (としばしば言われる,
+/// と、私はふと思った). `talk` counts 話す,
 /// which may be "with" (友達と話す).
 fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
-    const VERBS: [&str; 22] = [
+    const VERBS: [&str; 24] = [
         "言う",
         "いう",
         "云う",
@@ -118,19 +119,54 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
         "尋ねる",
         "説明する",
         "報告する",
+        "主張する",
+        "言い張る",
     ];
     let verb_at = |at: usize| {
         words.iter().any(|w| {
-            w.start == at && (VERBS.contains(&w.base.as_str()) || (talk && w.base == "話す"))
+            // 主張している reads as the noun 主張 and its する.
+            let base = if w.reasons.contains(Reason::SuruStem) && !w.base.ends_with("する") {
+                format!("{}する", w.base)
+            } else {
+                w.base.clone()
+            };
+            w.start == at && (VERBS.contains(&base.as_str()) || (talk && base == "話す"))
         })
     };
-    end > 0
-        && chars.get(end - 1) == Some(&'と')
-        && (verb_at(end)
-            // Past one adverb: としばしば言われる.
-            || words
-                .iter()
-                .any(|w| w.start == end && w.class == Class::Adverb && verb_at(end + w.len)))
+    end > 0 && chars.get(end - 1) == Some(&'と') && {
+        // The verb may come past adverbs, a 、 and the subject:
+        // としばしば言われる, と、私はふと思った.
+        let mut at = end;
+        let mut steps = 0;
+        loop {
+            if verb_at(at) {
+                break true;
+            }
+            steps += 1;
+            if steps > 5 {
+                break false;
+            }
+            if chars.get(at) == Some(&'、') {
+                at += 1;
+                continue;
+            }
+            let Some(w) = words.iter().find(|w| w.start == at && w.len > 0) else {
+                break false;
+            };
+            let next = words.iter().find(|n| n.start == at + w.len);
+            let subject = matches!(w.class, Class::Noun | Class::Unknown)
+                && next.is_some_and(|n| {
+                    n.class == Class::Particle && ["は", "が", "も"].contains(&n.base.as_str())
+                });
+            if w.class == Class::Adverb {
+                at += w.len;
+            } else if subject {
+                at += w.len + next.map_or(0, |n| n.len);
+            } else {
+                break false;
+            }
+        }
+    }
 }
 
 /// Readings of a point the words around it rule out:
@@ -812,6 +848,7 @@ impl<'a> Analyzer<'a> {
                 "何",
                 "誰",
                 "どこ",
+                "何処",
                 "いつ",
                 "どれ",
                 "どちら",
@@ -864,6 +901,32 @@ impl<'a> Analyzer<'a> {
             "心地",
             "感触",
         ];
+        // A point that stops inside an adverb (もし of こと|も|しばしば) or
+        // is half of a doubled adverb (すら of すらすら); short points only.
+        // Other words often
+        // hold grammar whole (予想以上, 取りたて), so a point may cross
+        // their edges.
+        let across = |m: &GrammarMatch| {
+            let end = m.start + m.len;
+            m.kind == MatchKind::Text
+                && m.len <= 3
+                && !m
+                    .entries
+                    .iter()
+                    .any(|e| e.suffix || e.prefix || !e.inside_glosses.is_empty())
+                && words.iter().any(|w| {
+                    let w_end = w.start + w.len;
+                    w.entry.is_some()
+                        && w.reasons.is_empty()
+                        && w.class == Class::Adverb
+                        && ((m.start < w.start && w.start < end && end < w_end)
+                            || (w.start == m.start
+                                && w.len % 2 == 0
+                                && end == w.start + w.len / 2
+                                && text.slice(w.start, end) == text.slice(end, w_end)))
+                })
+        };
+        grammar.retain(|m| !across(m));
         // Nouns of a time or event that don't take する.
         const EVENTS: [&str; 22] = [
             "授業",
@@ -967,6 +1030,7 @@ impl<'a> Analyzer<'a> {
             if has("you-ga")
                 && spelled.ends_with('と')
                 && !chars.get(end).is_some_and(|c| "、もま".contains(*c))
+                && !matches!(text.slice(end, end + 3), Some("しまい" | "すまい"))
                 && let Some(e) = entry("you-to-suru")
             {
                 m.entries = vec![e];
@@ -1047,9 +1111,53 @@ impl<'a> Analyzer<'a> {
                         })
                 }
                 "koto-ni-emotion" => !(m.start > 0 && chars.get(m.start - 1) == Some(&'の')),
-                // そんなこと: the noun "thing", nothing nominalized.
-                "koto-nominalizer" => {
-                    !["そんな", "こんな", "あんな", "どんな"].contains(&prev.as_str())
+                // そんなこと, このこと: the noun "thing", nothing nominalized.
+                "koto-nominalizer" | "koto-wa-ga" => ![
+                    "そんな",
+                    "こんな",
+                    "あんな",
+                    "どんな",
+                    "この",
+                    "その",
+                    "あの",
+                    "どの",
+                ]
+                .contains(&prev.as_str()),
+                // 人間だけに "only to people": だけ and に; "precisely
+                // because" follows a clause or comes before 、 (静かなだけに, 店だけに、).
+                "dake-ni" => {
+                    chars.get(end) == Some(&'、')
+                        || !before(m.start).is_some_and(|w| {
+                            w.reasons.is_empty() && matches!(w.class, Class::Noun | Class::Unknown)
+                        })
+                }
+                // それには, それにも: それ and に, not "besides".
+                "soreni" => !chars.get(end).is_some_and(|c| ['は', 'も'].contains(c)),
+                // 今週末に: the end of a time word; 末に "after (much)"
+                // follows の or a past verb (努力の末に, 考えた末に).
+                "sue-ni" => {
+                    spelled.starts_with(['の', 'た'])
+                        || m.start == 0
+                        || matches!(chars.get(m.start - 1), Some('の' | 'た' | 'だ'))
+                }
+                // 腹を立てた: 立てる, not 〜たて "freshly".
+                "tate" => {
+                    !(spelled == "立て"
+                        && chars.get(end).is_some_and(|c| "たてるまらず".contains(*c)))
+                }
+                // 準備をはじめた: the verb "begin".
+                "wo-hajime" => {
+                    let keep = !chars.get(end).is_some_and(|c| "たてまるよ".contains(*c));
+                    if !keep {
+                        particle.push((m.start, "wo-particle"));
+                    }
+                    keep
+                }
+                // 何でもありません: "it's nothing".
+                "de-aru" => {
+                    !(spelled.starts_with("でも")
+                        && m.start > 0
+                        && chars.get(m.start - 1) == Some(&'何'))
                 }
                 // 君だって "even you": the question only ends a clause.
                 "datte-question" => ends(end) || chars.get(end) == Some(&'？'),
