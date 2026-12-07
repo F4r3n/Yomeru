@@ -920,7 +920,6 @@
 を wo-particle
 てあげる te-ageru
 よ yo
-で te-form-sequence
 
 # 69941
 あなたはその負債に責任がある。
@@ -2121,7 +2120,6 @@
 か ka-particle/question-ka
 と思った to-omou
 けど kedo
-で te-form-sequence
 
 # 249255
 私たちは彼をその会の議長に選んだ。

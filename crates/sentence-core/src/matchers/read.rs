@@ -86,10 +86,27 @@ pub(crate) fn reads_form(
     if only(Reason::TeForm) {
         let end = w.start + w.len;
         // A て form the dictionary lists as an adverb or a conjunction of
-        // its own (極めて, 加えて, 過って) is that word, not a join.
-        // する's own して stays a join.
+        // its own (極めて重要, 加えて、, 喜んで貸す) is that word, not a join,
+        // unless the verb takes an object (頂点を極めて, 塩を加えて) or ends
+        // a clause it doesn't open (合格を喜んで、, 彼は喜んで、). する's
+        // own して stays a join.
+        let clause = chars
+            .get(..w.start)
+            .and_then(|b| b.iter().rposition(|c| "、。！？「」".contains(*c)))
+            .map_or(0, |p| p + 1);
+        let before = words.iter().take(i).filter(|v| v.start >= clause);
+        // Its own object is right before it: in トラックを過って横転させ,
+        // the を is 横転させる's.
+        let verb_use = i
+            .checked_sub(1)
+            .and_then(|j| words.get(j))
+            .is_some_and(|v| {
+                v.class == Class::Particle && v.base == "を" && v.start + v.len == w.start
+            })
+            || (chars.get(end) == Some(&'、') && before.count() > 0);
         let spelled: String = chars.iter().skip(w.start).take(w.len).collect();
         if w.base != "する"
+            && !verb_use
             && jmdict_core::lookup(&spelled).iter().any(|e| {
                 let classes = segment::classes(e);
                 (e.kanji_forms.iter().any(|f| f.text.as_str() == spelled)
