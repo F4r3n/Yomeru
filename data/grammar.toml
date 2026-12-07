@@ -1550,34 +1550,6 @@ examples = [
 ]
 
 [[point]]
-id = "wa-contrast"
-seq = 54
-pattern = "は〜は"
-forms = []
-jlpt = "N5"
-meaning = "A …, but B … (contrast with は)"
-formation = ["Noun A + は … 、 Noun B + は …"]
-explanation = """
-Besides marking the topic, は sets things side by side in contrast: \
-肉は食べるが、魚は食べない, "meat I eat, but fish I don't". A single \
-は can hint at a contrast left unsaid: 今日は暇です, "today I'm free \
-(other days, maybe not)"."""
-notes = """
-In answers, は often replaces が or を to contrast or soften: 「お酒を飲\
-みますか」「ビールは飲みます」 suggests "but not other drinks". It can \
-follow other particles: 東京には行った, "Tokyo, at least, I went to". \
-But to answer "who?" or "which?", use が, not は: 「誰が行きましたか」\
-「私が行きました」."""
-related = ["kedo"]
-examples = [
-  { tatoeba = "238911_175554", ja = "健{は背が高いが、私は}高くない。", en = "Ken is tall, but I'm not." },
-  { tatoeba = "17015_178163", ja = "君の声{は聞こえるが、姿は}見えないよ。", en = "I can hear you, but I can't see you." },
-  { source = "yomeru", id = "y1", ja = "犬{は好きですが、猫は}苦手です。", en = "I like dogs, but I'm not keen on cats." },
-  { source = "yomeru", id = "y2", ja = "コーヒー{は飲みますが、お茶は}飲みません。", en = "I drink coffee, but I don't drink tea." },
-  { source = "yomeru", id = "y3", ja = "夏{は暑いですが、冬は}寒いです。", en = "Summers are hot, but winters are cold." },
-]
-
-[[point]]
 id = "wa-particle"
 seq = 55
 pattern = "は"
@@ -1594,9 +1566,10 @@ notes = """
 が points out who or what does something, or brings in new information; \
 は marks what is already known or being talked about. Question words \
 never take は: 誰が来ましたか, not 誰は. は replaces が and を, and \
-follows other particles: 学校では, 東京には. It can also set up a \
-contrast (see は〜は)."""
-related = ["ga-particle", "wa-contrast", "mo-particle"]
+follows other particles: 学校では, 東京には. It also contrasts: 肉は\
+食べるが、魚は食べない, "meat I eat, but not fish"; in an answer, \
+ビールは飲みます hints "but not other drinks"."""
+related = ["ga-particle", "mo-particle"]
 homographs = ["number-wa"]
 examples = [
   { tatoeba = "67073_229712", ja = "あれ{は}古いお城です。", en = "That is an old castle." },

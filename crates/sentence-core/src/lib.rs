@@ -353,7 +353,7 @@ impl<'a> Analyzer<'a> {
         self.unask_invitations(&words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
-            // No slot on the は of には or では: 私には簡単だ isn't は〜は.
+            // No slot on the は of には or では (私には, 交渉では).
             if m.pieces.iter().any(|&(s, _)| {
                 s > 0
                     && text
