@@ -1,7 +1,7 @@
 #!/bin/sh
 # Corpus scores of the segmenter (on the held-out tenth the shipped weights
 # never trained on) and the grammar breakdown (grammar.toml's examples, then
-# data/grammar-real.txt). SEG_HAND=1 in the environment scores the hand costs
+# data/grammar-real.txt, then the held-out data/grammar-fresh.txt). SEG_HAND=1 in the environment scores the hand costs
 # alone.
 # Usage: score.sh TAG [SEG_COSTS]  → reports in ~/.cache/yomeru-sentence/{seg,gram,real}-TAG.tsv
 set -e
@@ -18,3 +18,6 @@ JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REPORT=$c/gram-$tag.tsv \
 JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REAL_REPORT=$c/real-$tag.tsv \
   cargo test -q --release -p sentence-core --test grammar_real grammar_on_real_sentences -- --ignored --nocapture 2>&1 \
   | grep -E "sentences|matches:|panicked|^error"
+JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REAL_FILE=$PWD/data/grammar-fresh.txt GRAMMAR_REAL_REPORT=$c/fresh-$tag.tsv \
+  cargo test -q --release -p sentence-core --test grammar_real grammar_on_real_sentences -- --ignored --nocapture 2>&1 \
+  | grep -E "sentences|matches:|panicked|^error" | sed 's/^/fresh: /'

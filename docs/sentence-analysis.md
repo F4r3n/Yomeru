@@ -279,8 +279,11 @@ The general rules in code (each comment in `lib.rs` names its example):
   (さもないと, いくらか, 難しさ, ええと); よ that ends nothing (よくない);
   でも after a question word; ように after その/この/あの/どの; か after a
   question word is "some-" (何枚か); にして that isn't "only at" is
-  にする's (席にしてください); 聞いてよ is the て-form and よ; and a few
-  more, each listed on the function;
+  にする's (席にしてください); 聞いてよ is the て-form and よ; に応じた
+  ending a sentence is the verb; XとYの間 is "between"; がする needs a
+  sense noun (音, におい, 気…); と after 」 quotes; and a few more, each
+  listed on the function. A dropped point's opening particle (が of
+  がした, の of の間に) is shown alone;
 - `copula`: そうです opening a sentence is そう + です, not hearsay; で
   after a な adjective before a comma is its て form (内気で、); じゃない
   ending a sentence after an adjective or verb, or before ？, is

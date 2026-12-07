@@ -2579,6 +2579,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "母に料理の作り{方}を習いました。", en = "I learned how to cook from my mother." },
   { source = "yomeru", id = "y2", ja = "この字の書き{方}を教えてください。", en = "Please show me how to write this character." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "te-aru"

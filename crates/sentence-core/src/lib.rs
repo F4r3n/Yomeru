@@ -74,10 +74,11 @@ fn lexical_causative(deinflector: &mut deinflect::Deinflector, base: &str) -> Op
 }
 
 /// The points shown inside a longer point that ends with them (see
-/// `text_matches`): ます, ている, ていた, たい, ば and the particles の, に,
-/// は, か.
+/// `text_matches`): ます, ている, ていた, たい, ば, なさい and the particles
+/// の, に, は, か.
 const NESTED_SHOWN: &[&str] = &[
     "masu",
+    "nasai",
     "te-iru",
     "te-ita",
     "tai",
@@ -424,7 +425,7 @@ impl<'a> Analyzer<'a> {
             .collect();
         grammar.extend(reads);
         drop_misreads(&text, &words, &mut grammar);
-        self.unask_invitations(&words, &mut grammar);
+        self.unask_invitations(&text, &words, &mut grammar);
         self.ask_not(&text.chars, &mut grammar);
         self.try_to(&text, &words, &mut grammar);
         self.copula(&text, &words, &mut grammar);
@@ -515,8 +516,9 @@ impl<'a> Analyzer<'a> {
     /// ませんか invites only to do something one chooses to: on a verb of
     /// receiving or a potential (いただけませんか, もらえませんか: a
     /// request) or one nobody chooses (ありませんか, わかりませんか: a
-    /// question), it is ます's negative and a question か.
-    fn unask_invitations(&self, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
+    /// question), it is ます's negative and a question か; so it is after
+    /// ている (知っていませんか: "don't you know?").
+    fn unask_invitations(&self, text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
         const NOT_CHOSEN: [&str; 14] = [
             "いただける",
             "頂ける",
@@ -541,9 +543,14 @@ impl<'a> Analyzer<'a> {
             let verb = words
                 .iter()
                 .find(|w| w.start < m.start && m.start + 3 == w.start + w.len);
-            if !verb.is_some_and(|w| {
-                w.reasons.contains(Reason::Potential) || NOT_CHOSEN.contains(&w.base.as_str())
-            }) {
+            // ていませんか asks whether something is so (知っていませんか).
+            let state =
+                m.start >= 2 && matches!(text.slice(m.start - 2, m.start), Some("てい" | "でい"));
+            if !state
+                && !verb.is_some_and(|w| {
+                    w.reasons.contains(Reason::Potential) || NOT_CHOSEN.contains(&w.base.as_str())
+                })
+            {
                 continue;
             }
             m.entries.retain(|e| e.id != "masen-ka");
@@ -778,7 +785,14 @@ impl<'a> Analyzer<'a> {
     /// - にして that isn't "only at", "in an instant" or "both" (before 、)
     ///   is にする's (席にしてください);
     /// - てよ of a request (聞いてよ) is the て-form and よ, not a command
-    ///   of ている.
+    ///   of ている;
+    /// - に〜て points (に応じて, に対して) as a finished verb ending the
+    ///   sentence are the verb (招待に応じた "accepted"); a point ending
+    ///   inside an unconjugated word (によろ of によろしく); 間 of XとYの間
+    ///   ("between"); あげる inside another verb (持ち上げる); 真 on a word
+    ///   not read ま… (真実); がする after no sense noun (彼がしたこと);
+    ///   ようにする after この, その… ("in this way");
+    /// - と right after a closing quote mark quotes (「…」と彼は言う).
     fn drop_strays(&self, text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
         let chars = &text.chars;
         let ends = |at: usize| {
@@ -820,9 +834,67 @@ impl<'a> Analyzer<'a> {
                     .is_some_and(|c| c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c))
             })
         };
+        let word_at = |at: usize| words.iter().find(|w| w.start <= at && at < w.start + w.len);
+        // XとYの間: the 間 of "between".
+        let between = |at: usize| {
+            at > 0
+                && chars.get(at - 1) == Some(&'の')
+                && before(at - 1)
+                    .is_some_and(|w| w.start > 0 && chars.get(w.start - 1) == Some(&'と'))
+        };
+        const SENSES: [&str; 20] = [
+            "音",
+            "おと",
+            "におい",
+            "匂い",
+            "臭い",
+            "香り",
+            "味",
+            "気",
+            "感じ",
+            "声",
+            "予感",
+            "寒気",
+            "吐き気",
+            "めまい",
+            "頭痛",
+            "痛み",
+            "揺れ",
+            "響き",
+            "心地",
+            "感触",
+        ];
         let mut added = Vec::new();
+        // The particle a dropped point opened (が of がした), to show alone.
+        let mut particle: Vec<(usize, &str)> = Vec::new();
+        // と right after a closing quote mark, with no point there yet.
+        for (i, c) in chars.iter().enumerate() {
+            if ['」', '』'].contains(c)
+                && chars.get(i + 1) == Some(&'と')
+                && !grammar.iter().any(|m| m.start == i + 1)
+                && let Some(e) = entry("to-quote")
+            {
+                added.push(GrammarMatch {
+                    start: i + 1,
+                    len: 1,
+                    entries: vec![e],
+                    pieces: vec![(i + 1, 1)],
+                    kind: MatchKind::Text,
+                });
+            }
+        }
         for m in grammar.iter_mut() {
             let end = m.start + m.len;
+            if m.len == 1
+                && m.start > 0
+                && chars
+                    .get(m.start - 1)
+                    .is_some_and(|c| ['」', '』'].contains(c))
+                && let Some(e) = m.entries.iter().find(|e| e.id == "to-quote").cloned()
+            {
+                m.entries = vec![e];
+                continue;
+            }
             let spelled = text.slice(m.start, end).unwrap_or_default().to_owned();
             let prev = before(m.start).map(text_of).unwrap_or_default();
             let ids: Vec<String> = m.entries.iter().map(|e| e.id.clone()).collect();
@@ -867,12 +939,32 @@ impl<'a> Analyzer<'a> {
                 m.entries.clear();
                 continue;
             }
+            // に応じた ending the sentence: the verb, after the particle に.
+            if spelled.starts_with('に')
+                && spelled.ends_with('た')
+                && chars.get(end).is_none_or(|c| "。！？!?".contains(*c))
+                && m.entries
+                    .iter()
+                    .all(|e| e.id.starts_with("ni-") && e.pattern.ends_with('て'))
+            {
+                if let Some(e) = entry("ni-particle") {
+                    added.push(GrammarMatch {
+                        start: m.start,
+                        len: 1,
+                        entries: vec![e],
+                        pieces: vec![(m.start, 1)],
+                        kind: MatchKind::Text,
+                    });
+                }
+                m.entries.clear();
+                continue;
+            }
             m.entries.retain(|e| match e.id.as_str() {
                 "nai-to" | "ni-iku" | "sa-particle" | "to-conditional" => !inside_word(m.start),
                 "yo" => ends(end),
                 "tsui" => !chars.get(end).is_some_and(|c| ['て', 'た'].contains(c)),
                 "demo" => !question(&prev),
-                "you-ni-purpose" => {
+                "you-ni-purpose" | "you-ni-suru" => {
                     !(m.start >= 2
                         && ["その", "この", "あの", "どの"]
                             .contains(&text.slice(m.start - 2, m.start).unwrap_or_default()))
@@ -890,10 +982,60 @@ impl<'a> Analyzer<'a> {
                 "koto-ni-emotion" => !(m.start > 0 && chars.get(m.start - 1) == Some(&'の')),
                 "ku-adverb" => !amount(m.start),
                 "hodo-nai" => !ba_hodo.iter().any(|&(s, l)| s < end && m.start < s + l),
+                "aida" | "aida-ni" => {
+                    let at = if spelled.starts_with('の') {
+                        m.start + 1
+                    } else {
+                        m.start
+                    };
+                    let keep = !between(at);
+                    if !keep && spelled.starts_with('の') {
+                        particle.push((m.start, "no-particle"));
+                    }
+                    keep
+                }
+                "ageru" => !word_at(m.start).is_some_and(|w| {
+                    w.start < m.start && !["あげる", "上げる"].contains(&w.base.as_str())
+                }),
+                "ma-prefix" => !word_at(m.start).is_some_and(|w| {
+                    w.start == m.start
+                        && w.entry.is_some_and(|x| {
+                            x.reading_forms
+                                .first()
+                                .is_some_and(|r| !r.text.starts_with('ま'))
+                        })
+                }),
+                "ga-suru" => {
+                    let keep = SENSES.iter().any(|n| {
+                        let k = n.chars().count();
+                        m.start >= k && text.slice(m.start - k, m.start) == Some(n)
+                    });
+                    if !keep {
+                        particle.push((m.start, "ga-particle"));
+                    }
+                    keep
+                }
+                // Running into the middle of another word (によろ of によろしく).
+                "ni-yotte" => !words.iter().any(|w| {
+                    w.entry.is_some() && m.start < w.start && w.start < end && end < w.start + w.len
+                }),
                 _ => true,
             });
         }
         grammar.retain(|m| !m.entries.is_empty());
+        for (start, id) in particle {
+            if !grammar.iter().any(|m| m.start == start && m.len == 1)
+                && let Some(e) = entry(id)
+            {
+                added.push(GrammarMatch {
+                    start,
+                    len: 1,
+                    entries: vec![e],
+                    pieces: vec![(start, 1)],
+                    kind: MatchKind::Text,
+                });
+            }
+        }
         grammar.extend(added);
     }
 
