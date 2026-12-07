@@ -12,6 +12,7 @@
 
 # 10934591
 農家の男の子が、小麦を乗せた小型トラックを過って横転させてしまった。
+型 gata
 の no-particle
 が ga-particle
 を wo-particle

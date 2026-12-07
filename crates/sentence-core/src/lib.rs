@@ -73,6 +73,39 @@ fn lexical_causative(deinflector: &mut deinflect::Deinflector, base: &str) -> Op
     )
 }
 
+/// Whether a godan verb's potential is the transitive partner JMdict lists
+/// as a verb of its own: 片づく's 片づける "tidy up", 続く's 続ける. Listed
+/// potentials (行ける, 言える) stay intransitive, like any potential.
+fn lexical_potential(base: &str) -> bool {
+    const ROWS: [(char, char); 9] = [
+        ('う', 'え'),
+        ('く', 'け'),
+        ('ぐ', 'げ'),
+        ('す', 'せ'),
+        ('つ', 'て'),
+        ('ぬ', 'ね'),
+        ('ぶ', 'べ'),
+        ('む', 'め'),
+        ('る', 'れ'),
+    ];
+    let Some(last) = base.chars().last() else {
+        return false;
+    };
+    let Some(&(_, e_row)) = ROWS.iter().find(|(u, _)| *u == last) else {
+        return false;
+    };
+    let stem: String = base.chars().take(base.chars().count() - 1).collect();
+    let verb = format!("{stem}{e_row}る");
+    let verbs = |t: &str| -> Vec<&'static segment::Entry> {
+        jmdict_core::lookup(t)
+            .into_iter()
+            .filter(|e| segment::classes(e).contains(&Class::Verb))
+            .collect()
+    };
+    !verbs(base).into_iter().any(segment::transitive)
+        && verbs(&verb).into_iter().any(segment::transitive)
+}
+
 /// The points shown inside a longer point that ends with them (see
 /// `text_matches`): ます, ている, ていた, たい, ば, なさい and the particles
 /// の, に, は, か.
@@ -903,9 +936,8 @@ impl<'a> Analyzer<'a> {
         ];
         // A point that stops inside an adverb (もし of こと|も|しばしば) or
         // is half of a doubled adverb (すら of すらすら); short points only.
-        // Other words often
-        // hold grammar whole (予想以上, 取りたて), so a point may cross
-        // their edges.
+        // Other words often hold grammar whole (予想以上, 取りたて), so a
+        // point may cross their edges.
         let across = |m: &GrammarMatch| {
             let end = m.start + m.len;
             m.kind == MatchKind::Text
@@ -1459,6 +1491,21 @@ impl<'a> Analyzer<'a> {
                         && text.chars.get(start - 1) == Some(&'の')
                         && !(start >= 2 && text.slice(start - 2, start) == Some("その"))
                 }
+                // 致 of 一致して: the word's own kanji, not 致す "do".
+                "itasu" => words
+                    .iter()
+                    .any(|w| w.start < start && start < w.start + w.len),
+                // み of a word with no kanji (きみ "you") isn't an adjective's.
+                "mi-suffix" => words.iter().any(|w| {
+                    w.start < start
+                        && start < w.start + w.len
+                        && !text
+                            .chars
+                            .iter()
+                            .skip(w.start)
+                            .take(w.len)
+                            .any(|&c| japanese_utils::is_kanji(c))
+                }),
                 // てく before れ is てくれ (しないでくれ).
                 "te-iku" => {
                     matched.ends_with('く')
@@ -1837,10 +1884,24 @@ impl<'a> Analyzer<'a> {
             let lexical = (!w.reasons.contains(Reason::Causative))
                 .then(|| lexical_causative(&mut deinflector, &w.base))
                 .flatten();
-            let reasons = match lexical {
+            let mut reasons = match lexical {
                 Some(_) => w.reasons.union(Reasons::of(&[Reason::Causative])),
                 None => w.reasons,
             };
+            // 片づける read as 片づく's potential is the verb 片づける, when
+            // it has an object (状態を片づける; 落ち着けない is "can't").
+            let object = words.iter().any(|o| {
+                o.start < w.start
+                    && o.base == "を"
+                    && !chars
+                        .iter()
+                        .skip(o.start)
+                        .take(w.start - o.start)
+                        .any(|c| "、。".contains(*c))
+            });
+            if object && reasons.contains(Reason::Potential) && lexical_potential(&w.base) {
+                reasons = reasons.iter().filter(|r| *r != Reason::Potential).collect();
+            }
             if reasons.is_empty() {
                 continue;
             }

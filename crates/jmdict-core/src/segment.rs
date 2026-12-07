@@ -189,6 +189,14 @@ pub fn takes_suru(e: &ArchivedWordEntry) -> bool {
         .any(|p| matches!(p, P::VerbSuru))
 }
 
+/// Whether `e` is a transitive verb (`vt` on a sense): 片づける, not 片づく.
+pub fn transitive(e: &ArchivedWordEntry) -> bool {
+    e.senses
+        .iter()
+        .flat_map(|s| s.pos.iter())
+        .any(|p| matches!(p, P::VerbTransitive))
+}
+
 /// Whether `e` is an ichidan verb and no other kind of verb.
 fn ichidan_only(e: &ArchivedWordEntry) -> bool {
     let mut ichidan = false;

@@ -6837,6 +6837,7 @@ examples = [
 ]
 after = ["noun-or-demonstrative"]
 suffix = true
+inside_glosses = ["style", "-like", "manner", "fashion", "-esque", "like that", "like this", "way"]
 
 [[point]]
 id = "ka-suru"
@@ -19305,6 +19306,7 @@ examples = [
 ]
 after = ["adjective-stem"]
 suffix = true
+inside_glosses = ["-ish", "somewhat", "slightly", "a little", "fairly", "moderately", "on the ", "early", "rather"]
 
 [[point]]
 id = "pocchi"
