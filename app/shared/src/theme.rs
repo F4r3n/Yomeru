@@ -728,6 +728,22 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .sentence-entry-actions { gap: 6px; justify-content: flex-end; margin-top: 6px; }
 .sentence-form { font-size: 15px; margin-bottom: 6px; }
 .sentence-how { margin-left: 8px; font-size: 12px; color: var(--accent); }
+/* The grammar inside the open word (the passive of 活かされる). */
+.sentence-word-points { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.sentence-word-point {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--blue);
+    background: var(--card);
+    color: var(--text);
+    cursor: pointer;
+}
+.sentence-word-point:hover { background: color-mix(in srgb, var(--blue) 15%, transparent); }
+.sentence-word-point .pattern { font-size: 14px; }
+.sentence-word-point .meaning { font-size: 12px; color: var(--subtext); }
 .sentence-grammar { margin-bottom: 6px; scroll-margin: 12px; }
 .sentence-grammar-row {
     display: flex;

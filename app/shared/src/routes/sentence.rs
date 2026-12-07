@@ -165,7 +165,23 @@ pub fn SentenceBreakdownPage() -> Element {
             _ => return None,
         };
         let surface: String = chars.iter().skip(w.start).take(w.len).collect();
-        Some((w.clone(), surface, w.entry.clone()?))
+        // The grammar points inside it (the passive of 活かされる), but a
+        // point that is the whole word, which opens instead of the word.
+        let end = w.start + w.len;
+        let points: Vec<(usize, String, String)> = b
+            .grammar
+            .iter()
+            .enumerate()
+            .filter(|(_, m)| {
+                (m.start, m.len) != (w.start, w.len)
+                    && m.pieces.iter().any(|&(s, n)| w.start < s + n && s < end)
+            })
+            .filter_map(|(g, m)| {
+                let e = m.entries.first()?;
+                Some((g, e.pattern.clone(), e.meaning.clone()))
+            })
+            .collect();
+        Some((w.clone(), surface, w.entry.clone()?, points))
     });
     // The open expression's text, marked in the sentence.
     let open_phrase = breakdown
@@ -224,7 +240,7 @@ pub fn SentenceBreakdownPage() -> Element {
                             }
                         }),
                     }
-                    if let Some((w, surface, entry)) = open_entry {
+                    if let Some((w, surface, entry, points)) = open_entry {
                         {
                             let seq = entry.sequence;
                             let head = primary_headword(&entry).to_owned();
@@ -244,9 +260,26 @@ pub fn SentenceBreakdownPage() -> Element {
                                             }
                                         }
                                     }
+                                    if !points.is_empty() {
+                                        div { class: "sentence-word-points",
+                                            for (g, pattern, meaning) in points {
+                                                button {
+                                                    class: "sentence-word-point",
+                                                    onclick: move |_| {
+                                                        word.set(None);
+                                                        phrase.set(None);
+                                                        select(selected, g);
+                                                    },
+                                                    span { class: "pattern", lang: "ja", "{pattern}" }
+                                                    span { class: "meaning", "{meaning}" }
+                                                }
+                                            }
+                                        }
+                                    }
                                     EntryCard {
                                         key: "{seq}",
                                         entry,
+                                        spelling: Some(w.base.clone()),
                                         on_add: Some(EventHandler::new(on_add)),
                                         on_reset: Some(EventHandler::new(on_reset)),
                                         on_select: None,
