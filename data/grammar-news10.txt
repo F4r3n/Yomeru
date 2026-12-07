@@ -795,6 +795,8 @@
 が@2 ga-particle
 られている passive/potential-form
 ている te-iru
+で de-particle
+も mo-particle
 
 # 454409
 男性は入院したが意識不明の重体が続いている。

@@ -592,6 +592,25 @@ impl Analyzer<'_> {
                 }
             }
         }
+        // でも the breakdown reads as で + も (地域でも被害が, see the
+        // text matcher's "demo") shows its two particles.
+        for w in words {
+            // Not after a question word: 誰でも, どちらでも are "any".
+            let after_question = words
+                .iter()
+                .find(|v| v.start + v.len == w.start)
+                .is_some_and(|v| question(&text_of(v)));
+            if w.class == Class::Particle
+                && text_of(w) == "でも"
+                && !after_question
+                && !grammar.iter().any(|m| {
+                    !m.entries.is_empty() && m.start <= w.start && w.start < m.start + m.len
+                })
+            {
+                particle.push((w.start, "de-particle"));
+                particle.push((w.start + 1, "mo-particle"));
+            }
+        }
         for (start, id) in particle {
             if !grammar.iter().any(|m| m.start == start && m.len == 1)
                 && let Some(e) = entry(id)

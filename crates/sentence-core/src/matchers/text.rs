@@ -215,11 +215,44 @@ impl Analyzer<'_> {
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
                 "amari-ni" => head.is("amount"),
-                // でも after など is で + も "also at, also by" (店などでも);
-                // after こと it can be "even" (ちょっとしたことでも).
-                "demo" => ["など", "等"].iter().any(|w| {
-                    text.slice(start.saturating_sub(w.chars().count()), start) == Some(*w)
-                }),
+                // The でも of "even, or something" stands for the clause's
+                // が or を (子供でもわかる, お茶でも飲む): with its own が or
+                // を after it, the clause makes it で + も "also in, also
+                // by" (地域でも被害が発生, 集会でも勝ち名乗りを挙げた), as
+                // after など (ショップなどでも). After こと it can be "even"
+                // (ちょっとしたことでも理解に苦しむ).
+                "demo" => {
+                    let end = start + 2;
+                    let clause_end = text
+                        .chars
+                        .iter()
+                        .skip(end)
+                        .position(|c| "、。！？「」".contains(*c))
+                        .map_or(text.chars.len(), |p| end + p);
+                    ["など", "等"].iter().any(|w| {
+                        text.slice(start.saturating_sub(w.chars().count()), start) == Some(*w)
+                    }) || (start > 0
+                        // Not after て (何としてでも) or an amount (少しでも
+                        // 長く), nor before a can-do verb, whose object
+                        // takes が (金持ちでもすべてのものが買える).
+                        && text.chars.get(start - 1) != Some(&'て')
+                        && !head.is("amount")
+                        && !["少し", "ちょっと", "一つ", "一人", "一度", "一日", "一瞬"]
+                            .iter()
+                            .any(|w| text.slice(start.saturating_sub(w.chars().count()), start) == Some(*w))
+                        && !words.iter().any(|w| {
+                            w.start >= end
+                                && w.start < clause_end
+                                && (w.reasons.contains(Reason::Potential)
+                                    || ["できる", "出来る", "わかる", "分かる"].contains(&w.base.as_str()))
+                        })
+                        && words.iter().any(|w| {
+                            w.class == Class::Particle
+                                && ["が", "を"].contains(&w.base.as_str())
+                                && w.start >= end
+                                && w.start < clause_end
+                        }))
+                }
                 // もう before one or a little is "another, more" (もう1人,
                 // もう一つ, もう少し), not "already".
                 "mou" => {

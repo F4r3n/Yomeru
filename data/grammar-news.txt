@@ -292,7 +292,8 @@
 # 1693203
 またタイ国内でも人気があるといわれている。
 また mata
-でも demo
+で de-particle
+も mo-particle
 がある ga-aru
 といわれている to-iwarete-iru
 われている passive

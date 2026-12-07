@@ -127,6 +127,8 @@
 は wa-particle
 が@2 ga-particle
 という to-iu-hearsay
+で de-particle
+も mo-particle
 
 # 169003
 少年の出演する予定だった番組は以下の通り。
@@ -724,6 +726,8 @@
 の no-particle
 が ga-particle
 を wo-particle
+で de-particle
+も mo-particle
 
 # 283404
 これにより、平城京は南に約400m広がることになる。
@@ -854,6 +858,8 @@
 は wa-particle
 を@2 wo-particle
 たことになる koto-ni-naru
+で de-particle
+も mo-particle
 
 # 659110
 ただし女性だけでみると投票率は35%だった。
