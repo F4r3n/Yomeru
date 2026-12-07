@@ -100,7 +100,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 948
+next_seq = 951
 
 [[point]]
 id = "te-mo-ii"
@@ -19743,6 +19743,68 @@ examples = [
 after = ["amount", "suru-noun"]
 
 [[point]]
+id = "hodo-about"
+seq = 948
+pattern = "ほど"
+forms = []
+jlpt = "N3"
+meaning = "about, around, or so (an approximate amount)"
+formation = [
+  "Number + Counter + ほど   (十分ほど, 三人ほど)",
+]
+explanation = """
+After an amount, ほど makes it a rough figure: 十分ほど待った, "I waited \
+about ten minutes". It works with any amount that has a size: minutes, \
+days, people, kilometres, yen. Before a noun it takes の: 百人ほどの人, \
+"about a hundred people"."""
+notes = """
+Close to くらい/ぐらい "about", but a little more formal and polite: \
+shop staff say 五分ほどお待ちください. Not for a point in time: \
+"around three o'clock" is 三時ごろ, not 三時ほど. After a verb or \
+adjective, ほど is "to the extent that" (泣きたいほど), and in ほど〜ない \
+it compares ("not as … as")."""
+related = ["kurai", "goro", "hodo-nai", "ba-hodo"]
+examples = [
+  { tatoeba = "280862_123138", ja = "二週間{ほど}借りられるかい。", en = "Can I borrow one for about two weeks?" },
+  { tatoeba = "298135_105553", ja = "彼は私を三十分{ほど}待たせました。", en = "He made me wait for about half an hour." },
+  { tatoeba = "247568_166934", ja = "私たちの乗った飛行機は３０分{ほど}遅れた。", en = "Our plane was about thirty minutes late." },
+  { tatoeba = "58981_221655", ja = "この事故で１００人{ほど}死んだ。", en = "About one hundred people were killed in this accident." },
+  { source = "yomeru", id = "y1", ja = "駅まで歩いて十分{ほど}です。", en = "It's about a ten-minute walk to the station." },
+]
+after = ["amount"]
+
+[[point]]
+id = "o-itadaku"
+seq = 949
+pattern = "お〜いただく"
+forms = ["ご〜いただく", "お〜頂く", "ご〜頂く", "お〜いただき", "ご〜いただき"]
+jlpt = "N3"
+meaning = "(humbly) have you do, receive the favour of your doing"
+formation = [
+  "お + Verb［stem］ + いただく   (待つ → お待ちいただく)",
+  "ご + Noun (a する-verb noun) + いただく   (利用 → ご利用いただく)",
+]
+explanation = """
+A very polite way to talk about something the listener does for you, \
+seen from your side as a favour you receive. Mostly in three shapes: a \
+request, お待ちいただけますか "could you wait?"; thanks, ご参加いただき \
+ありがとうございます "thank you for joining"; and what customers may do, \
+ご利用いただけます "you can use it"."""
+notes = """
+More polite than 〜ていただく (待っていただけますか), which is already \
+polite; much more than 〜てもらう. お〜ください asks directly ("please \
+wait"); お〜いただけますか asks whether you could. Like お〜ください, it \
+doesn't work with one-kana stems (not お見いただく: ご覧いただく)."""
+related = ["o-kudasai", "te-itadakemasen-ka", "o-suru", "te-morau"]
+examples = [
+  { tatoeba = "267691_146870", ja = "少し{お待ちいただけ}ますか。", en = "Would you please wait for a few minutes?" },
+  { tatoeba = "54465_217158", ja = "{ご参加いただき}感謝致します。", en = "Thank you very much for attending." },
+  { tatoeba = "64254_226906", ja = "{お待ちいただき}ありがとうございました。", en = "Thank you for your patience." },
+  { tatoeba = "40620_203408", ja = "タバコを{ご遠慮いただけ}ますか。", en = "Would you mind not smoking?" },
+  { tatoeba = "265847_148712", ja = "主なクレジットカードは全て{ご利用いただけ}ます。", en = "We accept all major credit cards." },
+]
+
+[[point]]
 id = "koto-naku"
 seq = 688
 pattern = "ことなく"
@@ -25029,6 +25091,36 @@ examples = [
   { source = "yomeru", id = "y3", ja = "祖母は{食べては寝、食べては}寝ている。", en = "My grandmother just eats and sleeps, eats and sleeps." },
   { source = "yomeru", id = "y4", ja = "雨が{降ってはやみ、降っては}やみの一日だった。", en = "It was a day of rain starting and stopping, over and over." },
 ]
+
+[[point]]
+id = "ga-ii"
+seq = 950
+pattern = "がいい"
+forms = ["がよい", "が良い"]
+jlpt = "N2"
+meaning = "(you) should, go ahead and (said from above)"
+formation = [
+  "Verb［る］ + がいい   (休む → 休むがいい)",
+]
+explanation = """
+Straight after a dictionary-form verb, がいい tells someone what they \
+should do, as advice or permission from above: 少し休むがいい, "you \
+should rest a while". It sounds old-fashioned and lordly, like a king \
+or a stern teacher, and often appears as がよい in writing and stories."""
+notes = """
+In everyday speech, use 〜たほうがいい for advice. With 勝手に or \
+好きに it can sound cold: 勝手にするがいい, "do as you please, then". \
+Not the がいい of 天気がいい ("the weather is nice"), where が marks a \
+noun: here the verb comes right before it."""
+related = ["ta-hou-ga-ii", "tara-ii", "nasai"]
+examples = [
+  { source = "yomeru", id = "y1", ja = "疲れたなら、少し休む{がいい}。", en = "If you're tired, you should rest a little." },
+  { source = "yomeru", id = "y2", ja = "好きなだけ食べる{がいい}。", en = "Go ahead and eat as much as you like." },
+  { source = "yomeru", id = "y3", ja = "信じないなら、自分で確かめる{がいい}。", en = "If you don't believe me, go and see for yourself." },
+  { source = "yomeru", id = "y4", ja = "若者よ、大きな夢を持つ{がよい}。", en = "Young people, you should have big dreams." },
+  { source = "yomeru", id = "y5", ja = "望みがあるなら、言ってみる{がよい}。", en = "If you have a wish, go ahead and tell me." },
+]
+after = ["verb-plain"]
 
 [[point]]
 id = "te-habakaranai"

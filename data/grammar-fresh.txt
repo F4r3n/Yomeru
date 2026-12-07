@@ -46,6 +46,7 @@
 
 # 274133
 相手を見て物を言うがよい。
+がよい ga-ii
 を wo-particle
 て te-form-sequence
 を@2 wo-particle
@@ -336,6 +337,8 @@
 
 # 31332
 もう１０分ほどお待ちいただけますか？
+お待ちいただけ o-itadaku
+ほど hodo-about
 もう mou
 ます masu
 か ka-particle/question-ka
