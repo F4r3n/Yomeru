@@ -1,0 +1,893 @@
+# A tenth held-out check in news prose (see grammar-news.txt): 100
+# sentences from Japanese Wikinews (CC BY 4.0, https://ja.wikinews.org;
+# the number after # is the article's page id followed by the sentence's
+# two-digit place in it), one per article, none from the articles of the
+# earlier news sets, drawn 2026-12-07 after the rules written from
+# grammar-news9.txt. Same rules of use. score.sh reports it as "news10".
+
+# 1532907
+産経新聞によると、発見後同市は大阪府警南署にも人形発見を連絡した。
+によると ni-yoru-to
+後 go-after
+は wa-particle
+に@2 ni-particle
+も mo-particle
+を wo-particle
+
+# 303211
+また任期短縮は現在の総裁には適用されない。
+また mata
+は wa-particle
+の no-particle
+に ni-particle
+は@2 wa-particle
+れない passive
+
+# 1740406
+老人姉妹は横領の疑いでの刑事告訴を行うことも検討している。
+は wa-particle
+の no-particle
+での particle-plus-no
+を wo-particle
+こと koto-nominalizer
+も mo-particle
+ている te-iru
+
+# 786803
+21日には全国規模の学生でも予定されている。
+に ni-particle
+は wa-particle
+の no-particle
+れている passive
+ている te-iru
+
+# 795704
+以後悪役俳優として時代劇から現代劇まで幅広く出演。
+として to-shite
+から kara-from
+から現代劇まで kara-made
+まで kara-made
+幅広く ku-adverb
+
+# 4387503
+また李大統領は、日本を「経済発展において切り離せない重要なパートナー」と表現。
+また mata
+は wa-particle
+を wo-particle
+において ni-oite
+せない potential-form
+と to-quote
+
+# 2843521
+指定日時は、2月22日3時34分だった。
+は wa-particle
+だった desu
+
+# 220204
+男性の人口が減少したのは1968年の調査開始以来初めてのこと。
+の no-particle
+が ga-particle
+のは no-nominalizer
+の@3 no-particle
+以来 te-irai
+の@4 no-particle
+
+# 1410410
+尾辻秀久・参議院議員会長と山崎正昭・参議院幹事長については留任。
+と to-particle
+については ni-tsuite
+
+# 509007
+また身代金も渡せなかった。
+また mata
+も mo-particle
+せなかった potential-form
+
+# 356113
+ラマダーンの初日と最終日は多くのイスラム諸国で国家の祝日となっている。
+の no-particle
+と to-particle
+は wa-particle
+の@2 no-particle
+で de-particle
+の@3 no-particle
+となっている to-natte-iru
+ている te-iru
+
+# 740803
+女子生徒も重傷を負ったが、意識があり生命に別状はない。
+も mo-particle
+を wo-particle
+が ga-particle
+が@2 ga-particle
+に ni-particle
+は wa-particle
+
+# 1759902
+時期は2011年の早い時期としている。
+は wa-particle
+の no-particle
+としている to-suru
+ている te-iru
+
+# 1592806
+朝日新聞によると、牧容疑者は、これまでに問題を起こしたことは無かったという。
+によると ni-yoru-to
+は wa-particle
+これ ko-so-a-do
+までに made-ni
+を wo-particle
+ことは koto-nominalizer
+という to-iu-hearsay
+
+# 706405
+庄内—羽田便は現在1日4往復で、定員166人から216人の航空機が主として使われている。
+は wa-particle
+で te-form-sequence
+から kara-from
+の no-particle
+が ga-particle
+れている passive
+ている te-iru
+
+# 374105
+毎日新聞によると、羽田－福岡間で1万8,000円前後に値下げする見込み。
+によると ni-yoru-to
+間 aida
+で de-particle
+に@2 ni-particle
+
+# 294413
+この状況をかんがみ、ニューオーリンズに対して、31日、非常事態宣言が出された。
+この ko-so-a-do
+を wo-particle
+に対して ni-taishite
+が@2 ga-particle
+れた passive
+
+# 1861310
+以下3位デンマーク、4位は未勝利に終わったカメルーン。
+以下 ika
+は wa-particle/number-wa
+に ni-particle
+
+# 209702
+地元の警察が確認した限りで88名が爆発により殺害された。
+の no-particle
+が ga-particle
+限りで kagiri
+が@2 ga-particle
+により ni-yotte
+れた passive
+
+# 1753514
+1996年以降、顔面神経が麻痺する病気にかかり表舞台から姿を消したが、後に克服して復帰。
+が ga-particle
+から kara-from
+姿 sugata
+を wo-particle
+が@2 ga-particle
+て te-form-sequence
+
+# 1806805
+スポーツ報知によると4月の開催において降雪による開催取りやめがあったのは史上初。
+によると ni-yoru-to
+の no-particle
+において ni-oite
+による@2 ni-yotte
+があった ga-aru
+のは no-nominalizer
+
+# 1919003
+3人は容疑を否認している模様である。
+は wa-particle/number-wa
+を wo-particle
+ている te-iru
+である de-aru
+
+# 735403
+案の可否は24日の会議で決定される。
+の no-particle
+は wa-particle
+の@2 no-particle
+で de-particle
+れる passive
+
+# 1475302
+沢尻さんと高城氏は2007年、週刊誌にデートしていたところを報道されて交際が発覚。
+と to-particle
+は wa-particle
+に ni-particle
+ていた te-ita
+ところを tokoro-ni
+れて passive
+が ga-particle
+
+# 639102
+また各気象台は9日、関東甲信地方と東北南部が梅雨入りしたと見られると発表した。
+また mata
+各 kaku
+は wa-particle
+と to-particle
+が ga-particle
+と@2 to-quote
+られる passive/potential-form
+と@3 to-quote
+
+# 1858505
+ドメネク監督が割って入る事態にまでなった。
+が ga-particle
+て te-form-sequence
+に ni-particle
+まで kara-made
+なった naru
+
+# 344810
+少数会派のなかでは、極左および極右政党が、移民の増大と失業への恐れを掻き立てようと図った。
+の no-particle
+で de-particle
+は wa-particle
+および oyobi
+が ga-particle
+の@2 no-particle
+と to-particle
+への particle-plus-no
+を wo-particle
+ようと you-to-suru
+
+# 767502
+台風は日本から離れて北上したものの、岩手県北部沿岸や北海道南部を中心に被害をもたらした。
+は wa-particle
+から kara-from
+て te-form-sequence
+ものの mono-no
+や ya-particle
+を中心に wo-chuushin-ni
+を@2 wo-particle
+
+# 1563608
+時事通信によると、同乗者49人については5月9日に空港構内の宿泊施設に待機。
+によると ni-yoru-to
+については ni-tsuite
+に@3 ni-particle
+の no-particle
+に@4 ni-particle
+
+# 191204
+この解散は5月22日から始まった長期にわたる政争の結果もたらされた。
+この ko-so-a-do
+は wa-particle
+から kara-from
+にわたる ni-wattate
+の@2 no-particle
+れた passive
+
+# 303609
+対する改選前の与党社会党は42議席にとどまった。
+前 mae-ni
+の no-particle
+は wa-particle
+に ni-particle
+
+# 658203
+局の廃止は行われないという。
+の no-particle
+は wa-particle
+れない passive
+という to-iu-hearsay
+
+# 406005
+また、フロリダ半島南部とフロリダキーズ諸島では、23日、竜巻が起こるおそれがある。
+また mata
+と to-particle
+で de-particle
+は wa-particle
+が ga-particle
+おそれがある osore-ga-aru
+
+# 166503
+馬渕さんは1922年11月13日生まれ。
+は wa-particle
+
+# 1003304
+特に朝日によると、社会戯評の連載は1992年までに1万3500回以上の大河連載となった。
+によると ni-yoru-to
+の no-particle
+は wa-particle
+までに made-ni
+以上 ijou
+の@2 no-particle
+
+# 1138303
+これによって教科書6社が発行した8冊の訂正申請は認可されることになる。
+これ ko-so-a-do
+によって ni-yotte
+が ga-particle
+の no-particle
+は wa-particle
+れる passive
+ことになる koto-ni-naru
+
+# 470705
+また、例年11月を過ぎると再び死亡数が増加するため、予測は1万人の自然減となった。
+また mata
+を wo-particle
+と to-conditional
+再び futatabi
+が ga-particle
+ため tame-ni
+は wa-particle
+の no-particle
+
+# 814506
+これまで7年間引き下げが続いていた。
+これ ko-so-a-do
+まで kara-made
+が ga-particle
+ていた te-ita
+
+# 890808
+エチオピアは、ソマリア南部の地方都市バイドアに本拠をおく暫定政府を支持している。
+は wa-particle
+の no-particle
+に ni-particle
+を wo-particle
+を@2 wo-particle
+ている te-iru
+
+# 2725203
+逮捕された7人の身柄は、アメリカへ移される。
+れた passive
+の no-particle
+は wa-particle
+へ e-particle
+れる passive
+
+# 1487706
+その後1968年メキシコ五輪ではコーチとして銅メダルに導く。
+その ko-so-a-do
+で de-particle
+は wa-particle
+として to-shite
+に ni-particle
+
+# 1141710
+大雪に峠は越えたが、引き続き大雪による交通障害、雪崩への警戒を呼びかけている。
+に ni-particle
+は wa-particle
+が ga-particle
+による ni-yotte
+への particle-plus-no
+を wo-particle
+ている te-iru
+
+# 1409005
+なお時事通信によると妻は妊娠していたためその後釈放された。
+なお nao
+によると ni-yoru-to
+は wa-particle
+ていた te-ita
+ため tame-ni
+その ko-so-a-do
+れた passive
+
+# 533809
+しかし、2004年の世界選手権大会で日本人3人目の世界一の座に輝いている。
+しかし shikashi
+の no-particle
+で de-particle
+の@2 no-particle
+の@3 no-particle
+に ni-particle
+ている te-iru
+
+# 1631503
+新島村では、島内の有権者492人に対して防災無線などを使って連絡しているという。
+で de-particle
+は wa-particle
+の no-particle
+に対して ni-taishite
+など nado
+を wo-particle
+て@2 te-form-sequence
+ている te-iru
+という to-iu-hearsay
+
+# 2290502
+同区間が通行できるようになるのは、事故発生以来27日ぶり。
+が ga-particle
+できる potential-form
+ようになる you-ni-naru
+のは no-nominalizer
+以来 te-irai
+ぶり buri
+
+# 1916503
+東京新聞によると、小林氏は群馬県出身。
+によると ni-yoru-to
+は wa-particle
+
+# 390712
+朝日新聞によれば、政策協議は両党から15人ずつが参加し、11月中旬まで行われる予定。
+によれば ni-yoru-to
+は wa-particle
+から kara-from
+ずつ zutsu
+が ga-particle
+まで kara-made
+れる passive
+
+# 277203
+沿線の自治体などが出資した第三セクター会社の首都圏新都市鉄道が運営する。
+の no-particle
+など nado
+が ga-particle
+の@2 no-particle
+が@2 ga-particle
+
+# 275809
+また複数の報道機関が、21日に発表があった後の反対デモについて伝えている。
+また mata
+の no-particle
+が ga-particle
+に ni-particle
+があった ga-aru
+た後 ta-ato-de
+の@2 no-particle
+について ni-tsuite
+ている te-iru
+
+# 1426907
+更に2006年には大口氏の会社の経営破たんの影響から真行寺さんも破産宣告を受けた。
+更に sara-ni
+に@2 ni-particle
+は wa-particle
+の no-particle
+の@2 no-particle
+の@3 no-particle
+から kara-from
+も mo-particle
+を wo-particle
+
+# 1096305
+しかし9回中日・井端が再び勝ち越しのタイムリー2塁打を打って接戦を制した。
+しかし shikashi
+が ga-particle
+再び futatabi
+の no-particle
+を wo-particle
+て te-form-sequence
+を@2 wo-particle
+
+# 804002
+生徒たちは9月10日に「打ち上げ」と称し、久留米市の3軒の居酒屋にわかれ、飲食をした。
+たち tachi
+は wa-particle
+に ni-particle
+と to-quote
+の no-particle
+の@2 no-particle
+に@2 ni-particle
+を wo-particle
+
+# 2837704
+なお田嶋氏と原氏ともに、会長候補者の選出基準である7票以上は得票している。
+なお nao
+と to-particle
+の no-particle
+である de-aru
+ている te-iru
+以上 ijou
+
+# 4500002
+全国的に人気の本作は、意外なところにも使われている。
+全国的に ku-adverb
+的に teki
+の no-particle
+は wa-particle
+も mo-particle
+れている passive
+ている te-iru
+
+# 294906
+この場合、難民の資格が得られる一方、活動は大きく制限される。
+この ko-so-a-do
+場合 baai
+の@2 no-particle
+が ga-particle
+られる passive/potential-form
+一方 ippou-de
+は wa-particle
+大きく ku-adverb
+れる@2 passive
+
+# 1638207
+この功績が認められ、1970年にノーベル平和賞を受賞した。
+この ko-so-a-do
+が ga-particle
+られ passive/potential-form
+に ni-particle
+を wo-particle
+
+# 1233902
+この事実は、日本音楽著作権協会が自らのサイトで明らかにした。
+この ko-so-a-do
+は wa-particle
+が ga-particle
+の@2 no-particle
+で de-particle
+にした ni-suru
+
+# 829102
+日刊スポーツによると、この試合は北海道日本ハム・ダルビッシュ、中日・川上の先発で開始。
+によると ni-yoru-to
+この ko-so-a-do
+は wa-particle
+の@2 no-particle
+で de-particle
+
+# 718702
+紀伊民報によると、有権者数は約31万2000人で、投票率は44.42%と戦後最低となった。
+によると ni-yoru-to
+は wa-particle
+で te-form-sequence
+は@2 wa-particle
+
+# 835811
+読売新聞によると、オホーツク海沿岸での竜巻被害は例が非常に少ない。
+によると ni-yoru-to
+での particle-plus-no
+は wa-particle
+が ga-particle
+
+# 471910
+今回のヴェルディ監督就任は8年ぶりの古巣復帰となる。
+の no-particle
+は wa-particle
+ぶりの buri
+
+# 1966703
+読売新聞によると、発見されたメールには、金銭の遣り取りを窺わせる記述も存在した。
+によると ni-yoru-to
+れた passive
+に@2 ni-particle
+は wa-particle
+の no-particle
+を wo-particle
+せる causative
+も mo-particle
+
+# 1006802
+倒産時は近畿放送）の更正手続きが10月をめどに終わる可能性が出てきた。
+時 toki
+は wa-particle
+が ga-particle
+を wo-particle
+に ni-particle
+が@2 ga-particle
+てきた te-kuru
+
+# 891209
+そのため、各地で同様の盗みが行われていたという。
+そのため sono-tame
+各 kaku
+で de-particle
+の@2 no-particle
+が ga-particle
+れていた passive
+ていた te-ita
+という to-iu-hearsay
+
+# 3968804
+賃金の上昇が物価上昇にまったく追いついておらず深刻な状況に陥っている。
+の no-particle
+が ga-particle
+に ni-particle
+まったく mattaku
+ておらず te-oru
+に@2 ni-particle
+ている te-iru
+
+# 1690708
+産経新聞によると、ドロップシッピングを巡る集団提訴は日本全国初という。
+によると ni-yoru-to
+を巡る wo-megutte
+は wa-particle
+という to-iu-hearsay
+
+# 403709
+このためサンガの2位以内が確定し、J1リーグ自動昇格が決まった。
+この ko-so-a-do
+ため tame-ni
+の@2 no-particle
+以内 inai
+が ga-particle
+が@2 ga-particle
+
+# 468109
+2005年度はドジャースに入団したものの17試合の出場に留まっている。
+は wa-particle/number-wa
+に ni-particle
+ものの mono-no
+の@3 no-particle
+に@2 ni-particle
+ている te-iru
+
+# 405502
+途中コールドの試合で勝敗が決まるのは50年のシリーズ開始以来初めて。
+で de-particle
+が ga-particle
+のは no-nominalizer
+の@3 no-particle
+以来 te-irai
+
+# 832103
+また、調理などについては夏期休業中に実習を行っていた。
+また mata
+など nado
+については ni-tsuite
+中 chuu-juu
+に@2 ni-particle
+を wo-particle
+ていた te-ita
+
+# 910504
+発売が開始された1995年6月に大阪府泉佐野工場で製造し西日本各地で販売された。
+が ga-particle
+れた passive
+に ni-particle
+で de-particle
+各 kaku
+で@2 de-particle
+れた@2 passive
+
+# 1119103
+今年は、肉類や菓子類をはじめとする食品の産地・原材料・賞味期限の偽装・改ざんが相次いだ。
+は wa-particle
+や ya-particle
+をはじめとする wo-hajime
+の no-particle
+の@2 no-particle
+が ga-particle
+
+# 785902
+北見市、網走市付近から午前9時40分までにオホーツク海に抜け、温帯低気圧となった。
+から kara-from
+までに made-ni
+に@2 ni-particle
+
+# 2548807
+準決勝のもう一試合はオランダ対アルゼンチン戦で、現地7月9日にサンパウロで行われる。
+の no-particle
+は wa-particle/number-wa
+で te-form-sequence
+に ni-particle
+で@2 de-particle
+れる passive
+
+# 2724902
+もし、実現するとすれば、東京オリンピックが行われた1964年以来となる。
+もし moshi
+とすれば to-shitara
+が ga-particle
+れた passive
+以来 te-irai
+
+# 548206
+ただ、周辺市町村との合併により現市長は今月19日までで失職し、4月に新市長選が行われる。
+との particle-plus-no
+により ni-yotte
+は wa-particle
+まで kara-made
+で@2 de-particle
+に@2 ni-particle
+が ga-particle
+れる passive
+
+# 1739705
+中国電力が4位に入り、前回3位の旭化成は8位だった。
+が ga-particle
+に ni-particle
+の no-particle
+は wa-particle
+だった desu
+
+# 1918506
+同府警は、同社から段ボール100箱分以上の商品を押収、入手経路などを調査している。
+は wa-particle
+から kara-from
+を wo-particle
+など nado
+を@2 wo-particle
+ている te-iru
+以上 ijou
+
+# 2554304
+しかし作業員は「関係ない。運べ」と指示を出したとしている。
+しかし shikashi
+は wa-particle
+関係ない kankei-ga-aru
+べ command-form
+と to-quote
+を wo-particle
+としている to-suru
+ている te-iru
+
+# 4444506
+これを県庁や市役所に報告し、市は鉄塔周辺の約48世帯に避難指示を発令しました。
+これ ko-so-a-do
+を wo-particle
+や ya-particle
+に ni-particle
+は wa-particle
+の no-particle
+に@2 ni-particle
+を@2 wo-particle
+ました masu
+
+# 1636902
+読売新聞によると、渡辺氏の負債の原因は親族などの保障債務だったという。
+によると ni-yoru-to
+の no-particle
+の@2 no-particle
+は wa-particle
+など nado
+の@3 no-particle
+だった desu
+という to-iu-hearsay
+
+# 2761903
+このため運転士は駅間で止まった電車を付近の駅まで移動したのち、乗客を降車させた。
+この ko-so-a-do
+ため tame-ni
+は wa-particle
+間 aida
+で de-particle
+を wo-particle
+の@2 no-particle
+まで kara-made
+を@2 wo-particle
+せた causative
+
+# 4510203
+いずれも以前まで個人で活動していた。
+も mo-particle
+以前 izen
+まで kara-made
+で@2 de-particle
+ていた te-ita
+
+# 2916208
+24日夜には南相馬市の小高区で「火の祭」が行われた。
+に ni-particle
+は wa-particle
+の no-particle
+で de-particle
+の@2 no-particle
+が ga-particle
+れた passive
+
+# 4245902
+関西電力送配電によると、原因は地中送電線の不具合だったという。
+によると ni-yoru-to
+は wa-particle
+の no-particle
+だった desu
+という to-iu-hearsay
+
+# 2538805
+当時の国鉄のエース金田氏は長嶋氏を4打席連続空振り三振とした。
+の no-particle
+の@2 no-particle
+は wa-particle
+を wo-particle
+を4打席連続空振り三振とした wo-to-suru
+とした to-suru
+
+# 736804
+またタイでも7月に新たな死者が出るなど、東南アジア諸国では警戒が強められている。
+また mata
+に ni-particle
+が ga-particle
+など nado
+で@2 de-particle
+は wa-particle
+が@2 ga-particle
+られている passive/potential-form
+ている te-iru
+
+# 454409
+男性は入院したが意識不明の重体が続いている。
+は wa-particle
+が ga-particle
+が@2 ga-particle
+ている te-iru
+
+# 1563502
+同新聞によると、この日本人はアメリカ・シカゴ在住の6歳の日本人男児。
+によると ni-yoru-to
+この ko-so-a-do
+は wa-particle
+の@2 no-particle
+の@3 no-particle
+
+# 4290711
+なおB3リーグからBプレミアへのライセンス取得クラブはなかった。
+なお nao
+から kara-from
+への particle-plus-no
+は wa-particle
+
+# 939004
+大映ニューフェイスとして映画で悪役や敵役を熱演。
+として to-shite
+で de-particle
+や ya-particle
+を wo-particle
+
+# 185604
+試合は1-1の引き分けだった。
+は wa-particle
+の no-particle
+だった desu
+
+# 309906
+ディレクターは2002年から番組に携わっていた。
+は wa-particle
+から kara-from
+に ni-particle
+ていた te-ita
+
+# 1535109
+外野席とアルプススタンドには荷物を置くためのスペースも設置された。
+と to-particle
+に ni-particle
+は wa-particle
+を wo-particle
+ため tame-ni
+の no-particle
+も mo-particle
+れた passive
+
+# 3977803
+発熱の他には鼻水と鼻づまりの症状があるとのこと。
+の no-particle
+他に hokani
+は wa-particle
+と to-particle
+の@2 no-particle
+がある ga-aru
+とのこと to-no-koto-da
+
+# 550208
+秋田放送によると、仙台高等検察庁は「大変意外な判決」としている。
+によると ni-yoru-to
+は wa-particle
+としている to-suru
+ている te-iru
+
+# 1685106
+東京電力千葉支店によると、この事故の影響で現場周辺の約1000世帯が一時停電した。
+によると ni-yoru-to
+この ko-so-a-do
+の@2 no-particle
+で de-particle
+の@3 no-particle
+が ga-particle
+
+# 1747805
+高卒後アメリカ留学をし、帰国後は日劇ミュージックホールでボードビリアンとしてデビュー。
+を wo-particle
+後@2 go-after
+は wa-particle
+で de-particle
+として to-shite
+
+# 2005604
+読売新聞によると、この地震により宮城県栗原市と仙台市で震度6強を観測した。
+によると ni-yoru-to
+この ko-so-a-do
+により ni-yotte
+と@2 to-particle
+で de-particle
+を wo-particle
