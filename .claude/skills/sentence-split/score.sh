@@ -18,7 +18,7 @@ JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REPORT=$c/gram-$tag.tsv \
 JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REAL_REPORT=$c/real-$tag.tsv \
   cargo test -q --release -p sentence-core --test grammar_real grammar_on_real_sentences -- --ignored --nocapture 2>&1 \
   | grep -E "sentences|matches:|panicked|^error"
-for f in fresh fresh2 fresh3; do
+for f in fresh fresh2 fresh3 news; do
 JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REAL_FILE=$PWD/data/grammar-$f.txt GRAMMAR_REAL_REPORT=$c/$f-$tag.tsv \
   cargo test -q --release -p sentence-core --test grammar_real grammar_on_real_sentences -- --ignored --nocapture 2>&1 \
   | grep -E "sentences|matches:|panicked|^error" | sed "s/^/$f: /"
