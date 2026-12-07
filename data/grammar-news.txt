@@ -417,6 +417,7 @@
 
 # 1615405
 この男性の死因は肺炎を併発したことによる敗血症だった。
+こと koto-nominalizer
 この ko-so-a-do
 の@2 no-particle
 は wa-particle
@@ -487,6 +488,7 @@
 
 # 4070406
 しかし、デンマークが失速したことにより、進路ができると横に出して進出を開始。
+こと koto-nominalizer
 しかし shikashi
 が ga-particle
 により ni-yotte
@@ -578,6 +580,7 @@
 
 # 4499701
 フジテレビの社員が就業規則に違反したことにより懲戒解雇された。
+こと koto-nominalizer
 の no-particle
 が ga-particle
 に ni-particle

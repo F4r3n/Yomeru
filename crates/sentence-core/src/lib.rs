@@ -131,7 +131,14 @@ const NESTED_SHOWN: &[&str] = &[
 /// と、私はふと思った). `talk` counts 話す,
 /// which may be "with" (友達と話す).
 fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
-    const VERBS: [&str; 24] = [
+    // After a verb or adjective, と can't be "with": 話す quotes too
+    // (悪かったと話し).
+    let talk = talk
+        || words.iter().any(|w| {
+            w.start + w.len + 1 == end
+                && matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
+        });
+    const VERBS: [&str; 32] = [
         "言う",
         "いう",
         "云う",
@@ -156,6 +163,15 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
         "報告する",
         "主張する",
         "言い張る",
+        // A report's verbs (と報じた, と判断した).
+        "報じる",
+        "判断する",
+        "概算する",
+        "発表する",
+        "指摘する",
+        "強調する",
+        "批判する",
+        "推定する",
     ];
     let verb_at = |at: usize| {
         words.iter().any(|w| {
@@ -170,7 +186,8 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
             // A verb's stem ending its clause: と考え、, と思い、.
             words.iter().any(|w| {
                 w.start == at
-                    && ["考え", "思い"].contains(&w.base.as_str())
+                    && (["考え", "思い", "述べ"].contains(&w.base.as_str())
+                        || (talk && w.base == "話し"))
                     && chars.get(at + w.len) == Some(&'、')
             })
         }
@@ -189,6 +206,11 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
                 break false;
             }
             if chars.get(at) == Some(&'、') {
+                at += 1;
+                continue;
+            }
+            // とも報告した: "also" between the quote and its verb.
+            if at == end && chars.get(at) == Some(&'も') {
                 at += 1;
                 continue;
             }
@@ -719,7 +741,9 @@ impl<'a> Analyzer<'a> {
     /// - そうです opening a sentence is そう + です "that's right", not
     ///   hearsay, which follows what was heard (雨だそうです);
     /// - で after a な adjective, before a comma, is its て form "is …,
-    ///   and" (内気で、…), not the particle;
+    ///   and" (内気で、…), not the particle; after a noun too, when the
+    ///   clause's topic (は, のは) is what it names (船体は約60mで、,
+    ///   死亡したのは男性で、): no other particle on the way;
     /// - じゃない ending a sentence after an adjective or verb, or before
     ///   ？, is じゃないか "isn't it?" (格好いいじゃない), not "is not".
     fn copula(&self, text: &Text<'_>, words: &[Word], grammar: &mut [GrammarMatch]) {
@@ -761,12 +785,12 @@ impl<'a> Analyzer<'a> {
             } else if only("de-particle")
                 && m.len == 1
                 && text.chars.get(m.start + 1) == Some(&'、')
-                && words.iter().any(|w| {
+                && (words.iter().any(|w| {
                     w.start + w.len == m.start
                         && w.reasons.is_empty()
                         && w.entry
                             .is_some_and(|e| segment::classes(e).contains(&Class::NaAdjective))
-                })
+                }) || topic_names(&text.chars, words, m.start))
                 && let Some(e) = &join
             {
                 m.entries = vec![e.clone()];
@@ -1654,6 +1678,11 @@ impl<'a> Analyzer<'a> {
                         && !(start >= 2 && text.slice(start - 2, start) == Some("その"))
                 }
                 // 致 of 一致して: the word's own kanji, not 致す "do".
+                // ことにより, ことによる: "by", not "how (surprising)".
+                "koto-ni-emotion" => text
+                    .chars
+                    .get(start + matched.chars().count())
+                    .is_some_and(|&c| c == 'よ'),
                 // 中 after a particle stands alone: なか "inside" (業務の中で),
                 // not じゅう or ちゅう.
                 "chuu-juu" => words
@@ -2417,6 +2446,41 @@ fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> Head<'w> {
         std::cmp::Ordering::Less => Head::Nothing,
         std::cmp::Ordering::Greater => Head::Text(text(at)),
     }
+}
+
+/// Whether the noun phrase ending at `at` names its clause's topic: back
+/// to the clause's start (or a 、), a は after a noun or の (船体は,
+/// 死亡したのは) with only nouns, numbers, の and verbs or adjectives that
+/// modify a noun between it and `at` (貧困層の住民が暮らす地域): no
+/// particle that would take a verb of its own (を, に, で, へ, と, から).
+fn topic_names(chars: &[char], words: &[Word], at: usize) -> bool {
+    let Some(last) = words.iter().rfind(|w| w.start + w.len == at) else {
+        return false;
+    };
+    if !matches!(last.class, Class::Noun | Class::Suffix | Class::Unknown) {
+        return false;
+    }
+    let mut topic = false;
+    for w in words.iter().rev().filter(|w| w.start + w.len <= at) {
+        if chars
+            .get(w.start..w.start + w.len + 1)
+            .is_some_and(|s| s.last() == Some(&'、'))
+            && w.start + w.len < at
+        {
+            break;
+        }
+        if w.class == Class::Particle {
+            match w.base.as_str() {
+                "は" => {
+                    topic = true;
+                    break;
+                }
+                "の" | "が" => {}
+                _ => return false,
+            }
+        }
+    }
+    topic
 }
 
 /// Whether a sentence may end at `at`: the end, punctuation, a line
