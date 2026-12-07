@@ -1312,14 +1312,43 @@ impl<'a> Analyzer<'a> {
                     "て行き",
                     "ていく",
                     "て行く",
+                    "ていか",
+                    "ていけ",
                     "でいっ",
+                    "で行っ",
+                    "でいき",
+                    "で行き",
                     "でいく",
+                    "で行く",
+                    "でいか",
+                    "でいけ",
                 ],
             ),
             (
                 Reason::TeKuru,
                 "te-kuru",
-                &["てきた", "て来た", "てくる", "て来る", "てきて", "て来て"],
+                &[
+                    "てきた",
+                    "て来た",
+                    "てくる",
+                    "て来る",
+                    "てきて",
+                    "て来て",
+                    "てきま",
+                    "て来ま",
+                    "てこな",
+                    "て来な",
+                    "できた",
+                    "で来た",
+                    "でくる",
+                    "で来る",
+                    "できて",
+                    "で来て",
+                    "できま",
+                    "で来ま",
+                    "でこな",
+                    "で来な",
+                ],
             ),
         ];
         for w in words {
@@ -1341,6 +1370,7 @@ impl<'a> Analyzer<'a> {
                 let len = ending.chars().count();
                 // てい of たどっていった is ていく's.
                 if reason == Reason::Progressive
+                    && len == 2
                     && text
                         .chars
                         .get(start + len)
@@ -1578,6 +1608,9 @@ impl<'a> Analyzer<'a> {
                                 w.start == start && ["できる", "出来る"].contains(&w.base.as_str())
                             }))
                 }
+                // てき of 帰ってきます is てくる's, not the casual てく's
+                // stem.
+                "te-iku" if matched.starts_with("てき") || matched.starts_with("でき") => true,
                 // で opens ていく only after a verb's sound change (読んで
                 // いく), not after a noun (飛行機で行った).
                 "te-iku"

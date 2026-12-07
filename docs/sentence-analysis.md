@@ -90,6 +90,7 @@ between neighbouring nodes. Lower wins. Everything is in `Costs`, and
 | `ipadic_base` + `ipadic_scale` | for nouns, verbs and adjectives: IPADIC's word cost, measured against the median of its part of speech, when it comes out cheaper than the tags |
 | `later_sense` | the class comes from a later sense (歯 is は's later reading) |
 | `kana_for_kanji` | kana read as a word usually written in kanji (は as 歯) |
+| `conjugated_kana` | on top of it, that word conjugated (さっそう as 察す's form, not 颯爽) |
 | `lone_kana` | a lone kana that isn't a particle, auxiliary or affix |
 | `unknown_char` / `unknown_katakana` | text no word covers |
 | `expression` / `phrase` | an expression; a kanji+particle phrase (と言う, 雨が降る) costs more |

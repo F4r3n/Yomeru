@@ -22,12 +22,12 @@ fn is_kanji(c: char) -> bool {
 }
 
 /// A ます-stem after お: kanji then at most three kana, or two or three
-/// kana alone, the last an i- or e-row sound (待ち, 出かけ, かけ).
+/// kana alone (before する, see the caller), the last an i- or e-row sound (待ち, 出かけ, かけ).
 fn is_verb_stem(stem: &str) -> bool {
     let kana: String = stem.chars().skip_while(|&c| is_kanji(c)).collect();
     let head = stem.chars().count() - kana.chars().count();
-    // A stem written in kana (おかけする, おまちください) has 2 or 3 kana;
-    // the pattern's する, ください… after it keeps out お茶 and おかし.
+    // A stem written in kana (おかけする) has 2 or 3 kana; the caller
+    // takes it only before する or いたす.
     (if head > 0 { 1..=3 } else { 2..=3 }).contains(&kana.chars().count())
         && kana.chars().all(|c| matches!(c, 'ぁ'..='ゖ'))
         && kana
@@ -202,10 +202,14 @@ impl GrammarDict {
                 continue;
             };
             let ok = match prefix {
-                // A kana stem before です/だ is an adjective (おいしいです).
+                // A stem in kana only before する or いたす (おかけする): a
+                // kana noun takes ください too (おかしください, おすし).
                 'お' => {
                     is_verb_stem(stem)
-                        && (stem.chars().any(is_kanji) || !rest.starts_with(['で', 'だ']))
+                        && (stem.chars().any(is_kanji)
+                            || ["し", "す", "さ", "せ", "いた"]
+                                .iter()
+                                .any(|k| rest.starts_with(k)))
                 }
                 _ => {
                     stem.chars().count() >= 2
