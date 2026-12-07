@@ -358,6 +358,7 @@ impl<'a> Analyzer<'a> {
         grammar.extend(reads);
         drop_misreads(&text, &words, &mut grammar);
         self.unask_invitations(&words, &mut grammar);
+        self.ask_not(&text.chars, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
             // No slot on the は of には or では (私には, 交渉では).
@@ -467,6 +468,29 @@ impl<'a> Analyzer<'a> {
         }
         grammar.retain(|m| !m.entries.is_empty());
         grammar.extend(added.into_iter().filter(|m| !m.entries.is_empty()));
+    }
+
+    /// ないで ending a sentence, or before ね, よ, くれ, is a request
+    /// with ください left out (忘れないでね, 干渉しないでくれ), not
+    /// "without doing".
+    fn ask_not(&self, chars: &[char], grammar: &mut [GrammarMatch]) {
+        let Some(ask) = self.dict.by_id("naide-kudasai") else {
+            return;
+        };
+        let ends = |at: usize| chars.get(at).is_none_or(|c| "。！？!?」』…".contains(*c));
+        for m in grammar.iter_mut() {
+            if !m.entries.iter().any(|e| e.id == "naide") || m.len != 3 {
+                continue;
+            }
+            let after = m.start + m.len;
+            let tail: String = chars.iter().skip(after).take(2).collect();
+            if ends(after)
+                || (["ね", "よ"].iter().any(|t| tail.starts_with(t)) && ends(after + 1))
+                || (tail == "くれ" && ends(after + 2))
+            {
+                m.entries = vec![ask.clone()];
+            }
+        }
     }
 
     /// The longest text pattern at each point that ends where it may,
