@@ -3189,6 +3189,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "急に彼が歌い{出した}ので、びっくりした。", en = "He suddenly burst into song, and I was surprised." },
 ]
 after = ["masu-stem"]
+inside_glosses = ["begin", "start", "burst", "break into"]
 
 [[point]]
 id = "yasui"

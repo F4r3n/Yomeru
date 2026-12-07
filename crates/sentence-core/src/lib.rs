@@ -166,7 +166,14 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
                 w.base.clone()
             };
             w.start == at && (VERBS.contains(&base.as_str()) || (talk && base == "話す"))
-        })
+        }) || {
+            // A verb's stem ending its clause: と考え、, と思い、.
+            words.iter().any(|w| {
+                w.start == at
+                    && ["考え", "思い"].contains(&w.base.as_str())
+                    && chars.get(at + w.len) == Some(&'、')
+            })
+        }
     };
     end > 0 && chars.get(end - 1) == Some(&'と') && {
         // The verb may come past adverbs, a 、 and the subject:
@@ -193,8 +200,18 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
                 && next.is_some_and(|n| {
                     n.class == Class::Particle && ["は", "が", "も"].contains(&n.base.as_str())
                 });
-            if w.class == Class::Adverb {
+            // Where it was said: と本記事で主張する (a noun's run, then で).
+            let place = matches!(w.class, Class::Noun | Class::Unknown | Class::Prefix)
+                && next.is_some_and(|n| {
+                    matches!(n.class, Class::Noun | Class::Unknown)
+                        || (n.class == Class::Particle && n.base == "で")
+                });
+            if w.class == Class::Adverb
+                || (place && next.is_some_and(|n| n.class != Class::Particle))
+            {
                 at += w.len;
+            } else if place {
+                at += w.len + next.map_or(0, |n| n.len);
             } else if subject {
                 at += w.len + next.map_or(0, |n| n.len);
             } else {
@@ -1637,6 +1654,11 @@ impl<'a> Analyzer<'a> {
                         && !(start >= 2 && text.slice(start - 2, start) == Some("その"))
                 }
                 // 致 of 一致して: the word's own kanji, not 致す "do".
+                // 中 after a particle stands alone: なか "inside" (業務の中で),
+                // not じゅう or ちゅう.
+                "chuu-juu" => words
+                    .iter()
+                    .any(|w| w.start + w.len == start && w.class == Class::Particle),
                 "itasu" => words
                     .iter()
                     .any(|w| w.start < start && start < w.start + w.len),
@@ -2345,6 +2367,8 @@ enum Head<'w> {
     Text(String),
     /// Digits, which the lattice leaves between words (１００は).
     Digits,
+    /// A word in Latin letters (Claude Codeでは, AIによって): a noun.
+    Latin,
     Nothing,
 }
 
@@ -2353,9 +2377,20 @@ fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> Head<'w> {
         let gap = chars.get(from..at).unwrap_or_default();
         !gap.is_empty() && gap.iter().all(|&c| is_numeral(c))
     };
+    let latin = |from: usize| {
+        chars
+            .get(from..at)
+            .unwrap_or_default()
+            .iter()
+            .rev()
+            .find(|c| !c.is_whitespace())
+            .is_some_and(|c| c.is_ascii_alphanumeric() || ('Ａ'..='ｚ').contains(c))
+    };
     let Some(w) = words.iter().rfind(|w| w.start < at) else {
         return if gap_digits(0) {
             Head::Digits
+        } else if latin(0) {
+            Head::Latin
         } else {
             Head::Nothing
         };
@@ -2378,6 +2413,7 @@ fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> Head<'w> {
         }
         // A gap between it and the match: digits, or punctuation.
         std::cmp::Ordering::Less if gap_digits(w.start + w.len) => Head::Digits,
+        std::cmp::Ordering::Less if latin(w.start + w.len) => Head::Latin,
         std::cmp::Ordering::Less => Head::Nothing,
         std::cmp::Ordering::Greater => Head::Text(text(at)),
     }
@@ -2468,6 +2504,7 @@ impl Head<'_> {
             // Nothing before it in its clause: the sentence's start, or
             // punctuation (では、始めましょう).
             (Head::Nothing, "clause-start") => true,
+            (Head::Latin, k) => matches!(k, "noun-or-demonstrative" | "noun-or-particle" | "noun"),
             // An amount: a word that starts with a numeral (三十分, 一度,
             // 五つ), a word right after one (二|リットル), or digits.
             (Head::Word(_, t, numeral_before, _), "amount") => {
