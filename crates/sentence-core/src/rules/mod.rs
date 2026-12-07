@@ -66,7 +66,7 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
     // Beyond the list, a verb whose first sense says, thinks, judges,
     // expects or finds out (と見込まれている, と断言した, とわかった):
     // and not "with" (新品と交換, 友達と相談) or "when" (押すと開く).
-    const SAYING: [&str; 41] = [
+    const SAYING: [&str; 46] = [
         "to say",
         "to think",
         "to consider",
@@ -108,6 +108,11 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
         "criticiz",
         "blame",
         "condemn",
+        "persua",
+        "indicat",
+        "to be aware",
+        "to find out",
+        "worry",
     ];
     // Not "X as Y" (人格者とみなす "regard (as)", "consider (to be)"):
     // there と is the particle.

@@ -180,10 +180,11 @@
 # 1392504
 相撲協会によると、十両以上の関取が逮捕されたのは初めて。
 によると ni-yoru-to
-以上の ijou-ni
+以上 ijou
 が ga-particle
 れた passive
 のは no-nominalizer
+の no-particle
 
 # 798113
 共同通信によると、28日、学校は休校となった。

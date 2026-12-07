@@ -215,6 +215,30 @@ impl Analyzer<'_> {
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
                 "amari-ni" => head.is("amount"),
+                // After an amount 以上の is "N or more" (50人以上の), not
+                // "more than expected" (予想以上の).
+                "ijou-ni" => matched == "以上の" && head.is("amount"),
+                // Don't-do-it な goes after a verb one can choose to do: after
+                // ある, a state or a potential (必要があるな, 見えるな) it
+                // marvels.
+                "na-prohibition" => words.iter().any(|w| {
+                    w.start + w.len == start
+                        && (w.reasons.contains(Reason::Potential)
+                            || [
+                                "ある",
+                                "有る",
+                                "できる",
+                                "出来る",
+                                "わかる",
+                                "分かる",
+                                "見える",
+                                "聞こえる",
+                                "要る",
+                                "違う",
+                                "似合う",
+                            ]
+                            .contains(&w.base.as_str()))
+                }),
                 // After a particle, あり is a noun only before the copula or
                 // the end (それもありだね "an option too"); going on, it is
                 // ある's stem joining clauses (通報があり、, 情報もあり、).
@@ -262,13 +286,18 @@ impl Analyzer<'_> {
                 // あと "N more" goes before an amount (あと3日, あと少し):
                 // その後, 夕食の後 are "after".
                 "ato-quantity" => {
+                    // その後, この後 are "after that", dates after them or not
+                    // (その後1952年に).
+                    let that = ["その", "この", "あの"]
+                        .iter()
+                        .any(|w| start >= 2 && text.slice(start - 2, start) == Some(*w));
                     let rest: String = text
                         .chars
                         .iter()
                         .skip(start + matched.chars().count())
                         .take(3)
                         .collect();
-                    !(rest.starts_with(is_numeral)
+                    that || !(rest.starts_with(is_numeral)
                         || ["少し", "ちょっと", "わずか", "一", "数", "何", "もう"]
                             .iter()
                             .any(|w| rest.starts_with(w)))
