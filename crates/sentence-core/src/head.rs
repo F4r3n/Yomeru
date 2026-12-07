@@ -49,7 +49,7 @@ pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> H
                 .start
                 .checked_sub(1)
                 .and_then(|i| chars.get(i))
-                .is_some_and(|&c| is_numeral(c));
+                .is_some_and(|&c| is_numeral(c) || "数何幾".contains(c));
             let after_verb = words
                 .iter()
                 .rfind(|p| p.start + p.len == w.start)
@@ -136,6 +136,17 @@ pub(crate) fn gloss_has(gloss: &str, want: &str) -> bool {
     })
 }
 
+/// Whether `t` starts with a numeral, or with 数, 何, 幾 before more
+/// (数日, 何回, 幾つ: "some", "how many").
+fn starts_amount(t: &str) -> bool {
+    let mut c = t.chars();
+    match c.next() {
+        Some(f) if is_numeral(f) => true,
+        Some(f) => "数何幾".contains(f) && c.next().is_some(),
+        None => false,
+    }
+}
+
 /// A digit or a kanji numeral: 3, ３, 三, 十, 万.
 pub(crate) fn is_numeral(c: char) -> bool {
     c.is_ascii_digit()
@@ -157,10 +168,8 @@ impl Head<'_> {
             (Head::Latin, k) => matches!(k, "noun-or-demonstrative" | "noun-or-particle" | "noun"),
             // An amount: a word that starts with a numeral (三十分, 一度,
             // 五つ), a word right after one (二|リットル), or digits.
-            (Head::Word(_, t, numeral_before, _), "amount") => {
-                *numeral_before || t.chars().next().is_some_and(is_numeral)
-            }
-            (Head::Text(t), "amount") => t.chars().next().is_some_and(is_numeral),
+            (Head::Word(_, t, numeral_before, _), "amount") => *numeral_before || starts_amount(t),
+            (Head::Text(t), "amount") => starts_amount(t),
             (Head::Digits, "amount") => true,
             // A noun (東京のような, 雪のように), a name in katakana, or
             // この, その, あの, どの (このような).

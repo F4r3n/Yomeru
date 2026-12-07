@@ -627,6 +627,7 @@
 の no-particle
 を wo-particle
 ろう volitional
+に ni-particle
 
 # 24509
 何人も運命より賢明ではあり得ない。

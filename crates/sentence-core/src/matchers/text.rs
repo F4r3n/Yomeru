@@ -215,6 +215,36 @@ impl Analyzer<'_> {
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
                 "amari-ni" => head.is("amount"),
+                // 前に after an amount is "ago", "ahead" (10年前に, 数分前に),
+                // not "before (doing)"; a bare 前 before a noun is "former"
+                // (前参議院幹事長): 前 goes on with a particle (前から, 前の).
+                "mae-ni" => {
+                    let next = text.chars.get(start + matched.chars().count());
+                    // Past ほど, くらい: 3週間ほど前から.
+                    let around = ["ほど", "程", "くらい", "ぐらい"].iter().find_map(|w| {
+                        let n = w.chars().count();
+                        (start >= n && text.slice(start - n, start) == Some(*w))
+                            .then(|| head_before(&text.chars, words, start - n).is("amount"))
+                    });
+                    head.is("amount")
+                        || around == Some(true)
+                        || (matched == "前"
+                            && !next.is_some_and(|c| "からのはにでまも、。".contains(*c)))
+                }
+                // あと "N more" goes before an amount (あと3日, あと少し):
+                // その後, 夕食の後 are "after".
+                "ato-quantity" => {
+                    let rest: String = text
+                        .chars
+                        .iter()
+                        .skip(start + matched.chars().count())
+                        .take(3)
+                        .collect();
+                    !(rest.starts_with(is_numeral)
+                        || ["少し", "ちょっと", "わずか", "一", "数", "何", "もう"]
+                            .iter()
+                            .any(|w| rest.starts_with(w)))
+                }
                 // A verb's form inside a verb that is plain (免れる): the
                 // word's own spelling, unless it reads as another verb's
                 // form too (取れる, 取る's potential).

@@ -311,6 +311,7 @@
 がある ga-aru
 こと koto-nominalizer
 も mo-particle
+に ni-particle
 
 # 4014702
 大統領経験者としては史上初である。
