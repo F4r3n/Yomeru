@@ -281,7 +281,8 @@ The general rules in code (each comment in `lib.rs` names its example):
   question word is "some-" (何枚か); にして that isn't "only at" is
   にする's (席にしてください); 聞いてよ is the て-form and よ; に応じた
   ending a sentence is the verb; XとYの間 is "between"; がする needs a
-  sense noun (音, におい, 気…); と after 」 quotes; and a few more, each
+  sense noun (音, におい, 気…); と after 」 quotes; のです after a noun is
+  の and です; ようと before a verb is "trying to"; and a few more, each
   listed on the function. A dropped point's opening particle (が of
   がした, の of の間に) is shown alone;
 - `copula`: そうです opening a sentence is そう + です, not hearsay; で

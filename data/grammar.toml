@@ -2088,6 +2088,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "音楽を聞き{ながら}勉強します。", en = "I study while listening to music." },
   { source = "yomeru", id = "y3", ja = "歩き{ながら}スマホを見ないでください。", en = "Please don't look at your phone while walking." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "you-ni-suru"

@@ -913,6 +913,40 @@ impl<'a> Analyzer<'a> {
                     continue;
                 }
             }
+            // 茶魔のです: a noun's の and です (んです needs な after a noun).
+            if has("n-desu")
+                && spelled.starts_with('の')
+                && before(m.start).is_some_and(|w| {
+                    w.reasons.is_empty()
+                        && !matches!(
+                            w.class,
+                            Class::Verb | Class::Adjective | Class::NaAdjective | Class::Auxiliary
+                        )
+                })
+                && let (Some(no), Some(desu)) = (entry("no-particle"), entry("desu"))
+            {
+                added.push(GrammarMatch {
+                    start: m.start + 1,
+                    len: m.len - 1,
+                    entries: vec![desu],
+                    pieces: vec![(m.start + 1, m.len - 1)],
+                    kind: MatchKind::Text,
+                });
+                m.len = 1;
+                m.pieces = vec![(m.start, 1)];
+                m.entries = vec![no];
+                continue;
+            }
+            // 得ようと努力した: trying to, not "even if" (that ようと is
+            // followed by 、, も or まい).
+            if has("you-ga")
+                && spelled.ends_with('と')
+                && !chars.get(end).is_some_and(|c| "、もま".contains(*c))
+                && let Some(e) = entry("you-to-suru")
+            {
+                m.entries = vec![e];
+                continue;
+            }
             if has("ni-shite")
                 && spelled == "にして"
                 && chars.get(end) != Some(&'、')
@@ -976,10 +1010,26 @@ impl<'a> Analyzer<'a> {
                 }
                 // への, からの… end in の (not 以前からある).
                 "particle-plus-no" => spelled.ends_with('の'),
+                // それどころか: one word.
                 "ko-so-a-do" => {
                     !(spelled == "あれ" && m.start == 0 && chars.get(end) == Some(&'、'))
+                        && !word_at(m.start).is_some_and(|w| {
+                            w.start == m.start
+                                && w.len > m.len
+                                && w.entry.is_some()
+                                && w.reasons.is_empty()
+                                && w.class == Class::Conjunction
+                        })
                 }
                 "koto-ni-emotion" => !(m.start > 0 && chars.get(m.start - 1) == Some(&'の')),
+                // そんなこと: the noun "thing", nothing nominalized.
+                "koto-nominalizer" => {
+                    !["そんな", "こんな", "あんな", "どんな"].contains(&prev.as_str())
+                }
+                // 君だって "even you": the question only ends a clause.
+                "datte-question" => ends(end) || chars.get(end) == Some(&'？'),
+                // 堂々とした: a "-ly" word's と, not とする "assume".
+                "to-suru" => !before(m.start).is_some_and(|w| w.class == Class::Adverb),
                 "ku-adverb" => !amount(m.start),
                 "hodo-nai" => !ba_hodo.iter().any(|&(s, l)| s < end && m.start < s + l),
                 "aida" | "aida-ni" => {
@@ -988,8 +1038,15 @@ impl<'a> Analyzer<'a> {
                     } else {
                         m.start
                     };
-                    let keep = !between(at);
-                    if !keep && spelled.starts_with('の') {
+                    // 一時間: the 間 of a length of time.
+                    let amount_word = word_at(m.start).is_some_and(|w| {
+                        w.start < m.start
+                            && chars.get(w.start).is_some_and(|c| {
+                                c.is_numeric() || "一二三四五六七八九十何数".contains(*c)
+                            })
+                    });
+                    let keep = !between(at) && !amount_word;
+                    if between(at) && spelled.starts_with('の') {
                         particle.push((m.start, "no-particle"));
                     }
                     keep
@@ -997,6 +1054,16 @@ impl<'a> Analyzer<'a> {
                 "ageru" => !word_at(m.start).is_some_and(|w| {
                     w.start < m.start && !["あげる", "上げる"].contains(&w.base.as_str())
                 }),
+                // 召し上がる: one verb.
+                "agaru" => {
+                    !word_at(m.start).is_some_and(|w| w.start < m.start && w.base.starts_with('召'))
+                }
+                // といけない, てはいけない: "must not", not "can go".
+                "potential-form" => {
+                    !(m.start >= 2
+                        && text.slice(m.start - 1, m.start + 3) == Some("いけない")
+                        && matches!(chars.get(m.start - 2), Some('と' | 'は' | 'ゃ')))
+                }
                 "ma-prefix" => !word_at(m.start).is_some_and(|w| {
                     w.start == m.start
                         && w.entry.is_some_and(|x| {
