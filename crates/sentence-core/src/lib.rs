@@ -73,12 +73,133 @@ fn lexical_causative(deinflector: &mut deinflect::Deinflector, base: &str) -> Op
     )
 }
 
+/// The points shown inside a longer point that ends with them (see
+/// `text_matches`): ます and the particles の, に, は, か.
+const NESTED_SHOWN: &[&str] = &[
+    "masu",
+    "no-particle",
+    "ni-particle",
+    "wa-particle",
+    "ka-particle",
+    "question-ka",
+];
+
+/// Whether the clause from `at` (right after a が) ends inside the
+/// sentence: its predicate goes on to a noun (しゃがんだ姿), to の or こと
+/// (うまくいったのを), or to a condition or concession (あっても, 見ると);
+/// or a nominalizing の, のか comes before any predicate (誰なのか). Not to a
+/// bare か, which may be "or" (実がならないかあるいは…).
+fn inner_clause(chars: &[char], words: &[Word], at: usize) -> bool {
+    const ENDS_INSIDE: [&str; 11] = [
+        "の",
+        "のを",
+        "のが",
+        "のは",
+        "のか",
+        "なのか",
+        "こと",
+        "も",
+        "と",
+        "なら",
+        "ば",
+    ];
+    let predicate = |w: &Word| {
+        matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
+            || !w.reasons.is_empty()
+    };
+    let surface = |w: &Word| -> String { chars.iter().skip(w.start).take(w.len).collect() };
+    let stop = |p: usize| {
+        chars
+            .get(p)
+            .is_none_or(|c| "、。，．！？!?「」『』（）()".contains(*c))
+    };
+    let mut rest = words.iter().skip_while(|w| w.start < at).peekable();
+    // To the predicate, within the clause.
+    let mut last: Option<&Word> = None;
+    for w in rest.by_ref() {
+        if (at..w.start).any(stop) {
+            return false;
+        }
+        if predicate(w) {
+            last = Some(w);
+            break;
+        }
+        if ["なのか", "のか"].contains(&surface(w).as_str()) {
+            return true;
+        }
+    }
+    let Some(mut last) = last else {
+        return false;
+    };
+    // Through the predicate's words: うまく|いった, 受けられ|なかった.
+    while let Some(w) = rest.next_if(|w| w.start == last.start + last.len && predicate(w)) {
+        last = w;
+    }
+    rest.next()
+        .filter(|w| w.start == last.start + last.len)
+        .is_some_and(|w| {
+            matches!(w.class, Class::Noun | Class::Unknown)
+                || ENDS_INSIDE.contains(&surface(w).as_str())
+        })
+}
+
+/// Readings of a point the words around it rule out:
+/// - the particle に of an adverb a point already reads (自由|に),
+/// - ように "so that" after a past verb (言ったように "as") or どの, この
+///   (どのように "how"),
+/// - あまり〜ない with no negative after it in the clause (喜びのあまり,
+///   あんまりご無沙汰して: "too much"). Not every 〜ない point: なかなか
+///   面白い, いいえ、少しも stand without one.
+fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
+    let adverbs: Vec<(usize, usize)> = grammar
+        .iter()
+        .filter(|m| m.entries.iter().any(|e| e.id == "ku-adverb"))
+        .map(|m| (m.start, m.len))
+        .collect();
+    let negative_after = |from: usize| {
+        let rest: String = text
+            .chars
+            .iter()
+            .skip(from)
+            .take_while(|c| !"、。，．！？!?".contains(**c))
+            .collect();
+        rest.contains("ない")
+            || rest.contains("ません")
+            || rest.contains("なかった")
+            || rest.contains('ず')
+            || rest.contains("ぬ")
+    };
+    for m in grammar.iter_mut() {
+        if m.kind != MatchKind::Text {
+            continue;
+        }
+        let head = head_before(&text.chars, words, m.start);
+        let end = m.start + m.len;
+        let matched: String = text.chars.iter().skip(m.start).take(m.len).collect();
+        m.entries.retain(|e| match e.id.as_str() {
+            "ni-particle" => !adverbs.iter().any(|&(s, l)| s <= m.start && end <= s + l),
+            "you-ni-purpose" => !match &head {
+                Head::Word(w, _, _, _) => {
+                    w.reasons.contains(Reason::Past)
+                        || (w.class == Class::Prenominal && w.base.ends_with('の'))
+                }
+                _ => false,
+            },
+            "amari-nai" => matched.contains("ない") || negative_after(end),
+            _ => true,
+        });
+    }
+    grammar.retain(|m| !m.entries.is_empty());
+}
+
 /// The most chars after a phrase read along when splitting it.
 const MAX_PHRASE_CONTEXT: usize = 12;
 
 /// `words` with each phrase ([`Word::phrase`]) replaced by its words, and
-/// the phrases split.
-fn split_phrases(chars: &[char], words: Vec<Word>) -> (Vec<Word>, Vec<Word>) {
+/// the phrases split. `hand` is the sentence as the hand costs read it
+/// ([`segment::segment_with`]): a word [`segment`] keeps whole that is
+/// itself several words (のせいで, やってみる) shows the hand words in it.
+fn split_phrases(chars: &[char], words: Vec<Word>, hand: &[Word]) -> (Vec<Word>, Vec<Word>) {
     let mut out = Vec::with_capacity(words.len());
     let mut phrases = Vec::new();
     for w in words {
@@ -92,25 +213,57 @@ fn split_phrases(chars: &[char], words: Vec<Word>) -> (Vec<Word>, Vec<Word>) {
             .collect();
         // A conjugated phrase keeps its conjugation on its last word: 気が
         // して isn't 気|が|して with the particle して.
-        let split = w
-            .phrase
-            .then(|| segment::split_phrase(&surface, &after))
-            .flatten()
-            .filter(|parts| {
-                w.reasons.is_empty() || parts.last().is_some_and(|p| p.reasons == w.reasons)
-            });
+        let split = if w.phrase {
+            segment::split_phrase(&surface, &after).map(|parts| {
+                parts
+                    .into_iter()
+                    .map(|p| Word {
+                        start: w.start + p.start,
+                        ..p
+                    })
+                    .collect()
+            })
+        } else {
+            hand_words(&w, hand)
+        };
+        let split = split.filter(|parts: &Vec<Word>| {
+            w.reasons.is_empty() || parts.last().is_some_and(|p| p.reasons == w.reasons)
+        });
         match split {
             Some(parts) => {
-                out.extend(parts.into_iter().map(|p| Word {
-                    start: w.start + p.start,
-                    ..p
-                }));
+                out.extend(parts);
                 phrases.push(w);
             }
             None => out.push(w),
         }
     }
     (out, phrases)
+}
+
+/// The hand words tiling `w` when they are two or more dictionary words
+/// and `w`'s dictionary form is several words too (a JMdict expression, or
+/// split by the hand costs): の|せい|で in のせいで,
+/// やって|みろ in やってみろ, but not 話して|いる in 話している (話す is
+/// one word).
+fn hand_words(w: &Word, hand: &[Word]) -> Option<Vec<Word>> {
+    let end = w.start + w.len;
+    let first = hand.iter().position(|h| h.start == w.start)?;
+    let mut parts = Vec::new();
+    for h in hand.get(first..)? {
+        if h.start >= end {
+            break;
+        }
+        parts.push(h.clone());
+    }
+    let tiles = parts.last().is_some_and(|h| h.start + h.len == end);
+    (tiles
+        && parts.len() >= 2
+        && parts.iter().all(|h| h.entry.is_some())
+        && (w
+            .entry
+            .is_some_and(|e| segment::classes(e).contains(&Class::Expression))
+            || segment::segment_with(&w.base, &segment::Costs::default()).len() >= 2))
+        .then_some(parts)
 }
 
 /// The names ([`Reason::name`]) of `reasons`, in the order of
@@ -192,7 +345,8 @@ impl<'a> Analyzer<'a> {
         let chars: Vec<char> = sentence.chars().collect();
         // The grammar is read on the words a learner sees: a phrase JMdict
         // lists whole (家を出る) split, so its particle is a point too.
-        let (words, phrases) = split_phrases(&chars, segment::segment(sentence));
+        let hand = segment::segment_with(sentence, &segment::Costs::default());
+        let (words, phrases) = split_phrases(&chars, segment::segment(sentence), &hand);
         let text = Text::new(sentence, &words);
         let mut grammar = self.text_matches(&text, &words);
         // A verb form inside a conjugated word is what the word's
@@ -252,8 +406,26 @@ impl<'a> Analyzer<'a> {
         }
         grammar.retain(|m| !m.entries.is_empty());
         grammar.extend(self.read_matches(&words));
+        drop_misreads(&text, &words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
+            // は〜が describes the topic: its が clause is the sentence's,
+            // not one inside it (その岩は人がしゃがんだ姿に見える, 彼は商売が
+            // うまくいったのを喜んだ, 初めは彼が誰なのか).
+            if let Some(&(s, n)) = m.pieces.last()
+                && n == 1
+                && text.chars.get(s) == Some(&'が')
+                && inner_clause(&text.chars, &words, s + 1)
+            {
+                m.entries.retain(|e| e.id != "wa-ga");
+            }
+            // Nor on the は of には: 私には簡単だ isn't は〜は.
+            if m.pieces
+                .iter()
+                .any(|&(s, _)| s > 0 && text.chars.get(s - 1) == Some(&'に') && !text.word_start(s))
+            {
+                m.entries.clear();
+            }
             let head = head_before(&text.chars, &words, m.start);
             m.entries
                 .retain(|e| e.after.is_empty() || e.after.iter().any(|k| head.is(k)));
@@ -642,7 +814,17 @@ impl<'a> Analyzer<'a> {
                 .filter(|(entries, len)| {
                     *len >= refused.get()
                         || (entries.iter().all(|e| e.after.is_empty())
-                            && words.iter().any(|w| w.start == start && w.len == *len))
+                            && words.iter().any(|w| {
+                                (w.start == start
+                                    && (w.len == *len
+                                        // Or up to a point's edge inside it:
+                                        // the に of には.
+                                        || (*len < w.len && text.edge(start + len))))
+                                    // Or from one to its end: the か of ですか.
+                                    || (w.start < start
+                                        && start + len == w.start + w.len
+                                        && text.can_start(start))
+                            }))
                 });
             if let Some((mut entries, len)) = best {
                 // A homograph comes along in its partner's group: だから
@@ -662,10 +844,38 @@ impl<'a> Analyzer<'a> {
             }
         }
         // てもいい holds the particle も; only the pattern is worth showing.
-        let spans: Vec<(usize, usize)> = found.iter().map(|m| (m.start, m.len)).collect();
+        // But ます and the particles の, に, は, か ending a point its own
+        // pattern doesn't spell are shown too: the ます of ています (a
+        // form of ている), the か of ですか; not the に of による.
+        // A は, に or の a listed form spells (の割には, ことは) stays in
+        // it; ます and か show unless the pattern itself spells them
+        // (ませんか): ですか is a form of です, but its か is a question.
+        let outer: Vec<(usize, usize, Vec<GrammarEntry>)> = found
+            .iter()
+            .map(|m| (m.start, m.len, m.entries.clone()))
+            .collect();
         found.retain(|m| {
-            !spans.iter().any(|&(s, l)| {
-                (s, l) != (m.start, m.len) && s <= m.start && m.start + m.len <= s + l
+            let shown = m
+                .entries
+                .iter()
+                .any(|e| NESTED_SHOWN.contains(&e.id.as_str()));
+            let pattern_only = m
+                .entries
+                .iter()
+                .any(|e| ["masu", "ka-particle", "question-ka"].contains(&e.id.as_str()));
+            let inner = text.slice(m.start, m.start + m.len).unwrap_or_default();
+            let end = m.start + m.len;
+            !outer.iter().any(|(s, l, entries)| {
+                let spelled = entries.iter().any(|e| {
+                    e.pattern.contains(inner)
+                        || (!pattern_only && e.keys().any(|k| k.contains(inner)))
+                });
+                // Ending it, or but for a question か (いただけますか).
+                let ends = end == s + l || (end + 1 == s + l && text.chars.get(end) == Some(&'か'));
+                (*s, *l) != (m.start, m.len)
+                    && *s <= m.start
+                    && end <= s + l
+                    && !(shown && ends && !spelled)
             })
         });
         found
@@ -1364,15 +1574,27 @@ impl<'s> Text<'s> {
             }
         }
         // ですか, ますよ… are words of their own, but a point ends on their
-        // です or ます (お待ちですか).
+        // です or ます (お待ちですか), and their か is a point too.
+        // には is one word, but its に and は are particles each.
         for w in words {
             let text: String = chars.iter().skip(w.start).take(w.len).collect();
-            if w.len == 3
+            let inner = if w.len == 3
                 && (text.starts_with("です") || text.starts_with("ます"))
                 && text.ends_with(['か', 'よ', 'ね'])
-                && let Some(slot) = edge.get_mut(w.start + 2)
             {
-                *slot = true;
+                Some((w.start + 2, text.ends_with('か')))
+            } else if text == "には" {
+                Some((w.start + 1, true))
+            } else {
+                None
+            };
+            if let Some((p, opens)) = inner {
+                if let Some(slot) = edge.get_mut(p) {
+                    *slot = true;
+                }
+                if opens && let Some(slot) = starts.get_mut(p) {
+                    *slot = true;
+                }
             }
         }
         let soft = soft_edges(&chars, words, n);
