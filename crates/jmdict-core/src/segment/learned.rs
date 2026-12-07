@@ -15,12 +15,15 @@
 //! The decoding is over nodes, not over (position, class) as in
 //! [`super::segment_with`]: a pair feature needs the previous word itself.
 //!
-//! An experiment (hypothesis H1 of the sentence-split skill): nothing in
-//! the app uses it.
+//! [`super::segment`] reads with the weights in `data/segment-weights.bin`
+//! ([`builtin`]), trained by `tests/segmentation.rs`'s `train_segmenter`
+//! (feature `train`, which also brings the training itself).
 
-// Positions and indices all come from the lattice built on the same chars,
-// and an out-of-range one is a bug to see: this is a tool, run by hand.
+// Positions and indices all come from the lattice built on the same chars:
+// an out-of-range one is a bug in it.
 #![allow(clippy::indexing_slicing)]
+// Feature names, for the training report only.
+#![cfg_attr(not(feature = "train"), allow(dead_code))]
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -593,11 +596,19 @@ impl Lattice {
     }
 }
 
+/// The weights [`super::segment`] reads with: `data/segment-weights.bin`.
+pub fn builtin() -> &'static Model {
+    static MODEL: std::sync::OnceLock<Model> = std::sync::OnceLock::new();
+    MODEL.get_or_init(|| Model::from_bin(include_bytes!("../../data/segment-weights.bin")))
+}
+
 /// The model at `SEG_MODEL`, if set: [`super::segment`] reads with it
 /// (feature `train` only), so the grammar scores can be taken on its split.
+/// An empty file reads as the hand costs alone (`SEG_MODEL=/dev/null`).
 ///
 /// # Panics
 /// If `SEG_MODEL` is set but can't be read.
+#[cfg(feature = "train")]
 pub fn env_model() -> Option<&'static Model> {
     static MODEL: std::sync::OnceLock<Option<Model>> = std::sync::OnceLock::new();
     MODEL
@@ -658,6 +669,42 @@ impl Model {
             let _ = writeln!(out, "{k}\t{w:.1}\t{name}");
         }
         out
+    }
+
+    /// The weights as [`builtin`] reads them: `SEGW`, a `u32` count, then
+    /// each `u64` key and `f32` weight (little-endian, by key), the ones
+    /// [`Self::to_tsv`] keeps.
+    pub fn to_bin(&self) -> Vec<u8> {
+        let mut rows: Vec<(u64, f32)> = self
+            .w
+            .iter()
+            .filter(|(_, w)| w.abs() >= 0.5)
+            .map(|(&k, &w)| (k, w as f32))
+            .collect();
+        rows.sort_by_key(|&(k, _)| k);
+        let mut out = b"SEGW".to_vec();
+        out.extend_from_slice(&u32::try_from(rows.len()).unwrap_or(u32::MAX).to_le_bytes());
+        for (k, w) in rows {
+            out.extend_from_slice(&k.to_le_bytes());
+            out.extend_from_slice(&w.to_le_bytes());
+        }
+        out
+    }
+
+    /// Reads [`Self::to_bin`]'s bytes; none from anything else.
+    pub fn from_bin(bytes: &[u8]) -> Self {
+        let mut m = Self::default();
+        let Some(rest) = bytes.strip_prefix(b"SEGW") else {
+            return m;
+        };
+        for row in rest.get(4..).unwrap_or_default().as_chunks::<12>().0 {
+            let (k, w) = row.split_at(8);
+            let (Ok(k), Ok(w)) = (k.try_into(), w.try_into()) else {
+                continue;
+            };
+            m.w.insert(u64::from_le_bytes(k), f64::from(f32::from_le_bytes(w)));
+        }
+        m
     }
 
     pub fn from_tsv(text: &str) -> Self {

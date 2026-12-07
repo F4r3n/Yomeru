@@ -4,8 +4,9 @@ How Yomeru turns a Japanese sentence into its words and the grammar
 points they make up: the Lookup page's **Sentence** tab, and the answer
 check of grammar production cards.
 
-There is no trained parser. The words come from a cost lattice
-over JMdict, with costs set by hand (and IPADIC's word costs). The grammar points
+The words come from a cost lattice over JMdict, with costs set by hand
+(and IPADIC's word costs), plus weights learned from the Tanaka corpus
+that decide where words split. The grammar points
 come from Yomeru's own `data/grammar.toml`, matched on those words. Both
 are scored against the Tanaka corpus (`examples.utf`) and the examples
 of `grammar.toml`.
@@ -27,6 +28,7 @@ sentence ──► segment (jmdict-core)    words: entry, base form, conjugation
 | Piece | Where |
 |---|---|
 | Word lattice | `crates/jmdict-core/src/segment.rs` |
+| Learned weights (where words split) | `crates/jmdict-core/src/segment/learned.rs`, `crates/jmdict-core/data/segment-weights.bin` |
 | Deinflection (conjugated → dictionary form) | `crates/deinflect` |
 | IPADIC word costs, put on JMdict spellings at build time | `crates/jmdict-build/src/ipadic.rs` |
 | Grammar matching | `crates/sentence-core/src/lib.rs` |
@@ -115,6 +117,31 @@ The search itself is Viterbi over `(position, state)`, where the state is
 the previous word's class, `START` or `AFTER_NUMBER`. Backtracking from
 the cheapest state at the end gives the words.
 
+### Learned weights (`segment/learned.rs`)
+
+`segment()` adds learned weights to the hand costs. The weights come
+from an averaged structured perceptron (Collins 2002) over the same
+lattice, with Kudo et al. 2004's features: class bigrams, and particles,
+auxiliaries, affixes and kana expressions as words of their own. It is
+trained on the corpus boundaries we trust and leaves convention-only
+spans free (partial annotation, as in Neubig et al. 2011). The weights
+start at 0, so an empty model reads exactly as `segment_with`.
+
+The decode is over nodes rather than `(position, class)`, since a pair
+feature needs the previous word itself. The corpus only says where words
+split, so the model says only that: a second decode with the hand costs,
+held to the model's boundaries, picks each word's entry and class
+(なる a verb, not an auxiliary).
+
+`segment_with` is the hand costs alone; `split_phrase` and
+`sentence-core`'s expression split use it. The weights (about 23k, 280
+KB) are retrained by `tests/segmentation.rs`'s `train_segmenter`
+(feature `train`) whenever the costs or the lattice change.
+
+On the held-out tenth of the corpus, with conventions aside, the learned
+split scores word F1 97.3 against 96.3 for the hand costs, and 89.5% of
+sentences split exactly against 85.1%.
+
 ### The `Word` it returns
 
 | Field | Meaning |
@@ -137,6 +164,12 @@ For display, `sentence-core` splits them with `segment::split_phrase`
 (雨|が|降って), reading the text that follows so the last word keeps its
 conjugation (気が|して, not the particle して). The whole expression
 stays in `Breakdown::phrases`, so the learner can still open its entry.
+
+The learned split keeps some kana expressions whole the way the corpus
+does (のせいで, やってみろ, 久しぶりに), which would hide the grammar
+inside them. A word whose dictionary form is several words (a JMdict
+expression, or one the hand costs split) shows the hand costs' words
+inside it the same way: の|せい|で, with のせいで kept as a phrase.
 
 ## 2. Grammar points (`sentence-core`)
 
@@ -215,7 +248,17 @@ The general rules in code (each comment in `lib.rs` names its example):
   point's fixed text isn't shown on its own (しろ of 雨にしろ);
 - a verb right after を takes it as its object, and after a bare topic
   は, a が right after a verb or adjective joins two clauses ("but"), so
-  neither forms は〜が or を〜とする.
+  neither forms は〜が or を〜とする;
+- は〜が is the sentence's own: not when its が clause leads into a noun
+  (しゃがんだ姿), の or こと, a condition or concession, or an embedded
+  question (誰なのか) (`inner_clause`);
+- a point inside a longer one is hidden, except ます and the particles
+  の, に, は, か where they end it and its pattern doesn't spell them: the
+  ます of ています, the か of ですか, but not the に of による
+  (`NESTED_SHOWN`). には shows its に and は;
+- `drop_misreads`: an adverb's に (自由に) is no particle, ように after a
+  past verb or どの is not "so that", and あまり with no negative after
+  it is "too much", not あまり〜ない.
 
 `Breakdown::grammar` is ordered by start, longer first. Each
 `GrammarMatch` carries its `entries` (homographs share a match) and its
@@ -272,12 +315,23 @@ pass/fail. They need a `jmdict-types/full` build of `jmdict.bin`:
 ```sh
 # Segmentation vs the Tanaka corpus's B: lines (word/boundary F1, right entry, exact)
 JMDICT_BIN=… cargo test --release -p jmdict-core --test segmentation -- --ignored --nocapture
+#   SEG_SPLIT=test                   only the held-out tenth (the weights never saw it)
+#   SEG_HAND=1                       the hand costs alone
 #   SEG_COSTS=word=900,no_freq=1500  try other costs without editing code
 #   SEG_REPORT=path.tsv              write every disagreement
+
+# Retrain the weights (feature train, about 20 min)
+JMDICT_BIN=… SEG_MODEL_OUT=m.tsv SEG_WEIGHTS_OUT=crates/jmdict-core/data/segment-weights.bin \
+  cargo test --release -p jmdict-core --features train --test segmentation train_segmenter -- --ignored --nocapture
 
 # Grammar vs the {…} mark of every example in grammar.toml
 JMDICT_BIN=… cargo test --release -p sentence-core --test grammar_breakdown -- --ignored --nocapture
 #   GRAMMAR_REPORT / GRAMMAR_NOISE / GRAMMAR_BEFORE=id,id
+
+# Grammar on real sentences: data/grammar-real.txt, 200 Tatoeba sentences
+# with every point marked by hand (recall, and noise against a full gold set)
+JMDICT_BIN=… cargo test --release -p sentence-core --test grammar_real -- --ignored --nocapture
+#   GRAMMAR_REAL_REPORT=path.tsv    every missed point and wrong match
 
 # Answer check: breakdown vs plain search
 JMDICT_BIN=… cargo test --release -p sentence-core --test answer_vs_breakdown -- --ignored --nocapture

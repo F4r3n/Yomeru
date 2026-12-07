@@ -210,30 +210,35 @@ fn entry_is(e: &ArchivedWordEntry, g: &Gold) -> bool {
             .any(|r| r.text.as_str() == g.headword)
 }
 
-/// The words of `sentence` as `segment::segment_with` reads them, with
-/// the costs of `SEG_COSTS`; with `SEG_MODEL` (a weights file written by
-/// `train_segmenter`, feature `train`), as that model reads them.
+/// The words of `sentence` as `segment::segment` reads them (the shipped
+/// weights on the hand costs), with the costs of `SEG_COSTS`; with
+/// `SEG_MODEL` (a report `train_segmenter` wrote, feature `train`), as that
+/// model reads them; with `SEG_HAND`, by the hand costs alone
+/// (`segment_with`).
 fn split(sentence: &str) -> Vec<Word> {
     let costs = jmdict_core::segment::Costs::default()
         .with(&std::env::var("SEG_COSTS").unwrap_or_default())
         .unwrap();
+    if std::env::var("SEG_HAND").is_ok() {
+        return jmdict_core::segment::segment_with(sentence, &costs);
+    }
     #[cfg(feature = "train")]
     if let Some(model) = model() {
         return model.segment_with(sentence, &costs);
     }
-    jmdict_core::segment::segment_with(sentence, &costs)
+    jmdict_core::segment::learned::builtin().segment_with(sentence, &costs)
 }
 
 #[cfg(feature = "train")]
-fn model() -> Option<&'static jmdict_core::segment::train::Model> {
-    static MODEL: std::sync::OnceLock<Option<jmdict_core::segment::train::Model>> =
+fn model() -> Option<&'static jmdict_core::segment::learned::Model> {
+    static MODEL: std::sync::OnceLock<Option<jmdict_core::segment::learned::Model>> =
         std::sync::OnceLock::new();
     MODEL
         .get_or_init(|| {
             let path = std::env::var("SEG_MODEL").ok()?;
             let text =
                 std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("can't read {path}: {e}"));
-            Some(jmdict_core::segment::train::Model::from_tsv(&text))
+            Some(jmdict_core::segment::learned::Model::from_tsv(&text))
         })
         .as_ref()
 }
@@ -534,8 +539,8 @@ fn segmentation_against_the_corpus() {
 /// against the hand-tuned lattice's split, and what the corpus skips
 /// (names, punctuation), which are free.
 #[cfg(feature = "train")]
-fn trusted_bounds(sentence: &str, gold: &[Gold]) -> Vec<jmdict_core::segment::train::Boundary> {
-    use jmdict_core::segment::train::Boundary;
+fn trusted_bounds(sentence: &str, gold: &[Gold]) -> Vec<jmdict_core::segment::learned::Boundary> {
+    use jmdict_core::segment::learned::Boundary;
     let chars: Vec<char> = sentence.chars().collect();
     let mut covered = vec![false; chars.len()];
     for g in gold {
@@ -588,20 +593,24 @@ fn trusted_bounds(sentence: &str, gold: &[Gold]) -> Vec<jmdict_core::segment::tr
     out
 }
 
-/// H1 of the sentence-split skill: learns corrections to the lattice's
-/// costs from the corpus (`segment::train`), on the nine tenths
-/// `SEG_SPLIT=test` leaves out, and writes them to `SEG_MODEL_OUT`.
+/// Learns corrections to the lattice's costs from the corpus
+/// (`segment::learned`), on the nine tenths `SEG_SPLIT=test` leaves out,
+/// and writes them to `SEG_MODEL_OUT` (a report, which `SEG_MODEL` reads)
+/// and, if set, `SEG_WEIGHTS_OUT`: `data/segment-weights.bin`, what
+/// `segment` ships with.
 /// `SEG_EPOCHS` (5) and `SEG_STEP` (100, cost units per update) tune it.
 ///
 /// ```sh
-/// JMDICT_BIN=… SEG_MODEL_OUT=model.tsv cargo test --release -p jmdict-core \
+/// JMDICT_BIN=… SEG_MODEL_OUT=model.tsv \
+///     SEG_WEIGHTS_OUT=crates/jmdict-core/data/segment-weights.bin \
+///     cargo test --release -p jmdict-core \
 ///     --features train --test segmentation train_segmenter -- --ignored --nocapture
 /// ```
 #[cfg(feature = "train")]
 #[test]
 #[ignore = "needs JMDICT_BIN (a `full` build) and examples.utf"]
 fn train_segmenter() {
-    use jmdict_core::segment::train::{Example, Model, Settings};
+    use jmdict_core::segment::learned::{Example, Model, Settings};
     let path = std::env::var("JMDICT_BIN").expect("set JMDICT_BIN to a full jmdict.bin");
     let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("can't read {path}: {e}"));
     jmdict_core::init(&bytes).expect("init: is JMDICT_BIN a `full` build?");
@@ -644,6 +653,10 @@ fn train_segmenter() {
     }
     std::fs::write(&out, tsv).unwrap();
     eprintln!("\nweights written to {out}");
+    if let Ok(bin) = std::env::var("SEG_WEIGHTS_OUT") {
+        std::fs::write(&bin, model.to_bin()).unwrap();
+        eprintln!("binary weights written to {bin}");
+    }
 }
 
 /// A blind comparison of the hand-tuned lattice and a learned model
@@ -778,13 +791,23 @@ fn seg_debug() {
         let costs = jmdict_core::segment::Costs::default()
             .with(&std::env::var("SEG_COSTS").unwrap_or_default())
             .unwrap();
-        let words: Vec<String> = jmdict_core::segment::segment_with(s, &costs)
-            .iter()
-            .map(|w| {
-                let t: String = s.chars().skip(w.start).take(w.len).collect();
-                format!("{t}[{:?}]", w.class)
-            })
-            .collect();
-        eprintln!("{}", words.join(" "));
+        let show = |words: &[Word]| -> String {
+            words
+                .iter()
+                .map(|w| {
+                    let t: String = s.chars().skip(w.start).take(w.len).collect();
+                    format!("{t}[{:?}]", w.class)
+                })
+                .collect::<Vec<_>>()
+                .join(" ")
+        };
+        // What ships (the learned weights on the costs), then the hand
+        // costs alone when they split otherwise.
+        let shipped = show(&jmdict_core::segment::learned::builtin().segment_with(s, &costs));
+        let hand = show(&jmdict_core::segment::segment_with(s, &costs));
+        eprintln!("{shipped}");
+        if hand != shipped {
+            eprintln!("  hand costs alone: {hand}");
+        }
     }
 }

@@ -13,8 +13,7 @@ use jmdict_types::{ArchivedFreqKind, ArchivedMisc, ArchivedPartOfSpeech as P, Ar
 
 use crate::dictionary::{FstWalk, get_entry, get_entry_group};
 
-#[cfg(feature = "train")]
-pub mod train;
+pub mod learned;
 
 /// The longest word tried, in chars.
 const MAX_WORD_CHARS: usize = 20;
@@ -662,8 +661,7 @@ struct Node {
     /// See [`Word::phrase`].
     phrase: bool,
     /// The frequency cost the node pays (0 for text no word covers): a
-    /// feature of [`train`].
-    #[cfg_attr(not(feature = "train"), allow(dead_code))]
+    /// feature of [`learned`].
     freq: i32,
 }
 
@@ -1012,14 +1010,16 @@ impl Table {
 /// The words of `sentence`, in order. Text outside words (punctuation,
 /// digits, Latin letters) isn't listed; Japanese text no dictionary word
 /// covers is, with no entry.
+///
+/// Where words split is the learned model's ([`learned`]); what each word
+/// is, the hand costs' ([`segment_with`]).
 pub fn segment(sentence: &str) -> Vec<Word> {
-    // The cost-learning experiment: a model's split instead, for the
-    // grammar scores.
+    // Feature `train`: the model at `SEG_MODEL` instead, to score one.
     #[cfg(feature = "train")]
-    if let Some(model) = train::env_model() {
+    if let Some(model) = learned::env_model() {
         return model.segment(sentence);
     }
-    segment_with(sentence, &Costs::default())
+    learned::builtin().segment(sentence)
 }
 
 /// The candidates the lattice weighs at char `at` of `sentence`, as

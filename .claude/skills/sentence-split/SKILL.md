@@ -94,6 +94,24 @@ long ones with a generous timeout.
 ## Where fixes go
 
 Segmentation (`segment.rs`):
+- **The split is learned weights on the hand costs.** `segment()` runs
+  `segment/learned.rs`: an averaged perceptron (Collins 2002; Kudo et al.
+  2004's features) trained on the corpus boundaries we trust, its weights in
+  `crates/jmdict-core/data/segment-weights.bin`. The model says where words
+  split; the hand costs then choose each word's entry and class within those
+  boundaries. `segment_with` is the hand costs alone (the phrase and
+  expression splits use it). So:
+  - a cost or lattice change moves the hand costs under weights trained on
+    the old ones: measure it, then **retrain** and measure again before
+    keeping it:
+    `JMDICT_BIN=… SEG_MODEL_OUT=/tmp/m.tsv SEG_WEIGHTS_OUT=crates/jmdict-core/data/segment-weights.bin cargo test --release -p jmdict-core --features train --test segmentation train_segmenter -- --ignored --nocapture`
+    (about 20 min; nine tenths of the corpus, `score.sh` scores the tenth
+    left);
+  - `SEG_HAND=1 score.sh TAG` scores the hand costs alone, and `probe.sh
+    sentences=` prints both splits when they differ;
+  - a corpus convention the learner shouldn't copy goes in `convention()`
+    (tests/segmentation.rs), which training leaves free: an adjective's
+    さ noun (大きい{大き} さ) is one.
 - **No candidate** for the right word (書か before ざる, 通ってる): candidate
   generation: `extra_forms` (stems the deinflector doesn't give), or a
   rule in `crates/deinflect/src/rules.rs`. A deinflect rule applies
