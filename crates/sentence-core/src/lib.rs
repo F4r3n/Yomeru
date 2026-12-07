@@ -74,10 +74,11 @@ fn lexical_causative(deinflector: &mut deinflect::Deinflector, base: &str) -> Op
 }
 
 /// The points shown inside a longer point that ends with them (see
-/// `text_matches`): ます, ている, たい and the particles の, に, は, か.
+/// `text_matches`): ます, ている, ていた, たい and the particles の, に, は, か.
 const NESTED_SHOWN: &[&str] = &[
     "masu",
     "te-iru",
+    "te-ita",
     "tai",
     "no-particle",
     "ni-particle",
@@ -473,17 +474,20 @@ impl<'a> Analyzer<'a> {
 
     /// とする after a volitional is ようとする "try to" (放そうとしなかった),
     /// or ようとしない "won't" when negative (聞こうとしない), which takes
-    /// in the volitional's う; neither とする "suppose" nor
+    /// in the volitional's う; and と思う after one is ようと思う "intend
+    /// to" (入ろうと思います). Neither とする "suppose" nor
     /// うと "whether or not" is there. And とする inside a word is that
     /// word's (ちょっとした, 必要とする).
     fn try_to(&self, text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
-        let (try_to, wont) = (
+        let (try_to, wont, mean_to) = (
             self.dict.by_id("you-to-suru"),
             self.dict.by_id("you-to-shinai"),
+            self.dict.by_id("you-to-omou"),
         );
         let mut taken = Vec::new();
         for m in grammar.iter_mut() {
-            if !m.entries.iter().any(|e| e.id == "to-suru") {
+            let think = m.entries.iter().any(|e| e.id == "to-omou");
+            if !think && !m.entries.iter().any(|e| e.id == "to-suru") {
                 continue;
             }
             let volitional = words.iter().any(|w| {
@@ -495,13 +499,20 @@ impl<'a> Analyzer<'a> {
                 .slice(m.start, m.start + m.len)
                 .unwrap_or_default()
                 .starts_with("としな");
-            if volitional && let Some(e) = if negative { &wont } else { &try_to } {
+            let read = if think {
+                &mean_to
+            } else if negative {
+                &wont
+            } else {
+                &try_to
+            };
+            if volitional && let Some(e) = read {
                 m.entries = vec![e.clone()];
                 m.start -= 1;
                 m.len += 1;
                 m.pieces = vec![(m.start, m.len)];
                 taken.push((m.start, m.len));
-            } else if !text.word_start(m.start) {
+            } else if !think && !text.word_start(m.start) {
                 m.entries.retain(|e| e.id != "to-suru");
             }
         }
@@ -919,9 +930,20 @@ impl<'a> Analyzer<'a> {
         // A は, に or の a listed form spells (の割には, ことは) stays in
         // it; ます and か show unless the pattern itself spells them
         // (ませんか): ですか is a form of です, but its か is a question.
-        let outer: Vec<(usize, usize, Vec<GrammarEntry>)> = found
+        // Only a point that is itself shown hides a longer one: みたい
+        // inside てみたい doesn't hide the たい. Any point hides a particle
+        // (ずに, itself inside a point, still holds its に).
+        let within = |m: &GrammarMatch, o: &GrammarMatch| {
+            (o.start, o.len) != (m.start, m.len)
+                && o.start <= m.start
+                && m.start + m.len <= o.start + o.len
+        };
+        let outer: Vec<(usize, usize, Vec<GrammarEntry>, bool)> = found
             .iter()
-            .map(|m| (m.start, m.len, m.entries.clone()))
+            .map(|m| {
+                let top = !found.iter().any(|o| within(m, o));
+                (m.start, m.len, m.entries.clone(), top)
+            })
             .collect();
         found.retain(|m| {
             let shown = m
@@ -934,7 +956,7 @@ impl<'a> Analyzer<'a> {
                 .any(|e| ["masu", "ka-particle", "question-ka"].contains(&e.id.as_str()));
             let inner = text.slice(m.start, m.start + m.len).unwrap_or_default();
             let end = m.start + m.len;
-            !outer.iter().any(|(s, l, entries)| {
+            !outer.iter().any(|(s, l, entries, top)| {
                 let spelled = entries.iter().any(|e| {
                     e.pattern.contains(inner)
                         || (!pattern_only && e.keys().any(|k| k.contains(inner)))
@@ -942,6 +964,7 @@ impl<'a> Analyzer<'a> {
                 // Ending it, or but for a question か (いただけますか).
                 let ends = end == s + l || (end + 1 == s + l && text.chars.get(end) == Some(&'か'));
                 (*s, *l) != (m.start, m.len)
+                    && (*top || m.len == 1)
                     && *s <= m.start
                     && end <= s + l
                     && !(shown && ends && !spelled)
@@ -1500,6 +1523,8 @@ impl Head<'_> {
             // command, is 取れる's stem (取れかける).
             // 来, 来る's stem, which is irregular (来そうだ).
             (Head::Word(_, t, _, _) | Head::Text(t), "masu-stem") if t == "来" => true,
+            // The み of てみたい, split off as a word of its own.
+            (Head::Word(_, t, _, _) | Head::Text(t), "masu-stem") if t == "み" => true,
             (Head::Word(w, t, _, _), "masu-stem") => {
                 w.reasons == Reasons::of(&[Reason::MasuStem])
                     // Not a particle spelling one (で, 出る's).
@@ -1659,8 +1684,8 @@ impl<'s> Text<'s> {
         }
         // ですか, ますよ… are words of their own, but a point ends on their
         // です or ます (お待ちですか), and their か is a point too.
-        // には and では are one word, but their に, で and は are particles
-        // each (では "well then" opens a clause: 交渉では is で|は).
+        // には, では and にも are one word, but their に, で, は and も are
+        // particles each (では "well then" opens a clause: 交渉では is で|は).
         for w in words {
             let text: String = chars.iter().skip(w.start).take(w.len).collect();
             let inner = if w.len == 3
@@ -1668,7 +1693,17 @@ impl<'s> Text<'s> {
                 && text.ends_with(['か', 'よ', 'ね'])
             {
                 Some((w.start + 2, text.ends_with('か')))
-            } else if text == "には" || text == "では" {
+            } else if ["には", "では"].contains(&text.as_str())
+                // Not the にも of a な adjective: あさはかにも "foolishly".
+                || (text == "にも"
+                    && !words.iter().any(|v| {
+                        v.start + v.len == w.start
+                            && v.entry.is_some_and(|e| {
+                                let c = segment::classes(e);
+                                c.contains(&Class::NaAdjective) && !c.contains(&Class::Noun)
+                            })
+                    }))
+            {
                 Some((w.start + 1, true))
             } else {
                 None

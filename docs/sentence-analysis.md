@@ -252,7 +252,9 @@ The general rules in code (each comment in `lib.rs` names its example):
 - a point inside a longer one is hidden, except ます and the particles
   の, に, は, か where they end it and its pattern doesn't spell them: the
   ます of ています, the か of ですか, but not the に of による
-  (`NESTED_SHOWN`; ている and たい too). には and では show their に/で and は;
+  (`NESTED_SHOWN`; ている, ていた and たい too). Only a point that is
+  itself shown hides a longer one (みたい inside てみたい doesn't hide its
+  たい). には, では and にも show their particles (not あさはかにも);
 - `drop_misreads`: an adverb's に (自由に) is no particle, ように after a
   past verb or どの is not "so that", and あまり with no negative after
   it is "too much", not あまり〜ない;
@@ -264,7 +266,7 @@ The general rules in code (each comment in `lib.rs` names its example):
 - `ask_not`: ないで ending a sentence (or before ね, よ, くれ) is
   ないでください with ください left out;
 - `try_to`: とする after a volitional is ようとする (ようとしない when
-  negative), and とする inside a word (ちょっとした, 必要とする) is the
+  negative), と思う after one ようと思う, and とする inside a word (ちょっとした, 必要とする) is the
   word's.
 
 `Breakdown::grammar` is ordered by start, longer first. Each
