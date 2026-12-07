@@ -180,7 +180,11 @@ pub(super) async fn init_schema(pool: &SqlitePool) -> anyhow::Result<()> {
 /// - The sync epoch changes, so every cursor is refused and each client gets
 ///   a full answer.
 async fn migrate_card_keys(pool: &SqlitePool) -> anyhow::Result<()> {
-    if !columns(pool, "cards").await?.iter().any(|c| c == "sequence") {
+    if !columns(pool, "cards")
+        .await?
+        .iter()
+        .any(|c| c == "sequence")
+    {
         return Ok(());
     }
     // The new id of an old one, from its `<sequence>::<direction>` parts.

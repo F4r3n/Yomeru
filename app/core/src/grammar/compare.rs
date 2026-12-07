@@ -15,7 +15,10 @@ pub(super) type Keys = Vec<(usize, char)>;
 
 /// The sentence's own chars, spaces and punctuation left out.
 fn char_keys(text: &str) -> Keys {
-    text.chars().enumerate().filter(|&(_, c)| !ignored(c)).collect()
+    text.chars()
+        .enumerate()
+        .filter(|&(_, c)| !ignored(c))
+        .collect()
 }
 
 /// Which chars of `a_text` and `b_text` the other lacks, compared by
@@ -118,17 +121,31 @@ pub fn sentence_diff(
     };
     let (ta, tb) = if optional_topic {
         match (leading_topic(a), leading_topic(b)) {
-            (Some(x), Some(y)) if a.chars().skip(x.start).take(x.len()).eq(b.chars().skip(y.start).take(y.len())) => (None, None),
+            (Some(x), Some(y))
+                if a.chars()
+                    .skip(x.start)
+                    .take(x.len())
+                    .eq(b.chars().skip(y.start).take(y.len())) =>
+            {
+                (None, None)
+            }
             other => other,
         }
     } else {
         (None, None)
     };
     let outside = |keys: Keys, skip: &Option<Range<usize>>| -> Keys {
-        keys.into_iter().filter(|(i, _)| !skip.as_ref().is_some_and(|r| r.contains(i))).collect()
+        keys.into_iter()
+            .filter(|(i, _)| !skip.as_ref().is_some_and(|r| r.contains(i)))
+            .collect()
     };
     let (ma, mb) = keyed_diff(a, &outside(ka, &ta), b, &outside(kb, &tb));
-    Diff { a: ma, b: mb, a_optional: ta, b_optional: tb }
+    Diff {
+        a: ma,
+        b: mb,
+        a_optional: ta,
+        b_optional: tb,
+    }
 }
 
 /// Who a sentence's topic can be when it goes without saying: the speaker
@@ -233,10 +250,23 @@ pub enum Register {
 pub fn register(sentence: &str) -> Register {
     // ますます, "more and more", isn't a ます.
     let s = sentence.replace("ますます", "");
-    let polite = ["ます", "ました", "ません", "ましょう", "です", "でした", "でしょう", "ください"]
-        .iter()
-        .any(|p| s.contains(p));
-    if polite { Register::Polite } else { Register::Plain }
+    let polite = [
+        "ます",
+        "ました",
+        "ません",
+        "ましょう",
+        "です",
+        "でした",
+        "でしょう",
+        "ください",
+    ]
+    .iter()
+    .any(|p| s.contains(p));
+    if polite {
+        Register::Polite
+    } else {
+        Register::Plain
+    }
 }
 
 #[cfg(test)]
@@ -271,20 +301,47 @@ mod tests {
         assert_eq!(leading_topic("私の母"), None);
         assert_eq!(leading_topic("彼は来ない"), None);
 
-        let d = sentence_diff("イタリアに住みたい", None, "私はイタリアに住みたい。", None, true);
+        let d = sentence_diff(
+            "イタリアに住みたい",
+            None,
+            "私はイタリアに住みたい。",
+            None,
+            true,
+        );
         assert_eq!(marked("私はイタリアに住みたい。", &d.b), "");
         assert_eq!((d.a_optional, d.b_optional), (None, Some(0..2)));
         // Another I is left out on both sides; the same one is compared.
-        let d = sentence_diff("僕はイタリアに住みたい", None, "私はイタリアに住みたい。", None, true);
+        let d = sentence_diff(
+            "僕はイタリアに住みたい",
+            None,
+            "私はイタリアに住みたい。",
+            None,
+            true,
+        );
         assert_eq!(d.marks(), 0);
         assert_eq!((d.a_optional, d.b_optional), (Some(0..2), Some(0..2)));
-        let d = sentence_diff("私はイタリアに住みたい", None, "私はイタリアに住みたい。", None, true);
+        let d = sentence_diff(
+            "私はイタリアに住みたい",
+            None,
+            "私はイタリアに住みたい。",
+            None,
+            true,
+        );
         assert_eq!((d.marks(), d.a_optional, d.b_optional), (0, None, None));
         // Not optional: marked as before.
-        let d = sentence_diff("イタリアに住みたい", None, "私はイタリアに住みたい。", None, false);
+        let d = sentence_diff(
+            "イタリアに住みたい",
+            None,
+            "私はイタリアに住みたい。",
+            None,
+            false,
+        );
         assert_eq!(marked("私はイタリアに住みたい。", &d.b), "私は");
 
-        let example = |ja| Example { ja: parse_marked(ja).unwrap(), ..Example::default() };
+        let example = |ja| Example {
+            ja: parse_marked(ja).unwrap(),
+            ..Example::default()
+        };
         assert!(topic_is_optional(&example("私はイタリアに住み{たい}。")));
         assert!(topic_is_optional(&example("イタリアに住み{たい}。")));
         assert!(!topic_is_optional(&example("私{は}学生です。")));
@@ -295,15 +352,38 @@ mod tests {
     fn the_closest_also_sentence_is_picked() {
         let example = Example {
             ja: grammar_core::types::parse_marked("時間に間に合っ{てよかった}。").unwrap(),
-            also: vec!["間に合ってよかった。".into(), "間に合ってよかったです。".into()],
+            also: vec![
+                "間に合ってよかった。".into(),
+                "間に合ってよかったです。".into(),
+            ],
             ..Example::default()
         };
-        let closest = |answer, example: &Example| closest_also(answer, example, |a, b| super::sentence_diff(a, None, b, None, false)).map(str::to_owned);
-        assert_eq!(closest("間に合ってよかった", &example).as_deref(), Some("間に合ってよかった。"));
-        assert_eq!(closest("間に合ってよかったです", &example).as_deref(), Some("間に合ってよかったです。"));
+        let closest = |answer, example: &Example| {
+            closest_also(answer, example, |a, b| {
+                super::sentence_diff(a, None, b, None, false)
+            })
+            .map(str::to_owned)
+        };
+        assert_eq!(
+            closest("間に合ってよかった", &example).as_deref(),
+            Some("間に合ってよかった。")
+        );
+        assert_eq!(
+            closest("間に合ってよかったです", &example).as_deref(),
+            Some("間に合ってよかったです。")
+        );
         assert_eq!(closest("時間に間に合ってよかった", &example), None);
         // A tie keeps the example's own sentence.
-        assert_eq!(closest("よかった", &Example { also: vec!["時間に間に合ってよかった！".into()], ..example }), None);
+        assert_eq!(
+            closest(
+                "よかった",
+                &Example {
+                    also: vec!["時間に間に合ってよかった！".into()],
+                    ..example
+                }
+            ),
+            None
+        );
     }
 
     #[test]
@@ -332,7 +412,11 @@ mod tests {
             sequence: 0,
             senses: vec![],
         };
-        let word = |start, len, kanji, reading| SentenceWord { start, len, entry: entry(kanji, reading) };
+        let word = |start, len, kanji, reading| SentenceWord {
+            start,
+            len,
+            entry: entry(kanji, reading),
+        };
         // Each sentence with the words the dictionary finds in it.
         let diff = |a: &str, wa: &[SentenceWord], b: &str, wb: &[SentenceWord]| {
             let d = sentence_diff(a, Some(wa), b, Some(wb), false);
@@ -347,13 +431,28 @@ mod tests {
             kanji_forms: forms.iter().map(|&f| KanjiElement::from_text(f)).collect(),
             ..entry("", reading)
         };
-        let both = || SentenceWord { start: 2, len: 5, entry: entry2(&["持ってくる", "持って来る"], "もってくる") };
+        let both = || SentenceWord {
+            start: 2,
+            len: 5,
+            entry: entry2(&["持ってくる", "持って来る"], "もってくる"),
+        };
         let (kanji, kana) = ([both()], [both()]);
-        assert_eq!(diff("傘を持って来てよかった", &kanji, "傘を持ってきてよかった。", &kana), (none(), none()));
+        assert_eq!(
+            diff(
+                "傘を持って来てよかった",
+                &kanji,
+                "傘を持ってきてよかった。",
+                &kana
+            ),
+            (none(), none())
+        );
         // 来ない reads こない.
         let w = [word(0, 3, "来る", "くる")];
         assert_eq!(diff("来ない", &w, "こない", &[]), (none(), none()));
-        assert_eq!(diff("来ない", &w, "きない", &[]), ("来".into(), "き".into()));
+        assert_eq!(
+            diff("来ない", &w, "きない", &[]),
+            ("来".into(), "き".into())
+        );
         // 時 and とき; 間に合う, whose kana runs line up the reading.
         let a = [word(0, 1, "時", "とき")];
         assert_eq!(diff("時に", &a, "ときに", &[]), (none(), none()));
@@ -361,7 +460,10 @@ mod tests {
         assert_eq!(diff("間に合った", &a, "まにあった", &[]), (none(), none()));
         // A different word stays marked, and a kanji no word explains is
         // compared as written.
-        assert_eq!(diff("時に", &a[..0], "ときに", &[]), ("時".into(), "とき".into()));
+        assert_eq!(
+            diff("時に", &a[..0], "ときに", &[]),
+            ("時".into(), "とき".into())
+        );
     }
 
     #[test]

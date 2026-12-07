@@ -49,7 +49,10 @@ pub struct SyncBody {
 fn card_id_parts(id: &str) -> Option<(&str, &str, &str)> {
     let (kind, rest) = id.split_once(':')?;
     let (item, direction) = rest.rsplit_once(':')?;
-    [kind, item, direction].iter().all(|p| !p.is_empty()).then_some((kind, item, direction))
+    [kind, item, direction]
+        .iter()
+        .all(|p| !p.is_empty())
+        .then_some((kind, item, direction))
 }
 
 /// Refuses a request naming a card by anything but its current id. A client

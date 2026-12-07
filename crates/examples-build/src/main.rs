@@ -422,11 +422,7 @@ fn is_valid_headword(s: &str) -> bool {
         })
 }
 
-fn write_bin(
-    index: &Index,
-    sentences_bytes: &[u8],
-    path: &std::path::Path,
-) -> Result<()> {
+fn write_bin(index: &Index, sentences_bytes: &[u8], path: &std::path::Path) -> Result<()> {
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent)?;
     }
@@ -561,7 +557,10 @@ mod tests {
     }
 
     fn japanese_for(input: &str, word: &str) -> Vec<String> {
-        examples_of(input, &[], word).into_iter().map(|(j, _)| j).collect()
+        examples_of(input, &[], word)
+            .into_iter()
+            .map(|(j, _)| j)
+            .collect()
     }
 
     /// The mark covers the inflected form the sentence uses.

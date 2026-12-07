@@ -134,7 +134,9 @@ fn align(runs: &[(bool, Vec<char>)], reading: &[char]) -> Option<Vec<Vec<char>>>
     };
     if !is_kanji {
         let run: Vec<char> = run.iter().copied().map(hiragana).collect();
-        return reading.strip_prefix(run.as_slice()).and_then(|r| align(rest, r));
+        return reading
+            .strip_prefix(run.as_slice())
+            .and_then(|r| align(rest, r));
     }
     // At least a kana per kanji; the shortest reading that lets the rest
     // line up.

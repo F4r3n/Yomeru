@@ -172,7 +172,12 @@ pub(crate) fn put_raw_card_row(conn: &Connection, card: &serde_json::Value) -> R
         "INSERT OR REPLACE INTO cards (id, kind, item, json) VALUES (?1, ?2, ?3, ?4)",
     )
     .map_err(err)?
-    .execute(params![field("id"), field("kind"), field("item"), to_json(card)?])
+    .execute(params![
+        field("id"),
+        field("kind"),
+        field("item"),
+        to_json(card)?
+    ])
     .map_err(err)?;
     Ok(())
 }
@@ -618,18 +623,33 @@ mod tests {
         migrate(&conn).unwrap();
 
         let count = |t: &str| -> i64 {
-            conn.query_row(&format!("SELECT count(*) FROM {t}"), [], |r| r.get(0)).unwrap()
+            conn.query_row(&format!("SELECT count(*) FROM {t}"), [], |r| r.get(0))
+                .unwrap()
         };
-        for t in ["cards", "tombstones", "review_outbox", "drill_counts", "dirty", "meta"] {
+        for t in [
+            "cards",
+            "tombstones",
+            "review_outbox",
+            "drill_counts",
+            "dirty",
+            "meta",
+        ] {
             assert_eq!(count(t), 0, "{t}");
         }
         assert_eq!(get_cursor_on(&conn).unwrap(), None);
-        let v: i64 = conn.query_row("PRAGMA user_version", [], |r| r.get(0)).unwrap();
+        let v: i64 = conn
+            .query_row("PRAGMA user_version", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(v, SCHEMA_VERSION);
         // The new table takes new cards.
         let a = card(1_358_280, CardDirection::Recall);
         put_all_on(&conn, std::slice::from_ref(&a), false, 0.0).unwrap();
-        assert_eq!(get_cards_of_on(&conn, CardItem::Word(1_358_280)).unwrap().len(), 1);
+        assert_eq!(
+            get_cards_of_on(&conn, CardItem::Word(1_358_280))
+                .unwrap()
+                .len(),
+            1
+        );
     }
 
     #[test]
@@ -638,11 +658,24 @@ mod tests {
         let rec = card(1_000_001, CardDirection::Recognition);
         let rec_other = card(1_000_002, CardDirection::Recognition);
         let kanji = SrsCard::new_kanji('猫', 0.0);
-        let grammar = SrsCard::new(CardItem::Grammar(1_000_001), CardDirection::Recognition, 0.0);
-        put_all_on(&conn, &[rec.clone(), rec_other, kanji.clone(), grammar.clone()], false, 0.0)
-            .unwrap();
+        let grammar = SrsCard::new(
+            CardItem::Grammar(1_000_001),
+            CardDirection::Recognition,
+            0.0,
+        );
+        put_all_on(
+            &conn,
+            &[rec.clone(), rec_other, kanji.clone(), grammar.clone()],
+            false,
+            0.0,
+        )
+        .unwrap();
         let ids = |item| -> Vec<String> {
-            get_cards_of_on(&conn, item).unwrap().into_iter().map(|c| c.id).collect()
+            get_cards_of_on(&conn, item)
+                .unwrap()
+                .into_iter()
+                .map(|c| c.id)
+                .collect()
         };
         assert_eq!(ids(CardItem::Word(1_000_001)), vec![rec.id]);
         // A grammar entry numbered like a word's ent_seq is another item.
@@ -662,16 +695,32 @@ mod tests {
         put_raw_card_row(&conn, &odd).unwrap();
         put_raw_card_row(&conn, &serde_json::json!({ "kind": "x" })).unwrap();
 
-        let rows: i64 = conn.query_row("SELECT count(*) FROM cards", [], |r| r.get(0)).unwrap();
+        let rows: i64 = conn
+            .query_row("SELECT count(*) FROM cards", [], |r| r.get(0))
+            .unwrap();
         assert_eq!(rows, 2, "the odd card is stored, the id-less one dropped");
         let all = get_all_cards_on(&conn).unwrap();
-        assert_eq!(all.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(), [known.id.as_str()]);
-        assert!(get_cards_of_on(&conn, CardItem::Grammar(7)).unwrap().is_empty());
+        assert_eq!(
+            all.iter().map(|c| c.id.as_str()).collect::<Vec<_>>(),
+            [known.id.as_str()]
+        );
+        assert!(
+            get_cards_of_on(&conn, CardItem::Grammar(7))
+                .unwrap()
+                .is_empty()
+        );
         // Kept as it came, for the build that knows its direction.
         let json: String = conn
-            .query_row("SELECT json FROM cards WHERE id = 'grammar:7:cloze'", [], |r| r.get(0))
+            .query_row(
+                "SELECT json FROM cards WHERE id = 'grammar:7:cloze'",
+                [],
+                |r| r.get(0),
+            )
             .unwrap();
-        assert_eq!(serde_json::from_str::<serde_json::Value>(&json).unwrap(), odd);
+        assert_eq!(
+            serde_json::from_str::<serde_json::Value>(&json).unwrap(),
+            odd
+        );
     }
 
     #[test]

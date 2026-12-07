@@ -108,7 +108,10 @@ impl CardItem {
 
     /// The card ids this item can have.
     pub fn card_ids(self) -> Vec<String> {
-        self.directions().iter().map(|&d| card_id(self, d)).collect()
+        self.directions()
+            .iter()
+            .map(|&d| card_id(self, d))
+            .collect()
     }
 
     pub fn word_seq(self) -> Option<u32> {
@@ -247,7 +250,12 @@ pub struct ReviewLog {
 /// A card's id: `"<kind>:<item>:<direction>"`, e.g. `"word:1358280:recall"`,
 /// `"kanji:漢:meaning"`, `"grammar:417:recognition"`.
 pub fn card_id(item: CardItem, direction: CardDirection) -> String {
-    format!("{}:{}:{}", item.kind().as_str(), item.key(), direction.as_str())
+    format!(
+        "{}:{}:{}",
+        item.kind().as_str(),
+        item.key(),
+        direction.as_str()
+    )
 }
 
 /// [`SrsCard`] as it is on the wire and in the stores: the item as `kind` +
@@ -282,8 +290,17 @@ struct WireCard {
 /// one with it but of a kind this build doesn't know is kept, unread.
 /// Mirrors `isWellFormedCard` in `extension/src/shared/types.ts`.
 pub fn is_well_formed_card(card: &serde_json::Value) -> bool {
-    let field = |k: &str| card.get(k).and_then(serde_json::Value::as_str).filter(|s| !s.is_empty());
-    match (field("id"), field("kind"), field("item"), field("direction")) {
+    let field = |k: &str| {
+        card.get(k)
+            .and_then(serde_json::Value::as_str)
+            .filter(|s| !s.is_empty())
+    };
+    match (
+        field("id"),
+        field("kind"),
+        field("item"),
+        field("direction"),
+    ) {
         (Some(id), Some(kind), Some(item), Some(direction)) => {
             id == format!("{kind}:{item}:{direction}")
         }
@@ -298,7 +315,10 @@ impl TryFrom<WireCard> for SrsCard {
         let item = CardItem::from_parts(&w.kind, &w.item)
             .ok_or_else(|| format!("card {}: unknown item {}:{}", w.id, w.kind, w.item))?;
         if !item.directions().contains(&w.direction) {
-            return Err(format!("card {}: a {} card has no {:?} side", w.id, w.kind, w.direction));
+            return Err(format!(
+                "card {}: a {} card has no {:?} side",
+                w.id, w.kind, w.direction
+            ));
         }
         // The id is the store key; one that disagrees with the fields would
         // file the card where `get_card` and `delete_card` never look.
@@ -468,7 +488,10 @@ impl SrsCardV1 {
 impl SrsCard {
     /// Build a new staging card from FSRS-fresh scheduling fields.
     pub fn new(item: CardItem, direction: CardDirection, now_ms: f64) -> Self {
-        debug_assert!(item.directions().contains(&direction), "{item:?} has no {direction:?} card");
+        debug_assert!(
+            item.directions().contains(&direction),
+            "{item:?} has no {direction:?} card"
+        );
         Self {
             id: card_id(item, direction),
             item,
@@ -607,15 +630,31 @@ mod tests {
 
     #[test]
     fn card_ids_name_kind_item_and_direction() {
-        assert_eq!(card_id(CardItem::Word(1_358_280), CardDirection::Recall), "word:1358280:recall");
-        assert_eq!(card_id(CardItem::Kanji('漢'), CardDirection::Meaning), "kanji:漢:meaning");
-        assert_eq!(card_id(CardItem::Grammar(417), CardDirection::Recognition), "grammar:417:recognition");
-        for item in [CardItem::Word(1_358_280), CardItem::Kanji('漢'), CardItem::Grammar(417)] {
+        assert_eq!(
+            card_id(CardItem::Word(1_358_280), CardDirection::Recall),
+            "word:1358280:recall"
+        );
+        assert_eq!(
+            card_id(CardItem::Kanji('漢'), CardDirection::Meaning),
+            "kanji:漢:meaning"
+        );
+        assert_eq!(
+            card_id(CardItem::Grammar(417), CardDirection::Recognition),
+            "grammar:417:recognition"
+        );
+        for item in [
+            CardItem::Word(1_358_280),
+            CardItem::Kanji('漢'),
+            CardItem::Grammar(417),
+        ] {
             for id in item.card_ids() {
                 assert_eq!(CardItem::from_card_id(&id), Some(item), "{id}");
             }
         }
-        assert_eq!(CardItem::Word(1).card_ids(), ["word:1:recognition", "word:1:recall"]);
+        assert_eq!(
+            CardItem::Word(1).card_ids(),
+            ["word:1:recognition", "word:1:recall"]
+        );
         assert_eq!(CardItem::from_card_id("1358280::recall"), None);
         assert_eq!(CardItem::from_card_id("cloze:3:front"), None);
         assert_eq!(CardItem::from_parts("kanji", "漢字"), None);
@@ -664,10 +703,16 @@ mod tests {
             assert_eq!(c.status, CardStatus::Staging);
             assert_eq!(c.kind(), CardKind::Grammar);
             assert!(c.is_grammar() && !c.is_word() && !c.is_kanji());
-            assert_eq!((c.kanji_char(), c.word_seq(), c.grammar_seq()), (None, None, Some(7)));
+            assert_eq!(
+                (c.kanji_char(), c.word_seq(), c.grammar_seq()),
+                (None, None, Some(7))
+            );
             let json = serde_json::to_value(c).unwrap();
             let back: SrsCard = serde_json::from_value(json).unwrap();
-            assert_eq!((back.id.as_str(), back.direction), (c.id.as_str(), c.direction));
+            assert_eq!(
+                (back.id.as_str(), back.direction),
+                (c.id.as_str(), c.direction)
+            );
         }
         assert_eq!(cards[1].direction.as_str(), "production");
     }
@@ -682,9 +727,18 @@ mod tests {
 
     #[test]
     fn schema_2_keys_map_to_the_current_ones() {
-        assert_eq!(v2_card_id("1358280::recognition").as_deref(), Some("word:1358280:recognition"));
-        assert_eq!(v2_card_id("1358280::recall").as_deref(), Some("word:1358280:recall"));
-        assert_eq!(v2_card_id("29483::kanji").as_deref(), Some("kanji:猫:meaning"));
+        assert_eq!(
+            v2_card_id("1358280::recognition").as_deref(),
+            Some("word:1358280:recognition")
+        );
+        assert_eq!(
+            v2_card_id("1358280::recall").as_deref(),
+            Some("word:1358280:recall")
+        );
+        assert_eq!(
+            v2_card_id("29483::kanji").as_deref(),
+            Some("kanji:猫:meaning")
+        );
         // Grammar numbers were hashes of the slug: nothing maps them back.
         assert_eq!(v2_card_id("3444285014::grammar"), None);
         assert_eq!(v2_card_id("word:1:recall"), None);

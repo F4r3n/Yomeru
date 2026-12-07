@@ -171,10 +171,7 @@ impl DictClient for ExtensionDict {
         Ok(r.entries)
     }
 
-    async fn grammar_by_seq(
-        &self,
-        sequences: &[u32],
-    ) -> Result<Vec<Option<GrammarEntry>>, String> {
+    async fn grammar_by_seq(&self, sequences: &[u32]) -> Result<Vec<Option<GrammarEntry>>, String> {
         let r: GrammarBySeqResp =
             crate::send_bg_message("GRAMMAR_BY_SEQUENCE", LookupBySequencePayload { sequences })
                 .await?;

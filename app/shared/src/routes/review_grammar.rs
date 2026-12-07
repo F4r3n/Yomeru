@@ -15,12 +15,12 @@ use crate::grammar::{
     AnswerCheck, Diff, Example, GrammarEntry, Register, Span, Verdict, WordHint, closest_also,
     hint_words, plain, register, sentence_diff, topic_is_optional,
 };
-use crate::platform::SentenceWord;
 use crate::icons::{Icon, IconName};
 use crate::idb::{
     GrammarMode, count_due_grammar, ensure_grammar_production_cards, get_all_cards,
     get_due_grammar_cards, put_card_logged,
 };
+use crate::platform::SentenceWord;
 use crate::settings::load as load_settings;
 use crate::srs::{ReviewOutcome, apply_review, now_ms, rating_from_u8};
 use crate::sync::{schedule_sync, use_reload_on_sync};
@@ -150,9 +150,7 @@ pub(crate) fn GrammarReview() -> Element {
                 warn!("ensure_grammar_production_cards failed: {e}");
             }
             let m = *mode.peek();
-            let cards = get_due_grammar_cards(now_ms(), m)
-                .await
-                .unwrap_or_default();
+            let cards = get_due_grammar_cards(now_ms(), m).await.unwrap_or_default();
             let seqs: Vec<u32> = cards.iter().filter_map(SrsCard::grammar_seq).collect();
             let found = match grammar_by_seq(&seqs).await {
                 Ok(v) => v,
@@ -170,11 +168,9 @@ pub(crate) fn GrammarReview() -> Element {
             let cards: Vec<SrsCard> = cards
                 .into_iter()
                 .filter(|c| {
-                    c.grammar_seq()
-                        .and_then(|s| map.get(&s))
-                        .is_some_and(|p| {
-                            c.direction != CardDirection::Production || !p.examples.is_empty()
-                        })
+                    c.grammar_seq().and_then(|s| map.get(&s)).is_some_and(|p| {
+                        c.direction != CardDirection::Production || !p.examples.is_empty()
+                    })
                 })
                 .take(settings.max_session_cards as usize)
                 .collect();
@@ -336,7 +332,10 @@ pub(crate) fn GrammarReview() -> Element {
         let Some(card) = due.peek().get(*idx.peek()).cloned() else {
             return;
         };
-        let Some(point) = card.grammar_seq().and_then(|s| points.peek().get(&s).cloned()) else {
+        let Some(point) = card
+            .grammar_seq()
+            .and_then(|s| points.peek().get(&s).cloned())
+        else {
             return;
         };
         let i = *idx.peek();
@@ -814,9 +813,17 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
     };
     // Another correct answer of the example, when the answer is closer to
     // it: the marks are then against it, and the reference is shown plain.
-    let also = if typed { closest_also(&answer, &example, diff).map(str::to_owned) } else { None };
+    let also = if typed {
+        closest_also(&answer, &example, diff).map(str::to_owned)
+    } else {
+        None
+    };
     let compared = also.as_deref().unwrap_or(&reference);
-    let d = if typed { diff(&answer, compared) } else { Diff::default() };
+    let d = if typed {
+        diff(&answer, compared)
+    } else {
+        Diff::default()
+    };
     // The point's chars in the reference.
     let in_point: Vec<bool> = example
         .ja
@@ -841,7 +848,10 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
         }
     };
     // The class of a char: marked, left out of the comparison, or neither.
-    let class = |flags: &[bool], optional: &Option<std::ops::Range<usize>>, k: usize, marked: &'static str| {
+    let class = |flags: &[bool],
+                 optional: &Option<std::ops::Range<usize>>,
+                 k: usize,
+                 marked: &'static str| {
         if optional.as_ref().is_some_and(|r| r.contains(&k)) {
             "diff-optional"
         } else if flags.get(k).copied().unwrap_or(false) {
@@ -851,10 +861,16 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
         }
     };
     let answer_runs = runs(&answer, |k| class(&d.a, &d.a_optional, k, "diff-extra"));
-    let also_runs = also.as_deref().map(|a| runs(a, |k| class(&d.b, &d.b_optional, k, "diff-missing")));
+    let also_runs = also
+        .as_deref()
+        .map(|a| runs(a, |k| class(&d.b, &d.b_optional, k, "diff-missing")));
     let reference_runs = runs(&reference, |k| {
         (
-            if also.is_none() { class(&d.b, &d.b_optional, k, "diff-missing") } else { "" },
+            if also.is_none() {
+                class(&d.b, &d.b_optional, k, "diff-missing")
+            } else {
+                ""
+            },
             in_point.get(k).copied().unwrap_or(false),
         )
     });

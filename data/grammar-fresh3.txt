@@ -1,0 +1,703 @@
+# A third held-out check (see grammar-fresh.txt), drawn 2026-12-07 after
+# the rules written from grammar-fresh2.txt. Same rules of use.
+
+# 290210
+彼はすぐによくなるだろう。
+は wa-particle
+なる naru
+だろう deshou
+
+# 30382
+もっと注意深い読者だったら、誤りにきがついただろうに。
+だったら tara
+にきがついた ni-ki-ga-tsuku
+だろうに darou-ni
+
+# 266155
+首相は国会を解散した。
+は wa-particle
+を wo-particle
+
+# 316792
+彼女は普通８時間眠ります。
+は wa-particle
+ます masu
+
+# 50936
+そこについたら私に電話しなさい。
+そこ ko-so-a-do
+に ni-particle
+たら tara
+に@2 ni-particle
+なさい nasai
+
+# 46555
+その小さなボートは風のなすがままになっていた。
+その ko-so-a-do
+は wa-particle
+の@2 no-particle
+になっていた naru
+ていた te-ita
+
+# 65063
+おじは私たちに新しいテレビを持って来てくれた。
+は wa-particle
+たち tachi
+に ni-particle
+を wo-particle
+てくれた te-kureru
+
+# 308269
+彼女が言っていることを理解するのに彼には随分時間がかかった。
+が ga-particle
+ている te-iru
+ことを koto-nominalizer
+のに noni-purpose/noni
+に@2 ni-particle
+は wa-particle
+が@2 ga-particle
+かかった kakaru
+
+# 321194
+忙しくなければ今週末に一緒に魚釣りに行きませんか。
+くなければ i-adjective-forms
+なければ ba
+に@3 ni-particle
+ませんか masen-ka
+ません masu
+
+# 41051
+たくさんのイヌが生きています。
+の no-particle
+が ga-particle
+ています te-iru
+ます masu
+
+# 37256
+トムはその子供たちに腹を立てた。
+は wa-particle
+その ko-so-a-do
+たち tachi
+に ni-particle
+を wo-particle
+
+# 274932
+多くの病気と同様、それには特有の兆候がある。
+の no-particle
+と to-particle
+は wa-particle
+の@2 no-particle
+がある ga-aru
+それ ko-so-a-do
+に ni-particle
+
+# 62941
+クラシック音楽と言えば、最も好きな作曲家は誰ですか。
+と言えば to-ieba
+は wa-particle
+ですか desu
+か ka-particle/question-ka
+
+# 257919
+私は仕事を終えようと努力した。
+は wa-particle
+を wo-particle
+ようと you-to-suru
+
+# 292777
+彼はほぼ６フィート上背だ。
+は wa-particle
+だ desu
+
+# 60621
+このビールはアルコールの含有量が多い。
+この ko-so-a-do
+は wa-particle
+の@2 no-particle
+が ga-particle
+
+# 72462
+６ヶ月は、待つには長い時間だ。
+は wa-particle/number-wa
+には ru-ni-wa
+だ desu
+
+# 294774
+彼は核兵器は国防のために必要だと主張している。
+は wa-particle
+は@2 wa-particle
+のために tame-ni
+だ desu
+ている te-iru
+と to-quote
+
+# 34955
+ハンターは鹿を狙って撃った。
+は wa-particle
+を wo-particle
+て te-form-sequence
+
+# 42281
+それは正確にはどういう事か。
+それ ko-so-a-do
+は wa-particle
+に ni-particle
+は@2 wa-particle
+どういう ko-so-a-do
+か ka-particle/question-ka
+
+# 247325
+私たちと一緒に散歩しませんか。
+たち tachi
+と一緒に to-particle
+ませんか masen-ka
+ません masu
+
+# 312183
+彼女はほどなくもどるでしょう。
+は wa-particle
+でしょう deshou
+
+# 55365
+これまた政府の隠ぺい策のようです。
+これ ko-so-a-do
+また mata
+の no-particle
+の@2 no-particle
+ようです you-da
+
+# 16445
+何とあなたは幸福なんでしょう。
+は wa-particle
+でしょう deshou
+
+# 321442
+僕に任せてください。
+に任せて ni-makaseru
+てください te-kudasai
+
+# 246290
+支配人は出かけていたのをわびた。
+は wa-particle
+ていた te-ita
+のを no-nominalizer
+
+# 297977
+彼は私の病気を治した。
+は wa-particle
+の no-particle
+を wo-particle
+
+# 67686
+あまり酒を飲み過ぎるのは、危険だ。
+を wo-particle
+過ぎる sugiru
+のは no-nominalizer
+だ desu
+
+# 70379
+あなたの妹は友達の中で一番勤勉です。
+の no-particle
+は wa-particle
+の中で一番 ga-ichiban
+です desu
+
+# 303942
+彼は漫画なしですますことができない。
+は wa-particle
+ことができない koto-ga-dekiru
+ます masu
+
+# 28824
+われわれはよく注意していた。
+は wa-particle
+ていた te-ita
+
+# 55739
+これは見た目に気持ちがよい。
+これ ko-so-a-do
+は wa-particle
+に ni-particle
+が ga-particle
+
+# 29834
+ライオンを生け捕りにしろ。
+を wo-particle
+にしろ ni-suru
+しろ command-form
+
+# 278732
+哲学の研究は人文学に属する。
+の no-particle
+は wa-particle
+に ni-particle
+
+# 61113
+このことはいくつかの原因があって起こった。
+この ko-so-a-do
+いくつか nan-counter-ka
+の@2 no-particle
+があって ga-aru
+
+# 240478
+公正を正確にするため、データの再検証が必要である。
+を wo-particle
+にする ni-suru
+ため tame-ni
+の no-particle
+が必要 hitsuyou-ga-aru
+である de-aru
+
+# 279952
+当時彼女は幸せだったと思う。
+は wa-particle
+だった desu
+と思う to-omou
+
+# 276952
+値引き交渉に必要な条件を教えてください。
+に ni-particle
+を wo-particle
+てください te-kudasai
+
+# 30151
+ゆうべは雷がなって稲光がした。
+は wa-particle
+が ga-particle
+なって naru
+が@2 ga-particle
+
+# 38789
+どうして、こんなに暑いのですか。
+どうして doushite
+こんなに sonnani
+のです n-desu
+か ka-particle/question-ka
+
+# 268302
+上京中は叔父の家にいました。
+中 chuu-juu
+は wa-particle
+の no-particle
+に ni-particle
+ました masu
+
+# 49922
+そのボートは短い紐でつながれていた。
+その ko-so-a-do
+は wa-particle
+で de-particle
+ていた te-ita
+れていた passive
+
+# 327173
+つまり疲労困憊、心も体もクタクタです。
+つまり tsumari
+も mo-particle
+も体も mo-particle
+も@2 mo-particle
+です desu
+
+# 314676
+彼女は自分の子供に大変厳しかった。
+は wa-particle
+の no-particle
+に ni-particle
+
+# 323085
+明日あなたを訪問します。
+を wo-particle
+ます masu
+
+# 53537
+しかし手ぶらで帰ることもしばしばだった。
+しかし shikashi
+で de-particle
+こと koto-nominalizer
+だった desu
+
+# 316032
+彼女は独りで映画を見に行った。
+は wa-particle
+を wo-particle
+に行った ni-iku
+
+# 26033
+駅へどう行ったら良いかを教えてもらえませんか。
+へ e-particle
+たら tara
+か ka-particle/question-ka
+を wo-particle
+てもらえませんか te-morau
+ません masu
+
+# 294228
+彼は何かを隠そうとしていると、私はふと思った。
+は wa-particle
+何か ka-mo-question-words
+を wo-particle
+そう volitional
+うとしている you-to-suru
+ている te-iru
+は@2 wa-particle
+と@2 to-quote
+
+# 284199
+彼が無罪であると信じる十分な理由がある。
+が ga-particle
+である de-aru
+と to-quote
+がある ga-aru
+
+# 285174
+彼に付いて行くのも容易なことではない。
+に ni-particle
+て行く te-iku
+も mo-particle
+ではない desu
+
+# 35442
+パジャマ姿のブライアンが、午前中家で読書している。
+姿 sugata
+の no-particle
+が ga-particle
+中 chuu-juu
+で de-particle
+ている te-iru
+
+# 261455
+私は病気だったので家にいた。
+は wa-particle
+だった desu
+ので node
+に ni-particle
+
+# 60651
+このバットを使ってよろしいか。
+この ko-so-a-do
+を wo-particle
+て te-form-sequence
+か ka-particle/question-ka
+
+# 264133
+時勢に遅れずに付いて行きなさい。
+に ni-particle
+ずに zu-ni
+て行きなさい te-iku
+なさい nasai
+
+# 45034
+その町を見て回るのに興味をもった。
+その ko-so-a-do
+を wo-particle
+て te-form-sequence
+回る mawaru
+のに noni-purpose/noni
+を@2 wo-particle
+
+# 320029
+文化は言語を破壊する。
+は wa-particle
+を wo-particle
+
+# 307207
+彼らは敵の無線通信を受信した。
+は wa-particle
+の no-particle
+を wo-particle
+
+# 20023
+議会が最初に生まれたのはいつだか知っていますか。
+が ga-particle
+に ni-particle
+のは no-nominalizer
+のはいつだ no-wa-da
+だ desu
+か ka-particle/question-ka
+ています te-iru
+ます masu
+か@2 ka-particle/question-ka
+
+# 285635
+彼の奥さんは彼が行くところは何処でもついていきます。
+の no-particle
+は wa-particle
+が ga-particle
+は@2 wa-particle
+ていきます te-iku
+ます masu
+
+# 1445271
+今は彼女と会わないほうがいいよ。
+は wa-particle
+と to-particle
+ないほうがいい ta-hou-ga-ii
+よ yo
+
+# 304419
+彼は友達を見送りに駅へ行って来たところだ。
+は wa-particle
+を wo-particle
+に ni-particle
+へ行って e-particle
+て来た te-kuru
+たところだ ta-tokoro
+
+# 296468
+彼は今ここへ来たところだ。
+は wa-particle
+ここ ko-so-a-do
+へ来た e-particle
+たところだ ta-tokoro
+
+# 295808
+彼は決して権力に屈しなかった。
+は wa-particle
+決して kesshite
+決して権力に屈しなかった kesshite
+に ni-particle
+
+# 53853
+ジェームズグルードはそれらを蜜蜂にも見つけた。
+は wa-particle
+を wo-particle
+に ni-particle
+も mo-particle
+
+# 294730
+彼は外国から帰ったばかりだ。
+は wa-particle
+から kara-from
+たばかり ta-bakari
+だ desu
+
+# 314697
+彼女は自分の生活に満足していた。
+は wa-particle
+の no-particle
+に ni-particle
+ていた te-ita
+
+# 30109
+ユミコはテニス部に所属しています。
+は wa-particle
+に ni-particle
+ています te-iru
+ます masu
+
+# 528542
+ここに車を止めてもいいですか。
+ここ ko-so-a-do
+に ni-particle
+を wo-particle
+てもいいですか te-mo-ii
+か ka-particle/question-ka
+
+# 272674
+先回は難産でした。
+は wa-particle
+でした desu
+
+# 250096
+私に規則を説明して下さい。
+に ni-particle
+を wo-particle
+て下さい te-kudasai
+
+# 304600
+彼は嵐と戦わなければならなかった。
+は wa-particle
+と to-particle
+なければならなかった nakereba-naranai
+
+# 317778
+悲鳴で静寂がやぶられた。
+で de-particle
+が ga-particle
+れた passive/potential-form
+
+# 18157
+空腹は最上のソースである。
+は wa-particle
+の no-particle
+である de-aru
+
+# 278587
+提出する前に、答案を調べるのを忘れてはならない。
+前に mae-ni
+を wo-particle
+のを no-nominalizer
+てはならない te-wa-naranai
+
+# 313819
+彼女は昨日より今日の方がずっと元気です。
+は wa-particle
+より yori-hou-ga
+より今日の方が yori-hou-ga
+の方が yori-hou-ga
+ずっと zutto
+です desu
+
+# 300728
+彼は善と悪の区別がわからない。
+は wa-particle
+と to-particle
+の no-particle
+が ga-particle
+
+# 239284
+見つけた人がもらう人、なくした人は泣きをみる。
+が ga-particle
+もらう morau
+は wa-particle
+
+# 274092
+早足でついていく２匹の犬をすぐ後に従えて、彼は急いで歩き去った。
+で de-particle
+ていく te-iku
+の no-particle
+を wo-particle
+て@2 te-form-sequence
+は wa-particle
+で@2 te-form-sequence
+
+# 1461890
+探してください。
+てください te-kudasai
+
+# 28420
+暗闇で迷子になるんじゃないかと思った。
+で de-particle
+になる naru
+んじゃないか n-ja-nai
+と思った to-omou
+
+# 31481
+もう一度ゆっくりお話しください。
+お話しください o-kudasai
+
+# 271422
+政府の投資は多くの雇用を創出するだろう。
+の no-particle
+は wa-particle
+の@2 no-particle
+を wo-particle
+だろう deshou
+
+# 31449
+もう一杯お茶をください。
+をください wo-kudasai
+
+# 314777
+彼女は失敗したときのことを考えると眠れなかった。
+は wa-particle
+とき toki
+の no-particle
+ことを koto-nominalizer
+と@3 to-conditional
+れなかった potential-form
+
+# 36211
+ナンシーが音楽が好きな事を知っています。
+が ga-particle
+が@2 ga-particle
+を wo-particle
+ています te-iru
+ます masu
+
+# 31701
+もう２日連続で電車が遅れて、今週は最悪だったよ。
+もう mou
+で de-particle
+が ga-particle
+て te-form-sequence
+は wa-particle
+だった desu
+よ yo
+
+# 20585
+机の下に猫がいる。
+の no-particle
+に ni-particle
+がいる ga-aru
+
+# 47705
+その山を私たちは剣岳と呼ぶ。
+その ko-so-a-do
+を wo-particle
+たち tachi
+は wa-particle
+と to-quote
+
+# 263979
+時間は一番大切だ。
+は wa-particle
+だ desu
+
+# 47725
+その山の頂は、雪で覆われている。
+その ko-so-a-do
+は wa-particle
+で de-particle
+れている passive
+ている te-iru
+
+# 54591
+コンピューター・プログラマーの労働力が不足している。
+の no-particle
+が ga-particle
+ている te-iru
+
+# 302463
+彼は抜群の騎手だ。
+は wa-particle
+の no-particle
+だ desu
+
+# 292604
+彼はフランス語がすらすら読める。
+は wa-particle
+が ga-particle
+める potential-form
+
+# 21917
+外国語の授業ではきちんと出席する事が大切です。
+の no-particle
+で de-particle
+は wa-particle
+きちんと kichinto
+が ga-particle
+です desu
+
+# 274423
+息子はドアをバタンと閉めて怒りを表わした。
+は wa-particle
+を wo-particle
+て te-form-sequence
+を@2 wo-particle
+
+# 415474
+「大丈夫？」「あっ！・・・いえ、何でもありません」
+ません masu
+
+# 270199
+人間だけに論理的思考力がある。
+的 teki
+がある ga-aru
+だけ dake
+に ni-particle
+
+# 325254
+嵐が終わったとき、私たちは出港の準備をはじめた。
+が ga-particle
+とき toki
+たち tachi
+は wa-particle
+の no-particle
+を wo-particle
+
+# 263264
+私達は富士山の頂上まで登った。
+は wa-particle
+の no-particle
+まで kara-made

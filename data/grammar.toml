@@ -45,12 +45,62 @@
 #                answer must be in one of them. check = "self" when neither
 #                works (the く adverb, the て join): the user compares with
 #                the reference and rates
+#   reads        optional: for a point that is a word's form, not a string
+#                (reads = ["adverbial"]: 速く, 静かに), the deinflection
+#                reasons the sentence breakdown finds it by: adverbial
+#                (く), nominalization (さ), or another of deinflect's
+#                `Reason` names. Put it after `check`
+#   after        optional: what the point comes right after, for the
+#                sentence breakdown, which doesn't find it elsewhere:
+#                verb-plain (走る, 電話する), masu-stem (食べ, 遊び),
+#                suru-noun (散歩), amount (三十分, 100, 五つ),
+#                noun-or-demonstrative (東京, この), noun-or-particle
+#                (私, 由利さん, から), predicate (行く, 行った, 高い;
+#                a form starting with な also after a noun: 休み{なの}),
+#                adjective-stem (寒, 欲し, 嫌, 行きた: 寒{がる}),
+#                te-form (見て: 見て{回る}).
+#                after = ["masu-stem", "suru-noun"] keeps
+#                に行く off 学校に行く. Only for a point that misfires; last
+#   final        optional, true: the point ends a sentence (行く{の}？),
+#                and the breakdown finds it only before the end,
+#                punctuation or よ, ね, さ, な, and as written (not
+#                conjugated); not before the は of 行くのは. After `after`
+#   continues    optional, true: the point never ends a sentence (雨{にしろ}
+#                雪にしろ、…); the breakdown skips it at the end, where
+#                にしろ is にする's command. After `after`
+#   no_suru      optional, true: the point's final に or と never comes
+#                before する or なる (以上に "more than", ないと "must");
+#                there the breakdown reads it as にする's or とする's
+#                (80%以上{にしろ}, いないとして). After `after`
+#   no_quote     optional, true: the point's final と never comes before a
+#                verb of saying or thinking (言う, 思う, 考える); there it
+#                quotes (いい{と}言う). After `no_suru`
+#   quote        optional, true: the point is the と of a quote, found only
+#                right before a verb of saying, thinking or naming (言う,
+#                答える, 呼ぶ); there the other と points aren't. After
+#                `no_quote`
+#   no_particle  optional, true: the point ends a clause and never comes
+#                before a particle (が, を, は, も, に, の…); there it is
+#                the plain noun it spells (試験の結果が出た). After `after`
+#   suffix       optional, true: the point also ends a word the dictionary
+#                lists whole (新{型}, 痛{み}, 三回{目}); the breakdown finds
+#                it inside a word, ending it, when its `after` (required)
+#                fits the rest of the word. After `after`
+#   prefix       optional, true: the point also opens a word the dictionary
+#                lists whole ({各}国, {真っ}暗); the breakdown finds it
+#                there when the rest is a word or an adjective's stem.
+#                After `after`
+#   inside_glosses  optional, list: inside a word the dictionary lists
+#                whole, the breakdown finds the point only when a gloss
+#                of the word's first sense holds one of these (`*` stands for
+#                a word: "start *ing"); 食べかける "to start eating" is
+#                かける "half-done", 出かける "to go out" isn't. After `after`
 #   hover        optional, default true; false keeps the entry out of the
 #                hover popup, reachable by search only (って would match
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 938
+next_seq = 951
 
 [[point]]
 id = "te-mo-ii"
@@ -197,7 +247,7 @@ examples = [
 id = "nakute-wa-ikenai"
 seq = 6
 pattern = "なくてはいけない"
-forms = ["なくてはならない", "なくてはいけません", "なくてはなりません", "なくちゃいけない", "なくちゃ"]
+forms = ["なくてはならない", "なくてはいけません", "なくてはなりません", "なくちゃいけない", "なくちゃ", "なくては"]
 jlpt = "N5"
 meaning = "must, have to (obligation)"
 formation = ["Verb［な̶い̶］ + なくてはいけない / なくてはならない"]
@@ -226,7 +276,7 @@ examples = [
 id = "ta-hou-ga-ii"
 seq = 7
 pattern = "たほうがいい"
-forms = ["だほうがいい", "ないほうがいい", "た方がいい", "だ方がいい", "ない方がいい", "ほうがいい", "方がいい", "ほうがよかった", "方がよかった"]
+forms = ["だほうがいい", "ないほうがいい", "た方がいい", "だ方がいい", "ない方がいい", "ほうがいい", "方がいい", "ほうがよかった", "方がよかった", "ほうがよい", "方がよい"]
 jlpt = "N5"
 meaning = "had better, should (advice)"
 formation = ["Verb［た］ + ほうがいい", "Verb［ない］ + ほうがいい"]
@@ -304,6 +354,7 @@ examples = [
   { tatoeba = "60594_223262", ja = "このビンは開ける{前に}振りなさい。", en = "Shake this bottle before you open it." },
   { source = "yomeru", id = "y2", ja = "旅行に行く{前に}、カメラを買いました。", en = "Before going on the trip, I bought a camera." },
 ]
+after = ["noun-or-particle", "verb-plain"]
 
 [[point]]
 id = "tai"
@@ -332,6 +383,7 @@ examples = [
   { tatoeba = "32801_195627", ja = "まずどこに行き{たい}ですか。", en = "Where would you like to go first?" },
   { tatoeba = "253822_160698", ja = "コンサートに行き{たかった}な。", en = "I wanted to go to the concert." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "mashou"
@@ -416,6 +468,7 @@ examples = [
   { tatoeba = "264311_150246", ja = "次の日曜にあなたに会い{に行きます}。", en = "I will come to see you next Sunday." },
   { source = "yomeru", id = "y1", ja = "毎日、家へ昼ご飯を食べ{に帰ります}。", en = "Every day I go home to eat lunch." },
 ]
+after = ["masu-stem", "suru-noun"]
 
 [[point]]
 id = "tari-tari"
@@ -535,7 +588,7 @@ examples = [
 id = "n-desu"
 seq = 18
 pattern = "んです"
-forms = ["のです", "んだ", "のだ", "なの"]
+forms = ["のです", "んだ", "のだ", "なんです", "なんだ", "なのです", "なのだ", "のである"]
 jlpt = "N5"
 meaning = "explaining, asking about the background"
 formation = ["Verb / ［い］Adjective + んです", "［な］Adjective / Noun + なんです   (学生なんです)"]
@@ -544,13 +597,13 @@ Adds a sense of explanation: what is said is the reason or story behind \
 something both people can see. 頭が痛いんです, "(it's that) I have a \
 headache". In questions it asks for that story: どうしたんですか, "what \
 happened?". Writing and formal speech use のです; casual speech uses \
-んだ, or の."""
+んだ, or の (no-ending)."""
 notes = """
 Overused, it sounds insistent; for a plain fact, です/ます is enough. A \
 んですか question shows interest in a situation, but without a reason to \
 ask it can sound nosy. んですが or んですけど opens a request: 道を聞きたい\
 んですが…."""
-related = ["node", "kedo"]
+related = ["node", "kedo", "no-ending", "noka"]
 examples = [
   { tatoeba = "280130_123865", ja = "頭が痛い{んです}。頭痛薬がありますか。", en = "My head hurts. Have you got any headache tablets?" },
   { source = "yomeru", id = "y3", ja = "明日はテストがある{んです}。だから今日は早く寝ます。", en = "The thing is, I have a test tomorrow. So I'm going to bed early tonight." },
@@ -704,27 +757,54 @@ examples = [
 id = "mada-te-inai"
 seq = 24
 pattern = "まだ〜ていない"
-forms = ["まだ", "まだ〜ていません", "ていません"]
+forms = ["まだ〜ていません"]
 jlpt = "N5"
-meaning = "not yet, haven't … yet; (positive) still"
+meaning = "not yet, haven't … yet"
 formation = ["まだ + Verb［て］ + いない"]
 explanation = """
 Says something hasn't happened yet but is expected to: まだ食べていない, \
 "I haven't eaten yet". The short answer is まだです, "not yet". With a \
-positive state, まだ means "still": まだ雨が降っている, "it's still \
-raining"."""
+positive state まだ means "still" (まだ雨が降っている), its own entry."""
 notes = """
 Use ていない, not the plain negative: まだ食べない means "I won't eat \
 yet", a choice rather than a fact. Its partner is もう: 「もう食べた？」\
 「ううん、まだ。」. Don't answer いいえ、食べませんでした: that reports a \
 closed past, "I didn't eat", not "not yet"."""
-related = ["mou", "te-iru"]
+related = ["mou", "te-iru", "mada"]
 examples = [
   { tatoeba = "32623_195449", ja = "{まだ決めていません}。", en = "I haven't made up my mind yet." },
   { tatoeba = "292853_110833", ja = "私は{まだ仕事を終えていない}。", en = "I have not yet done with the work." },
   { tatoeba = "312221_91492", ja = "彼女は{まだここへ来ていません}。", en = "She is not here yet." },
   { tatoeba = "255656_158871", ja = "私は{まだ朝食を食べていません}。", en = "I haven't eaten breakfast yet." },
   { tatoeba = "66805_229446", ja = "いいえ、{まだ書いていません}。", en = "No, I haven't written it yet." },
+]
+
+[[point]]
+id = "mada"
+seq = 944
+pattern = "まだ"
+forms = []
+jlpt = "N5"
+meaning = "still; there is still …"
+formation = [
+  "まだ + Verb［て］ + いる   (まだ寝ている)",
+  "まだ + Adjective / Noun + だ   (まだ早い, まだ学生だ)",
+]
+explanation = """
+まだ says something hasn't changed yet: it is still so. まだ雨が降って\
+いる, "it's still raining"; 父はまだ若い, "my father is still young". \
+With ある it means some is left: まだ時間がある, "there's still time"."""
+notes = """
+With a negative it means "not yet" (まだ来ていない), its own entry. The \
+opposite is もう: もう寝た "already asleep", もう若くない "no longer \
+young"."""
+related = ["mada-te-inai", "mou"]
+examples = [
+  { tatoeba = "282462_121543", ja = "背中が{まだ}痛みます。", en = "My back still hurts." },
+  { tatoeba = "266862_147698", ja = "出発まで{まだ}時間があります。", en = "There still is time until leaving." },
+  { tatoeba = "62175_224839", ja = "ゴールは{まだ}先だ。", en = "The goal is still some distance away." },
+  { source = "yomeru", id = "y1", ja = "{まだ}雨が降っています。", en = "It's still raining." },
+  { source = "yomeru", id = "y2", ja = "弟は{まだ}子供です。", en = "My little brother is still a child." },
 ]
 
 [[point]]
@@ -813,7 +893,7 @@ examples = [
 id = "to-dochira"
 seq = 28
 pattern = "とどちらが"
-forms = ["どちらが", "とどっちが"]
+forms = ["とどっちが", "とではどちらが", "とではどっちが"]
 jlpt = "N4"
 meaning = "which (of the two) is more …?"
 formation = [
@@ -835,33 +915,6 @@ examples = [
   { tatoeba = "275094_138141", ja = "太陽と地球{とではどちらが}大きいですか。", en = "Which is larger, the sun or the earth?" },
   { tatoeba = "24391_187254", ja = "夏と冬{とではどちらが}好きですか。", en = "Which do you like better, summer or winter?" },
   { source = "yomeru", id = "y1", ja = "電車とバス{とどちらが}速いですか。", en = "Which is faster, the train or the bus?" },
-]
-
-[[point]]
-id = "wa-ga"
-seq = 29
-pattern = "は〜が"
-forms = []
-jlpt = "N5"
-meaning = "as for A, B is … (describing a part or aspect of A)"
-formation = ["Noun A + は + Noun B + が + Adjective"]
-explanation = """
-は sets the topic, and が marks the part or aspect being described: \
-キリンは首が長い, "giraffes have long necks" (literally "as for \
-giraffes, the neck is long"). The same frame gives likes, skills and \
-wants: 私は猫が好きです, 兄は料理が上手です."""
-notes = """
-With 好き, 嫌い, 上手, ほしい, わかる and できる, the thing takes が, not \
-を: 私は猫を好き is wrong. It's the natural way to describe someone's \
-body, family or belongings: 彼女は髪が長い. Having は and が in one \
-clause is normal."""
-related = ["no-ga-suki", "ga-hoshii"]
-examples = [
-  { tatoeba = "1025484_2310031", ja = "トム{は声が}高い。", en = "Tom has a high-pitched voice." },
-  { tatoeba = "261872_152677", ja = "私{は漫画が}好きです。", en = "I love comic books." },
-  { tatoeba = "285721_117937", ja = "彼の家族{はみな背が}高い。", en = "His family members are all tall." },
-  { source = "yomeru", id = "y1", ja = "妹{は目が}大きいです。", en = "My little sister has big eyes." },
-  { source = "yomeru", id = "y2", ja = "父{は料理が}上手です。", en = "My father is good at cooking." },
 ]
 
 [[point]]
@@ -1007,6 +1060,7 @@ examples = [
   { source = "yomeru", id = "y4", ja = "友達に会っ{て}、映画を見ました。", en = "I met a friend and then saw a movie." },
 ]
 check = "self"
+reads = ["te-form"]
 
 [[point]]
 id = "kute"
@@ -1109,7 +1163,7 @@ Some English objects take が: 好き, 上手, ほしい, わかる, できる (
 き). Meeting and getting on take に: 友達に会う, バスに乗る. Casual \
 speech often drops を: ご飯食べた？. Written を, it's pronounced like \
 お."""
-related = ["wa-ga", "ni-particle"]
+related = ["ga-particle", "ni-particle"]
 examples = [
   { tatoeba = "244803_169683", ja = "昨夜テレビで野球{を}見た。", en = "We watched the baseball game on TV last night." },
   { tatoeba = "293524_110163", ja = "彼は以前は酒{を}飲まなかった。", en = "He didn't use to drink." },
@@ -1316,7 +1370,7 @@ examples = [
 id = "dou-desu-ka"
 seq = 46
 pattern = "はどうですか"
-forms = ["どうですか", "はいかがですか", "いかがですか", "どう", "いかが", "てはどうですか"]
+forms = ["どうですか", "はいかがですか", "いかがですか", "いかが", "てはどうですか"]
 jlpt = "N5"
 meaning = "how is …?, how about …? (asking, offering, suggesting)"
 formation = ["Noun + はどうですか / はいかがですか", "Verb［て］ + はどうですか   (a suggestion)"]
@@ -1456,7 +1510,7 @@ notes = """
 上手 is praise, so it sounds boastful about yourself: say 得意, "my \
 strong point", and 苦手, the polite way to admit a weakness. Use が, not \
 を. With a skill noun, no の: 彼は料理が上手だ."""
-related = ["no-ga-suki", "wa-ga"]
+related = ["no-ga-suki", "ga-particle"]
 examples = [
   { tatoeba = "294489_109201", ja = "彼は歌う{のが上手}だ。", en = "He is good at singing." },
   { tatoeba = "311649_92062", ja = "彼女はテニスをする{のが上手}です。", en = "She is good at playing tennis." },
@@ -1528,34 +1582,6 @@ examples = [
 ]
 
 [[point]]
-id = "wa-contrast"
-seq = 54
-pattern = "は〜は"
-forms = []
-jlpt = "N5"
-meaning = "A …, but B … (contrast with は)"
-formation = ["Noun A + は … 、 Noun B + は …"]
-explanation = """
-Besides marking the topic, は sets things side by side in contrast: \
-肉は食べるが、魚は食べない, "meat I eat, but fish I don't". A single \
-は can hint at a contrast left unsaid: 今日は暇です, "today I'm free \
-(other days, maybe not)"."""
-notes = """
-In answers, は often replaces が or を to contrast or soften: 「お酒を飲\
-みますか」「ビールは飲みます」 suggests "but not other drinks". It can \
-follow other particles: 東京には行った, "Tokyo, at least, I went to". \
-But to answer "who?" or "which?", use が, not は: 「誰が行きましたか」\
-「私が行きました」."""
-related = ["wa-ga", "kedo"]
-examples = [
-  { tatoeba = "238911_175554", ja = "健{は背が高いが、私は}高くない。", en = "Ken is tall, but I'm not." },
-  { tatoeba = "17015_178163", ja = "君の声{は聞こえるが、姿は}見えないよ。", en = "I can hear you, but I can't see you." },
-  { source = "yomeru", id = "y1", ja = "犬{は好きですが、猫は}苦手です。", en = "I like dogs, but I'm not keen on cats." },
-  { source = "yomeru", id = "y2", ja = "コーヒー{は飲みますが、お茶は}飲みません。", en = "I drink coffee, but I don't drink tea." },
-  { source = "yomeru", id = "y3", ja = "夏{は暑いですが、冬は}寒いです。", en = "Summers are hot, but winters are cold." },
-]
-
-[[point]]
 id = "wa-particle"
 seq = 55
 pattern = "は"
@@ -1572,9 +1598,10 @@ notes = """
 が points out who or what does something, or brings in new information; \
 は marks what is already known or being talked about. Question words \
 never take は: 誰が来ましたか, not 誰は. は replaces が and を, and \
-follows other particles: 学校では, 東京には. It can also set up a \
-contrast (see は〜は)."""
-related = ["ga-particle", "wa-contrast", "wa-ga", "mo-particle"]
+follows other particles: 学校では, 東京には. It also contrasts: 肉は\
+食べるが、魚は食べない, "meat I eat, but not fish"; in an answer, \
+ビールは飲みます hints "but not other drinks"."""
+related = ["ga-particle", "mo-particle"]
 homographs = ["number-wa"]
 examples = [
   { tatoeba = "67073_229712", ja = "あれ{は}古いお城です。", en = "That is an old castle." },
@@ -1588,7 +1615,7 @@ examples = [
 id = "ga-particle"
 seq = 56
 pattern = "が"
-forms = []
+forms = ["ですが"]
 jlpt = "N5"
 meaning = "(subject marker); but"
 formation = [
@@ -1603,9 +1630,10 @@ means "but": 高いですが、おいしいです, "it's expensive, but good".""
 notes = """
 は is the known topic, が singles one out: 田中さんは来ました tells you \
 about Tanaka, 田中さんが来ました tells you who came. Question words \
-take が, never は. The "but" が is a little more formal than けど, and \
-also softens a lead-in: すみませんが、駅はどこですか."""
-related = ["wa-particle", "wa-ga", "kedo"]
+take が, never は. Both often share a sentence, は for the topic and が \
+for the part described: キリンは首が長い. 好き, 上手, ほしい, わかる and \
+できる take が, not を. The "but" が is a little more formal than けど."""
+related = ["wa-particle", "kedo"]
 examples = [
   { tatoeba = "276295_136940", ja = "誰{が}英語を話せますか。", en = "Who can speak English?" },
   { source = "yomeru", id = "y1", ja = "雨{が}降っています。", en = "It's raining." },
@@ -1760,7 +1788,7 @@ examples, や. Some verbs take と for the other person: 友達と話す, "talk 
 with a friend"; 彼と結婚する, "marry him". と after a sentence (と言う, \
 と思う) quotes, and Verb［る］ + と is "when, if": later points."""
 related = ["ya-particle", "te-form-sequence", "to-tomo-ni"]
-homographs = ["to-conditional"]
+homographs = ["to-conditional", "to-quote"]
 examples = [
   { tatoeba = "51931_214638", ja = "スティーブはケート{と一緒に}学校に行く。", en = "Steve goes to school with Kate." },
   { source = "yomeru", id = "y1", ja = "パン{と}牛乳を買いました。", en = "I bought bread and milk." },
@@ -1768,6 +1796,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "犬{と}猫がいます。", en = "I have a dog and a cat." },
   { source = "yomeru", id = "y4", ja = "先生{と}話しました。", en = "I talked with the teacher." },
 ]
+after = ["noun-or-particle"]
 
 [[point]]
 id = "ya-particle"
@@ -1813,6 +1842,7 @@ noun can drop when it's clear: この本は私のです, "this book is mine". \
 Adjectives don't take の: 赤い車, 静かな町. の also turns verbs into \
 nouns (〜のが好き) and ends casual questions: separate points."""
 related = ["no-nominalizer", "n-desu"]
+homographs = ["no-ending"]
 examples = [
   { tatoeba = "251859_162655", ja = "私{の}母は毎日早く起きます。", en = "My mother gets up early every morning." },
   { tatoeba = "55516_218204", ja = "これは誰{の}辞書ですか。", en = "Whose dictionary is this?" },
@@ -1820,6 +1850,7 @@ examples = [
   { tatoeba = "281422_122581", ja = "日本{の}人形です。", en = "This is a Japanese doll." },
   { source = "yomeru", id = "y1", ja = "七時{の}バスに乗ります。", en = "I take the seven o'clock bus." },
 ]
+after = ["noun-or-particle"]
 
 [[point]]
 id = "kara-reason"
@@ -1843,7 +1874,8 @@ both go before it (行くから, 行きますから). In polite requests, refusa
 and excuses it can sound pushy; ので is softer there. だから opens a sentence: \
 "that's why". After a place or time, から is "from" (see から〜まで); \
 after a て-form, "after" (see 〜てから)."""
-related = ["node", "kara-made", "te-kara", "doushite"]
+related = ["node", "kara-made", "te-kara", "doushite", "kara-from"]
+homographs = ["kara-from"]
 examples = [
   { tatoeba = "322708_81006", ja = "眠い{から}帰ります。", en = "I'm sleepy, so I am leaving now." },
   { tatoeba = "21998_184867", ja = "外は寒い{から}中に入りなさい。", en = "Come inside because it's cold outside." },
@@ -1851,6 +1883,7 @@ examples = [
   { tatoeba = "42402_205161", ja = "それは私が遅く起きた{から}です。", en = "That is because I got up late." },
   { tatoeba = "50985_213697", ja = "そこにいなかった{から}知らないよ。", en = "I don't know because I wasn't there." },
 ]
+after = ["predicate"]
 
 [[point]]
 id = "dake"
@@ -2027,6 +2060,7 @@ examples = [
   { tatoeba = "21582_184456", ja = "学校に遅れる{な}。", en = "Don't be late for school." },
   { tatoeba = "46244_208984", ja = "その上に座る{な}。", en = "Don't sit on it." },
 ]
+after = ["verb-plain"]
 
 [[point]]
 id = "nagara"
@@ -2054,6 +2088,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "音楽を聞き{ながら}勉強します。", en = "I study while listening to music." },
   { source = "yomeru", id = "y3", ja = "歩き{ながら}スマホを見ないでください。", en = "Please don't look at your phone while walking." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "you-ni-suru"
@@ -2179,12 +2214,13 @@ examples = [
   { source = "yomeru", id = "y2", ja = "この仕事は今日中に終わり{そうにない}。", en = "This work doesn't look like it will be finished today." },
   { source = "yomeru", id = "y3", ja = "あの子は今にも泣き{そうだ}。", en = "That child looks like he's about to cry." },
 ]
+after = ["masu-stem", "adjective-stem"]
 
 [[point]]
 id = "ta-ato-de"
 seq = 76
 pattern = "たあとで"
-forms = ["だあとで", "た後で", "だ後で", "のあとで", "の後で", "たあとに", "た後に", "あとで", "後で", "あとに", "後に"]
+forms = ["だあとで", "た後で", "だ後で", "のあとで", "の後で", "たあとに", "た後に", "あとで", "後で", "あとに", "後に", "たあと", "た後", "だあと", "だ後"]
 jlpt = "N4"
 meaning = "after (doing), after (something); later"
 formation = ["Verb［た］ + あとで", "Noun + の + あとで   (授業のあとで)"]
@@ -2458,6 +2494,68 @@ examples = [
   { tatoeba = "61057_223720", ja = "このサイズは私には大き{すぎます}。", en = "This size is too large for me." },
   { source = "yomeru", id = "y2", ja = "この部屋は静か{すぎます}。", en = "This room is too quiet." },
 ]
+inside_glosses = ["too ", "too.", "over"]
+
+[[point]]
+id = "no-ending"
+seq = 938
+pattern = "の"
+forms = ["なの"]
+jlpt = "N5"
+meaning = "(casual) asking or explaining: plain のですか / のです"
+formation = [
+  "Verb / ［い］Adjective + の   (行くの？, 痛いの)",
+  "［な］Adjective / Noun + なの   (好きなの, 学生なの？)",
+]
+explanation = """
+The casual form of のです and のですか. Said rising, it asks for \
+the story behind what you notice: どうしたの？, "what's wrong?". Said \
+falling, it explains your side of things softly: 頭が痛いの, "my head \
+hurts, you see". After a noun or a な-adjective it takes な: 休みなの."""
+notes = """
+A の question sounds more involved than a bare plain one (行く？), and \
+everyone uses it among friends. The falling, explaining の sounds soft; \
+many speakers say んだ instead. This の closes the sentence: it isn't \
+the の that links nouns (私の本) or turns a verb into a noun (読むのが好き)."""
+related = ["n-desu", "noka", "no-particle", "no-nominalizer"]
+homographs = ["no-particle"]
+examples = [
+  { tatoeba = "460867_121148", ja = "彼、試験に通った{の}？", en = "Did he pass the exam?" },
+  { tatoeba = "57963_220643", ja = "この単語はどう発音する{の}？", en = "How do you pronounce this word?" },
+  { source = "yomeru", id = "y1", ja = "ごめん、頭が痛い{の}。", en = "Sorry, my head hurts, you see." },
+  { source = "yomeru", id = "y2", ja = "今日は仕事が休み{なの}。", en = "I'm off work today, you see." },
+  { source = "yomeru", id = "y3", ja = "明日はどこに行く{の}？", en = "Where are you going tomorrow?" },
+]
+after = ["predicate"]
+final = true
+
+[[point]]
+id = "kara-from"
+seq = 941
+pattern = "から"
+forms = []
+jlpt = "N5"
+meaning = "from (a place, a time, a person); since; out of"
+formation = ["Noun + から   (駅から, 九時から, 友達から)"]
+explanation = """
+Marks where something starts: a place, 駅から歩いた, "I walked from the \
+station"; a time, 九時から, "from nine"; or a person something comes \
+from, 友達からもらった, "I got it from a friend". With ずっと or a time \
+it is "since": 朝からずっと, "ever since this morning"."""
+notes = """
+After a noun it is "from"; after a verb or adjective, から is \
+"because" (寒いから). An end point takes まで: 九時から五時まで (see \
+から〜まで). A way out is から too: 窓から出た, "went out the window"."""
+related = ["kara-made", "kara-reason", "te-kara", "ni-particle"]
+homographs = ["kara-reason"]
+examples = [
+  { tatoeba = "256255_158274", ja = "私は駅{から}歩いた。", en = "I walked from the station." },
+  { tatoeba = "70776_233406", ja = "あなたの学校はここ{から}遠いですか。", en = "Is your school far from here?" },
+  { tatoeba = "296568_107118", ja = "彼は今朝{から}ずっといそがしい。", en = "He has been busy since this morning." },
+  { source = "yomeru", id = "y1", ja = "友達{から}手紙をもらった。", en = "I got a letter from a friend." },
+  { source = "yomeru", id = "y2", ja = "かばん{から}本を出した。", en = "I took a book out of my bag." },
+]
+after = ["noun-or-particle"]
 
 [[point]]
 id = "kata"
@@ -2483,6 +2581,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "母に料理の作り{方}を習いました。", en = "I learned how to cook from my mother." },
   { source = "yomeru", id = "y2", ja = "この字の書き{方}を教えてください。", en = "Please show me how to write this character." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "te-aru"
@@ -2761,7 +2860,7 @@ examples = [
 id = "te-kureru"
 seq = 97
 pattern = "てくれる"
-forms = ["でくれる", "てくれませんか", "でくれませんか", "てくれない", "でくれない", "てくれてありがとう", "てくれますか", "でくれますか"]
+forms = ["でくれる", "てくれませんか", "でくれませんか", "てくれない", "でくれない", "てくれてありがとう", "てくれますか", "でくれますか", "てくれ", "でくれ"]
 jlpt = "N4"
 meaning = "do something for me / us (a favour received)"
 formation = ["Verb［て］ + くれる"]
@@ -2874,7 +2973,7 @@ examples = [
 id = "te-oku"
 seq = 101
 pattern = "ておく"
-forms = ["でおく", "て置く", "で置く"]
+forms = ["でおく", "て置く", "で置く", "とく", "どく"]
 jlpt = "N4"
 meaning = "do in advance, do for later; leave as is"
 formation = [
@@ -2905,7 +3004,7 @@ examples = [
 id = "te-iku"
 seq = 102
 pattern = "ていく"
-forms = ["でいく", "て行く", "で行く"]
+forms = ["でいく", "て行く", "で行く", "ていった", "でいった", "て行った", "で行った", "てく", "でく"]
 jlpt = "N4"
 meaning = "go (doing), take along; (change) from now on"
 formation = ["Verb［て］ + いく"]
@@ -3009,6 +3108,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "去年からピアノを習い{始めました}。", en = "I started learning the piano last year." },
   { source = "yomeru", id = "y2", ja = "みんな、もう食べ{始めて}いいですよ。", en = "Everyone, you can start eating now." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "owaru"
@@ -3035,6 +3135,7 @@ examples = [
   { tatoeba = "266699_147862", ja = "宿題をやり{終える}のに３時間かかった。", en = "It took me three hours to finish my homework." },
   { source = "yomeru", id = "y1", ja = "手紙を書き{終わったら}、出かけましょう。", en = "When I've finished writing the letter, let's go out." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "tsuzukeru"
@@ -3060,6 +3161,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "雨は一日中降り{続けた}。", en = "It kept raining all day." },
   { source = "yomeru", id = "y2", ja = "疲れても、走り{続けて}ください。", en = "Keep running, even if you get tired." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "dasu"
@@ -3087,6 +3189,8 @@ examples = [
   { source = "yomeru", id = "y1", ja = "犬が急に走り{出した}。", en = "The dog suddenly started running." },
   { source = "yomeru", id = "y2", ja = "急に彼が歌い{出した}ので、びっくりした。", en = "He suddenly burst into song, and I was surprised." },
 ]
+after = ["masu-stem"]
+inside_glosses = ["begin", "start", "burst", "break into"]
 
 [[point]]
 id = "yasui"
@@ -3228,6 +3332,7 @@ examples = [
   { tatoeba = "312491_91223", ja = "彼女は暗いところをとても怖{がる}。", en = "She is very afraid of the dark." },
   { source = "yomeru", id = "y1", ja = "子供たちが寒{がっている}ので、窓を閉めました。", en = "The children were complaining of the cold, so I shut the window." },
 ]
+after = ["adjective-stem"]
 
 [[point]]
 id = "tagaru"
@@ -3435,7 +3540,7 @@ narrates what happened next or what you found: 家に帰ると、母が待って
 た. The verb before と stays non-past even in past stories. Not to be \
 confused with と "and, with" after nouns, or the と that quotes."""
 related = ["tara", "ba", "nara", "to-particle", "nai-to"]
-homographs = ["to-particle"]
+homographs = ["to-particle", "to-quote"]
 examples = [
   { source = "yomeru", id = "y1", ja = "このボタンを押す{と}、水が出ます。", en = "Press this button and water comes out." },
   { tatoeba = "50934_213648", ja = "そこに着く{と}、私は彼を見つけた。", en = "When I arrived there, I found him." },
@@ -3443,6 +3548,8 @@ examples = [
   { source = "yomeru", id = "y3", ja = "お酒を飲む{と}、すぐ顔が赤くなる。", en = "Whenever I drink, my face goes red right away." },
   { source = "yomeru", id = "y4", ja = "右に曲がる{と}、駅が見えます。", en = "Turn right and you'll see the station." },
 ]
+after = ["predicate"]
+no_quote = true
 
 [[point]]
 id = "nara"
@@ -3815,6 +3922,8 @@ examples = [
   { source = "yomeru", id = "y1", ja = "早く行か{ないと}、遅れるよ。", en = "If we don't go soon, we'll be late." },
   { source = "yomeru", id = "y2", ja = "練習し{ないと}、上手になりません。", en = "Unless you practise, you won't get better." },
 ]
+no_suru = true
+no_quote = true
 
 [[point]]
 id = "nakereba-naranai"
@@ -3913,7 +4022,7 @@ examples = [
 id = "koto-ni-suru"
 seq = 136
 pattern = "ことにする"
-forms = ["ことにした", "ことにしている", "ないことにする"]
+forms = ["ことにした", "ことにしている", "ないことにする", "ことに決める"]
 jlpt = "N3"
 meaning = "decide to"
 formation = [
@@ -4081,7 +4190,7 @@ examples = [
 id = "tara-ii"
 seq = 142
 pattern = "たらいい"
-forms = ["だらいい", "たらいいですか", "ばいい", "ばいいですか", "たらいいのに"]
+forms = ["だらいい", "たらいいですか", "ばいい", "ばいいですか", "たらいいのに", "といい"]
 jlpt = "N3"
 meaning = "what should I…?; you can just…; I wish"
 formation = [
@@ -4204,7 +4313,7 @@ examples = [
 id = "o-kudasai"
 seq = 146
 pattern = "お〜ください"
-forms = ["ご〜ください", "お〜下さい", "ご〜下さい"]
+forms = ["ご〜ください", "お〜下さい", "ご〜下さい", "おいでください"]
 jlpt = "N4"
 meaning = "please (do) — a respectful request"
 formation = [
@@ -4479,7 +4588,7 @@ examples = [
 id = "you-ni-iu"
 seq = 155
 pattern = "ように言う"
-forms = ["ようにいう", "ないように言う", "ように言われた", "ように伝える", "ように頼む"]
+forms = ["ようにいう", "ようにと", "ないように言う", "ように言われた", "ように伝える", "ように頼む"]
 jlpt = "N4"
 meaning = "tell (someone) to do, ask (someone) to do"
 formation = [
@@ -4634,7 +4743,7 @@ examples = [
 id = "shi"
 seq = 160
 pattern = "し"
-forms = []
+forms = ["だし"]
 jlpt = "N4"
 meaning = "and, and what's more (listing reasons or points)"
 formation = [
@@ -4659,6 +4768,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "この店は安い{し}、おいしいから、よく来ます。", en = "This place is cheap, and it's good too, so I come here often." },
   { source = "yomeru", id = "y3", ja = "彼女は歌も上手だ{し}、ピアノもひける。", en = "She sings well, and what's more, she can play the piano." },
 ]
+after = ["predicate"]
 
 [[point]]
 id = "dake-de-naku"
@@ -4813,6 +4923,8 @@ examples = [
   { source = "yomeru", id = "y3", ja = "子供{らしい}かわいい絵ですね。", en = "What a cute, childlike picture." },
   { source = "yomeru", id = "y4", ja = "泣くなんて君{らしくない}よ。", en = "Crying isn't like you." },
 ]
+after = ["noun-or-particle"]
+suffix = true
 
 [[point]]
 id = "you-da"
@@ -4836,7 +4948,7 @@ notes = """
 polite speech. そうだ (stem) is a first look; ようだ weighs the signs; \
 らしい leans on what others say. Often with どうやら or まるで \
 (まるで夢のようだ). Not ように "so that" (you-ni-purpose)."""
-related = ["mitai", "rashii", "sou-da-appearance", "no-you-na", "ni-mieru"]
+related = ["mitai", "rashii", "sou-da-appearance", "no-you-na", "ni-mieru", "you-na"]
 examples = [
   { tatoeba = "66729_229370", ja = "いい家の{ようです}。", en = "It seems to be a good house." },
   { tatoeba = "50620_213334", ja = "そのエレベーターは故障している{ようだ}。", en = "The elevator seems to be out of order." },
@@ -4895,7 +5007,8 @@ notes = """
 The casual equivalent is みたいな / みたいに, with no の: 東京みたいな町. \
 A verb can also come before ような: 夢を見ているような気持ち. Not ように \
 "so that" after a verb (you-ni-purpose), which has no の."""
-related = ["you-da", "mitai", "mai-no-you-ni", "you-ni-purpose"]
+related = ["you-da", "mitai", "mai-no-you-ni", "you-ni-purpose", "you-na"]
+homographs = ["you-na"]
 examples = [
   { tatoeba = "272579_141991", ja = "雪{のように}白い。", en = "It is white as snow." },
   { source = "yomeru", id = "y1", ja = "東京{のような}大きい町に住みたい。", en = "I want to live in a big city like Tokyo." },
@@ -4903,6 +5016,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "鳥{のように}空を飛びたい。", en = "I want to fly in the sky like a bird." },
   { source = "yomeru", id = "y3", ja = "りんご{のような}赤い果物が好きです。", en = "I like red fruit such as apples." },
 ]
+after = ["noun-or-demonstrative"]
 
 [[point]]
 id = "mai-no-you-ni"
@@ -5037,7 +5151,7 @@ For what someone else thinks, use と思っている: 田中さんは無理だ�
 ている. "I don't think" is usually ないと思う (the thought is \
 negative), not と思わない. Volitional + と思う is "I'm thinking of \
 doing" (you-to-omou). Casual speech often uses って思う."""
-related = ["you-to-omou", "deshou", "to-kiita"]
+related = ["you-to-omou", "deshou", "to-kiita", "to-quote"]
 examples = [
   { tatoeba = "36557_199355", ja = "ない{と思う}けど。", en = "I don't think so." },
   { tatoeba = "41060_136884", ja = "誰が選ばれる{と思います}か。", en = "Who do you think will be chosen?" },
@@ -5045,6 +5159,40 @@ examples = [
   { tatoeba = "35392_198200", ja = "バスでは時間がかかる{と思います}か。", en = "Do you think it will take long by bus?" },
   { source = "yomeru", id = "y1", ja = "母は私がまだ寝ている{と思っている}。", en = "My mother thinks I'm still asleep." },
 ]
+
+[[point]]
+id = "to-quote"
+seq = 943
+pattern = "と"
+forms = []
+jlpt = "N4"
+meaning = "(quoting) that …; what is said, thought or called"
+formation = [
+  "Sentence + と + 言う / 答える / 書く…   (行くと言った)",
+  "「Quote」 + と + 言う   (「はい」と言った)",
+  "Noun A を Noun B + と + 呼ぶ   (call A B)",
+]
+explanation = """
+と marks what someone says, thinks, writes or calls something, and a verb \
+of saying follows: 彼は行くと言った, "he said he would go". The words can \
+be quoted exactly in 「」 or reported. With 呼ぶ it gives a name: 私をケン\
+と呼ぶ, "they call me Ken"."""
+notes = """
+A reported quote is usually in plain form, even if the speaker was polite; \
+an exact quote in 「」 keeps the original words. In casual speech って \
+often replaces it: 行くって言った. Not と "and" or "with" (本とペン, 友達と\
+話す), nor と "when" (押すと開く): here a verb of saying, thinking or \
+naming comes after it. と思う has its own entry."""
+related = ["to-omou", "tte", "to-iu", "to-particle", "to-conditional"]
+homographs = ["to-particle", "to-conditional"]
+examples = [
+  { tatoeba = "288667_115004", ja = "彼は９時だ{と}言った。", en = "He said that it was nine o'clock." },
+  { tatoeba = "404048_147258", ja = "女性は「忘れた」{と}答えた。", en = "\"I forgot,\" she answered." },
+  { tatoeba = "324419_79298", ja = "友達はぼくをケン{と}呼ぶ。", en = "My friends call me Ken." },
+  { tatoeba = "259405_102249", ja = "彼は知りません{と}答えた。", en = "He replied that he did not know." },
+  { source = "yomeru", id = "y1", ja = "母は明日来る{と}言っていました。", en = "My mother said she would come tomorrow." },
+]
+quote = true
 
 [[point]]
 id = "to-kiita"
@@ -5096,6 +5244,7 @@ After a noun, だ is optional: 天才だと / 天才と言われている, and i
 usually left out with とされている and と考えられている. For something one person \
 told you, use そうだ or と聞いた instead."""
 related = ["sou-da-hearsay", "to-kiita", "passive"]
+homographs = ["to-kangaerareru"]
 examples = [
   { tatoeba = "301764_101929", ja = "彼は天才だ{と言われている}。", en = "He is said to be a genius." },
   { tatoeba = "300422_103271", ja = "彼は正直者だ{と言われている}。", en = "He is said to be honest." },
@@ -5222,7 +5371,7 @@ examples = [
 id = "ja-nai-ka"
 seq = 180
 pattern = "じゃないか"
-forms = ["ではないか", "じゃないですか", "じゃありませんか"]
+forms = ["ではないか", "じゃないですか", "じゃありませんか", "ではないですか", "ではありませんか"]
 jlpt = "N4"
 meaning = "isn't it?, you know; (surprise or reproach) look, it's …!"
 formation = [
@@ -5417,32 +5566,61 @@ examples = [
 id = "aida-ni"
 seq = 187
 pattern = "間に"
-forms = ["あいだに", "間", "あいだ", "の間に", "のあいだに"]
+forms = ["あいだに", "の間に", "のあいだに"]
 jlpt = "N4"
-meaning = "while, during (間: the whole time; 間に: at some point in it)"
+meaning = "while, during (at some point in that time)"
 formation = [
   "Verb［て］ + いる間に   (待っている間に)",
   "Verb［ない］ + 間に   (いない間に)",
   "Noun + の + 間に   (夏休みの間に)",
 ]
 explanation = """
-間 alone covers the whole stretch: something lasts from start to end. 待っ\
-ている間、本を読んだ, "I read the whole time I was waiting". 間に puts \
-a single event somewhere inside it: 待っている間に雨が降り出した, "while \
-I was waiting, it started to rain"."""
+間に puts a single event somewhere inside a stretch of time: 待っている\
+間に雨が降り出した, "while I was waiting, it started to rain". 間 alone \
+(its own entry) fills the whole stretch: 待っている間、本を読んだ."""
 notes = """
 Pick by the main verb: an ongoing one (読んでいた, 寝ていた) with 間, a \
 one-off one (来た, 終わった) with 間に. 〜うちに (N3) is close but adds \
-"before it changes": 若いうちに. Noun + の + 間 also means "between": 東京\
-と大阪の間, "between Tokyo and Osaka"."""
-related = ["nagara", "toki", "uchi-ni"]
+"before it changes": 若いうちに."""
+related = ["aida", "nagara", "toki", "uchi-ni"]
 examples = [
   { tatoeba = "323990_79727", ja = "夜の{間に}雨が降った。", en = "It rained during the night." },
   { tatoeba = "250217_164292", ja = "私のいない{間に}誰か訪ねてきましたか。", en = "Did anyone visit me during my absence?" },
-  { tatoeba = "246662_167836", ja = "私が外出している{間}、犬の面倒を見てくれない？", en = "Will you look after my dog while I'm out?" },
+  { tatoeba = "284195_119468", ja = "彼が眠っている{間に}泥棒が入った。", en = "A burglar broke in while he was asleep." },
   { tatoeba = "246955_167545", ja = "私が電話で話している{間に}、彼女が会いに来た。", en = "While I was talking over the telephone she came to see me." },
   { source = "yomeru", id = "y1", ja = "夏休み{の間に}京都へ行った。", en = "I went to Kyoto during the summer holidays." },
 ]
+
+[[point]]
+id = "aida"
+seq = 946
+pattern = "間"
+forms = ["あいだ"]
+jlpt = "N4"
+meaning = "for, during, the whole time (while)"
+formation = [
+  "Verb［て］ + いる間   (寝ている間)",
+  "Noun + の + 間   (夏休みの間)",
+  "長い間 / しばらくの間   (for a long time / for a while)",
+]
+explanation = """
+間 covers a stretch of time from start to end, and what happens fills all \
+of it: 夏休みの間、ずっと家にいた, "I stayed home the whole summer \
+break". 長い間 is "for a long time", しばらくの間 "for a while"."""
+notes = """
+With に (間に) the event happens at some point inside the stretch: 寝て\
+いる間に雨が降った, "it rained while I slept". After a number of units \
+間 is read かん, just "for": 三時間. Noun と Noun の間 is "between": 東京\
+と大阪の間."""
+related = ["aida-ni", "nagara", "uchi-ni"]
+examples = [
+  { tatoeba = "301625_102069", ja = "彼は長い{間}待っていた。", en = "He was waiting for a long time." },
+  { tatoeba = "246662_167836", ja = "私が外出している{間}、犬の面倒を見てくれない？", en = "Will you look after my dog while I'm out?" },
+  { source = "yomeru", id = "y1", ja = "夏休みの{間}、ずっと国に帰っていました。", en = "I was back home the whole summer vacation." },
+  { source = "yomeru", id = "y2", ja = "私が話している{間}、みんな静かだった。", en = "Everyone was quiet while I was talking." },
+  { source = "yomeru", id = "y3", ja = "電車を待っている{間}、本を読みました。", en = "I read a book while waiting for the train." },
+]
+after = ["predicate", "noun-or-particle"]
 
 [[point]]
 id = "made-ni"
@@ -5475,7 +5653,7 @@ examples = [
 id = "koto-ga-aru-sometimes"
 seq = 189
 pattern = "ることがある"
-forms = ["ることもある", "ることがあります", "ることもあります", "ないことがある", "ないこともある"]
+forms = ["ることもある", "ることがあります", "ることもあります", "ないことがある", "ないこともある", "ことがある", "こともある"]
 jlpt = "N3"
 meaning = "sometimes (does), there are times when"
 formation = ["Verb［る］ / Verb［ない］ + ことがある"]
@@ -5805,6 +5983,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "この作文を書き{直して}ください。", en = "Please rewrite this essay." },
   { source = "yomeru", id = "y2", ja = "最初からやり{直したい}。", en = "I want to do it over from the start." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "zurai"
@@ -6209,7 +6388,7 @@ examples = [
 id = "sonnani"
 seq = 216
 pattern = "そんなに"
-forms = ["こんなに", "あんなに", "どんなに"]
+forms = ["こんなに", "あんなに"]
 jlpt = "N4"
 meaning = "so much, that much; (with a negative) not that"
 formation = ["そんなに + Verb / Adjective", "そんなに + ［い］Adjective［く］ + ない"]
@@ -6424,15 +6603,45 @@ around three". It works with clock times, days, months and seasons: \
 notes = """
 ごろ is for a point in time; くらい / ぐらい is for an amount or a length \
 of time: 三時ごろ (around three o'clock) but 三時間ぐらい (about three \
-hours). に after ごろ is optional. As a noun, 頃 (read ころ) means "the \
-time when": 子供の頃, "when I was a child"."""
-related = ["kurai"]
+hours). に after ごろ is optional. After a verb, an adjective or の, 頃 \
+is read ころ, "the time when" (子供の頃), its own entry."""
+related = ["kurai", "koro"]
+homographs = ["koro"]
 examples = [
   { tatoeba = "266488_148071", ja = "十時{ごろ}ですか。", en = "Is it about ten o'clock?" },
   { tatoeba = "243292_171185", ja = "今夜、８時{頃}に電話します。", en = "I'll call you up around eight this evening." },
   { tatoeba = "72440_77235", ja = "六時{頃}車で迎えにきます。", en = "I will pick you up around six." },
   { source = "yomeru", id = "y1", ja = "荷物は来週{ごろ}届きます。", en = "The package will arrive sometime around next week." },
   { source = "yomeru", id = "y2", ja = "毎朝七時{ごろに}家を出ます。", en = "I leave home around seven every morning." },
+]
+
+[[point]]
+id = "koro"
+seq = 945
+pattern = "頃"
+forms = ["ころ"]
+jlpt = "N4"
+meaning = "(the time) when; in those days"
+formation = [
+  "Verb / ［い］Adjective + 頃   (若い頃, 着いた頃)",
+  "Noun + の + 頃   (子供の頃)",
+  "その頃 / あの頃   (back then)",
+]
+explanation = """
+頃 (ころ) names a stretch of time by what was going on then: 子供の頃, \
+"when I was a child"; 若い頃, "in my youth"; あの頃, "back then". It is \
+a period, looser than 時, which marks a moment."""
+notes = """
+After a clock time or a date it is ごろ "around" (三時ごろ), its own \
+entry: the same kanji, read differently."""
+related = ["goro", "toki"]
+homographs = ["goro"]
+examples = [
+  { tatoeba = "257985_156550", ja = "私は子供の{頃}不器用だった。", en = "When I was a kid, I was all thumbs." },
+  { tatoeba = "265731_148828", ja = "若い{頃}は痩せてたんだよ。", en = "I used to be thin when I was young." },
+  { tatoeba = "47829_210559", ja = "その{頃}、私は非常に貧乏だった。", en = "I was very poor in those days." },
+  { tatoeba = "245871_168622", ja = "子供の{頃}、よくその池で泳いだものだ。", en = "As a boy, I used to swim in the pond." },
+  { source = "yomeru", id = "y1", ja = "父は若い{頃}、野球をしていました。", en = "My father played baseball when he was young." },
 ]
 
 [[point]]
@@ -6491,6 +6700,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "この町の{便利さ}が好きです。", en = "I like the convenience of this town." },
   { source = "yomeru", id = "y3", ja = "東京の夏の{暑さ}にびっくりしました。", en = "I was surprised by the heat of summer in Tokyo." },
 ]
+reads = ["nominalization"]
 
 [[point]]
 id = "dai-age"
@@ -6543,6 +6753,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "{各}ページに絵があります。", en = "There's a picture on each page." },
   { source = "yomeru", id = "y3", ja = "{各}学校から学生が三人来ます。", en = "Three students will come from each school." },
 ]
+prefix = true
 
 [[point]]
 id = "me-ordinal"
@@ -6569,6 +6780,8 @@ examples = [
   { source = "yomeru", id = "y2", ja = "二つ{目}の駅で降りてください。", en = "Please get off at the second station." },
   { source = "yomeru", id = "y3", ja = "今日は旅行の三日{目}です。", en = "Today is the third day of the trip." },
 ]
+after = ["amount"]
+suffix = true
 
 [[point]]
 id = "ma-prefix"
@@ -6596,6 +6809,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "{真}夜中に電話が鳴った。", en = "The phone rang in the middle of the night." },
   { source = "yomeru", id = "y3", ja = "テーブルの{真ん}中に花を置きました。", en = "I put flowers right in the middle of the table." },
 ]
+prefix = true
 
 [[point]]
 id = "fuu"
@@ -6623,6 +6837,9 @@ examples = [
   { source = "yomeru", id = "y3", ja = "洋{風}の家に住みたいです。", en = "I want to live in a Western-style house." },
   { source = "yomeru", id = "y4", ja = "彼はいつもあんな{ふうに}話すの？", en = "Does he always talk like that?" },
 ]
+after = ["noun-or-demonstrative"]
+suffix = true
+inside_glosses = ["style", "-like", "manner", "fashion", "-esque", "like that", "like this", "way"]
 
 [[point]]
 id = "ka-suru"
@@ -6757,6 +6974,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "この本は千円{は}すると思う。", en = "I think this book costs at least 1,000 yen." },
   { source = "yomeru", id = "y4", ja = "毎日八時間{は}寝たいです。", en = "I want to sleep at least eight hours every day." },
 ]
+after = ["amount"]
 
 [[point]]
 id = "number-mo"
@@ -6784,6 +7002,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "彼は本を十冊{も}買った。", en = "He bought as many as ten books." },
   { source = "yomeru", id = "y3", ja = "今日は水を二リットル{も}飲みました。", en = "I drank as much as two liters of water today." },
 ]
+after = ["amount"]
 
 [[point]]
 id = "nan-counter-ka"
@@ -6837,6 +7056,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "妹はピアノを{上手に}ひきます。", en = "My little sister plays the piano well." },
 ]
 check = "self"
+reads = ["adverbial"]
 
 [[point]]
 id = "toka"
@@ -7119,6 +7339,7 @@ examples = [
   { tatoeba = "39342_202130", ja = "デビー！私の声が聞こえる{かい}？", en = "Debbie! Can you hear me?" },
   { source = "yomeru", id = "y1", ja = "あの人は誰{だい}？", en = "Who's that person?" },
 ]
+after = ["predicate", "noun-or-particle"]
 
 [[point]]
 id = "inai"
@@ -7309,10 +7530,76 @@ examples = [
 ]
 
 [[point]]
+id = "noka"
+seq = 939
+pattern = "のか"
+forms = ["なのか"]
+jlpt = "N4"
+meaning = "(plain) is it that…?; oh, so…; what, whether (in a clause)"
+formation = [
+  "Verb / ［い］Adjective + のか",
+  "［な］Adjective / Noun + なのか   (本当なのか)",
+  "Question word … のか + 分からない / 教えて   (何をすればいいのか分からない)",
+]
+explanation = """
+の with the question marker か. Closing a sentence it is a plain, \
+direct question, もう帰るのか？, "you're leaving already?", or, said \
+falling, a realization: そうか、休みなのか, "oh, so it's a day off". \
+Inside a sentence it makes a question part of it: いつ始まるのか知らない, \
+"I don't know when it starts"."""
+notes = """
+Asked of someone face to face, のか sounds blunt and rather masculine; \
+の？ is the friendly casual question. Writing uses it to raise a \
+question for no one in particular (それぞれ何を得たのか). Inside a \
+sentence か alone works too (いつ始まるか); のか leans on wanting the \
+background. I-wonder questions take のだろうか."""
+related = ["no-ending", "n-desu", "question-ka", "no-darou-ka", "kana"]
+examples = [
+  { tatoeba = "16501_177649", ja = "君はどうしてここへ来た{のか}。", en = "What have you come here for?" },
+  { tatoeba = "61439_136994", ja = "誰がその茶碗をわった{のか}。", en = "Who broke the cup?" },
+  { tatoeba = "454490_187586", ja = "何をすればよい{のか}わからない。", en = "I don't know what to do." },
+  { tatoeba = "282941_121067", ja = "彼がいつ戻る{のか}教えてください。", en = "Please tell me when he'll be back." },
+  { source = "yomeru", id = "y1", ja = "そうか、明日は休み{なのか}。", en = "Oh, so tomorrow is a day off." },
+]
+after = ["predicate"]
+
+[[point]]
+id = "you-na"
+seq = 940
+pattern = "ような"
+forms = []
+jlpt = "N4"
+meaning = "the kind of … that; as if (describing a noun)"
+formation = [
+  "Verb + ような + Noun   (子供が喜ぶようなプレゼント)",
+  "［い］Adjective + ような + Noun   (泣きたいような気分)",
+]
+explanation = """
+A verb before ような + noun describes the noun by what it is like: \
+子供が喜ぶようなプレゼント, "the kind of present children love". It is \
+ようだ before a noun, so it can mean "as if" too: 幽霊を見たような顔, \
+"a face as if he'd seen a ghost"."""
+notes = """
+Common with a negative: うそをつくような人ではない, "not the sort who \
+lies". A noun takes の first: 東京のような町 (のような). Casual speech \
+says みたいな. ような気がする, "I have a feeling", is a set phrase of \
+its own."""
+related = ["no-you-na", "you-da", "mitai", "you-na-ki-ga-suru", "ka-no-you-da"]
+homographs = ["no-you-na"]
+examples = [
+  { tatoeba = "310257_90356", ja = "彼女は君が想像する{ような}女の子ではない。", en = "She is not such a girl as you imagine." },
+  { tatoeba = "69758_176831", ja = "君は幽霊を見た{ような}顔をしている。", en = "You look as if you had seen a ghost." },
+  { source = "yomeru", id = "y1", ja = "子供が喜ぶ{ような}プレゼントを買いたい。", en = "I want to buy the kind of present children love." },
+  { source = "yomeru", id = "y2", ja = "母が作る{ような}料理を作りたい。", en = "I want to cook the kind of food my mother makes." },
+  { source = "yomeru", id = "y3", ja = "泣きたくなる{ような}映画だった。", en = "It was the kind of movie that makes you want to cry." },
+]
+after = ["predicate"]
+
+[[point]]
 id = "tame-ni"
 seq = 257
 pattern = "ために"
-forms = ["為に", "のために", "のため"]
+forms = ["為に", "のために", "のため", "ため", "ためには", "のためには"]
 jlpt = "N3"
 meaning = "in order to, for (the sake of); because of (formal)"
 formation = [
@@ -7761,7 +8048,8 @@ The noun after it often is 人, 名前, 話, こと, 意味. Usually written in 
 kana; と言う with the kanji is the verb "say" in its literal sense. \
 Casual speech says っていう: ポチっていう犬. Search only: という is \
 everywhere in text."""
-related = ["to-iu-koto", "to-iu-no-wa", "tte"]
+related = ["to-iu-koto", "to-iu-no-wa", "tte", "to-iu-hearsay"]
+homographs = ["to-iu-hearsay"]
 examples = [
   { tatoeba = "48271_211000", ja = "その犬はジョン{という}名前です。", en = "The dog answers to the name John." },
   { tatoeba = "58126_220804", ja = "この川は何{という}のですか。", en = "What is the name of this river?" },
@@ -7769,6 +8057,37 @@ examples = [
   { tatoeba = "52905_215603", ja = "ジョーンズさん{という}人が外で待っています。", en = "A Mr Jones is waiting for you outside." },
   { tatoeba = "247399_167103", ja = "私たちのチームが勝った{という}知らせを聴いた。", en = "I heard the news that our team had won." },
 ]
+continues = true
+
+[[point]]
+id = "to-iu-hearsay"
+seq = 942
+pattern = "という"
+forms = []
+jlpt = "N3"
+hover = false
+meaning = "(ending a sentence) they say, reportedly; (someone) says"
+formation = ["Sentence (plain) + という。"]
+explanation = """
+Closes a sentence to pass on what was said or reported, without vouching \
+for it: 昔ここに城があったという, "they say there was a castle here \
+once". With a named speaker it is simply "says": 兄は疲れたという, "my \
+brother says he's tired". Common in writing, news and stories."""
+notes = """
+Written in kana in this use. Speech prefers そうだ or って: 雨が降るそうだ, \
+雨が降るって. The という that goes on to a noun (田中という人, 雨が降るという話) \
+is "called" or "that says"; this one ends the sentence. ということだ is \
+the same hearsay, a little more formal."""
+related = ["to-iu", "sou-da-hearsay", "tte", "to-iu-koto", "to-iwarete-iru"]
+homographs = ["to-iu"]
+examples = [
+  { tatoeba = "315358_88349", ja = "彼女は生活が単調だ{という}。", en = "She says her life is monotonous." },
+  { tatoeba = "250703_163807", ja = "私の兄は暗闇は恐くない{という}。", en = "My brother says he isn't afraid of the dark." },
+  { tatoeba = "319848_83868", ja = "腹が減った{という}。", en = "He said that he was hungry." },
+  { source = "yomeru", id = "y1", ja = "昔、この村には大きな寺があった{という}。", en = "They say there was once a big temple in this village." },
+  { source = "yomeru", id = "y2", ja = "二人はもう別れた{という}。", en = "Reportedly, the two have already broken up." },
+]
+final = true
 
 [[point]]
 id = "to-iu-no-wa"
@@ -8765,7 +9084,7 @@ examples = [
 id = "wake-ni-wa-ikanai"
 seq = 306
 pattern = "わけにはいかない"
-forms = ["わけにもいかない", "わけにはいきません", "わけにもいきません", "訳にはいかない", "ないわけにはいかない"]
+forms = ["わけにもいかない", "わけにはいきません", "わけにもいきません", "訳にはいかない", "ないわけにはいかない", "わけにいかない", "訳にいかない", "わけにいきません"]
 jlpt = "N3"
 meaning = "can't very well, can't afford to (social or moral reasons)"
 formation = [
@@ -9055,6 +9374,7 @@ examples = [
   { source = "yomeru", id = "y4", ja = "仕方ないわ。初めて{ですもの}。", en = "It can't be helped. It's my first time, after all." },
   { source = "yomeru", id = "y5", ja = "もう食べられないよ。おなかがいっぱいな{んだもん}。", en = "I can't eat any more. I'm full, after all." },
 ]
+final = true
 
 [[point]]
 id = "koto-ka"
@@ -10469,7 +10789,7 @@ seq = 364
 pattern = "とする"
 forms = ["とします", "だとする", "だとします"]
 jlpt = "N3"
-meaning = "suppose (that), let's say; (formal) decide, rule that"
+meaning = "suppose (that), let's say; (formal) decide, rule that; claim"
 formation = [
   "Verb / ［い］Adjective + とする   (ある → あるとする)",
   "［な］Adjective / Noun + (だ)とする   (中止とする)",
@@ -10478,7 +10798,9 @@ explanation = """
 Lays down an assumption to reason from, whatever the real facts are: \
 仮に毎日10ページ読むとする, "say you read ten pages a day". とします is \
 common when explaining or setting up a problem: ここに箱が二つあるとします, \
-"suppose there are two boxes here". 仮に or もし often comes first."""
+"suppose there are two boxes here". In news and reports, としている \
+says what someone holds or claims: 会社は問題はないとしている, "the \
+company maintains there's no problem"."""
 notes = """
 In rules and notices, Noun + とする states a decision: 雨の場合は中止とする, \
 "if it rains, it's called off" (in speech, にする). としたら / とすれば \
@@ -10490,8 +10812,8 @@ examples = [
   { source = "yomeru", id = "y1", ja = "ここにりんごが三つある{とします}。", en = "Suppose there are three apples here." },
   { source = "yomeru", id = "y2", ja = "明日雨が降る{とする}。どうする？", en = "Let's say it rains tomorrow. What will you do?" },
   { source = "yomeru", id = "y3", ja = "雨の場合、試合は中止{とする}。", en = "In case of rain, the match will be called off." },
-  { source = "yomeru", id = "y4", ja = "百万円もらった{とする}。何を買う？", en = "Say you got a million yen. What would you buy?" },
   { source = "yomeru", id = "y5", ja = "レポートの締め切りは金曜日{とします}。", en = "We'll set Friday as the deadline for the report." },
+  { source = "yomeru", id = "y6", ja = "彼は自分は悪くない{としている}。", en = "He maintains that he did nothing wrong." },
 ]
 
 [[point]]
@@ -10587,6 +10909,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "兄はボランティア{として}、毎週公園を掃除している。", en = "My brother cleans the park every week as a volunteer." },
   { source = "yomeru", id = "y4", ja = "彼は一日{として}練習を休まなかった。", en = "He didn't skip practice for a single day." },
 ]
+after = ["noun-or-particle"]
 
 [[point]]
 id = "wa-mochiron"
@@ -11840,6 +12163,7 @@ id = "de-wa-conj"
 seq = 413
 pattern = "では"
 forms = ["それでは", "じゃあ", "それじゃあ", "それじゃ"]
+after = ["clause-start"]
 jlpt = "N3"
 hover = false
 meaning = "well then, in that case, now"
@@ -11969,6 +12293,8 @@ examples = [
   { source = "yomeru", id = "y4", ja = "道で転び{かけた}。", en = "I almost fell over in the street." },
   { source = "yomeru", id = "y5", ja = "ボタンが取れ{かけて}いるよ。", en = "Your button is coming off." },
 ]
+after = ["masu-stem"]
+inside_glosses = ["start to", "start *ing", "begin to", "begin *ing", "about to", "attempt to", "dying", "partway", "half", "unfinished", "in progress", "verge", "brink"]
 
 [[point]]
 id = "kiru"
@@ -11998,6 +12324,8 @@ examples = [
   { tatoeba = "37273_200072", ja = "トムはすっかり疲れ{きって}いた。", en = "Tom was all worn out." },
   { source = "yomeru", id = "y2", ja = "こんなにたくさん、一人では食べ{きれない}。", en = "I can't eat this much all by myself." },
 ]
+after = ["masu-stem"]
+inside_glosses = [" up", "completely", "finish", "through", " out", "more than one can"]
 
 [[point]]
 id = "komu"
@@ -12026,6 +12354,8 @@ examples = [
   { source = "yomeru", id = "y2", ja = "ここに名前を書き{込んで}ください。", en = "Please write your name in here." },
   { source = "yomeru", id = "y3", ja = "かばんに服を詰め{込んだ}。", en = "I crammed my clothes into the bag." },
 ]
+after = ["masu-stem"]
+inside_glosses = [" into", " in", "cram", "stuff", "pack", "ponder", "brood"]
 
 [[point]]
 id = "au"
@@ -12053,6 +12383,8 @@ examples = [
   { source = "yomeru", id = "y2", ja = "子どもたちが雪を投げ{合って}遊んでいる。", en = "The children are playing, throwing snow at each other." },
   { source = "yomeru", id = "y3", ja = "二人は顔を見て笑い{合った}。", en = "The two of them looked at each other and laughed together." },
 ]
+after = ["masu-stem"]
+inside_glosses = ["each other", "one another", "together", "mutual", "share"]
 
 [[point]]
 id = "agaru"
@@ -12080,6 +12412,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "ケーキがきれいに焼き{上がった}。", en = "The cake has finished baking nicely." },
   { source = "yomeru", id = "y2", ja = "猫が驚いて飛び{上がった}。", en = "The cat jumped up in surprise." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "toosu"
@@ -12106,6 +12439,8 @@ examples = [
   { source = "yomeru", id = "y1", ja = "彼女は最後まで走り{通した}。", en = "She kept running all the way to the end." },
   { source = "yomeru", id = "y2", ja = "一度決めたことはやり{通す}つもりだ。", en = "Once I decide something, I intend to see it through." },
 ]
+after = ["masu-stem"]
+inside_glosses = ["through", "to the end", "all the way", "whole", "keep", "persist", "continu", "nothing but"]
 
 [[point]]
 id = "mawaru"
@@ -12133,6 +12468,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "京都のお寺を見て{回った}。", en = "I went around visiting temples in Kyoto." },
   { source = "yomeru", id = "y2", ja = "鍵を家中探し{回った}。", en = "I searched all over the house for my keys." },
 ]
+after = ["masu-stem", "te-form"]
 
 [[point]]
 id = "kaesu"
@@ -12159,6 +12495,8 @@ examples = [
   { source = "yomeru", id = "y2", ja = "メールを送る前に見{返した}。", en = "I looked over the email again before sending it." },
   { source = "yomeru", id = "y3", ja = "押されたので押し{返した}。", en = "He pushed me, so I pushed him back." },
 ]
+after = ["masu-stem"]
+inside_glosses = [" back", "reread", "re-"]
 
 [[point]]
 id = "nareru"
@@ -12187,6 +12525,7 @@ examples = [
   { source = "yomeru", id = "y5", ja = "彼女は人前で話し{慣れて}いる。", en = "She's used to speaking in front of people." },
   { source = "yomeru", id = "y6", ja = "通い{慣れた}道だから迷わない。", en = "It's a road I'm used to taking, so I won't get lost." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "yamu"
@@ -12214,6 +12553,8 @@ examples = [
   { source = "yomeru", id = "y2", ja = "電話の音が鳴り{やんだ}。", en = "The phone stopped ringing." },
   { source = "yomeru", id = "y3", ja = "子どもがなかなか泣き{やまない}。", en = "The child just won't stop crying." },
 ]
+after = ["masu-stem"]
+inside_glosses = ["stop *ing", "cease"]
 
 [[point]]
 id = "tate"
@@ -12350,6 +12691,8 @@ examples = [
   { source = "yomeru", id = "y2", ja = "あの日のことは忘れ{がたい}。", en = "That day is hard to forget." },
   { source = "yomeru", id = "y3", ja = "彼がそんなことを言ったとは考え{がたい}。", en = "It's hard to believe he said such a thing." },
 ]
+after = ["masu-stem"]
+suffix = true
 
 [[point]]
 id = "ppoi"
@@ -12377,6 +12720,8 @@ examples = [
   { tatoeba = "296725_106961", ja = "彼は最近怒り{っぽい}。", en = "He easily gets angry nowadays." },
   { source = "yomeru", id = "y1", ja = "その服、ちょっと大人{っぽい}ね。", en = "That outfit looks a little grown-up." },
 ]
+after = ["noun-or-particle", "masu-stem", "adjective-stem"]
+suffix = true
 
 [[point]]
 id = "darake"
@@ -12429,6 +12774,8 @@ examples = [
   { source = "yomeru", id = "y1", ja = "このスープは甘{み}が足りない。", en = "This soup needs more sweetness." },
   { source = "yomeru", id = "y2", ja = "彼女は悲し{み}を忘れようとした。", en = "She tried to forget her sorrow." },
 ]
+after = ["adjective-stem"]
+suffix = true
 
 [[point]]
 id = "teki"
@@ -12480,6 +12827,8 @@ examples = [
   { tatoeba = "275664_137572", ja = "大{型}車はガソリンを食う。", en = "Large cars use lots of gas." },
   { tatoeba = "58354_221032", ja = "この新{型}自動車はとても人気がある。", en = "This new model of car is so popular." },
 ]
+after = ["noun-or-particle"]
+suffix = true
 
 [[point]]
 id = "doushi"
@@ -12799,6 +13148,7 @@ examples = [
   { source = "yomeru", id = "y4", ja = "冷蔵庫{ありの}部屋がいい。", en = "I'd like a room with a fridge." },
   { source = "yomeru", id = "y5", ja = "明日は雨の可能性{あり}。", en = "Chance of rain tomorrow." },
 ]
+after = ["noun-or-particle"]
 
 [[point]]
 id = "sugata"
@@ -12851,6 +13201,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "電車は予定{どおりに}着いた。", en = "The train arrived as scheduled." },
   { source = "yomeru", id = "y2", ja = "地図の{とおりに}行けば、駅に着きます。", en = "If you go the way the map shows, you will reach the station." },
 ]
+after = ["predicate", "noun-or-particle"]
 
 [[point]]
 id = "kankei-ga-aru"
@@ -13158,7 +13509,7 @@ examples = [
 id = "zu-ni-wa-irarenai"
 seq = 462
 pattern = "ずにはいられない"
-forms = ["ずにいられない", "ないではいられない", "ないでいられない", "ずにはいられません"]
+forms = ["ずにいられない", "ないではいられない", "ないでいられない", "ずにはいられません", "ないではいられません", "ずにいられません", "ないでいられません"]
 jlpt = "N3"
 meaning = "can't help (doing), can't stop oneself from"
 formation = ["Verb［な̶い̶］ + ずにはいられない   (笑わずにはいられない)", "する → せずにはいられない"]
@@ -13887,6 +14238,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "この漢字を覚える{には}、何度も書くのがいい。", en = "To learn this kanji, it's best to write it many times." },
   { source = "yomeru", id = "y3", ja = "家を買う{には}、たくさんのお金が必要だ。", en = "To buy a house, you need a lot of money." },
 ]
+after = ["verb-plain"]
 
 [[point]]
 id = "dake-no"
@@ -14548,6 +14900,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "どんな理由がある{にしろ}、暴力はいけない。", en = "Whatever the reason, violence is wrong." },
   { source = "yomeru", id = "y3", ja = "失敗した{にせよ}、いい経験になった。", en = "Even if it failed, it was a good experience." },
 ]
+continues = true
 
 [[point]]
 id = "wa-tomokaku"
@@ -15399,6 +15752,7 @@ examples = [
   { tatoeba = "284303_119360", ja = "彼が来ることは{ありえない}。", en = "There's no possibility of his coming." },
   { source = "yomeru", id = "y1", ja = "考え{得る}方法はすべて試した。", en = "We tried every method we could possibly think of." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "osore-ga-aru"
@@ -15945,7 +16299,7 @@ examples = [
 id = "to-kangaerareru"
 seq = 559
 pattern = "と考えられる"
-forms = ["と考えられます"]
+forms = ["と考えられます", "と考えられている"]
 jlpt = "N2"
 meaning = "it's thought that, it seems likely that (impersonal)"
 formation = ["Clause + と考えられる   (原因は寝不足だと考えられる)"]
@@ -15959,6 +16313,7 @@ notes = """
 speaker forward; と考えられる steps back from it. Its negative \
 考えられない means "unthinkable"."""
 related = ["kangaerarenai", "you-to-omou", "to-iwarete-iru"]
+homographs = ["to-iwarete-iru"]
 examples = [
   { tatoeba = "272168_142402", ja = "昔はずっと寒かった{と考えられる}。", en = "It is thought to have been much colder long ago." },
   { source = "yomeru", id = "y1", ja = "原因は寝不足だ{と考えられる}。", en = "The cause is thought to be lack of sleep." },
@@ -16660,7 +17015,7 @@ examples = [
 id = "ni-shitagatte"
 seq = 585
 pattern = "にしたがって"
-forms = ["に従って", "にしたがい", "に従い", "に従う"]
+forms = ["に従って", "にしたがい", "に従い"]
 jlpt = "N2"
 meaning = "as (X changes), the more … ; in accordance with, following"
 formation = ["Verb［る］ + にしたがって   (上がるにしたがって)", "Noun + にしたがって   (指示にしたがって)"]
@@ -16706,6 +17061,8 @@ examples = [
   { source = "yomeru", id = "y3", ja = "毎日練習し{た結果}、試合に勝てた。", en = "As a result of practicing every day, we won the match." },
   { source = "yomeru", id = "y4", ja = "急い{だ結果}、ミスが増えてしまった。", en = "As a result of rushing, I made more mistakes." },
 ]
+after = ["predicate", "noun-or-particle"]
+no_particle = true
 
 [[point]]
 id = "tochuu-de"
@@ -17546,6 +17903,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "思った{以上に}試験は難しかった。", en = "The exam was harder than I'd thought." },
   { source = "yomeru", id = "y2", ja = "期待{以上の}結果が出た。", en = "We got better results than we'd hoped for." },
 ]
+no_suru = true
 
 [[point]]
 id = "yara"
@@ -17763,7 +18121,7 @@ examples = [
 id = "reru-dake"
 seq = 627
 pattern = "れるだけ"
-forms = ["られるだけ"]
+forms = ["られるだけ", "えるだけ", "けるだけ", "げるだけ", "せるだけ"]
 jlpt = "N2"
 meaning = "as much as (one) can"
 formation = ["Verb［できる］ + だけ + Verb (same verb)   (食べられるだけ食べる)"]
@@ -17784,7 +18142,6 @@ examples = [
   { source = "yomeru", id = "y4", ja = "週末は寝{られるだけ}寝たい。", en = "On the weekend I want to sleep as much as I can." },
   { source = "yomeru", id = "y5", ja = "書{けるだけ}書いてください。", en = "Please write as much as you can." },
 ]
-check = { inflection = ["potential"] }
 
 [[point]]
 id = "ikinari"
@@ -18845,6 +19202,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "苦しくても最後まで戦い{抜いた}。", en = "Even though it was hard, they fought to the very end." },
   { source = "yomeru", id = "y4", ja = "選び{抜いた}材料を使っています。", en = "We use ingredients chosen with great care." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "tsukusu"
@@ -18872,6 +19230,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "言いたいことは言い{尽くした}。", en = "I've said everything I wanted to say." },
   { source = "yomeru", id = "y3", ja = "彼は親のお金を使い{尽くした}。", en = "He used up all of his parents' money." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "nuki-de"
@@ -18953,6 +19312,9 @@ examples = [
   { source = "yomeru", id = "y3", ja = "カレーを多{めに}作っておいた。", en = "I made a little extra curry, just in case." },
   { source = "yomeru", id = "y4", ja = "このズボンは少し長{め}だ。", en = "These pants are a bit on the long side." },
 ]
+after = ["adjective-stem"]
+suffix = true
+inside_glosses = ["-ish", "somewhat", "slightly", "a little", "fairly", "moderately", "on the ", "early", "rather"]
 
 [[point]]
 id = "pocchi"
@@ -18979,6 +19341,8 @@ examples = [
   { source = "yomeru", id = "y3", ja = "彼を疑う気持ちはこれっ{ぽっちも}ない。", en = "I don't doubt him one tiny bit." },
   { source = "yomeru", id = "y4", ja = "千円{ぽっち}でそんなに怒るなよ。", en = "Don't get so angry over a measly thousand yen." },
 ]
+after = ["noun-or-demonstrative", "amount"]
+suffix = true
 
 [[point]]
 id = "kokochi"
@@ -19347,13 +19711,107 @@ Here あと comes before the amount. もう + amount also means "more" \
 (もう一つ), but あと stresses what's left to reach a limit. あとは is \
 "the rest" (あとは私がやる), and あと、 opens an afterthought: "oh, and \
 also". Search-only, as あと is everywhere."""
-related = ["ta-ato-de", "mou"]
+related = ["ta-ato-de", "mou", "go-after"]
+homographs = ["go-after"]
 examples = [
   { tatoeba = "71694_234319", ja = "{あと}２週間で期末試験だ。", en = "Final exams are two weeks from now." },
   { tatoeba = "51285_213997", ja = "せめて{あと}十分待ってくれませんか。", en = "Can't you wait just ten more minutes?" },
   { tatoeba = "24303_187166", ja = "夏休みまで{あと}５日です。", en = "We have five days to go before the summer vacation." },
   { tatoeba = "71699_234324", ja = "{あと}１０分で手が空く。", en = "I will be free in ten minutes." },
   { tatoeba = "71693_234318", ja = "{あと}２通手紙を書かなくてはならない。", en = "I have another two letters to write." },
+]
+no_particle = true
+
+[[point]]
+id = "go-after"
+seq = 947
+pattern = "後"
+forms = []
+jlpt = "N3"
+meaning = "after (an event); … later"
+formation = [
+  "Noun + 後   (卒業後, 到着後)",
+  "Number + Counter + 後   (三日後, 一年後)",
+]
+explanation = """
+After a noun for an event, or an amount of time, 後 (read ご) means \
+"after" or "later": 卒業後, "after graduating"; 三日後, "three days \
+later". It's compact and a little formal; speech often uses のあとで."""
+notes = """
+Not あと + number, "X more" (あと三日, "three more days"), nor たあとで \
+after a verb (食べたあとで). 前 works the same way for "before": 三日前, \
+出発前."""
+related = ["ta-ato-de", "ato-quantity", "mae-ni"]
+homographs = ["ato-quantity"]
+examples = [
+  { tatoeba = "296989_106697", ja = "彼は三日{後}に帰ってきた。", en = "He came back three days later." },
+  { tatoeba = "301267_102427", ja = "彼は大学卒業{後}カメラマンになった。", en = "He became a cameraman after he graduated from college." },
+  { tatoeba = "271059_143508", ja = "数日{後}、彼はやってきた。", en = "A few days later, he came." },
+  { source = "yomeru", id = "y1", ja = "卒業{後}に先生になりました。", en = "After graduating, I became a teacher." },
+  { source = "yomeru", id = "y2", ja = "一週間{後}にまた来ます。", en = "I'll come again in a week." },
+]
+after = ["amount", "suru-noun"]
+
+[[point]]
+id = "hodo-about"
+seq = 948
+pattern = "ほど"
+forms = []
+jlpt = "N3"
+meaning = "about, around, or so (an approximate amount)"
+formation = [
+  "Number + Counter + ほど   (十分ほど, 三人ほど)",
+]
+explanation = """
+After an amount, ほど makes it a rough figure: 十分ほど待った, "I waited \
+about ten minutes". It works with any amount that has a size: minutes, \
+days, people, kilometres, yen. Before a noun it takes の: 百人ほどの人, \
+"about a hundred people"."""
+notes = """
+Close to くらい/ぐらい "about", but a little more formal and polite: \
+shop staff say 五分ほどお待ちください. Not for a point in time: \
+"around three o'clock" is 三時ごろ, not 三時ほど. After a verb or \
+adjective, ほど is "to the extent that" (泣きたいほど), and in ほど〜ない \
+it compares ("not as … as")."""
+related = ["kurai", "goro", "hodo-nai", "ba-hodo"]
+examples = [
+  { tatoeba = "280862_123138", ja = "二週間{ほど}借りられるかい。", en = "Can I borrow one for about two weeks?" },
+  { tatoeba = "298135_105553", ja = "彼は私を三十分{ほど}待たせました。", en = "He made me wait for about half an hour." },
+  { tatoeba = "247568_166934", ja = "私たちの乗った飛行機は３０分{ほど}遅れた。", en = "Our plane was about thirty minutes late." },
+  { tatoeba = "58981_221655", ja = "この事故で１００人{ほど}死んだ。", en = "About one hundred people were killed in this accident." },
+  { source = "yomeru", id = "y1", ja = "駅まで歩いて十分{ほど}です。", en = "It's about a ten-minute walk to the station." },
+]
+after = ["amount"]
+
+[[point]]
+id = "o-itadaku"
+seq = 949
+pattern = "お〜いただく"
+forms = ["ご〜いただく", "お〜頂く", "ご〜頂く", "お〜いただき", "ご〜いただき"]
+jlpt = "N3"
+meaning = "(humbly) have you do, receive the favour of your doing"
+formation = [
+  "お + Verb［stem］ + いただく   (待つ → お待ちいただく)",
+  "ご + Noun (a する-verb noun) + いただく   (利用 → ご利用いただく)",
+]
+explanation = """
+A very polite way to talk about something the listener does for you, \
+seen from your side as a favour you receive. Mostly in three shapes: a \
+request, お待ちいただけますか "could you wait?"; thanks, ご参加いただき \
+ありがとうございます "thank you for joining"; and what customers may do, \
+ご利用いただけます "you can use it"."""
+notes = """
+More polite than 〜ていただく (待っていただけますか), which is already \
+polite; much more than 〜てもらう. お〜ください asks directly ("please \
+wait"); お〜いただけますか asks whether you could. Like お〜ください, it \
+doesn't work with one-kana stems (not お見いただく: ご覧いただく)."""
+related = ["o-kudasai", "te-itadakemasen-ka", "o-suru", "te-morau"]
+examples = [
+  { tatoeba = "267691_146870", ja = "少し{お待ちいただけ}ますか。", en = "Would you please wait for a few minutes?" },
+  { tatoeba = "54465_217158", ja = "{ご参加いただき}感謝致します。", en = "Thank you very much for attending." },
+  { tatoeba = "64254_226906", ja = "{お待ちいただき}ありがとうございました。", en = "Thank you for your patience." },
+  { tatoeba = "40620_203408", ja = "タバコを{ご遠慮いただけ}ますか。", en = "Would you mind not smoking?" },
+  { tatoeba = "265847_148712", ja = "主なクレジットカードは全て{ご利用いただけ}ます。", en = "We accept all major credit cards." },
 ]
 
 [[point]]
@@ -19879,6 +20337,7 @@ examples = [
   { source = "yomeru", id = "y5", ja = "彼は毎日二十キロ{からある}道を走っている。", en = "Every day he runs a route of no less than twenty kilometers." },
   { source = "yomeru", id = "y6", ja = "姉は十万円{からする}かばんを買った。", en = "My sister bought a bag that cost no less than 100,000 yen." },
 ]
+after = ["amount"]
 
 [[point]]
 id = "atte-no"
@@ -20815,6 +21274,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "父は家に帰る{なり}、ソファで寝てしまった。", en = "The minute he got home, my father fell asleep on the sofa." },
   { source = "yomeru", id = "y3", ja = "男の子は母親を見る{なり}、わっと泣き出した。", en = "The little boy burst into tears the instant he saw his mother." },
 ]
+after = ["verb-plain"]
 
 [[point]]
 id = "ta-nari"
@@ -21835,6 +22295,8 @@ examples = [
   { source = "yomeru", id = "y3", ja = "彼は冗談{めいた}口調で言ったが、目は真剣だった。", en = "He said it in a half-joking tone, but his eyes were serious." },
   { source = "yomeru", id = "y4", ja = "説教{めいた}ことは言いたくないが…", en = "I don't want to sound preachy, but…" },
 ]
+after = ["noun-or-particle"]
+suffix = true
 
 [[point]]
 id = "biru"
@@ -21887,6 +22349,8 @@ examples = [
   { source = "yomeru", id = "y4", ja = "差し出{がましい}ようですが、一言よろしいですか。", en = "It may be presumptuous of me, but may I say something?" },
   { source = "yomeru", id = "y5", ja = "別れた相手に未練{がましく}電話するな。", en = "Don't keep calling your ex like you can't let go." },
 ]
+after = ["masu-stem", "noun-or-particle"]
+suffix = true
 
 [[point]]
 id = "zukume"
@@ -22096,6 +22560,8 @@ examples = [
   { source = "yomeru", id = "y4", ja = "あの子は本当に憎{ったらしい}ことを言う。", en = "That kid says the most hateful things." },
   { source = "yomeru", id = "y5", ja = "そんな貧乏{ったらしい}格好はやめなさい。", en = "Stop dressing so shabbily." },
 ]
+after = ["adjective-stem", "noun-or-particle"]
+suffix = true
 
 [[point]]
 id = "sokonau"
@@ -22123,6 +22589,7 @@ examples = [
   { tatoeba = "290978_112698", ja = "彼はその手紙に返事を出し{損なった}。", en = "He failed to answer the letter." },
   { source = "yomeru", id = "y1", ja = "会議が長引いて、昼ご飯を食べ{損ねた}。", en = "The meeting ran long and I missed lunch." },
 ]
+after = ["masu-stem"]
 
 [[point]]
 id = "sobireru"
@@ -24133,7 +24600,7 @@ examples = [
 id = "to-ii-to-ii"
 seq = 865
 pattern = "といい〜といい"
-forms = ["といい"]
+forms = []
 hover = false
 jlpt = "N1"
 meaning = "both (X) and (Y), whether in X or Y (in judging)"
@@ -24495,6 +24962,7 @@ examples = [
   { source = "yomeru", id = "y4", ja = "謝ればすむ{ものを}、彼は言い訳ばかりする。", en = "An apology would settle it, but he just keeps making excuses." },
   { source = "yomeru", id = "y5", ja = "タクシーで行けば間に合った{ものを}。", en = "If only we'd taken a taxi, we'd have made it in time." },
 ]
+final = true
 
 [[point]]
 id = "mono-to-omou"
@@ -24633,6 +25101,36 @@ examples = [
   { source = "yomeru", id = "y3", ja = "祖母は{食べては寝、食べては}寝ている。", en = "My grandmother just eats and sleeps, eats and sleeps." },
   { source = "yomeru", id = "y4", ja = "雨が{降ってはやみ、降っては}やみの一日だった。", en = "It was a day of rain starting and stopping, over and over." },
 ]
+
+[[point]]
+id = "ga-ii"
+seq = 950
+pattern = "がいい"
+forms = ["がよい", "が良い"]
+jlpt = "N2"
+meaning = "(you) should, go ahead and (said from above)"
+formation = [
+  "Verb［る］ + がいい   (休む → 休むがいい)",
+]
+explanation = """
+Straight after a dictionary-form verb, がいい tells someone what they \
+should do, as advice or permission from above: 少し休むがいい, "you \
+should rest a while". It sounds old-fashioned and lordly, like a king \
+or a stern teacher, and often appears as がよい in writing and stories."""
+notes = """
+In everyday speech, use 〜たほうがいい for advice. With 勝手に or \
+好きに it can sound cold: 勝手にするがいい, "do as you please, then". \
+Not the がいい of 天気がいい ("the weather is nice"), where が marks a \
+noun: here the verb comes right before it."""
+related = ["ta-hou-ga-ii", "tara-ii", "nasai"]
+examples = [
+  { source = "yomeru", id = "y1", ja = "疲れたなら、少し休む{がいい}。", en = "If you're tired, you should rest a little." },
+  { source = "yomeru", id = "y2", ja = "好きなだけ食べる{がいい}。", en = "Go ahead and eat as much as you like." },
+  { source = "yomeru", id = "y3", ja = "信じないなら、自分で確かめる{がいい}。", en = "If you don't believe me, go and see for yourself." },
+  { source = "yomeru", id = "y4", ja = "若者よ、大きな夢を持つ{がよい}。", en = "Young people, you should have big dreams." },
+  { source = "yomeru", id = "y5", ja = "望みがあるなら、言ってみる{がよい}。", en = "If you have a wish, go ahead and tell me." },
+]
+after = ["verb-plain"]
 
 [[point]]
 id = "te-habakaranai"
@@ -26022,6 +26520,7 @@ examples = [
   { source = "yomeru", id = "y4", ja = "彼には本当のことを{言うに言えなかった}。", en = "I wanted to tell him the truth, but I just couldn't." },
   { source = "yomeru", id = "y5", ja = "隣がうるさくて、{寝るに寝られない}。", en = "The neighbors are so loud I can't sleep, try as I might." },
 ]
+after = ["verb-plain"]
 
 [[point]]
 id = "ika-ni"

@@ -102,19 +102,17 @@ pub fn build_index(entries: &[KanjiEntry]) -> PartIndexRecord {
 
     let mut infos: Vec<PartInfo> = listed
         .iter()
-        .map(|&p| {
-            PartInfo {
-                element: p,
-                strokes: by_literal
-                    .get(&p)
-                    .map(|e| e.stroke_count)
-                    .filter(|&n| n > 0)
-                    .or_else(|| variant_strokes(p))
-                    .unwrap_or(0),
-                kanji_count: by_part
-                    .get(&p)
-                    .map_or(0, |l| l.iter().filter(|&&k| k != p).count() as u32),
-            }
+        .map(|&p| PartInfo {
+            element: p,
+            strokes: by_literal
+                .get(&p)
+                .map(|e| e.stroke_count)
+                .filter(|&n| n > 0)
+                .or_else(|| variant_strokes(p))
+                .unwrap_or(0),
+            kanji_count: by_part
+                .get(&p)
+                .map_or(0, |l| l.iter().filter(|&&k| k != p).count() as u32),
         })
         .collect();
     // By stroke count, unknown counts last; the most used first within one.

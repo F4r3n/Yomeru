@@ -1,0 +1,385 @@
+//! The sentence as the matcher reads it: its chars, its word edges and
+//! where a pattern may start or end.
+
+use crate::*;
+
+/// The shortest word part [`soft_edges`] splits off, in chars.
+pub(crate) const MIN_COMPOUND_CHARS: usize = 3;
+
+/// [`Text::soft`]: where a word of [`MIN_COMPOUND_CHARS`] or more splits
+/// into a dictionary word, as written or conjugated (乗り → 乗る), and text
+/// a dictionary word starts. Only within the word's stem, before its
+/// conjugated ending.
+pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> {
+    let mut soft = vec![false; n + 1];
+    for w in words
+        .iter()
+        .filter(|w| w.entry.is_some() && w.len >= MIN_COMPOUND_CHARS)
+    {
+        // A verb or adjective splits after a verb's ます-stem or an
+        // adjective's stem (立ち|上がる, 怖|がる, 古|びた), or a head of two
+        // chars (大人|びる), not after any word (異なる isn't 異 + なる).
+        let one_piece = matches!(w.class, Class::Verb | Class::Adjective)
+            && !w
+                .entry
+                .is_some_and(|e| segment::classes(e).contains(&Class::Expression));
+        let Some(text) = chars.get(w.start..w.start + w.len) else {
+            continue;
+        };
+        for cut in 1..w.stem.min(w.len) {
+            let (Some(head), Some(tail)) = (text.get(..cut), text.get(cut..)) else {
+                continue;
+            };
+            // A kana word cut anywhere reads as words too (あ|なた,
+            // いく|ら): the head has a kanji, or two chars, or is する's
+            // stem (す|べき), and the tail two chars or a kanji (一年|中).
+            // す only before べき: すてる isn't す|てる.
+            let head_ok = head.iter().any(|&c| japanese_utils::is_kanji(c))
+                || head.len() >= 2
+                || matches!(head, ['し' | 'せ'])
+                || (head == ['す'] && tail.first() == Some(&'べ'));
+            let tail_ok = tail.len() >= 2 || tail.iter().any(|&c| japanese_utils::is_kanji(c));
+            if !head_ok || !tail_ok {
+                continue;
+            }
+            let head: String = head.iter().collect();
+            let tail: String = tail.iter().collect();
+            // A suffix or auxiliary takes any head (女|らしい, 春|めく), if no
+            // word of its own is spelled the same (なる, 成る).
+            let suffix = || {
+                jmdict_core::lookup_longest_match(&tail, MAX_PATTERN_CHARS).is_some_and(
+                    |(es, _)| {
+                        let affix = |e: &&_| {
+                            let c = segment::classes(e);
+                            c.contains(&Class::Suffix) || c.contains(&Class::Auxiliary)
+                        };
+                        es.iter().any(affix)
+                            && !es.iter().any(|e| {
+                                let c = segment::classes(e);
+                                !affix(e)
+                                    && (c.contains(&Class::Verb) || c.contains(&Class::Adjective))
+                            })
+                    },
+                )
+            };
+            if one_piece
+                && cut < 2
+                && !suffix()
+                && segment::masu_stem_verbs(&head).is_empty()
+                && !jmdict_core::lookup(&format!("{head}い"))
+                    .iter()
+                    .any(|e| segment::classes(e).contains(&Class::Adjective))
+            {
+                continue;
+            }
+            let whole_head = jmdict_core::lookup_longest_match(&head, MAX_PATTERN_CHARS)
+                .is_some_and(|(_, len)| len == cut)
+                || masu_stem_of(&head)
+                    .iter()
+                    .any(|v| !jmdict_core::lookup(v).is_empty());
+            if whole_head
+                && jmdict_core::lookup_longest_match(&tail, MAX_PATTERN_CHARS).is_some()
+                && let Some(slot) = soft.get_mut(w.start + cut)
+            {
+                *slot = true;
+            }
+        }
+    }
+    soft
+}
+
+/// A sentence with where its words let grammar start and end.
+pub(crate) struct Text<'s> {
+    pub(crate) sentence: &'s str,
+    pub(crate) chars: Vec<char>,
+    /// Byte offset of each char, and of the end.
+    pub(crate) bytes: Vec<usize>,
+    /// `edge[p]`: a pattern may end at char `p`. True between words,
+    /// false inside one, but true again inside a conjugated word's ending
+    /// (食べ|て|も…).
+    pub(crate) edge: Vec<bool>,
+    /// `starts[p]`: a pattern may start at char `p`: between words, and
+    /// within a conjugated word's ending (行か|なければ, 来れ|ば).
+    pub(crate) starts: Vec<bool>,
+    /// `word_start[p]`: a word starts at char `p`.
+    pub(crate) word_start: Vec<bool>,
+    /// `word_end[p]`: a word ends at char `p`.
+    pub(crate) word_end: Vec<bool>,
+    /// `in_word[p]`: char `p` belongs to a word.
+    pub(crate) in_word: Vec<bool>,
+    /// `soft[p]`: char `p` is inside a word that is a compound there,
+    /// both sides dictionary words (泳ぎ|方, 科学|的, 乗り|込んだ): a
+    /// pattern for a compound's part (方, 的, 込む) may start or end
+    /// there.
+    pub(crate) soft: Vec<bool>,
+    /// Where each word starts, in order.
+    pub(crate) word_starts: Vec<usize>,
+}
+
+impl<'s> Text<'s> {
+    pub(crate) fn new(sentence: &'s str, words: &[Word]) -> Self {
+        let chars: Vec<char> = sentence.chars().collect();
+        let n = chars.len();
+        let bytes: Vec<usize> = sentence
+            .char_indices()
+            .map(|(i, _)| i)
+            .chain(std::iter::once(sentence.len()))
+            .collect();
+        let mut edge = vec![true; n + 1];
+        let mut starts = vec![true; n + 1];
+        let mut in_word = vec![false; n];
+        for w in words {
+            let end = w.start + w.len;
+            for p in w.start..end {
+                if let Some(slot) = in_word.get_mut(p) {
+                    *slot = true;
+                }
+                if p > w.start {
+                    for v in [&mut edge, &mut starts] {
+                        if let Some(slot) = v.get_mut(p) {
+                            *slot = false;
+                        }
+                    }
+                }
+            }
+            let ending = w.start + w.attach;
+            for p in ending..end {
+                if let Some(slot) = edge.get_mut(p) {
+                    *slot = true;
+                }
+            }
+            // A volitional's ending holds its row kana: 習|おう, so
+            // おうと思う starts there. Only お, which the points spell
+            // (not こう of 聞こう, which reads as こう "this way").
+            let start_from = if w.reasons.contains(Reason::Volitional)
+                && chars.get(w.start + w.stem) == Some(&'お')
+            {
+                w.start + w.stem
+            } else {
+                ending
+            };
+            for p in start_from..end {
+                if let Some(slot) = starts.get_mut(p) {
+                    *slot = true;
+                }
+            }
+        }
+        // ですか, ますよ… are words of their own, but a point ends on their
+        // です or ます (お待ちですか), and their か is a point too.
+        // には, では and にも are one word, but their に, で, は and も are
+        // particles each (では "well then" opens a clause: 交渉では is で|は).
+        for w in words {
+            let text: String = chars.iter().skip(w.start).take(w.len).collect();
+            let inner = if w.len == 3
+                && (text.starts_with("です") || text.starts_with("ます"))
+                && text.ends_with(['か', 'よ', 'ね'])
+            {
+                Some((w.start + 2, text.ends_with('か')))
+            } else if ["には", "では"].contains(&text.as_str())
+                // Not the にも of a な adjective: あさはかにも "foolishly".
+                || (text == "にも"
+                    && !words.iter().any(|v| {
+                        v.start + v.len == w.start
+                            && v.entry.is_some_and(|e| {
+                                let c = segment::classes(e);
+                                c.contains(&Class::NaAdjective) && !c.contains(&Class::Noun)
+                            })
+                    }))
+            {
+                Some((w.start + 1, true))
+            } else {
+                None
+            };
+            if let Some((p, opens)) = inner {
+                if let Some(slot) = edge.get_mut(p) {
+                    *slot = true;
+                }
+                if opens && let Some(slot) = starts.get_mut(p) {
+                    *slot = true;
+                }
+            }
+        }
+        let soft = soft_edges(&chars, words, n);
+        Self {
+            soft,
+            sentence,
+            chars,
+            bytes,
+            edge,
+            starts,
+            word_end: {
+                let mut v = vec![false; n + 1];
+                for w in words {
+                    if let Some(slot) = v.get_mut(w.start + w.len) {
+                        *slot = true;
+                    }
+                }
+                v
+            },
+            word_start: {
+                let mut v = vec![false; n + 1];
+                for w in words {
+                    if let Some(slot) = v.get_mut(w.start) {
+                        *slot = true;
+                    }
+                }
+                v
+            },
+            in_word,
+            word_starts: words.iter().map(|w| w.start).collect(),
+        }
+    }
+
+    pub(crate) fn len(&self) -> usize {
+        self.chars.len()
+    }
+
+    pub(crate) fn edge(&self, p: usize) -> bool {
+        self.edge.get(p).copied().unwrap_or(false)
+    }
+
+    pub(crate) fn in_word(&self, p: usize) -> bool {
+        self.in_word.get(p).copied().unwrap_or(false)
+    }
+
+    pub(crate) fn soft(&self, p: usize) -> bool {
+        self.soft.get(p).copied().unwrap_or(false)
+    }
+
+    pub(crate) fn soft_start(&self, p: usize) -> bool {
+        self.soft(p) && self.in_word(p)
+    }
+
+    /// [`Self::can_end`], at a compound's inside.
+    pub(crate) fn soft_end(&self, start: usize, end: usize) -> bool {
+        end > start && self.soft(end) && (start..end).all(|p| self.in_word(p))
+    }
+
+    /// Whether a word ends at `p`.
+    pub(crate) fn word_end(&self, p: usize) -> bool {
+        self.word_end.get(p).copied().unwrap_or(false)
+    }
+
+    /// Whether a word starts at `p` (not a conjugated ending inside one).
+    pub(crate) fn word_start(&self, p: usize) -> bool {
+        self.word_start.get(p).copied().unwrap_or(false)
+    }
+
+    pub(crate) fn can_start(&self, p: usize) -> bool {
+        self.starts.get(p).copied().unwrap_or(false) && self.in_word(p)
+    }
+
+    /// Whether a pattern from `start` may end at `end`: on an edge, and
+    /// all of it within words (no punctuation inside).
+    pub(crate) fn can_end(&self, start: usize, end: usize) -> bool {
+        end > start && end <= self.len() && self.edge(end) && (start..end).all(|p| self.in_word(p))
+    }
+
+    pub(crate) fn from(&self, p: usize) -> Option<&'s str> {
+        self.sentence.get(*self.bytes.get(p)?..)
+    }
+
+    pub(crate) fn slice(&self, start: usize, end: usize) -> Option<&'s str> {
+        self.sentence
+            .get(*self.bytes.get(start)?..*self.bytes.get(end)?)
+    }
+
+    /// Ends a sentence or a bracketed part, or a clause (、) unless
+    /// `commas`: a slot doesn't reach past it (は実行され、テストが,
+    /// は(実装対象によりますが).
+    pub(crate) fn stop(&self, p: usize, commas: bool) -> bool {
+        match self.chars.get(p) {
+            Some('、' | '，') => !commas,
+            Some(c) => "。！？!?\n()（）「」『』".contains(*c),
+            None => false,
+        }
+    }
+
+    /// Words starting in `start..end`.
+    pub(crate) fn words_in(&self, start: usize, end: usize) -> usize {
+        self.word_starts
+            .iter()
+            .filter(|&&s| start <= s && s < end)
+            .count()
+    }
+
+    /// Whether `piece` is written at `p`, ending on an edge; the end.
+    pub(crate) fn literal_at(&self, p: usize, piece: &str) -> Option<usize> {
+        let end = p + piece.chars().count();
+        (self.slice(p, end)? == piece && self.can_end(p, end)).then_some(end)
+    }
+
+    /// Whether `piece` is at `p` as written or conjugated (しか〜ない with
+    /// なかった), ending on an edge; the end.
+    pub(crate) fn conjugated_at(&self, p: usize, piece: &str) -> Option<usize> {
+        if let Some(end) = self.literal_at(p, piece) {
+            return Some(end);
+        }
+        // A conjugation rewrites the ending only: the text starts like the
+        // piece less its last char.
+        let head: String = {
+            let mut c: Vec<char> = piece.chars().collect();
+            c.pop();
+            c.into_iter().collect()
+        };
+        let rest = self.from(p)?;
+        if !rest.starts_with(&head) {
+            return None;
+        }
+        let mut deinflector = deinflect::Deinflector::default();
+        let longest = (self.len() - p).min(MAX_PATTERN_CHARS);
+        (1..=longest).rev().find_map(|n| {
+            let end = p + n;
+            if !self.can_end(p, end) {
+                return None;
+            }
+            let surface = self.slice(p, end)?;
+            deinflector.run(surface).any(|f| f == piece).then_some(end)
+        })
+    }
+
+    /// The pieces of a slot pattern found from `start`, each as
+    /// `(start, len)`: the first at `start`, each next one the nearest
+    /// after a slot of one to [`MAX_SLOT_WORDS`] words. The last piece may
+    /// be conjugated.
+    pub(crate) fn slots_at(
+        &self,
+        start: usize,
+        pieces: &[String],
+        commas: bool,
+    ) -> Option<Vec<(usize, usize)>> {
+        let (first, rest) = pieces.split_first()?;
+        let first_end = if rest.is_empty() {
+            self.conjugated_at(start, first)?
+        } else {
+            self.literal_at(start, first)?
+        };
+        let mut spans = vec![(start, first_end - start)];
+        let mut at = first_end;
+        for (i, piece) in rest.iter().enumerate() {
+            let last = i + 1 == rest.len();
+            let mut found = None;
+            for p in at + 1..self.len() {
+                if self.stop(p - 1, commas) || self.words_in(at, p) > MAX_SLOT_WORDS {
+                    break;
+                }
+                if !self.can_start(p) {
+                    continue;
+                }
+                let end = if last {
+                    self.conjugated_at(p, piece)
+                } else {
+                    self.literal_at(p, piece)
+                };
+                if let Some(end) = end {
+                    found = Some((p, end));
+                    break;
+                }
+            }
+            let (p, end) = found?;
+            spans.push((p, end - p));
+            at = end;
+        }
+        Some(spans)
+    }
+}

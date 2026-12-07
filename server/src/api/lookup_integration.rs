@@ -297,7 +297,10 @@ async fn grammar_returns_the_points_for_the_text() {
 #[tokio::test]
 async fn grammar_check_says_whether_the_answer_uses_the_point() {
     let h = harness().await;
-    for (answer, kind) in [("行ってもいいですか", "accepted"), ("行きます", "not-found")] {
+    for (answer, kind) in [
+        ("行ってもいいですか", "accepted"),
+        ("行きます", "not-found"),
+    ] {
         let (status, body) = h
             .post(
                 "/api/grammar-check",
@@ -323,7 +326,11 @@ async fn grammar_check_says_whether_the_answer_uses_the_point() {
 async fn sentence_words_reads_a_sentence_into_its_words() {
     let h = harness().await;
     let (status, body) = h
-        .post("/api/sentence-words", None, &json!({ "text": "人を食べた" }))
+        .post(
+            "/api/sentence-words",
+            None,
+            &json!({ "text": "人を食べた" }),
+        )
         .await;
     assert_eq!(status, StatusCode::OK, "{body}");
     let words = body["words"].as_array().expect("words");
@@ -332,6 +339,33 @@ async fn sentence_words_reads_a_sentence_into_its_words() {
         .map(|w| (w["start"].as_u64().unwrap(), w["len"].as_u64().unwrap()))
         .collect();
     assert!(found.contains(&(2, 3)), "食べた as one word: {body}");
+}
+
+#[tokio::test]
+async fn sentence_breakdown_gives_the_words_and_their_grammar() {
+    let h = harness().await;
+    let (status, body) = h
+        .post(
+            "/api/sentence-breakdown",
+            None,
+            &json!({ "text": "人を食べた" }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let ate = body["words"]
+        .as_array()
+        .expect("words")
+        .iter()
+        .find(|w| w["start"] == 2)
+        .expect("a word at 食");
+    assert_eq!(
+        (ate["len"].as_u64(), ate["base"].as_str()),
+        (Some(3), Some("食べる")),
+        "{body}"
+    );
+    assert_eq!(ate["reasons"], json!(["past"]), "{body}");
+    assert!(ate["entry"].is_object(), "{body}");
+    assert!(body["grammar"].is_array(), "{body}");
 }
 
 #[tokio::test]
@@ -412,6 +446,7 @@ async fn text_inputs_take_at_most_256_chars() {
         ("/api/examples", "word"),
         ("/api/grammar", "text"),
         ("/api/sentence-words", "text"),
+        ("/api/sentence-breakdown", "text"),
     ] {
         assert_limit(
             &h,

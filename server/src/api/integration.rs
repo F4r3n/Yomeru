@@ -1552,7 +1552,11 @@ async fn a_card_of_any_kind_round_trips_untouched() {
     let resp: SyncResp = serde_json::from_value(body).unwrap();
     let back = resp.card(&odd.id).expect("the card comes back");
     assert_eq!(
-        (back.kind.as_str(), back.item.as_str(), back.direction.as_str()),
+        (
+            back.kind.as_str(),
+            back.item.as_str(),
+            back.direction.as_str()
+        ),
         ("grammar", "7", "production")
     );
 }
@@ -1593,7 +1597,10 @@ async fn old_ids_in_answers_or_deletions_are_refused_too() {
         let (status, _) = h.post("/api/sync", Some(&h.token), &body).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
     }
-    let n: i64 = sqlx::query_scalar("SELECT count(*) FROM reviews").fetch_one(&h.db).await.unwrap();
+    let n: i64 = sqlx::query_scalar("SELECT count(*) FROM reviews")
+        .fetch_one(&h.db)
+        .await
+        .unwrap();
     assert_eq!(n, 0);
 }
 

@@ -621,7 +621,8 @@ mod tests {
             for c in [cloze.clone(), later.clone(), nameless] {
                 resp["cards"].as_array_mut().unwrap().push(c);
             }
-            let resp: SyncResponse = serde_json::from_value(resp).expect("one odd card fails nothing");
+            let resp: SyncResponse =
+                serde_json::from_value(resp).expect("one odd card fails nothing");
             let (cards, unknown) = split_cards(resp.cards);
             assert_eq!(cards.len(), 1);
             assert_eq!(unknown, vec![cloze, later]);

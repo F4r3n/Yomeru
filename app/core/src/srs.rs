@@ -189,11 +189,7 @@ fn rank_trouble(
     });
     ranked
         .into_iter()
-        .map(|(item, (fails, _, cards))| TroubleWord {
-            item,
-            fails,
-            cards,
-        })
+        .map(|(item, (fails, _, cards))| TroubleWord { item, fails, cards })
         .collect()
 }
 
@@ -380,7 +376,11 @@ mod tests {
         let kept: Vec<String> = hold_siblings(cards).into_iter().map(|c| c.id).collect();
         assert_eq!(
             kept,
-            ["word:1:recognition", "word:2:recall", "grammar:3:production"]
+            [
+                "word:1:recognition",
+                "word:2:recall",
+                "grammar:3:production"
+            ]
         );
     }
 

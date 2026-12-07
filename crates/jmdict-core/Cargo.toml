@@ -8,6 +8,8 @@ edition = "2024"
 # Re-export builders/parsers used by tests + benches. Kept off by default so
 # downstream native consumers don't pull in dev-only bits.
 test-utils = []
+# The cost-learning experiment (`segment::train`), for the corpus tests.
+train = []
 
 [dependencies]
 jmdict-types   = { path = "../jmdict-types" }

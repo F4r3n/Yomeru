@@ -405,8 +405,10 @@ mod tests {
     /// A schema-2 export as the app wrote it before the card key change:
     /// words in both directions, a staged pair, a graduated card, a kanji and
     /// a grammar card.
-    const EXPORT_V2: &str =
-        include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../../testdata/backup/export-v2.json"));
+    const EXPORT_V2: &str = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../testdata/backup/export-v2.json"
+    ));
 
     /// A backup file's cards, read the way import reads a schema-2 file.
     fn read_v2(text: &str) -> (serde_json::Value, Vec<SrsCard>, Skips) {
@@ -414,7 +416,11 @@ mod tests {
         assert_eq!(file["schema"], 2);
         let raw = file["cards"].as_array().expect("backup has a cards array");
         let (cards, skips) = parse_v2_cards(raw, &HashSet::new());
-        assert_eq!(skips.invalid + skips.existing, 0, "every card of the backup parses");
+        assert_eq!(
+            skips.invalid + skips.existing,
+            0,
+            "every card of the backup parses"
+        );
         (file, cards, skips)
     }
 
@@ -478,7 +484,10 @@ mod tests {
         for (old, new) in raw.iter().zip(&cards) {
             let new = serde_json::to_value(new).unwrap();
             assert_eq!(scheduling(old), scheduling(&new), "{}", old["id"]);
-            assert_eq!(crate::types::v2_card_id(old["id"].as_str().unwrap()), Some(new["id"].as_str().unwrap().to_owned()));
+            assert_eq!(
+                crate::types::v2_card_id(old["id"].as_str().unwrap()),
+                Some(new["id"].as_str().unwrap().to_owned())
+            );
         }
     }
 
@@ -488,7 +497,8 @@ mod tests {
         let (_, cards, _) = read_v2(EXPORT_V2);
         let written = export_payload(&cards, "0.23.0", 5.0);
         assert_eq!(written["schema"], 3);
-        let (back, skips) = parse_current_cards(written["cards"].as_array().unwrap(), &HashSet::new());
+        let (back, skips) =
+            parse_current_cards(written["cards"].as_array().unwrap(), &HashSet::new());
         assert_eq!(skips.total(), 0);
         assert_eq!(
             serde_json::to_value(&back).unwrap(),
@@ -507,10 +517,18 @@ mod tests {
         let (file, cards, skips) = read_v2(&text);
         let raw = file["cards"].as_array().unwrap();
         let grammar = raw.iter().filter(|c| c["direction"] == "grammar").count();
-        assert_eq!(skips.old_grammar, grammar, "only grammar cards are left out");
+        assert_eq!(
+            skips.old_grammar, grammar,
+            "only grammar cards are left out"
+        );
         let kept: Vec<_> = raw.iter().filter(|c| c["direction"] != "grammar").collect();
         for (old, new) in kept.iter().zip(&cards) {
-            assert_eq!(scheduling(old), scheduling(&serde_json::to_value(new).unwrap()), "{}", old["id"]);
+            assert_eq!(
+                scheduling(old),
+                scheduling(&serde_json::to_value(new).unwrap()),
+                "{}",
+                old["id"]
+            );
         }
         let count = |k: crate::types::CardKind| cards.iter().filter(|c| c.kind() == k).count();
         println!(

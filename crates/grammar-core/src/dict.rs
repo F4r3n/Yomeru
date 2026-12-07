@@ -21,13 +21,14 @@ fn is_kanji(c: char) -> bool {
     matches!(c, '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}' | '々')
 }
 
-/// A ます-stem after お: kanji, then at most three kana, the last an i- or
-/// e-row sound (待ち, 出かけ, 見え).
+/// A ます-stem after お: kanji then at most three kana, or two or three
+/// kana alone (before する, see the caller), the last an i- or e-row sound (待ち, 出かけ, かけ).
 fn is_verb_stem(stem: &str) -> bool {
     let kana: String = stem.chars().skip_while(|&c| is_kanji(c)).collect();
     let head = stem.chars().count() - kana.chars().count();
-    head > 0
-        && (1..=3).contains(&kana.chars().count())
+    // A stem written in kana (おかけする) has 2 or 3 kana; the caller
+    // takes it only before する or いたす.
+    (if head > 0 { 1..=3 } else { 2..=3 }).contains(&kana.chars().count())
         && kana.chars().all(|c| matches!(c, 'ぁ'..='ゖ'))
         && kana
             .chars()
@@ -89,6 +90,14 @@ impl GrammarDict {
         format::entry_at(&self.entries, offset).ok()
     }
 
+    /// Every entry, in id order. Decodes each: for building an index once,
+    /// not for a lookup.
+    pub fn entries(&self) -> impl Iterator<Item = GrammarEntry> + '_ {
+        self.ids
+            .iter()
+            .filter_map(|&(_, _, offset)| format::entry_at(&self.entries, offset).ok())
+    }
+
     /// The entry numbered `seq`, which a grammar card reviews. `None` once
     /// the point left the dictionary.
     pub fn by_seq(&self, seq: u32) -> Option<GrammarEntry> {
@@ -124,6 +133,35 @@ impl GrammarDict {
         self.longest_match_where(text, max_chars, |e, chars| {
             e.hover && chars >= HOVER_MIN_CHARS && e.pattern.chars().count() >= HOVER_MIN_CHARS
         })
+    }
+
+    /// Every match at the start of `text`, longest first: each prefix (at
+    /// most `max_chars` chars) that is a pattern or form, as written or once
+    /// deinflected, with its entries and length in chars; and the
+    /// honorific match ([`Self::honorific_match`]) if there is one. For a
+    /// caller that knows where words end and wants the longest match ending
+    /// on one.
+    pub fn matches_at(&self, text: &str, max_chars: usize) -> Vec<(Vec<GrammarEntry>, usize)> {
+        self.matches_at_where(text, max_chars, |_, _| true)
+    }
+
+    /// [`Self::matches_at`] keeping only the entries `keep(entry, chars)`
+    /// accepts: one it rejects leaves the lookup to the text's other
+    /// readings (にしろ as にする's command) and shorter matches.
+    pub fn matches_at_where(
+        &self,
+        text: &str,
+        max_chars: usize,
+        keep: impl Fn(&GrammarEntry, usize) -> bool,
+    ) -> Vec<(Vec<GrammarEntry>, usize)> {
+        let mut out = self.plain_matches(text, max_chars, &keep, false);
+        if let Some(h) = self.honorific_match(text, max_chars, &keep)
+            && !out.iter().any(|(_, n)| *n == h.1)
+        {
+            out.push(h);
+            out.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+        }
+        out
     }
 
     /// The longer of the match as written and the honorific one
@@ -164,7 +202,15 @@ impl GrammarDict {
                 continue;
             };
             let ok = match prefix {
-                'お' => is_verb_stem(stem),
+                // A stem in kana only before する or いたす (おかけする): a
+                // kana noun takes ください too (おかしください, おすし).
+                'お' => {
+                    is_verb_stem(stem)
+                        && (stem.chars().any(is_kanji)
+                            || ["し", "す", "さ", "せ", "いた"]
+                                .iter()
+                                .any(|k| rest.starts_with(k)))
+                }
                 _ => {
                     stem.chars().count() >= 2
                         && stem.chars().all(is_kanji)
@@ -201,6 +247,20 @@ impl GrammarDict {
         max_chars: usize,
         keep: &impl Fn(&GrammarEntry, usize) -> bool,
     ) -> Option<(Vec<GrammarEntry>, usize)> {
+        self.plain_matches(text, max_chars, keep, true)
+            .into_iter()
+            .next()
+    }
+
+    /// The prefixes of `text` that are keys, longest first; only the
+    /// longest with `first_only`.
+    fn plain_matches(
+        &self,
+        text: &str,
+        max_chars: usize,
+        keep: &impl Fn(&GrammarEntry, usize) -> bool,
+        first_only: bool,
+    ) -> Vec<(Vec<GrammarEntry>, usize)> {
         let boundaries: Vec<usize> = text
             .char_indices()
             .map(|(i, _)| i)
@@ -209,6 +269,7 @@ impl GrammarDict {
             .collect();
         let reach = self.reach(text);
         let mut deinflector = deinflect::Deinflector::default();
+        let mut out = Vec::new();
 
         for (chars, &end) in boundaries.iter().enumerate().rev() {
             if end == 0 {
@@ -222,7 +283,8 @@ impl GrammarDict {
             if end > reach && !deinflect::can_deinflect(surface) {
                 continue;
             }
-            for form in deinflector.run(surface) {
+            // No pattern is a する noun: 以上にしろ (以上にする) isn't 以上に.
+            for form in deinflector.run_without(surface, deinflect::Reason::SuruStem) {
                 if let Some(g) = self.fst.get(form) {
                     let entries: Vec<GrammarEntry> = self
                         .group(g)
@@ -230,12 +292,16 @@ impl GrammarDict {
                         .filter(|e| keep(e, chars))
                         .collect();
                     if !entries.is_empty() {
-                        return Some((entries, chars));
+                        out.push((entries, chars));
+                        if first_only {
+                            return out;
+                        }
+                        break;
                     }
                 }
             }
         }
-        None
+        out
     }
 
     /// What a search box shows for `text`, at most `max` entries, each once:

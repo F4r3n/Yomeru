@@ -31,14 +31,24 @@ pub fn EntryCard(
     /// the caller on the next search.
     #[props(default)]
     locked: bool,
+    /// The spelling the text used (活かす): the title when it is one of the
+    /// entry's kanji forms, the usual one (生かす) shown beside it.
+    #[props(default)]
+    spelling: Option<String>,
 ) -> Element {
-    let title = preferred_headword(&entry).to_string();
+    let preferred = preferred_headword(&entry).to_string();
+    let title = spelling
+        .filter(|s| *s != preferred && entry.kanji_forms.iter().any(|k| k.text == *s))
+        .unwrap_or_else(|| preferred.clone());
     let reading = primary_reading(&entry).to_string();
     // When the title is the kana reading (kana-preferred entry), surface the
     // kanji writing underneath in smaller text. Otherwise show the reading.
+    // A title in the text's own spelling shows the usual one beside it.
     let kana_titled = title == reading;
     let sub_kanji = if kana_titled {
         entry.kanji_forms.first().map(|k| k.text.clone())
+    } else if title != preferred {
+        Some(preferred)
     } else {
         None
     };
@@ -180,15 +190,16 @@ fn split_example<'a>(ex: &'a ExampleEntry, word: &str) -> Option<(&'a str, &'a s
     Some((s.get(..start)?, s.get(start..end)?, s.get(end..)?))
 }
 
-/// An example sentence with the looked-up word highlighted.
-#[component]
-pub fn ExampleJp(example: ExampleEntry, word: String) -> Element {
-    match split_example(&example, &word) {
-        Some((before, mark, after)) => rsx! {
-            "{before}"
-            mark { "{mark}" }
-            "{after}"
-        },
-        None => rsx! { "{example.japanese}" },
+/// An example sentence in runs, the looked-up word's marked.
+pub fn example_parts(example: &ExampleEntry, word: &str) -> Vec<(String, bool)> {
+    match split_example(example, word) {
+        Some((before, mark, after)) => {
+            vec![
+                (before.to_owned(), false),
+                (mark.to_owned(), true),
+                (after.to_owned(), false),
+            ]
+        }
+        None => vec![(example.japanese.clone(), false)],
     }
 }

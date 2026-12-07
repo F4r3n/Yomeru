@@ -72,6 +72,7 @@ fn parse_binary<'a>(bytes: &'a [u8]) -> anyhow::Result<ExamplesDictInner> {
         bail!("invalid magic bytes");
     }
     let version = bytes.get(4).copied().unwrap_or(0);
+    // xtask/docker-entrypoint.sh reads the version from this line.
     if version != 2 {
         bail!("unsupported version {version}");
     }
@@ -93,7 +94,8 @@ fn parse_binary<'a>(bytes: &'a [u8]) -> anyhow::Result<ExamplesDictInner> {
 
     let index_len = read_u32(bytes, pos)?;
     pos += 4;
-    let index: Vec<(String, Vec<ExampleRef>)> = from_bytes(read_slice(bytes, pos, index_len, "index")?)?;
+    let index: Vec<(String, Vec<ExampleRef>)> =
+        from_bytes(read_slice(bytes, pos, index_len, "index")?)?;
     pos += index_len;
 
     let sentences_len = read_u32(bytes, pos)?;

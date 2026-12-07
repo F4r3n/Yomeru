@@ -2,12 +2,13 @@ use dioxus::prelude::*;
 use jmdict_types::WordEntry;
 
 use crate::app::Route;
-use crate::components::{ExampleJp, pos_list};
+use crate::components::{example_parts, pos_list};
 use crate::dict::{
     direction_label, examples_for, kanji_for, lookup_by_sequence, preferred_headword,
     primary_reading, short_gloss,
 };
 use crate::drill_log;
+use crate::example_words::TappableExample;
 use crate::icons::{Icon, IconName};
 use crate::idb::{get_all_cards, get_due_cards, get_staging_cards, put_card_logged};
 use crate::settings::load as load_settings;
@@ -901,8 +902,7 @@ fn BackContent(
                     } else {
                         for ex in examples {
                             div { class: "example-row",
-                                div { class: "jp", ExampleJp { example: ex.clone(), word: word.clone() } }
-                                div { class: "en", "{ex.english}" }
+                                                                TappableExample { parts: example_parts(&ex, &word), en: ex.english.clone() }
                             }
                         }
                     }

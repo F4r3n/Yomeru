@@ -23,6 +23,7 @@ pub mod theme;
 
 mod app;
 mod components;
+mod example_words;
 mod routes;
 
 pub use app::App;

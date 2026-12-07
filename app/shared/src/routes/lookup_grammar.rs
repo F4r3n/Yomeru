@@ -7,6 +7,7 @@
 
 use dioxus::prelude::*;
 
+use crate::example_words::TappableExample;
 use crate::grammar::{Example, GrammarEntry, Span};
 use crate::icons::{Icon, IconName};
 use crate::idb::{bump_priority, get_cards_of, put_cards, reset_card};
@@ -19,25 +20,34 @@ const PREVIEW_EXAMPLES: usize = 2;
 /// Other spellings listed before "+N".
 const FORMS_SHOWN: usize = 6;
 
-/// The Grammar section: `entries` as cards. `on_search` searches a pattern
-/// a card links to.
+/// A grammar section titled `title`: `entries` as cards. `on_search`
+/// searches a pattern a card links to.
 #[component]
-pub fn GrammarResults(entries: Vec<GrammarEntry>, on_search: EventHandler<String>) -> Element {
+pub fn GrammarResults(
+    title: String,
+    entries: Vec<GrammarEntry>,
+    on_search: EventHandler<String>,
+) -> Element {
     if entries.is_empty() {
         return rsx! { Fragment {} };
     }
     rsx! {
-        div { class: "grammar-results",
-            div { class: "section-title", "Grammar" }
+        div { class: "result-block grammar-results",
+            div { class: "section-title", "{title}" }
             for entry in entries {
-                GrammarEntryCard { key: "{entry.id}", entry, on_search }
+                GrammarEntryCard { key: "{entry.id}", entry, on_search: Some(on_search) }
             }
         }
     }
 }
 
+/// One point's card, closed at first (also the Sentence tab's).
 #[component]
-fn GrammarEntryCard(entry: GrammarEntry, on_search: EventHandler<String>) -> Element {
+pub fn GrammarEntryCard(
+    entry: GrammarEntry,
+    /// Searches a pattern the card links to (none: no links).
+    on_search: Option<EventHandler<String>>,
+) -> Element {
     let mut open = use_signal(|| false);
     let is_open = *open.read();
     let shown_examples = if is_open {
@@ -106,10 +116,11 @@ fn GrammarEntryCard(entry: GrammarEntry, on_search: EventHandler<String>) -> Ele
                     }
                     ExampleList {
                         examples: entry.examples.iter().take(shown_examples).cloned().collect::<Vec<_>>(),
+                        on_search,
                     }
                 }
             }
-            if is_open && !entry.related.is_empty() {
+            if is_open && on_search.is_some() && !entry.related.is_empty() {
                 div { class: "grammar-see",
                     span { class: "muted", "Compare" }
                     for rel in entry.related.iter().cloned() {
@@ -117,7 +128,11 @@ fn GrammarEntryCard(entry: GrammarEntry, on_search: EventHandler<String>) -> Ele
                             key: "{rel.id}",
                             class: "chip",
                             lang: "ja",
-                            onclick: move |_| on_search.call(rel.pattern.clone()),
+                            onclick: move |_| {
+                                if let Some(f) = on_search {
+                                    f.call(rel.pattern.clone());
+                                }
+                            },
                             "{rel.pattern}"
                         }
                     }
@@ -158,7 +173,9 @@ fn bee_search_url(pattern: &str) -> String {
 /// state, which the production card's follows on Add, promote and reset.
 /// The recognition card among a point's cards, the one its button shows.
 fn recognition(cards: Vec<SrsCard>) -> Option<SrsCard> {
-    cards.into_iter().find(|c| c.direction == CardDirection::Recognition)
+    cards
+        .into_iter()
+        .find(|c| c.direction == CardDirection::Recognition)
 }
 
 #[component]
@@ -309,21 +326,29 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
     }
 }
 
+/// The examples, Japanese over English; a tap on a word opens its cards
+/// under the example. `on_search` is for those grammar cards' links.
 #[component]
-pub(crate) fn ExampleList(examples: Vec<Example>) -> Element {
+pub(crate) fn ExampleList(
+    examples: Vec<Example>,
+    on_search: Option<EventHandler<String>>,
+) -> Element {
     rsx! {
         div { class: "grammar-examples",
             for (i, ex) in examples.into_iter().enumerate() {
                 div { key: "{i}", class: "grammar-example",
-                    div { class: "jp", lang: "ja",
-                        for (j, span) in ex.ja.iter().cloned().enumerate() {
-                            match span {
-                                Span::Text { text } => rsx! { span { key: "{j}", "{text}" } },
-                                Span::Highlight { text } => rsx! { mark { key: "{j}", "{text}" } },
-                            }
-                        }
+                    TappableExample {
+                        parts: ex
+                            .ja
+                            .iter()
+                            .map(|s| match s {
+                                Span::Text { text } => (text.clone(), false),
+                                Span::Highlight { text } => (text.clone(), true),
+                            })
+                            .collect::<Vec<_>>(),
+                        en: ex.en.clone(),
+                        on_search,
                     }
-                    div { class: "en", "{ex.en}" }
                 }
             }
         }
