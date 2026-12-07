@@ -252,7 +252,8 @@ The general rules in code (each comment in `lib.rs` names its example):
 - a point inside a longer one is hidden, except ます and the particles
   の, に, は, か where they end it and its pattern doesn't spell them: the
   ます of ています, the か of ですか, but not the に of による
-  (`NESTED_SHOWN`; ている, ていた and たい too). Only a point that is
+  (`NESTED_SHOWN`; ている, ていた, たい and ば too; never a point inside
+  the same point, れば inside ければ). Only a point that is
   itself shown hides a longer one (みたい inside てみたい doesn't hide its
   たい). には, では and にも show their particles (not あさはかにも);
 - `drop_misreads`: an adverb's に (自由に) is no particle, ように after a
@@ -267,7 +268,16 @@ The general rules in code (each comment in `lib.rs` names its example):
   or で, when the sentence goes on past it (not 待って。, 聞いてよ) and no
   longer point holds it (てあげる);
 - `copula`: そうです opening a sentence is そう + です, not hearsay; で
-  after a な adjective before a comma is its て form (内気で、);
+  after a な adjective before a comma is its て form (内気で、); じゃない
+  ending a sentence after an adjective or verb, or before ？, is
+  じゃないか (格好いいじゃない);
+- spellings that belong to another word are refused while matching
+  (`misspelled`): が + できる isn't がする, くれ is never くる's command,
+  よかったら / できたら after が aren't "if you like" / "if possible",
+  ったら starts a word, てく before れ is てくれ, and the で of ないで
+  doesn't open てくれる; てくれ shows its command くれ;
+- かも and 何も inside a longer word (あたかも, 何もかも), and こそあど
+  inside a conjugated one (あれば), aren't points;
 - `ask_not`: ないで ending a sentence (or before ね, よ, くれ) is
   ないでください with ください left out;
 - `try_to`: とする after a volitional is ようとする (ようとしない when

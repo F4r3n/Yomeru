@@ -74,12 +74,14 @@ fn lexical_causative(deinflector: &mut deinflect::Deinflector, base: &str) -> Op
 }
 
 /// The points shown inside a longer point that ends with them (see
-/// `text_matches`): ます, ている, ていた, たい and the particles の, に, は, か.
+/// `text_matches`): ます, ている, ていた, たい, ば and the particles の, に,
+/// は, か.
 const NESTED_SHOWN: &[&str] = &[
     "masu",
     "te-iru",
     "te-ita",
     "tai",
+    "ba",
     "no-particle",
     "ni-particle",
     "wa-particle",
@@ -93,7 +95,9 @@ const NESTED_SHOWN: &[&str] = &[
 ///   (どのように "how"),
 /// - あまり〜ない with no negative after it in the clause (喜びのあまり,
 ///   あんまりご無沙汰して: "too much"). Not every 〜ない point: なかなか
-///   面白い, いいえ、少しも stand without one.
+///   面白い, いいえ、少しも stand without one,
+/// - かも, 何も or あれ inside a longer word (あたかも, 何もかも,
+///   あれば).
 fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
     let adverbs: Vec<(usize, usize)> = grammar
         .iter()
@@ -130,6 +134,14 @@ fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch
                 _ => false,
             },
             "amari-nai" => matched.contains("ない") || negative_after(end),
+            "kamoshirenai" | "ka-mo-question-words" => !words.iter().any(|w| {
+                let w_end = w.start + w.len;
+                (w.start < m.start && m.start < w_end) || (w.start < end && end < w_end)
+            }),
+            // あれ of あれば, a verb's form; not その of そのよう.
+            "ko-so-a-do" => !words
+                .iter()
+                .any(|w| !w.reasons.is_empty() && w.start <= m.start && end <= w.start + w.len),
             _ => true,
         });
     }
@@ -323,7 +335,8 @@ impl<'a> Analyzer<'a> {
         });
         // A point spelled as written holds its command, volitional or
         // potential form: the しろ of 雨にしろ, the ろう of てやろう, the
-        // いけない of てはいけない aren't points of their own.
+        // いけない of てはいけない aren't points of their own. But てくれ
+        // is てくれる as a command: its くれ shows (話してくれ).
         conjugations.retain(|c| {
             let fixed = c.entries.iter().all(|e| {
                 matches!(&e.check, AnswerCheck::Inflection { forms }
@@ -335,7 +348,7 @@ impl<'a> Analyzer<'a> {
                     && (m.start, m.len) != (c.start, c.len)
                     && {
                         let t: String = text.chars.iter().skip(m.start).take(m.len).collect();
-                        self.dict
+                        !t.ends_with("くれ") && self.dict
                             .lookup(&t)
                             .iter()
                             .any(|e| m.entries.iter().any(|x| x.id == e.id))
@@ -535,9 +548,20 @@ impl<'a> Analyzer<'a> {
     /// - そうです opening a sentence is そう + です "that's right", not
     ///   hearsay, which follows what was heard (雨だそうです);
     /// - で after a な adjective, before a comma, is its て form "is …,
-    ///   and" (内気で、…), not the particle.
+    ///   and" (内気で、…), not the particle;
+    /// - じゃない ending a sentence after an adjective or verb, or before
+    ///   ？, is じゃないか "isn't it?" (格好いいじゃない), not "is not".
     fn copula(&self, text: &Text<'_>, words: &[Word], grammar: &mut [GrammarMatch]) {
-        let (desu, join) = (self.dict.by_id("desu"), self.dict.by_id("te-form-sequence"));
+        let (desu, join, isnt) = (
+            self.dict.by_id("desu"),
+            self.dict.by_id("te-form-sequence"),
+            self.dict.by_id("ja-nai-ka"),
+        );
+        let ends_sentence = |at: usize| {
+            text.chars
+                .get(at)
+                .is_none_or(|c| "。！？!?」…".contains(*c))
+        };
         for m in grammar.iter_mut() {
             let only = |id: &str| m.entries.iter().all(|e| e.id == id);
             if only("sou-da-hearsay")
@@ -549,6 +573,20 @@ impl<'a> Analyzer<'a> {
                 m.start += 2;
                 m.len = 2;
                 m.pieces = vec![(m.start, m.len)];
+            } else if only("desu")
+                && text.slice(m.start, m.start + m.len) == Some("じゃない")
+                && ends_sentence(m.start + m.len)
+                && (text
+                    .chars
+                    .get(m.start + m.len)
+                    .is_some_and(|c| "？?".contains(*c))
+                    || words.iter().any(|w| {
+                        w.start + w.len == m.start
+                            && matches!(w.class, Class::Adjective | Class::Verb)
+                    }))
+                && let Some(e) = &isnt
+            {
+                m.entries = vec![e.clone()];
             } else if only("de-particle")
                 && m.len == 1
                 && text.chars.get(m.start + 1) == Some(&'、')
@@ -734,6 +772,45 @@ impl<'a> Analyzer<'a> {
                             .is_none_or(|e| !segment::classes(e).contains(&Class::Expression))
                     })
             };
+            // Spellings that belong to another word: が + できる isn't がする
+            // (準備ができたら), くれ is くれる's command, never くる's
+            // (話してくれ), and よかったら, できたら after が are "if it is
+            // good", "when it's done" (点数がよかったら), not "if you
+            // like", "if possible".
+            let misspelled = |e: &GrammarEntry, matched: &str| match e.id.as_str() {
+                "ga-suru" => words.iter().any(|w| {
+                    w.start == start + 1 && ["できる", "出来る"].contains(&w.base.as_str())
+                }),
+                "te-kuru" => {
+                    matched.ends_with("くれ")
+                        // でき of できた is できる's, not a で-form's.
+                        || (matched.starts_with("でき")
+                            && words.iter().any(|w| {
+                                w.start == start && ["できる", "出来る"].contains(&w.base.as_str())
+                            }))
+                }
+                // てく before れ is てくれ (しないでくれ).
+                "te-iku" => {
+                    matched.ends_with('く')
+                        && text.chars.get(start + matched.chars().count()) == Some(&'れ')
+                }
+                // The で of ないで isn't a て-form's: しないでくれ is ないで
+                // and くれ.
+                "te-kureru" => {
+                    matched.starts_with('で')
+                        && start >= 2
+                        && text.slice(start - 2, start) == Some("ない")
+                }
+                "de-yokereba" | "dekireba" => {
+                    (e.id == "dekireba" || !matched.starts_with('で'))
+                        && start > 0
+                        && text.chars.get(start - 1) == Some(&'が')
+                }
+                // ったら "speaking of" follows a noun (母ったら), not the
+                // middle of a word (よかったら).
+                "ttara" => !text.word_start(start),
+                _ => false,
+            };
             let keep = |e: &GrammarEntry, len: usize| {
                 let end = start + len;
                 let before_suru = e.no_suru
@@ -912,7 +989,8 @@ impl<'a> Analyzer<'a> {
                     && !before_suru
                     && !before_quote
                     && !before_particle
-                    && !kanji_inside_word(e, matched);
+                    && !kanji_inside_word(e, matched)
+                    && !misspelled(e, matched);
                 // A point that names what it comes after isn't found
                 // elsewhere: then the text's other forms of that length are
                 // tried (いないとして is とする's, not として "as").
@@ -986,6 +1064,25 @@ impl<'a> Analyzer<'a> {
                 (m.start, m.len, m.entries.clone(), top)
             })
             .collect();
+        // Nor a point inside the same point (れば inside ければ).
+        let same: Vec<(usize, usize, Vec<String>)> = found
+            .iter()
+            .map(|m| {
+                (
+                    m.start,
+                    m.len,
+                    m.entries.iter().map(|e| e.id.clone()).collect(),
+                )
+            })
+            .collect();
+        found.retain(|m| {
+            !same.iter().any(|(s, l, ids)| {
+                (*s, *l) != (m.start, m.len)
+                    && *s <= m.start
+                    && m.start + m.len <= s + l
+                    && m.entries.iter().any(|e| ids.contains(&e.id))
+            })
+        });
         found.retain(|m| {
             let shown = m
                 .entries
