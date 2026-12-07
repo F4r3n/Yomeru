@@ -420,11 +420,15 @@ impl<'a> Analyzer<'a> {
             {
                 m.entries.retain(|e| e.id != "wa-ga");
             }
-            // Nor on the は of には: 私には簡単だ isn't は〜は.
-            if m.pieces
-                .iter()
-                .any(|&(s, _)| s > 0 && text.chars.get(s - 1) == Some(&'に') && !text.word_start(s))
-            {
+            // Nor on the は of には or では: 私には簡単だ isn't は〜は.
+            if m.pieces.iter().any(|&(s, _)| {
+                s > 0
+                    && text
+                        .chars
+                        .get(s - 1)
+                        .is_some_and(|c| ['に', 'で'].contains(c))
+                    && !text.word_start(s)
+            }) {
                 m.entries.clear();
             }
             let head = head_before(&text.chars, &words, m.start);
