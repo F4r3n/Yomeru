@@ -32,6 +32,7 @@
 
 # 274973
 多分、君は冗談だと思うだろうけど、若い頃、僕はパンクロッカーだったんだ。
+頃 koro
 は wa-particle
 だ desu
 と思う to-omou
@@ -144,6 +145,7 @@
 
 # 56122
 これこそ私が長い間読みたいと思っていた本だ。
+間 aida
 これ ko-so-a-do
 こそ koso
 が ga-particle
@@ -962,6 +964,7 @@
 
 # 273883
 祖父は年の割にはまだ元気である。
+まだ mada
 は wa-particle
 の割には wari-ni
 である de-aru
@@ -1015,6 +1018,7 @@
 
 # 55833
 これはまだ捨てるには惜しい。
+まだ mada
 これ ko-so-a-do
 は wa-particle
 には ru-ni-wa
@@ -1510,6 +1514,7 @@
 
 # 297407
 彼は私たちの到着後すぐ出発した。
+後 go-after
 は wa-particle
 たち tachi
 の no-particle
@@ -2017,6 +2022,7 @@
 
 # 299125
 彼は若い頃に法律を学んだそうだ。
+頃 koro
 は wa-particle
 に ni-particle
 を wo-particle

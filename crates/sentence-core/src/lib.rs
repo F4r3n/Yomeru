@@ -420,6 +420,7 @@ impl<'a> Analyzer<'a> {
         self.ask_not(&text.chars, &mut grammar);
         self.try_to(&text, &words, &mut grammar);
         self.copula(&text, &words, &mut grammar);
+        self.time_words(&text, &words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
             // No slot on the は of には or では (私には, 交渉では).
@@ -467,6 +468,32 @@ impl<'a> Analyzer<'a> {
             }
         }
         slots.retain(|m| !m.entries.is_empty());
+        // まだ inside まだ〜ていない is that point's; with another negative
+        // later in its clause it is "not yet" too (まだ…したことがない).
+        let not_yet = self.dict.by_id("mada-te-inai");
+        grammar.retain_mut(|m| {
+            if !m.entries.iter().all(|e| e.id == "mada") {
+                return true;
+            }
+            if slots
+                .iter()
+                .any(|s| s.start == m.start && s.entries.iter().any(|e| e.id == "mada-te-inai"))
+            {
+                return false;
+            }
+            let clause: String = text
+                .chars
+                .iter()
+                .skip(m.start + m.len)
+                .take_while(|c| !"、。，．！？!?".contains(**c))
+                .collect();
+            if (clause.contains("ない") || clause.contains("ません"))
+                && let Some(e) = &not_yet
+            {
+                m.entries = vec![e.clone()];
+            }
+            true
+        });
         grammar.extend(slots);
         grammar.sort_by_key(|m| (m.start, std::cmp::Reverse(m.len)));
         Breakdown {
@@ -640,6 +667,90 @@ impl<'a> Analyzer<'a> {
             {
                 m.entries = vec![e.clone()];
                 m.kind = MatchKind::Conjugation;
+            }
+        }
+    }
+
+    /// The time words written alike, told apart by what they follow:
+    /// - 頃 after a time or an amount is ごろ "around" (三時頃), else ころ
+    ///   "the time when" (若い頃, その頃);
+    /// - 間 after an amount is the counter かん (数ヶ月間), not "for";
+    /// - 後 after an amount or an event noun is 〜後 "after" (三日後に,
+    ///   到着後, 数日後), not あと "X more", which goes before a number.
+    fn time_words(&self, text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
+        const TIMES: [&str; 18] = [
+            "春", "夏", "秋", "冬", "朝", "昼", "夜", "夕方", "今", "何時", "来週", "先週", "来月",
+            "先月", "来年", "去年", "今年", "週末",
+        ];
+        let numeral = |c: char| c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c);
+        // The word before `at`, and whether it is an amount (三日, 数ヶ月) or
+        // a time (三時, 来週).
+        let before = |at: usize| words.iter().find(|w| w.start + w.len == at && w.len > 0);
+        let text_of =
+            |w: &Word| -> String { text.chars.iter().skip(w.start).take(w.len).collect() };
+        let amount = |at: usize| {
+            before(at).is_some_and(|w| text_of(w).chars().next().is_some_and(numeral))
+                || (at > 0 && text.chars.get(at - 1).is_some_and(|c| c.is_numeric()))
+        };
+        let time = |at: usize| {
+            amount(at)
+                || before(at).is_some_and(|w| {
+                    let t = text_of(w);
+                    TIMES.contains(&t.as_str()) || t.ends_with(['時', '日', '月', '年', '週', '分'])
+                })
+        };
+        let go_after = self.dict.by_id("go-after");
+        for m in grammar.iter_mut() {
+            let ids: Vec<&str> = m.entries.iter().map(|e| e.id.as_str()).collect();
+            let spelled = text.slice(m.start, m.start + m.len).unwrap_or_default();
+            if ids.contains(&"goro") && ids.contains(&"koro") {
+                let keep = if time(m.start) { "goro" } else { "koro" };
+                m.entries.retain(|e| e.id == keep);
+            } else if ids == ["aida"] && amount(m.start) {
+                m.entries.clear();
+            } else if ids.contains(&"go-after") && ids.contains(&"ato-quantity") {
+                m.entries.retain(|e| e.id == "go-after");
+            } else if ids == ["ta-ato-de"]
+                && spelled.starts_with('後')
+                // After an amount or right after a noun (卒業後に), not
+                // after の (授業の後で) or a particle (さもないと後で).
+                && (amount(m.start)
+                    || (m.start > 0
+                        && text.chars.get(m.start - 1).is_some_and(|&c| {
+                            japanese_utils::is_kanji(c) || japanese_utils::is_katakana(c)
+                        })))
+                && let Some(e) = &go_after
+            {
+                m.entries = vec![e.clone()];
+                m.len = 1;
+                m.pieces = vec![(m.start, 1)];
+            } else if ids == ["ato-quantity"]
+                && amount(m.start)
+                && let Some(e) = &go_after
+            {
+                // 数日後: only あと's spelling fit, but after an amount.
+                m.entries = vec![e.clone()];
+            }
+        }
+        grammar.retain(|m| !m.entries.is_empty());
+        // 頃 ending a word the dictionary has whole (子供の頃).
+        if let Some(koro) = self.dict.by_id("koro") {
+            for w in words.iter().filter(|w| w.len > 1) {
+                let at = w.start + w.len - 1;
+                if text.chars.get(at) == Some(&'頃')
+                    && !time(at)
+                    && !grammar
+                        .iter()
+                        .any(|m| m.start <= at && at < m.start + m.len)
+                {
+                    grammar.push(GrammarMatch {
+                        start: at,
+                        len: 1,
+                        entries: vec![koro.clone()],
+                        pieces: vec![(at, 1)],
+                        kind: MatchKind::Text,
+                    });
+                }
             }
         }
     }

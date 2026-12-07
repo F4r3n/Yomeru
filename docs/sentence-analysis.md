@@ -270,6 +270,11 @@ The general rules in code (each comment in `lib.rs` names its example):
 - a と right before a verb of saying, thinking or naming (言う, 答える,
   呼ぶ, 誓う…, `quotes_at`) is the quote's (`quote = true` points), not
   "and"/"with", "when" or ないと "must" (`no_quote`);
+- `time_words`: 頃 after a time is ごろ "around", else ころ "the time
+  when" (also ending a whole word: 子供の頃); 間 after an amount is the
+  counter かん; 後 after an amount or right after a noun is 〜後 "after"
+  (三日後, 卒業後に), not あと "X more"; まだ with a negative later in
+  its clause is "not yet", and inside まだ〜ていない it is that point's;
 - `copula`: そうです opening a sentence is そう + です, not hearsay; で
   after a な adjective before a comma is its て form (内気で、); じゃない
   ending a sentence after an adjective or verb, or before ？, is

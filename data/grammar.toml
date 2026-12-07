@@ -100,7 +100,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 944
+next_seq = 948
 
 [[point]]
 id = "te-mo-ii"
@@ -757,27 +757,54 @@ examples = [
 id = "mada-te-inai"
 seq = 24
 pattern = "まだ〜ていない"
-forms = ["まだ", "まだ〜ていません", "ていません"]
+forms = ["まだ〜ていません"]
 jlpt = "N5"
-meaning = "not yet, haven't … yet; (positive) still"
+meaning = "not yet, haven't … yet"
 formation = ["まだ + Verb［て］ + いない"]
 explanation = """
 Says something hasn't happened yet but is expected to: まだ食べていない, \
 "I haven't eaten yet". The short answer is まだです, "not yet". With a \
-positive state, まだ means "still": まだ雨が降っている, "it's still \
-raining"."""
+positive state まだ means "still" (まだ雨が降っている), its own entry."""
 notes = """
 Use ていない, not the plain negative: まだ食べない means "I won't eat \
 yet", a choice rather than a fact. Its partner is もう: 「もう食べた？」\
 「ううん、まだ。」. Don't answer いいえ、食べませんでした: that reports a \
 closed past, "I didn't eat", not "not yet"."""
-related = ["mou", "te-iru"]
+related = ["mou", "te-iru", "mada"]
 examples = [
   { tatoeba = "32623_195449", ja = "{まだ決めていません}。", en = "I haven't made up my mind yet." },
   { tatoeba = "292853_110833", ja = "私は{まだ仕事を終えていない}。", en = "I have not yet done with the work." },
   { tatoeba = "312221_91492", ja = "彼女は{まだここへ来ていません}。", en = "She is not here yet." },
   { tatoeba = "255656_158871", ja = "私は{まだ朝食を食べていません}。", en = "I haven't eaten breakfast yet." },
   { tatoeba = "66805_229446", ja = "いいえ、{まだ書いていません}。", en = "No, I haven't written it yet." },
+]
+
+[[point]]
+id = "mada"
+seq = 944
+pattern = "まだ"
+forms = []
+jlpt = "N5"
+meaning = "still; there is still …"
+formation = [
+  "まだ + Verb［て］ + いる   (まだ寝ている)",
+  "まだ + Adjective / Noun + だ   (まだ早い, まだ学生だ)",
+]
+explanation = """
+まだ says something hasn't changed yet: it is still so. まだ雨が降って\
+いる, "it's still raining"; 父はまだ若い, "my father is still young". \
+With ある it means some is left: まだ時間がある, "there's still time"."""
+notes = """
+With a negative it means "not yet" (まだ来ていない), its own entry. The \
+opposite is もう: もう寝た "already asleep", もう若くない "no longer \
+young"."""
+related = ["mada-te-inai", "mou"]
+examples = [
+  { tatoeba = "282462_121543", ja = "背中が{まだ}痛みます。", en = "My back still hurts." },
+  { tatoeba = "266862_147698", ja = "出発まで{まだ}時間があります。", en = "There still is time until leaving." },
+  { tatoeba = "62175_224839", ja = "ゴールは{まだ}先だ。", en = "The goal is still some distance away." },
+  { source = "yomeru", id = "y1", ja = "{まだ}雨が降っています。", en = "It's still raining." },
+  { source = "yomeru", id = "y2", ja = "弟は{まだ}子供です。", en = "My little brother is still a child." },
 ]
 
 [[point]]
@@ -5535,32 +5562,61 @@ examples = [
 id = "aida-ni"
 seq = 187
 pattern = "間に"
-forms = ["あいだに", "間", "あいだ", "の間に", "のあいだに"]
+forms = ["あいだに", "の間に", "のあいだに"]
 jlpt = "N4"
-meaning = "while, during (間: the whole time; 間に: at some point in it)"
+meaning = "while, during (at some point in that time)"
 formation = [
   "Verb［て］ + いる間に   (待っている間に)",
   "Verb［ない］ + 間に   (いない間に)",
   "Noun + の + 間に   (夏休みの間に)",
 ]
 explanation = """
-間 alone covers the whole stretch: something lasts from start to end. 待っ\
-ている間、本を読んだ, "I read the whole time I was waiting". 間に puts \
-a single event somewhere inside it: 待っている間に雨が降り出した, "while \
-I was waiting, it started to rain"."""
+間に puts a single event somewhere inside a stretch of time: 待っている\
+間に雨が降り出した, "while I was waiting, it started to rain". 間 alone \
+(its own entry) fills the whole stretch: 待っている間、本を読んだ."""
 notes = """
 Pick by the main verb: an ongoing one (読んでいた, 寝ていた) with 間, a \
 one-off one (来た, 終わった) with 間に. 〜うちに (N3) is close but adds \
-"before it changes": 若いうちに. Noun + の + 間 also means "between": 東京\
-と大阪の間, "between Tokyo and Osaka"."""
-related = ["nagara", "toki", "uchi-ni"]
+"before it changes": 若いうちに."""
+related = ["aida", "nagara", "toki", "uchi-ni"]
 examples = [
   { tatoeba = "323990_79727", ja = "夜の{間に}雨が降った。", en = "It rained during the night." },
   { tatoeba = "250217_164292", ja = "私のいない{間に}誰か訪ねてきましたか。", en = "Did anyone visit me during my absence?" },
-  { tatoeba = "246662_167836", ja = "私が外出している{間}、犬の面倒を見てくれない？", en = "Will you look after my dog while I'm out?" },
+  { tatoeba = "284195_119468", ja = "彼が眠っている{間に}泥棒が入った。", en = "A burglar broke in while he was asleep." },
   { tatoeba = "246955_167545", ja = "私が電話で話している{間に}、彼女が会いに来た。", en = "While I was talking over the telephone she came to see me." },
   { source = "yomeru", id = "y1", ja = "夏休み{の間に}京都へ行った。", en = "I went to Kyoto during the summer holidays." },
 ]
+
+[[point]]
+id = "aida"
+seq = 946
+pattern = "間"
+forms = ["あいだ"]
+jlpt = "N4"
+meaning = "for, during, the whole time (while)"
+formation = [
+  "Verb［て］ + いる間   (寝ている間)",
+  "Noun + の + 間   (夏休みの間)",
+  "長い間 / しばらくの間   (for a long time / for a while)",
+]
+explanation = """
+間 covers a stretch of time from start to end, and what happens fills all \
+of it: 夏休みの間、ずっと家にいた, "I stayed home the whole summer \
+break". 長い間 is "for a long time", しばらくの間 "for a while"."""
+notes = """
+With に (間に) the event happens at some point inside the stretch: 寝て\
+いる間に雨が降った, "it rained while I slept". After a number of units \
+間 is read かん, just "for": 三時間. Noun と Noun の間 is "between": 東京\
+と大阪の間."""
+related = ["aida-ni", "nagara", "uchi-ni"]
+examples = [
+  { tatoeba = "301625_102069", ja = "彼は長い{間}待っていた。", en = "He was waiting for a long time." },
+  { tatoeba = "246662_167836", ja = "私が外出している{間}、犬の面倒を見てくれない？", en = "Will you look after my dog while I'm out?" },
+  { source = "yomeru", id = "y1", ja = "夏休みの{間}、ずっと国に帰っていました。", en = "I was back home the whole summer vacation." },
+  { source = "yomeru", id = "y2", ja = "私が話している{間}、みんな静かだった。", en = "Everyone was quiet while I was talking." },
+  { source = "yomeru", id = "y3", ja = "電車を待っている{間}、本を読みました。", en = "I read a book while waiting for the train." },
+]
+after = ["predicate", "noun-or-particle"]
 
 [[point]]
 id = "made-ni"
@@ -6543,15 +6599,45 @@ around three". It works with clock times, days, months and seasons: \
 notes = """
 ごろ is for a point in time; くらい / ぐらい is for an amount or a length \
 of time: 三時ごろ (around three o'clock) but 三時間ぐらい (about three \
-hours). に after ごろ is optional. As a noun, 頃 (read ころ) means "the \
-time when": 子供の頃, "when I was a child"."""
-related = ["kurai"]
+hours). に after ごろ is optional. After a verb, an adjective or の, 頃 \
+is read ころ, "the time when" (子供の頃), its own entry."""
+related = ["kurai", "koro"]
+homographs = ["koro"]
 examples = [
   { tatoeba = "266488_148071", ja = "十時{ごろ}ですか。", en = "Is it about ten o'clock?" },
   { tatoeba = "243292_171185", ja = "今夜、８時{頃}に電話します。", en = "I'll call you up around eight this evening." },
   { tatoeba = "72440_77235", ja = "六時{頃}車で迎えにきます。", en = "I will pick you up around six." },
   { source = "yomeru", id = "y1", ja = "荷物は来週{ごろ}届きます。", en = "The package will arrive sometime around next week." },
   { source = "yomeru", id = "y2", ja = "毎朝七時{ごろに}家を出ます。", en = "I leave home around seven every morning." },
+]
+
+[[point]]
+id = "koro"
+seq = 945
+pattern = "頃"
+forms = ["ころ"]
+jlpt = "N4"
+meaning = "(the time) when; in those days"
+formation = [
+  "Verb / ［い］Adjective + 頃   (若い頃, 着いた頃)",
+  "Noun + の + 頃   (子供の頃)",
+  "その頃 / あの頃   (back then)",
+]
+explanation = """
+頃 (ころ) names a stretch of time by what was going on then: 子供の頃, \
+"when I was a child"; 若い頃, "in my youth"; あの頃, "back then". It is \
+a period, looser than 時, which marks a moment."""
+notes = """
+After a clock time or a date it is ごろ "around" (三時ごろ), its own \
+entry: the same kanji, read differently."""
+related = ["goro", "toki"]
+homographs = ["goro"]
+examples = [
+  { tatoeba = "257985_156550", ja = "私は子供の{頃}不器用だった。", en = "When I was a kid, I was all thumbs." },
+  { tatoeba = "265731_148828", ja = "若い{頃}は痩せてたんだよ。", en = "I used to be thin when I was young." },
+  { tatoeba = "47829_210559", ja = "その{頃}、私は非常に貧乏だった。", en = "I was very poor in those days." },
+  { tatoeba = "245871_168622", ja = "子供の{頃}、よくその池で泳いだものだ。", en = "As a boy, I used to swim in the pond." },
+  { source = "yomeru", id = "y1", ja = "父は若い{頃}、野球をしていました。", en = "My father played baseball when he was young." },
 ]
 
 [[point]]
@@ -19612,7 +19698,8 @@ Here あと comes before the amount. もう + amount also means "more" \
 (もう一つ), but あと stresses what's left to reach a limit. あとは is \
 "the rest" (あとは私がやる), and あと、 opens an afterthought: "oh, and \
 also". Search-only, as あと is everywhere."""
-related = ["ta-ato-de", "mou"]
+related = ["ta-ato-de", "mou", "go-after"]
+homographs = ["go-after"]
 examples = [
   { tatoeba = "71694_234319", ja = "{あと}２週間で期末試験だ。", en = "Final exams are two weeks from now." },
   { tatoeba = "51285_213997", ja = "せめて{あと}十分待ってくれませんか。", en = "Can't you wait just ten more minutes?" },
@@ -19621,6 +19708,36 @@ examples = [
   { tatoeba = "71693_234318", ja = "{あと}２通手紙を書かなくてはならない。", en = "I have another two letters to write." },
 ]
 no_particle = true
+
+[[point]]
+id = "go-after"
+seq = 947
+pattern = "後"
+forms = []
+jlpt = "N3"
+meaning = "after (an event); … later"
+formation = [
+  "Noun + 後   (卒業後, 到着後)",
+  "Number + Counter + 後   (三日後, 一年後)",
+]
+explanation = """
+After a noun for an event, or an amount of time, 後 (read ご) means \
+"after" or "later": 卒業後, "after graduating"; 三日後, "three days \
+later". It's compact and a little formal; speech often uses のあとで."""
+notes = """
+Not あと + number, "X more" (あと三日, "three more days"), nor たあとで \
+after a verb (食べたあとで). 前 works the same way for "before": 三日前, \
+出発前."""
+related = ["ta-ato-de", "ato-quantity", "mae-ni"]
+homographs = ["ato-quantity"]
+examples = [
+  { tatoeba = "296989_106697", ja = "彼は三日{後}に帰ってきた。", en = "He came back three days later." },
+  { tatoeba = "301267_102427", ja = "彼は大学卒業{後}カメラマンになった。", en = "He became a cameraman after he graduated from college." },
+  { tatoeba = "271059_143508", ja = "数日{後}、彼はやってきた。", en = "A few days later, he came." },
+  { source = "yomeru", id = "y1", ja = "卒業{後}に先生になりました。", en = "After graduating, I became a teacher." },
+  { source = "yomeru", id = "y2", ja = "一週間{後}にまた来ます。", en = "I'll come again in a week." },
+]
+after = ["amount", "suru-noun"]
 
 [[point]]
 id = "koto-naku"
