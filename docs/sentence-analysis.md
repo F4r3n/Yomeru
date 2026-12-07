@@ -249,9 +249,6 @@ The general rules in code (each comment in `lib.rs` names its example):
 - a verb right after を takes it as its object, and after a bare topic
   は, a が right after a verb or adjective joins two clauses ("but"), so
   neither forms は〜が or を〜とする;
-- は〜が is the sentence's own: not when its が clause leads into a noun
-  (しゃがんだ姿), の or こと, a condition or concession, or an embedded
-  question (誰なのか) (`inner_clause`);
 - a point inside a longer one is hidden, except ます and the particles
   の, に, は, か where they end it and its pattern doesn't spell them: the
   ます of ています, the か of ですか, but not the に of による

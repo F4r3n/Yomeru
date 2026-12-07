@@ -86,65 +86,6 @@ const NESTED_SHOWN: &[&str] = &[
     "question-ka",
 ];
 
-/// Whether the clause from `at` (right after a が) ends inside the
-/// sentence: its predicate goes on to a noun (しゃがんだ姿), to の or こと
-/// (うまくいったのを), or to a condition or concession (あっても, 見ると);
-/// or a nominalizing の, のか comes before any predicate (誰なのか). Not to a
-/// bare か, which may be "or" (実がならないかあるいは…).
-fn inner_clause(chars: &[char], words: &[Word], at: usize) -> bool {
-    const ENDS_INSIDE: [&str; 11] = [
-        "の",
-        "のを",
-        "のが",
-        "のは",
-        "のか",
-        "なのか",
-        "こと",
-        "も",
-        "と",
-        "なら",
-        "ば",
-    ];
-    let predicate = |w: &Word| {
-        matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
-            || !w.reasons.is_empty()
-    };
-    let surface = |w: &Word| -> String { chars.iter().skip(w.start).take(w.len).collect() };
-    let stop = |p: usize| {
-        chars
-            .get(p)
-            .is_none_or(|c| "、。，．！？!?「」『』（）()".contains(*c))
-    };
-    let mut rest = words.iter().skip_while(|w| w.start < at).peekable();
-    // To the predicate, within the clause.
-    let mut last: Option<&Word> = None;
-    for w in rest.by_ref() {
-        if (at..w.start).any(stop) {
-            return false;
-        }
-        if predicate(w) {
-            last = Some(w);
-            break;
-        }
-        if ["なのか", "のか"].contains(&surface(w).as_str()) {
-            return true;
-        }
-    }
-    let Some(mut last) = last else {
-        return false;
-    };
-    // Through the predicate's words: うまく|いった, 受けられ|なかった.
-    while let Some(w) = rest.next_if(|w| w.start == last.start + last.len && predicate(w)) {
-        last = w;
-    }
-    rest.next()
-        .filter(|w| w.start == last.start + last.len)
-        .is_some_and(|w| {
-            matches!(w.class, Class::Noun | Class::Unknown)
-                || ENDS_INSIDE.contains(&surface(w).as_str())
-        })
-}
-
 /// Readings of a point the words around it rule out:
 /// - the particle に of an adverb a point already reads (自由|に),
 /// - ように "so that" after a past verb (言ったように "as") or どの, この
@@ -412,17 +353,7 @@ impl<'a> Analyzer<'a> {
         self.unask_invitations(&words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
-            // は〜が describes the topic: its が clause is the sentence's,
-            // not one inside it (その岩は人がしゃがんだ姿に見える, 彼は商売が
-            // うまくいったのを喜んだ, 初めは彼が誰なのか).
-            if let Some(&(s, n)) = m.pieces.last()
-                && n == 1
-                && text.chars.get(s) == Some(&'が')
-                && inner_clause(&text.chars, &words, s + 1)
-            {
-                m.entries.retain(|e| e.id != "wa-ga");
-            }
-            // Nor on the は of には or では: 私には簡単だ isn't は〜は.
+            // No slot on the は of には or では: 私には簡単だ isn't は〜は.
             if m.pieces.iter().any(|&(s, _)| {
                 s > 0
                     && text

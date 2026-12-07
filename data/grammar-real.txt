@@ -768,7 +768,6 @@
 このシャツは色が落ちなかった。
 この ko-so-a-do
 は wa-particle
-は色が wa-ga
 が ga-particle
 
 # 73487
@@ -920,7 +919,6 @@
 # 69941
 あなたはその負債に責任がある。
 は wa-particle
-はその負債に責任が wa-ga
 その ko-so-a-do
 に ni-particle
 がある ga-aru
@@ -1232,7 +1230,6 @@
 # 317045
 彼女は本当に犬が嫌いです。
 は wa-particle
-は本当に犬が wa-ga
 が ga-particle
 です desu
 
@@ -1254,7 +1251,6 @@
 # 296112
 彼は言葉と行動が一致していない。
 は wa-particle
-は言葉と行動が wa-ga
 と to-particle
 が ga-particle
 ていない te-iru
@@ -1294,7 +1290,6 @@
 # 254335
 私はその単語のつづりがわかりません。
 は wa-particle
-はその単語のつづりが wa-ga
 その ko-so-a-do
 の@2 no-particle
 が ga-particle
@@ -1344,7 +1339,6 @@
 その木は実がならないかあるいは小さな実しかつけない。
 その ko-so-a-do
 は wa-particle
-は実が wa-ga
 が ga-particle
 あるいは aruiwa
 しか shika-nai
@@ -1440,7 +1434,6 @@
 その木々は葉が生い茂っている。
 その ko-so-a-do
 は wa-particle
-は葉が wa-ga
 が ga-particle
 ている te-iru
 

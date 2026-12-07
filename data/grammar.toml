@@ -887,33 +887,6 @@ examples = [
 ]
 
 [[point]]
-id = "wa-ga"
-seq = 29
-pattern = "は〜が"
-forms = []
-jlpt = "N5"
-meaning = "as for A, B is … (describing a part or aspect of A)"
-formation = ["Noun A + は + Noun B + が + Adjective"]
-explanation = """
-は sets the topic, and が marks the part or aspect being described: \
-キリンは首が長い, "giraffes have long necks" (literally "as for \
-giraffes, the neck is long"). The same frame gives likes, skills and \
-wants: 私は猫が好きです, 兄は料理が上手です."""
-notes = """
-With 好き, 嫌い, 上手, ほしい, わかる and できる, the thing takes が, not \
-を: 私は猫を好き is wrong. It's the natural way to describe someone's \
-body, family or belongings: 彼女は髪が長い. Having は and が in one \
-clause is normal."""
-related = ["no-ga-suki", "ga-hoshii"]
-examples = [
-  { tatoeba = "1025484_2310031", ja = "トム{は声が}高い。", en = "Tom has a high-pitched voice." },
-  { tatoeba = "261872_152677", ja = "私{は漫画が}好きです。", en = "I love comic books." },
-  { tatoeba = "285721_117937", ja = "彼の家族{はみな背が}高い。", en = "His family members are all tall." },
-  { source = "yomeru", id = "y1", ja = "妹{は目が}大きいです。", en = "My little sister has big eyes." },
-  { source = "yomeru", id = "y2", ja = "父{は料理が}上手です。", en = "My father is good at cooking." },
-]
-
-[[point]]
 id = "wo-kudasai"
 seq = 30
 pattern = "をください"
@@ -1158,7 +1131,7 @@ Some English objects take が: 好き, 上手, ほしい, わかる, できる (
 き). Meeting and getting on take に: 友達に会う, バスに乗る. Casual \
 speech often drops を: ご飯食べた？. Written を, it's pronounced like \
 お."""
-related = ["wa-ga", "ni-particle"]
+related = ["ga-particle", "ni-particle"]
 examples = [
   { tatoeba = "244803_169683", ja = "昨夜テレビで野球{を}見た。", en = "We watched the baseball game on TV last night." },
   { tatoeba = "293524_110163", ja = "彼は以前は酒{を}飲まなかった。", en = "He didn't use to drink." },
@@ -1505,7 +1478,7 @@ notes = """
 上手 is praise, so it sounds boastful about yourself: say 得意, "my \
 strong point", and 苦手, the polite way to admit a weakness. Use が, not \
 を. With a skill noun, no の: 彼は料理が上手だ."""
-related = ["no-ga-suki", "wa-ga"]
+related = ["no-ga-suki", "ga-particle"]
 examples = [
   { tatoeba = "294489_109201", ja = "彼は歌う{のが上手}だ。", en = "He is good at singing." },
   { tatoeba = "311649_92062", ja = "彼女はテニスをする{のが上手}です。", en = "She is good at playing tennis." },
@@ -1595,7 +1568,7 @@ In answers, は often replaces が or を to contrast or soften: 「お酒を飲
 follow other particles: 東京には行った, "Tokyo, at least, I went to". \
 But to answer "who?" or "which?", use が, not は: 「誰が行きましたか」\
 「私が行きました」."""
-related = ["wa-ga", "kedo"]
+related = ["kedo"]
 examples = [
   { tatoeba = "238911_175554", ja = "健{は背が高いが、私は}高くない。", en = "Ken is tall, but I'm not." },
   { tatoeba = "17015_178163", ja = "君の声{は聞こえるが、姿は}見えないよ。", en = "I can hear you, but I can't see you." },
@@ -1623,7 +1596,7 @@ notes = """
 never take は: 誰が来ましたか, not 誰は. は replaces が and を, and \
 follows other particles: 学校では, 東京には. It can also set up a \
 contrast (see は〜は)."""
-related = ["ga-particle", "wa-contrast", "wa-ga", "mo-particle"]
+related = ["ga-particle", "wa-contrast", "mo-particle"]
 homographs = ["number-wa"]
 examples = [
   { tatoeba = "67073_229712", ja = "あれ{は}古いお城です。", en = "That is an old castle." },
@@ -1652,9 +1625,10 @@ means "but": 高いですが、おいしいです, "it's expensive, but good".""
 notes = """
 は is the known topic, が singles one out: 田中さんは来ました tells you \
 about Tanaka, 田中さんが来ました tells you who came. Question words \
-take が, never は. The "but" が is a little more formal than けど, and \
-also softens a lead-in: すみませんが、駅はどこですか."""
-related = ["wa-particle", "wa-ga", "kedo"]
+take が, never は. Both often share a sentence, は for the topic and が \
+for the part described: キリンは首が長い. 好き, 上手, ほしい, わかる and \
+できる take が, not を. The "but" が is a little more formal than けど."""
+related = ["wa-particle", "kedo"]
 examples = [
   { tatoeba = "276295_136940", ja = "誰{が}英語を話せますか。", en = "Who can speak English?" },
   { source = "yomeru", id = "y1", ja = "雨{が}降っています。", en = "It's raining." },
