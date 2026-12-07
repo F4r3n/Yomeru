@@ -215,6 +215,14 @@ impl Analyzer<'_> {
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
                 "amari-ni" => head.is("amount"),
+                // After a particle, あり is a noun only before the copula or
+                // the end (それもありだね "an option too"); going on, it is
+                // ある's stem joining clauses (通報があり、, 情報もあり、).
+                "ari" => {
+                    let next = text.chars.get(start + matched.chars().count());
+                    matches!(&head, Head::Word(w, ..) if w.class == Class::Particle)
+                        && !next.is_none_or(|c| "だでじか。！？!?」".contains(*c))
+                }
                 // より compares after what it compares with; opening a clause
                 // it is the adverb "more" (、より大きな), after これ, それ
                 // "from" (これより), and after a date before a verb "since"
