@@ -109,9 +109,9 @@ pub struct BreakdownGrammar {
 }
 
 /// Whether the breakdown often misreads grammar point `id` on new text
-/// ([`sentence_core::UNSURE`]): the page marks it rather than hiding it.
+/// ([`grammar_core::UNSURE`]): the page marks it rather than hiding it.
 pub fn unsure_point(id: &str) -> bool {
-    sentence_core::unsure(id)
+    grammar_core::unsure(id)
 }
 
 /// One word of a sentence: where it is, in chars, and its entry.
