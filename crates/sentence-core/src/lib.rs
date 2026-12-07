@@ -864,6 +864,31 @@ impl<'a> Analyzer<'a> {
             "心地",
             "感触",
         ];
+        // Nouns of a time or event that don't take する.
+        const EVENTS: [&str; 22] = [
+            "授業",
+            "試合",
+            "会議",
+            "休み",
+            "食",
+            "ご飯",
+            "ごはん",
+            "式",
+            "パーティー",
+            "正月",
+            "週末",
+            "年末",
+            "夏",
+            "冬",
+            "春",
+            "秋",
+            "朝",
+            "夜",
+            "時",
+            "日",
+            "祭り",
+            "戦",
+        ];
         let mut added = Vec::new();
         // The particle a dropped point opened (が of がした), to show alone.
         let mut particle: Vec<(usize, &str)> = Vec::new();
@@ -1054,6 +1079,16 @@ impl<'a> Analyzer<'a> {
                 "ageru" => !word_at(m.start).is_some_and(|w| {
                     w.start < m.start && !["あげる", "上げる"].contains(&w.base.as_str())
                 }),
+                // Xの前に is "before" for an event (食事の前に, 授業の前に) and
+                // "in front of" for a place or thing (映画館の前に).
+                "mae-ni" => {
+                    !(m.start >= 1 && chars.get(m.start - 1) == Some(&'の'))
+                        || before(m.start - 1).is_some_and(|w| {
+                            let t = text_of(w);
+                            (w.reasons.is_empty() && w.entry.is_some_and(segment::takes_suru))
+                                || EVENTS.iter().any(|e| t.ends_with(e))
+                        })
+                }
                 // 召し上がる: one verb.
                 "agaru" => {
                     !word_at(m.start).is_some_and(|w| w.start < m.start && w.base.starts_with('召'))
