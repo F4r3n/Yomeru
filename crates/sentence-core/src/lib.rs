@@ -337,6 +337,16 @@ impl<'a> Analyzer<'a> {
             {
                 m.entries.clear();
             }
+            // 食品をはじめとする: the phrase "such as", not を〜とする.
+            if let Some(&(s, n)) = m.pieces.first()
+                && text.chars.get(s + n - 1) == Some(&'を')
+                && ["はじめ", "始め", "初め"].iter().any(|k| {
+                    text.slice(s + n, s + n + 3) == Some(*k)
+                        || text.slice(s + n, s + n + 2) == Some(*k)
+                })
+            {
+                m.entries.clear();
+            }
             // After a bare topic は, a が right after a verb or adjective
             // joins two clauses, "but": 妻はいないとしてきたが、… isn't は〜が
             // (ことは〜が's が is that "but", 行くことは行くが).

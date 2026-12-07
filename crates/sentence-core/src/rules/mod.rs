@@ -312,11 +312,17 @@ pub(crate) fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<G
 /// modify a noun between it and `at` (貧困層の住民が暮らす地域): no
 /// particle that would take a verb of its own (を, に, で, へ, と, から).
 pub(crate) fn topic_names(chars: &[char], words: &[Word], at: usize) -> bool {
-    let Some(last) = words.iter().rfind(|w| w.start + w.len == at) else {
-        return false;
-    };
-    if !matches!(last.class, Class::Noun | Class::Suffix | Class::Unknown) {
-        return false;
+    // 約60mで: digits and Latin letters the lattice leaves out.
+    let bare = at > 0
+        && chars
+            .get(at - 1)
+            .is_some_and(|c| c.is_numeric() || c.is_ascii_alphabetic() || "％%".contains(*c));
+    match words.iter().rfind(|w| w.start + w.len == at) {
+        Some(last) if !matches!(last.class, Class::Noun | Class::Suffix | Class::Unknown) => {
+            return false;
+        }
+        None if !bare => return false,
+        _ => {}
     }
     let mut topic = false;
     for w in words.iter().rev().filter(|w| w.start + w.len <= at) {
@@ -329,11 +335,13 @@ pub(crate) fn topic_names(chars: &[char], words: &[Word], at: usize) -> bool {
         }
         if w.class == Class::Particle {
             match w.base.as_str() {
-                "は" => {
+                // 満床で: も marks the topic too.
+                "は" | "も" => {
                     topic = true;
                     break;
                 }
-                "の" | "が" => {}
+                // 25歳と52歳の男性で: と joining nouns.
+                "の" | "が" | "と" => {}
                 _ => return false,
             }
         }

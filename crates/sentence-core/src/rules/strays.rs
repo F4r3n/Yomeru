@@ -381,6 +381,47 @@ impl Analyzer<'_> {
                 "datte-question" => ends(end) || chars.get(end) == Some(&'？'),
                 // 堂々とした: a "-ly" word's と, not とする "assume".
                 "to-suru" => !before(m.start).is_some_and(|w| w.class == Class::Adverb),
+                // 無駄なことだ, 思いついたことだ, ことだと思う: "it is a … thing".
+                "koto-da-advice" => {
+                    !(m.start > 0 && chars.get(m.start - 1) == Some(&'な')
+                        || before(m.start).is_some_and(|w| w.reasons.contains(Reason::Past))
+                        || (m.start > 0 && chars.get(m.start - 1) == Some(&'た'))
+                        || chars.get(end) == Some(&'と'))
+                }
+                // 亡くなった, 重なった, 単なる: なる inside another word.
+                "naru" => !words.iter().any(|w| {
+                    w.start < m.start
+                        && m.start < w.start + w.len
+                        && (w.class == Class::Prenominal
+                            || ["亡くなる", "重なる", "連なる", "異なる", "生る"]
+                                .contains(&w.base.as_str()))
+                }),
+                // 300系は、, 第2課は, 13人は…メンバーだ: a topic, not "at
+                // least" (二回は歯をみがく, 100人は出席した).
+                "number-wa" => {
+                    let number = before(m.start).map_or(m.start, |w| w.start);
+                    let clause: String = chars
+                        .iter()
+                        .skip(end)
+                        .take_while(|c| !"、。！？".contains(**c))
+                        .collect();
+                    !(chars.get(end) == Some(&'、')
+                        || chars
+                            .iter()
+                            .take(number)
+                            .rev()
+                            .find(|c| !c.is_numeric())
+                            .is_some_and(|c| *c == '第')
+                        || ["だ", "である", "です", "だという", "だった"]
+                            .iter()
+                            .any(|k| {
+                                clause.strip_suffix(k).is_some_and(|rest| {
+                                    rest.chars()
+                                        .last()
+                                        .is_some_and(|c| !('ぁ'..='ゖ').contains(&c))
+                                })
+                            }))
+                }
                 "ku-adverb" => {
                     let next = text.slice(end, end + 3).unwrap_or_default();
                     !amount(m.start)
