@@ -70,7 +70,6 @@
 私にはもう一人姉がいる。
 に ni-particle
 は wa-particle
-もう mou
 がいる ga-aru
 
 # 307442
@@ -339,7 +338,6 @@
 もう１０分ほどお待ちいただけますか？
 お待ちいただけ o-itadaku
 ほど hodo-about
-もう mou
 ます masu
 か ka-particle/question-ka
 

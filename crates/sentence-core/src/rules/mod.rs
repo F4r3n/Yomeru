@@ -534,7 +534,14 @@ impl Analyzer<'_> {
             if ids.contains(&"goro") && ids.contains(&"koro") {
                 let keep = if time(m.start) { "goro" } else { "koro" };
                 m.entries.retain(|e| e.id == keep);
-            } else if ids == ["aida"] && amount(m.start) {
+            } else if ids == ["aida"]
+                // 15日間: 間 after a counted time is the length.
+                && (amount(m.start)
+                    || before(m.start).is_some_and(|w| {
+                        w.start > 0
+                            && text.chars.get(w.start - 1).is_some_and(|c| numeral(*c))
+                    }))
+            {
                 m.entries.clear();
             } else if ids.contains(&"go-after") && ids.contains(&"ato-quantity") {
                 m.entries.retain(|e| e.id == "go-after");

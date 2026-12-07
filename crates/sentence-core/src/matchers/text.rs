@@ -215,6 +215,15 @@ impl Analyzer<'_> {
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
                 "amari-ni" => head.is("amount"),
+                // もう before one or a little is "another, more" (もう1人,
+                // もう一つ, もう少し), not "already".
+                "mou" => {
+                    let rest: String = text.chars.iter().skip(start + 2).take(2).collect();
+                    // Not もう2日連続で "already two days".
+                    ["少し", "ちょっと", "数", "一", "1", "１", "ひと", "いち"]
+                        .iter()
+                        .any(|w| rest.starts_with(w))
+                }
                 // The feeling's ことに follows a feeling in the past or an
                 // adjective (驚いたことに, 残念なことに); after a plain verb
                 // it is こと + に (働くことに同意した).
@@ -502,7 +511,43 @@ impl Analyzer<'_> {
                                 // unlike 私|たち, 子供|らしい.
                                 && !is_word(text.slice(w.start, start).unwrap_or_default()))
                     });
-                    if in_stem {
+                    // An adverb or adjective written in kana only hides no
+                    // point in its stem, whatever its later chars spell
+                    // (うっ|すら, あ|えて, なん|とか), unless what comes before
+                    // is a demonstrative (その|ような), a verb's form
+                    // (あった|ら, やり|かねない) or ends in の (いつもの|ように).
+                    let verb_form = |t: &str| {
+                        t == "し"
+                            || !segment::masu_stem_verbs(t).is_empty()
+                            || deinflect::deinflect(t).iter().any(|f| {
+                                f.text != t
+                                    && jmdict_core::lookup(&f.text)
+                                        .iter()
+                                        .any(|e| segment::classes(e).contains(&Class::Verb))
+                            })
+                    };
+                    let kana_word = words.iter().any(|w| {
+                        let head = text.slice(w.start, start).unwrap_or_default();
+                        w.entry.is_some()
+                            && matches!(w.class, Class::Adverb | Class::Adjective)
+                            && w.start < start
+                            && end <= stem_end(w)
+                            && text
+                                .slice(w.start, w.start + w.len)
+                                .is_some_and(|t| t.chars().all(|c| ('ぁ'..='ゖ').contains(&c)))
+                            && !head.ends_with('の')
+                            && text.chars.get(start) != Some(&'の')
+                            && !(head.chars().count() == 2
+                                && ["こ", "そ", "あ", "ど"].iter().any(|d| head.starts_with(d)))
+                            // どうし|たら: any end of it.
+                            && !head
+                                .char_indices()
+                                .any(|(i, _)| {
+                                    let t = &head[i..];
+                                    (t == "し" || t.chars().count() > 1) && verb_form(t)
+                                })
+                    });
+                    if in_stem || kana_word {
                         return false;
                     }
                 }
