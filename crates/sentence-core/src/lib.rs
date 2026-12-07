@@ -359,6 +359,7 @@ impl<'a> Analyzer<'a> {
         drop_misreads(&text, &words, &mut grammar);
         self.unask_invitations(&words, &mut grammar);
         self.ask_not(&text.chars, &mut grammar);
+        self.try_to(&text, &words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
             // No slot on the は of には or では (私には, 交渉では).
@@ -468,6 +469,49 @@ impl<'a> Analyzer<'a> {
         }
         grammar.retain(|m| !m.entries.is_empty());
         grammar.extend(added.into_iter().filter(|m| !m.entries.is_empty()));
+    }
+
+    /// とする after a volitional is ようとする "try to" (放そうとしなかった),
+    /// or ようとしない "won't" when negative (聞こうとしない), which takes
+    /// in the volitional's う; neither とする "suppose" nor
+    /// うと "whether or not" is there. And とする inside a word is that
+    /// word's (ちょっとした, 必要とする).
+    fn try_to(&self, text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
+        let (try_to, wont) = (
+            self.dict.by_id("you-to-suru"),
+            self.dict.by_id("you-to-shinai"),
+        );
+        let mut taken = Vec::new();
+        for m in grammar.iter_mut() {
+            if !m.entries.iter().any(|e| e.id == "to-suru") {
+                continue;
+            }
+            let volitional = words.iter().any(|w| {
+                w.start + w.len == m.start
+                    && w.reasons.contains(Reason::Volitional)
+                    && text.chars.get(m.start - 1) == Some(&'う')
+            });
+            let negative = text
+                .slice(m.start, m.start + m.len)
+                .unwrap_or_default()
+                .starts_with("としな");
+            if volitional && let Some(e) = if negative { &wont } else { &try_to } {
+                m.entries = vec![e.clone()];
+                m.start -= 1;
+                m.len += 1;
+                m.pieces = vec![(m.start, m.len)];
+                taken.push((m.start, m.len));
+            } else if !text.word_start(m.start) {
+                m.entries.retain(|e| e.id != "to-suru");
+            }
+        }
+        grammar.retain(|m| {
+            !m.entries.is_empty()
+                && !(m.entries.iter().all(|e| e.id == "you-ga")
+                    && taken
+                        .iter()
+                        .any(|&(s, l)| s <= m.start && m.start + m.len <= s + l))
+        });
     }
 
     /// ないで ending a sentence, or before ね, よ, くれ, is a request

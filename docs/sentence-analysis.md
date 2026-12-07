@@ -246,16 +246,26 @@ The general rules in code (each comment in `lib.rs` names its example):
   though れた also spells the potential);
 - a command, volitional or potential that is part of a longer
   point's fixed text isn't shown on its own (しろ of 雨にしろ);
-- a verb right after を takes it as its object, and after a bare topic
-  は, a が right after a verb or adjective joins two clauses ("but"), so
-  neither forms は〜が or を〜とする;
+- a verb right after を takes it as its object, and a が right after a
+  verb or adjective joins two clauses ("but"), so neither opens a slot
+  point such as を〜とする or ことは〜が;
 - a point inside a longer one is hidden, except ます and the particles
   の, に, は, か where they end it and its pattern doesn't spell them: the
   ます of ています, the か of ですか, but not the に of による
-  (`NESTED_SHOWN`). には shows its に and は;
+  (`NESTED_SHOWN`; ている and たい too). には and では show their に/で and は;
 - `drop_misreads`: an adverb's に (自由に) is no particle, ように after a
   past verb or どの is not "so that", and あまり with no negative after
-  it is "too much", not あまり〜ない.
+  it is "too much", not あまり〜ない;
+- the く adverb is read only before the verb or adjective it describes:
+  not before の, から, a comma or the end (多くの, 古くから, 青白く、),
+  nor on a word that is a point of its own (まったく, そのように);
+- `unask_invitations`: ませんか after a potential or receiving verb, or
+  one nobody chooses (ありませんか), is ます + か, not an invitation;
+- `ask_not`: ないで ending a sentence (or before ね, よ, くれ) is
+  ないでください with ください left out;
+- `try_to`: とする after a volitional is ようとする (ようとしない when
+  negative), and とする inside a word (ちょっとした, 必要とする) is the
+  word's.
 
 `Breakdown::grammar` is ordered by start, longer first. Each
 `GrammarMatch` carries its `entries` (homographs share a match) and its
