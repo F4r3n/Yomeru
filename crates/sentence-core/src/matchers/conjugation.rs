@@ -88,6 +88,66 @@ pub(crate) fn lexical_potential(base: &str) -> bool {
         && verbs(&verb).into_iter().any(segment::transitive)
 }
 
+/// Whether the potential of the godan `base` is better read another way:
+/// `Some(true)` when it is also the passive of a transitive verb (刺さる's
+/// 刺される is 刺す's passive, 抜かる's 抜かれる 抜く's), `Some(false)` when
+/// JMdict lists it as a transitive verb of its own that isn't "can" and it
+/// has an object (宿題をすませた, 話を聞かせて; 行ける, 思える stay).
+pub(crate) fn potential_read_otherwise(base: &str, object: bool) -> Option<bool> {
+    const ROWS: [(char, char, char); 9] = [
+        ('う', 'え', 'わ'),
+        ('く', 'け', 'か'),
+        ('ぐ', 'げ', 'が'),
+        ('す', 'せ', 'さ'),
+        ('つ', 'て', 'た'),
+        ('ぬ', 'ね', 'な'),
+        ('ぶ', 'べ', 'ば'),
+        ('む', 'め', 'ま'),
+        ('る', 'れ', 'ら'),
+    ];
+    let verbs = |t: &str| -> Vec<&'static segment::Entry> {
+        jmdict_core::lookup(t)
+            .into_iter()
+            .filter(|e| {
+                segment::classes(e).contains(&Class::Verb)
+                    && (e.kanji_forms.iter().any(|f| f.text.as_str() == t)
+                        || e.reading_forms.iter().any(|f| f.text.as_str() == t))
+            })
+            .collect()
+    };
+    let chars: Vec<char> = base.chars().collect();
+    // 刺さる: a-row kana, then る.
+    if let [stem @ .., a, 'る'] = chars.as_slice()
+        && !stem.is_empty()
+        && let Some(&(u_row, _, _)) = ROWS.iter().find(|(_, _, r)| r == a)
+    {
+        let other: String = stem.iter().chain([&u_row]).collect();
+        if verbs(&other).into_iter().any(segment::transitive) {
+            return Some(true);
+        }
+    }
+    if !object {
+        return None;
+    }
+    let (last, stem) = chars.split_last()?;
+    let &(_, e_row, _) = ROWS.iter().find(|(u, _, _)| u == last)?;
+    let own: String = stem.iter().chain([&e_row, &'る']).collect();
+    verbs(&own)
+        .into_iter()
+        .any(|e| {
+            segment::transitive(e)
+                && e.senses.first().is_some_and(|s| {
+                    !s.glosses.iter().any(|g| {
+                        let g = g.text.to_lowercase();
+                        ["able", "can ", "possible", "potential"]
+                            .iter()
+                            .any(|k| g.contains(k))
+                    })
+                })
+        })
+        .then_some(false)
+}
+
 impl Analyzer<'_> {
     /// The conjugation points of each conjugated word, on its ending. A
     /// causative-passive word shows that point, not causative and passive
@@ -122,6 +182,26 @@ impl Analyzer<'_> {
             });
             if object && reasons.contains(Reason::Potential) && lexical_potential(&w.base) {
                 reasons = reasons.iter().filter(|r| *r != Reason::Potential).collect();
+            }
+            // あえて: the adverb 敢えて, not あう's potential.
+            let surface: String = chars.iter().skip(w.start).take(w.len).collect();
+            if reasons.contains(Reason::Potential)
+                && jmdict_core::lookup(&surface).iter().any(|e| {
+                    segment::classes(e).contains(&Class::Adverb)
+                        && (e.kanji_forms.iter().any(|f| f.text.as_str() == surface)
+                            || e.reading_forms.iter().any(|f| f.text.as_str() == surface))
+                })
+            {
+                reasons = reasons.iter().filter(|r| *r != Reason::Potential).collect();
+            }
+            if reasons.contains(Reason::Potential)
+                && !reasons.contains(Reason::Passive)
+                && let Some(passive) = potential_read_otherwise(&w.base, object)
+            {
+                reasons = reasons.iter().filter(|r| *r != Reason::Potential).collect();
+                if passive {
+                    reasons = reasons.union(Reasons::of(&[Reason::Passive]));
+                }
             }
             // A command ends its sentence, or is quoted (自作せよと, 来い
             // よ): 含め、 and 刺され、 mid-sentence are stems.
