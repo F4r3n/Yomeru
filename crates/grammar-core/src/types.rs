@@ -66,6 +66,11 @@ pub struct GrammarEntry {
     /// isn't found.
     #[serde(default)]
     pub no_quote: bool,
+    /// The point is the と of a quote: found only right before a verb of
+    /// saying, thinking or naming (言った, 答える, 呼ぶ), where the other
+    /// と points aren't.
+    #[serde(default)]
+    pub quote: bool,
     /// The point ends a clause and is never before a particle (の結果、…):
     /// before が, を, は… it is the noun of its spelling (試験の結果が出た).
     #[serde(default)]

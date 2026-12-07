@@ -89,6 +89,41 @@ const NESTED_SHOWN: &[&str] = &[
     "question-ka",
 ];
 
+/// Whether the と ending at `end` quotes: a verb of saying, thinking or
+/// naming follows it (いいと言う, ケンと呼ぶ, 言われる too: the base is
+/// 言う). `talk` counts 話す, which may be "with" (友達と話す).
+fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
+    const VERBS: [&str; 22] = [
+        "言う",
+        "いう",
+        "云う",
+        "思う",
+        "おもう",
+        "考える",
+        "答える",
+        "叫ぶ",
+        "書く",
+        "聞く",
+        "信じる",
+        "感じる",
+        "述べる",
+        "伝える",
+        "申す",
+        "申し上げる",
+        "呼ぶ",
+        "誓う",
+        "約束する",
+        "尋ねる",
+        "説明する",
+        "報告する",
+    ];
+    end > 0
+        && chars.get(end - 1) == Some(&'と')
+        && words.iter().any(|w| {
+            w.start == end && (VERBS.contains(&w.base.as_str()) || (talk && w.base == "話す"))
+        })
+}
+
 /// Readings of a point the words around it rule out:
 /// - the particle に of an adverb a point already reads (自由|に),
 /// - ように "so that" after a past verb (言ったように "as") or どの, この
@@ -96,6 +131,7 @@ const NESTED_SHOWN: &[&str] = &[
 /// - あまり〜ない with no negative after it in the clause (喜びのあまり,
 ///   あんまりご無沙汰して: "too much"). Not every 〜ない point: なかなか
 ///   面白い, いいえ、少しも stand without one,
+/// - と "and"/"with" where the と quotes (ケンと呼ぶ),
 /// - かも, 何も or あれ inside a longer word (あたかも, 何もかも,
 ///   あれば).
 fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
@@ -124,6 +160,10 @@ fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch
         let head = head_before(&text.chars, words, m.start);
         let end = m.start + m.len;
         let matched: String = text.chars.iter().skip(m.start).take(m.len).collect();
+        // Where a と quotes, it isn't "and" or "with" too.
+        if m.entries.iter().any(|e| e.quote) {
+            m.entries.retain(|e| e.quote);
+        }
         m.entries.retain(|e| match e.id.as_str() {
             "ni-particle" => !adverbs.iter().any(|&(s, l)| s <= m.start && end <= s + l),
             "you-ni-purpose" => !match &head {
@@ -828,32 +868,10 @@ impl<'a> Analyzer<'a> {
                                     .contains(&w.base.as_str()))
                     });
                 // A と before a verb of saying or thinking quotes.
-                let before_quote = e.no_quote
-                    && end > 0
-                    && text.chars.get(end - 1) == Some(&'と')
-                    && words.iter().any(|w| {
-                        w.start == end
-                            && [
-                                "言う",
-                                "いう",
-                                "云う",
-                                "思う",
-                                "おもう",
-                                "考える",
-                                "答える",
-                                "叫ぶ",
-                                "書く",
-                                "聞く",
-                                "信じる",
-                                "感じる",
-                                "述べる",
-                                "話す",
-                                "伝える",
-                                "申す",
-                                "申し上げる",
-                            ]
-                            .contains(&w.base.as_str())
-                    });
+                let before_quote = e.no_quote && quotes_at(&text.chars, words, end, true);
+                // The と of a quote is found only there (not 話す: 友達と話す
+                // is "with").
+                let not_quoting = e.quote && !quotes_at(&text.chars, words, end, false);
                 // A clause-ending point before a particle is the noun it
                 // spells: 試験の結果が出た.
                 let before_particle = e.no_particle
@@ -988,6 +1006,7 @@ impl<'a> Analyzer<'a> {
                     && !(e.continues && ends_here(&text.chars, words, end, false))
                     && !before_suru
                     && !before_quote
+                    && !not_quoting
                     && !before_particle
                     && !kanji_inside_word(e, matched)
                     && !misspelled(e, matched);

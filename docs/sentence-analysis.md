@@ -267,6 +267,9 @@ The general rules in code (each comment in `lib.rs` names its example):
 - the て join is read off the word's form (読んで, 結婚して), on its て
   or で, when the sentence goes on past it (not 待って。, 聞いてよ) and no
   longer point holds it (てあげる);
+- a と right before a verb of saying, thinking or naming (言う, 答える,
+  呼ぶ, 誓う…, `quotes_at`) is the quote's (`quote = true` points), not
+  "and"/"with", "when" or ないと "must" (`no_quote`);
 - `copula`: そうです opening a sentence is そう + です, not hearsay; で
   after a な adjective before a comma is its て form (内気で、); じゃない
   ending a sentence after an adjective or verb, or before ？, is

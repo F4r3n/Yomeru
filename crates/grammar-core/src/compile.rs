@@ -62,6 +62,9 @@ struct Point {
     /// Whether the point's と never quotes, for the sentence breakdown.
     #[serde(default)]
     no_quote: bool,
+    /// Whether the point is the と of a quote, for the sentence breakdown.
+    #[serde(default)]
+    quote: bool,
     /// Whether the point is never before a particle, for the sentence
     /// breakdown.
     #[serde(default)]
@@ -340,6 +343,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             continues: p.continues,
             no_suru: p.no_suru,
             no_quote: p.no_quote,
+            quote: p.quote,
             no_particle: p.no_particle,
             suffix: p.suffix,
             prefix: p.prefix,

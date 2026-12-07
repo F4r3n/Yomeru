@@ -75,6 +75,10 @@
 #   no_quote     optional, true: the point's final と never comes before a
 #                verb of saying or thinking (言う, 思う, 考える); there it
 #                quotes (いい{と}言う). After `no_suru`
+#   quote        optional, true: the point is the と of a quote, found only
+#                right before a verb of saying, thinking or naming (言う,
+#                答える, 呼ぶ); there the other と points aren't. After
+#                `no_quote`
 #   no_particle  optional, true: the point ends a clause and never comes
 #                before a particle (が, を, は, も, に, の…); there it is
 #                the plain noun it spells (試験の結果が出た). After `after`
@@ -96,7 +100,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 943
+next_seq = 944
 
 [[point]]
 id = "te-mo-ii"
@@ -1757,7 +1761,7 @@ examples, や. Some verbs take と for the other person: 友達と話す, "talk 
 with a friend"; 彼と結婚する, "marry him". と after a sentence (と言う, \
 と思う) quotes, and Verb［る］ + と is "when, if": later points."""
 related = ["ya-particle", "te-form-sequence", "to-tomo-ni"]
-homographs = ["to-conditional"]
+homographs = ["to-conditional", "to-quote"]
 examples = [
   { tatoeba = "51931_214638", ja = "スティーブはケート{と一緒に}学校に行く。", en = "Steve goes to school with Kate." },
   { source = "yomeru", id = "y1", ja = "パン{と}牛乳を買いました。", en = "I bought bread and milk." },
@@ -3505,7 +3509,7 @@ narrates what happened next or what you found: 家に帰ると、母が待って
 た. The verb before と stays non-past even in past stories. Not to be \
 confused with と "and, with" after nouns, or the と that quotes."""
 related = ["tara", "ba", "nara", "to-particle", "nai-to"]
-homographs = ["to-particle"]
+homographs = ["to-particle", "to-quote"]
 examples = [
   { source = "yomeru", id = "y1", ja = "このボタンを押す{と}、水が出ます。", en = "Press this button and water comes out." },
   { tatoeba = "50934_213648", ja = "そこに着く{と}、私は彼を見つけた。", en = "When I arrived there, I found him." },
@@ -3888,6 +3892,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "練習し{ないと}、上手になりません。", en = "Unless you practise, you won't get better." },
 ]
 no_suru = true
+no_quote = true
 
 [[point]]
 id = "nakereba-naranai"
@@ -5115,7 +5120,7 @@ For what someone else thinks, use と思っている: 田中さんは無理だ�
 ている. "I don't think" is usually ないと思う (the thought is \
 negative), not と思わない. Volitional + と思う is "I'm thinking of \
 doing" (you-to-omou). Casual speech often uses って思う."""
-related = ["you-to-omou", "deshou", "to-kiita"]
+related = ["you-to-omou", "deshou", "to-kiita", "to-quote"]
 examples = [
   { tatoeba = "36557_199355", ja = "ない{と思う}けど。", en = "I don't think so." },
   { tatoeba = "41060_136884", ja = "誰が選ばれる{と思います}か。", en = "Who do you think will be chosen?" },
@@ -5123,6 +5128,40 @@ examples = [
   { tatoeba = "35392_198200", ja = "バスでは時間がかかる{と思います}か。", en = "Do you think it will take long by bus?" },
   { source = "yomeru", id = "y1", ja = "母は私がまだ寝ている{と思っている}。", en = "My mother thinks I'm still asleep." },
 ]
+
+[[point]]
+id = "to-quote"
+seq = 943
+pattern = "と"
+forms = []
+jlpt = "N4"
+meaning = "(quoting) that …; what is said, thought or called"
+formation = [
+  "Sentence + と + 言う / 答える / 書く…   (行くと言った)",
+  "「Quote」 + と + 言う   (「はい」と言った)",
+  "Noun A を Noun B + と + 呼ぶ   (call A B)",
+]
+explanation = """
+と marks what someone says, thinks, writes or calls something, and a verb \
+of saying follows: 彼は行くと言った, "he said he would go". The words can \
+be quoted exactly in 「」 or reported. With 呼ぶ it gives a name: 私をケン\
+と呼ぶ, "they call me Ken"."""
+notes = """
+A reported quote is usually in plain form, even if the speaker was polite; \
+an exact quote in 「」 keeps the original words. In casual speech って \
+often replaces it: 行くって言った. Not と "and" or "with" (本とペン, 友達と\
+話す), nor と "when" (押すと開く): here a verb of saying, thinking or \
+naming comes after it. と思う has its own entry."""
+related = ["to-omou", "tte", "to-iu", "to-particle", "to-conditional"]
+homographs = ["to-particle", "to-conditional"]
+examples = [
+  { tatoeba = "288667_115004", ja = "彼は９時だ{と}言った。", en = "He said that it was nine o'clock." },
+  { tatoeba = "404048_147258", ja = "女性は「忘れた」{と}答えた。", en = "\"I forgot,\" she answered." },
+  { tatoeba = "324419_79298", ja = "友達はぼくをケン{と}呼ぶ。", en = "My friends call me Ken." },
+  { tatoeba = "259405_102249", ja = "彼は知りません{と}答えた。", en = "He replied that he did not know." },
+  { source = "yomeru", id = "y1", ja = "母は明日来る{と}言っていました。", en = "My mother said she would come tomorrow." },
+]
+quote = true
 
 [[point]]
 id = "to-kiita"

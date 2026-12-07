@@ -62,6 +62,7 @@
 
 # 238299
 警察は自動車事故を無謀運転によるものだと考えた。
+と to-quote
 は wa-particle
 を wo-particle
 による ni-yotte
@@ -102,6 +103,7 @@
 
 # 2321242
 トムは二度と遅刻しないと誓った。
+と@2 to-quote
 は wa-particle
 二度と nidoto
 二度と遅刻しない nidoto
@@ -125,6 +127,7 @@
 
 # 329104
 この板状の固い岩石の層をプレートと呼ぶ。
+と to-quote
 この ko-so-a-do
 の@2 no-particle
 の@3 no-particle
@@ -253,7 +256,7 @@
 ような you-na
 を wo-particle
 ていた te-ita
-と言う to-iu
+と言う to-iu/to-quote
 
 # 67134
 あれ、そんなに近いとは知りませんでした。
@@ -930,6 +933,7 @@
 
 # 269374
 新聞・テレビ・ラジオは、マス・メディアと呼ばれる。
+と to-quote
 は wa-particle
 れる passive
 
@@ -970,6 +974,7 @@
 
 # 296852
 彼は財布を家に忘れてきたと言った。
+と to-quote
 は wa-particle
 を wo-particle
 に ni-particle
@@ -1045,6 +1050,7 @@
 
 # 67113
 アレックスは「色」と答えるのである。
+と to-quote
 は wa-particle
 のである n-desu
 
@@ -1416,6 +1422,7 @@
 
 # 391893
 産科・婦人科の計６１床も満床で、受け入れは不可能と答えたという。
+と to-quote
 の no-particle
 も mo-particle/number-mo
 は wa-particle
