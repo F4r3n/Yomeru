@@ -275,6 +275,12 @@ The general rules in code (each comment in `lib.rs` names its example):
   counter かん; 後 after an amount or right after a noun is 〜後 "after"
   (三日後, 卒業後に), not あと "X more"; まだ with a negative later in
   its clause is "not yet", and inside まだ〜ていない it is that point's;
+- `drop_strays`: a point starting inside an unconjugated dictionary word
+  (さもないと, いくらか, 難しさ, ええと); よ that ends nothing (よくない);
+  でも after a question word; ように after その/この/あの/どの; か after a
+  question word is "some-" (何枚か); にして that isn't "only at" is
+  にする's (席にしてください); 聞いてよ is the て-form and よ; and a few
+  more, each listed on the function;
 - `copula`: そうです opening a sentence is そう + です, not hearsay; で
   after a な adjective before a comma is its て form (内気で、); じゃない
   ending a sentence after an adjective or verb, or before ？, is

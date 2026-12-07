@@ -292,6 +292,7 @@
 
 # 269655
 神は自らにかたどって人を創造された。
+れた passive
 は wa-particle
 に ni-particle
 を wo-particle
@@ -342,12 +343,13 @@
 
 # 248402
 私たちはロンドンからニューヨークまで飛行機で行った。
+で@2 de-particle
 たち tachi
 は wa-particle
 から kara-from
 からニューヨークまで kara-made
 まで kara-made
-で de-particle
+で@2 de-particle
 
 # 72226
 ＦＥＮは国内ニュースを放送していない。
@@ -1548,6 +1550,7 @@
 
 # 272002
 青春時代を怠けて過ごすな。さもないと後で後悔するぞ。
+後で ta-ato-de
 を wo-particle
 て te-form-sequence
 な na-prohibition
@@ -1912,6 +1915,8 @@
 
 # 59055
 この紙はどちらが表だか見分けがつかない。
+どちら ko-so-a-do
+が ga-particle
 この ko-so-a-do
 は wa-particle
 だ desu
@@ -1950,6 +1955,7 @@
 
 # 271153
 世界はますます小さくなってるとしばしば言われています。
+と to-quote
 は wa-particle
 ますます masumasu
 くなってる naru

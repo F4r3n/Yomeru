@@ -893,7 +893,7 @@ examples = [
 id = "to-dochira"
 seq = 28
 pattern = "とどちらが"
-forms = ["どちらが", "とどっちが"]
+forms = ["とどっちが", "とではどちらが", "とではどっちが"]
 jlpt = "N4"
 meaning = "which (of the two) is more …?"
 formation = [
@@ -1370,7 +1370,7 @@ examples = [
 id = "dou-desu-ka"
 seq = 46
 pattern = "はどうですか"
-forms = ["どうですか", "はいかがですか", "いかがですか", "どう", "いかが", "てはどうですか"]
+forms = ["どうですか", "はいかがですか", "いかがですか", "いかが", "てはどうですか"]
 jlpt = "N5"
 meaning = "how is …?, how about …? (asking, offering, suggesting)"
 formation = ["Noun + はどうですか / はいかがですか", "Verb［て］ + はどうですか   (a suggestion)"]
@@ -4018,7 +4018,7 @@ examples = [
 id = "koto-ni-suru"
 seq = 136
 pattern = "ことにする"
-forms = ["ことにした", "ことにしている", "ないことにする"]
+forms = ["ことにした", "ことにしている", "ないことにする", "ことに決める"]
 jlpt = "N3"
 meaning = "decide to"
 formation = [
@@ -4186,7 +4186,7 @@ examples = [
 id = "tara-ii"
 seq = 142
 pattern = "たらいい"
-forms = ["だらいい", "たらいいですか", "ばいい", "ばいいですか", "たらいいのに"]
+forms = ["だらいい", "たらいいですか", "ばいい", "ばいいですか", "たらいいのに", "といい"]
 jlpt = "N3"
 meaning = "what should I…?; you can just…; I wish"
 formation = [
@@ -4309,7 +4309,7 @@ examples = [
 id = "o-kudasai"
 seq = 146
 pattern = "お〜ください"
-forms = ["ご〜ください", "お〜下さい", "ご〜下さい"]
+forms = ["ご〜ください", "お〜下さい", "ご〜下さい", "おいでください"]
 jlpt = "N4"
 meaning = "please (do) — a respectful request"
 formation = [
@@ -5649,7 +5649,7 @@ examples = [
 id = "koto-ga-aru-sometimes"
 seq = 189
 pattern = "ることがある"
-forms = ["ることもある", "ることがあります", "ることもあります", "ないことがある", "ないこともある"]
+forms = ["ることもある", "ることがあります", "ることもあります", "ないことがある", "ないこともある", "ことがある", "こともある"]
 jlpt = "N3"
 meaning = "sometimes (does), there are times when"
 formation = ["Verb［る］ / Verb［ない］ + ことがある"]
@@ -6384,7 +6384,7 @@ examples = [
 id = "sonnani"
 seq = 216
 pattern = "そんなに"
-forms = ["こんなに", "あんなに", "どんなに"]
+forms = ["こんなに", "あんなに"]
 jlpt = "N4"
 meaning = "so much, that much; (with a negative) not that"
 formation = ["そんなに + Verb / Adjective", "そんなに + ［い］Adjective［く］ + ない"]
@@ -13190,6 +13190,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "電車は予定{どおりに}着いた。", en = "The train arrived as scheduled." },
   { source = "yomeru", id = "y2", ja = "地図の{とおりに}行けば、駅に着きます。", en = "If you go the way the map shows, you will reach the station." },
 ]
+after = ["predicate", "noun-or-particle"]
 
 [[point]]
 id = "kankei-ga-aru"
@@ -13497,7 +13498,7 @@ examples = [
 id = "zu-ni-wa-irarenai"
 seq = 462
 pattern = "ずにはいられない"
-forms = ["ずにいられない", "ないではいられない", "ないでいられない", "ずにはいられません"]
+forms = ["ずにいられない", "ないではいられない", "ないでいられない", "ずにはいられません", "ないではいられません", "ずにいられません", "ないでいられません"]
 jlpt = "N3"
 meaning = "can't help (doing), can't stop oneself from"
 formation = ["Verb［な̶い̶］ + ずにはいられない   (笑わずにはいられない)", "する → せずにはいられない"]
@@ -17003,7 +17004,7 @@ examples = [
 id = "ni-shitagatte"
 seq = 585
 pattern = "にしたがって"
-forms = ["に従って", "にしたがい", "に従い", "に従う"]
+forms = ["に従って", "にしたがい", "に従い"]
 jlpt = "N2"
 meaning = "as (X changes), the more … ; in accordance with, following"
 formation = ["Verb［る］ + にしたがって   (上がるにしたがって)", "Noun + にしたがって   (指示にしたがって)"]
@@ -20262,6 +20263,7 @@ examples = [
   { source = "yomeru", id = "y5", ja = "彼は毎日二十キロ{からある}道を走っている。", en = "Every day he runs a route of no less than twenty kilometers." },
   { source = "yomeru", id = "y6", ja = "姉は十万円{からする}かばんを買った。", en = "My sister bought a bag that cost no less than 100,000 yen." },
 ]
+after = ["amount"]
 
 [[point]]
 id = "atte-no"
@@ -24524,7 +24526,7 @@ examples = [
 id = "to-ii-to-ii"
 seq = 865
 pattern = "といい〜といい"
-forms = ["といい"]
+forms = []
 hover = false
 jlpt = "N1"
 meaning = "both (X) and (Y), whether in X or Y (in judging)"

@@ -91,7 +91,8 @@ const NESTED_SHOWN: &[&str] = &[
 
 /// Whether the と ending at `end` quotes: a verb of saying, thinking or
 /// naming follows it (いいと言う, ケンと呼ぶ, 言われる too: the base is
-/// 言う). `talk` counts 話す, which may be "with" (友達と話す).
+/// 言う), maybe past one adverb (としばしば言われる). `talk` counts 話す,
+/// which may be "with" (友達と話す).
 fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
     const VERBS: [&str; 22] = [
         "言う",
@@ -117,11 +118,18 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
         "説明する",
         "報告する",
     ];
+    let verb_at = |at: usize| {
+        words.iter().any(|w| {
+            w.start == at && (VERBS.contains(&w.base.as_str()) || (talk && w.base == "話す"))
+        })
+    };
     end > 0
         && chars.get(end - 1) == Some(&'と')
-        && words.iter().any(|w| {
-            w.start == end && (VERBS.contains(&w.base.as_str()) || (talk && w.base == "話す"))
-        })
+        && (verb_at(end)
+            // Past one adverb: としばしば言われる.
+            || words
+                .iter()
+                .any(|w| w.start == end && w.class == Class::Adverb && verb_at(end + w.len)))
 }
 
 /// Readings of a point the words around it rule out:
@@ -421,6 +429,7 @@ impl<'a> Analyzer<'a> {
         self.try_to(&text, &words, &mut grammar);
         self.copula(&text, &words, &mut grammar);
         self.time_words(&text, &words, &mut grammar);
+        self.drop_strays(&text, &words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
             // No slot on the は of には or では (私には, 交渉では).
@@ -755,6 +764,139 @@ impl<'a> Analyzer<'a> {
         }
     }
 
+    /// Matches the words around them rule out, each seen in real text:
+    /// - a point starting inside a dictionary word that isn't conjugated:
+    ///   ないと of さもないと, に行く of いくらか, さ of 難しさ, と of ええと;
+    /// - よ that ends nothing (よ of よくない), つい before て/た (ついてる),
+    ///   でも after a question word (何でも "anything"), ように after その,
+    ///   この, あの, どの ("in that way"), を元に before 戻す ("back"),
+    ///   第一 before a kanji (第一四半期), あれ、 opening a sentence ("hey"),
+    ///   ことに after の (僕のことに), the く adverb after an amount (５年
+    ///   近く "nearly");
+    /// - ほど〜ない over ば〜ほど's ほど (急げば急ぐほど);
+    /// - か after a question word is "some-" (何枚か, どちらか);
+    /// - にして that isn't "only at", "in an instant" or "both" (before 、)
+    ///   is にする's (席にしてください);
+    /// - てよ of a request (聞いてよ) is the て-form and よ, not a command
+    ///   of ている.
+    fn drop_strays(&self, text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
+        let chars = &text.chars;
+        let ends = |at: usize| {
+            chars
+                .get(at)
+                .is_none_or(|c| "。、！？!?」』…ねなー〜っ".contains(*c))
+        };
+        let text_of = |w: &Word| -> String { chars.iter().skip(w.start).take(w.len).collect() };
+        let before = |at: usize| words.iter().find(|w| w.start + w.len == at && w.len > 0);
+        let inside_word = |at: usize| {
+            words.iter().any(|w| {
+                w.reasons.is_empty() && w.entry.is_some() && w.start < at && at < w.start + w.len
+            })
+        };
+        let question = |t: &str| {
+            [
+                "何",
+                "誰",
+                "どこ",
+                "いつ",
+                "どれ",
+                "どちら",
+                "どっち",
+                "なに",
+            ]
+            .contains(&t)
+        };
+        let ba_hodo: Vec<(usize, usize)> = grammar
+            .iter()
+            .filter(|m| m.entries.iter().any(|e| e.id == "ba-hodo"))
+            .map(|m| (m.start, m.len))
+            .collect();
+        let entry = |id: &str| self.dict.by_id(id);
+        let amount = |at: usize| {
+            before(at).is_some_and(|w| {
+                text_of(w)
+                    .chars()
+                    .next()
+                    .is_some_and(|c| c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c))
+            })
+        };
+        let mut added = Vec::new();
+        for m in grammar.iter_mut() {
+            let end = m.start + m.len;
+            let spelled = text.slice(m.start, end).unwrap_or_default().to_owned();
+            let prev = before(m.start).map(text_of).unwrap_or_default();
+            let ids: Vec<String> = m.entries.iter().map(|e| e.id.clone()).collect();
+            let has = |id: &str| ids.iter().any(|x| x == id);
+            if has("ka-particle") && spelled == "か" && m.start > 0 {
+                let counter = prev.starts_with('何') && prev.chars().count() > 1;
+                let id = if counter {
+                    Some("nan-counter-ka")
+                } else if question(&prev) {
+                    Some("ka-mo-question-words")
+                } else {
+                    None
+                };
+                if let Some(e) = id.and_then(entry) {
+                    m.entries = vec![e];
+                    continue;
+                }
+            }
+            if has("ni-shite")
+                && spelled == "にして"
+                && chars.get(end) != Some(&'、')
+                && !amount(m.start)
+                && !["一瞬", "瞬時", "一夜", "一日"].contains(&prev.as_str())
+                && let Some(e) = entry("ni-suru")
+            {
+                m.entries = vec![e];
+                continue;
+            }
+            if (has("command-form") || has("te-iru"))
+                && (spelled.ends_with("てよ") || spelled.ends_with("でよ"))
+                && ends(end)
+            {
+                if let Some(e) = entry("te-kudasai") {
+                    added.push(GrammarMatch {
+                        start: end - 2,
+                        len: 1,
+                        entries: vec![e],
+                        pieces: vec![(end - 2, 1)],
+                        kind: MatchKind::Text,
+                    });
+                }
+                m.entries.clear();
+                continue;
+            }
+            m.entries.retain(|e| match e.id.as_str() {
+                "nai-to" | "ni-iku" | "sa-particle" | "to-conditional" => !inside_word(m.start),
+                "yo" => ends(end),
+                "tsui" => !chars.get(end).is_some_and(|c| ['て', 'た'].contains(c)),
+                "demo" => !question(&prev),
+                "you-ni-purpose" => {
+                    !(m.start >= 2
+                        && ["その", "この", "あの", "どの"]
+                            .contains(&text.slice(m.start - 2, m.start).unwrap_or_default()))
+                }
+                "wo-moto-ni" => chars.get(end) != Some(&'戻'),
+                "daiichi" => {
+                    spelled != "第一"
+                        || !chars.get(end).is_some_and(|&c| japanese_utils::is_kanji(c))
+                }
+                // への, からの… end in の (not 以前からある).
+                "particle-plus-no" => spelled.ends_with('の'),
+                "ko-so-a-do" => {
+                    !(spelled == "あれ" && m.start == 0 && chars.get(end) == Some(&'、'))
+                }
+                "koto-ni-emotion" => !(m.start > 0 && chars.get(m.start - 1) == Some(&'の')),
+                "ku-adverb" => !amount(m.start),
+                "hodo-nai" => !ba_hodo.iter().any(|&(s, l)| s < end && m.start < s + l),
+                _ => true,
+            });
+        }
+        grammar.retain(|m| !m.entries.is_empty());
+        grammar.extend(added);
+    }
+
     /// ないで ending a sentence, or before ね, よ, くれ, is a request
     /// with ください left out (忘れないでね, 干渉しないでくれ), not
     /// "without doing".
@@ -939,6 +1081,31 @@ impl<'a> Analyzer<'a> {
                             && words.iter().any(|w| {
                                 w.start == start && ["できる", "出来る"].contains(&w.base.as_str())
                             }))
+                }
+                // で opens ていく only after a verb's sound change (読んで
+                // いく), not after a noun (飛行機で行った).
+                "te-iku"
+                    if matched.starts_with('で')
+                        && (start == 0
+                            || !text
+                                .chars
+                                .get(start - 1)
+                                .is_some_and(|c| ['ん', 'い'].contains(c))) =>
+                {
+                    true
+                }
+                // とは before 思う, 言う… is a quote's と and は
+                // (年老いてるとは思われなかった).
+                "to-wa-surprise" => words.iter().any(|w| {
+                    w.start == start + 2
+                        && ["思う", "言う", "考える", "信じる"].contains(&w.base.as_str())
+                }),
+                // 上に "besides" and 〜上 "in terms of" don't follow の: 丘の
+                // 上に is "on the hill" (but その上に is "besides").
+                "ue-ni" | "jou" => {
+                    start > 0
+                        && text.chars.get(start - 1) == Some(&'の')
+                        && !(start >= 2 && text.slice(start - 2, start) == Some("その"))
                 }
                 // てく before れ is てくれ (しないでくれ).
                 "te-iku" => {
