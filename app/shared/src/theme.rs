@@ -720,7 +720,7 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
     box-decoration-break: clone;
 }
 .sentence-word:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.sentence-word.point { text-decoration-color: var(--subtext); }
+.sentence-word.point { text-decoration-color: var(--blue); }
 .sentence-word.unknown { text-decoration-style: dotted; text-decoration-color: var(--subtext); cursor: default; }
 .sentence-word.marked { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .sentence-word.open { background: var(--accent); color: var(--on-accent); text-decoration-color: var(--on-accent); }
