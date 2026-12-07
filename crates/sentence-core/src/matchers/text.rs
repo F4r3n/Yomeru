@@ -215,6 +215,26 @@ impl Analyzer<'_> {
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
                 "amari-ni" => head.is("amount"),
+                // より compares after what it compares with; opening a clause
+                // it is the adverb "more" (、より大きな), after これ, それ
+                // "from" (これより), and after a date before a verb "since"
+                // (1日より施行された, 2004年より駐留している).
+                "yori-hou-ga" if matched == "より" => {
+                    let before = start
+                        .checked_sub(1)
+                        .and_then(|i| text.chars.get(i))
+                        .is_none_or(|c| "、。「」".contains(*c));
+                    let demonstrative = ["これ", "それ", "ここ", "そこ"]
+                        .iter()
+                        .any(|w| start >= 2 && text.slice(start - 2, start) == Some(*w));
+                    let verb_next = words
+                        .iter()
+                        .find(|w| w.start == start + 2)
+                        .is_some_and(|w| {
+                            w.class == Class::Verb || w.reasons.contains(Reason::SuruStem)
+                        });
+                    before || demonstrative || (head.is("amount") && verb_next)
+                }
                 // 前に after an amount is "ago", "ahead" (10年前に, 数分前に),
                 // not "before (doing)"; a bare 前 before a noun is "former"
                 // (前参議院幹事長): 前 goes on with a particle (前から, 前の).
