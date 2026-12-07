@@ -133,14 +133,10 @@ impl GrammarDict {
         // Only a span starting on a typed char: one starting in a replaced
         // ending is another key's (たった, whose た stands for the だ of
         // 読んだ, in the だった of いいませんでした).
-        spans.extend(
-            find(&plain)
-                .into_iter()
-                .filter_map(|(s, e)| {
-                    let (start, end) = (at.get(s)?, at.get(e.checked_sub(1)?)?);
-                    (start.1 - start.0 == 1).then_some((start.0, end.1))
-                }),
-        );
+        spans.extend(find(&plain).into_iter().filter_map(|(s, e)| {
+            let (start, end) = (at.get(s)?, at.get(e.checked_sub(1)?)?);
+            (start.1 - start.0 == 1).then_some((start.0, end.1))
+        }));
         spans.sort_unstable();
         spans.dedup();
         spans

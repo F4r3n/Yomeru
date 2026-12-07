@@ -55,8 +55,10 @@ fn sample() -> String {
         ),
         point("you-ni-naru", "ようになる", &[], ""),
         point("you-ni", "ように", &[], ""),
-        point("te-yokatta", "てよかった", &[], "")
-            .replace("en = \"Ours.\"", "en = \"Ours.\", also = [\"よかったです。\"]"),
+        point("te-yokatta", "てよかった", &[], "").replace(
+            "en = \"Ours.\"",
+            "en = \"Ours.\", also = [\"よかったです。\"]",
+        ),
         point("yokatta", "よかった", &[], ""),
         point("tte", "って", &[], "hover = false\ncheck = \"self\""),
         point("wa-particle", "は", &[], ""),

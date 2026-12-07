@@ -45,7 +45,10 @@ pub fn hint_words(words: &[crate::platform::SentenceWord], example: &Example) ->
             })
         });
         let hiragana = surface.chars().all(japanese_utils::is_hiragana);
-        if in_point || (hiragana && (w.len <= 2 || function_word)) || seen.contains(&w.entry.sequence) {
+        if in_point
+            || (hiragana && (w.len <= 2 || function_word))
+            || seen.contains(&w.entry.sequence)
+        {
             continue;
         }
         seen.push(w.entry.sequence);
@@ -69,7 +72,11 @@ pub fn hint_words(words: &[crate::platform::SentenceWord], example: &Example) ->
             })
             .unwrap_or_default();
         out.push(WordHint {
-            reading: if reading == word { String::new() } else { reading },
+            reading: if reading == word {
+                String::new()
+            } else {
+                reading
+            },
             word,
             gloss,
         });
@@ -84,15 +91,24 @@ mod tests {
         use super::{Example, WordHint, hint_words};
         use crate::platform::SentenceWord;
         use grammar_core::types::parse_marked;
-        use jmdict_types::{Gloss, KanjiElement, PartOfSpeech as P, ReadingElement, Sense, WordEntry};
+        use jmdict_types::{
+            Gloss, KanjiElement, PartOfSpeech as P, ReadingElement, Sense, WordEntry,
+        };
 
         let entry = |seq, kanji: &str, reading: &str, pos: P, gloss: &str| WordEntry {
             sequence: seq,
-            kanji_forms: if kanji.is_empty() { vec![] } else { vec![KanjiElement::from_text(kanji)] },
+            kanji_forms: if kanji.is_empty() {
+                vec![]
+            } else {
+                vec![KanjiElement::from_text(kanji)]
+            },
             reading_forms: vec![ReadingElement::from_reading(reading)],
             senses: vec![Sense {
                 pos: vec![pos],
-                glosses: vec![Gloss { text: gloss.into(), gloss_type: None }],
+                glosses: vec![Gloss {
+                    text: gloss.into(),
+                    gloss_type: None,
+                }],
                 ..Sense::default()
             }],
         };
@@ -105,7 +121,11 @@ mod tests {
         let words = [
             word(0, 1, entry(1, "傘", "かさ", P::Noun, "umbrella")),
             word(1, 1, entry(2, "", "を", P::Particle, "object marker")),
-            word(2, 5, entry(3, "持って来る", "もってくる", P::VerbKuru, "to bring")),
+            word(
+                2,
+                5,
+                entry(3, "持って来る", "もってくる", P::VerbKuru, "to bring"),
+            ),
             word(7, 4, entry(4, "余割", "よかつ", P::Noun, "cosecant")),
             word(0, 1, entry(1, "傘", "かさ", P::Noun, "umbrella")),
         ];

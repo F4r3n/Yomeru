@@ -94,7 +94,8 @@ fn parse_binary<'a>(bytes: &'a [u8]) -> anyhow::Result<ExamplesDictInner> {
 
     let index_len = read_u32(bytes, pos)?;
     pos += 4;
-    let index: Vec<(String, Vec<ExampleRef>)> = from_bytes(read_slice(bytes, pos, index_len, "index")?)?;
+    let index: Vec<(String, Vec<ExampleRef>)> =
+        from_bytes(read_slice(bytes, pos, index_len, "index")?)?;
     pos += index_len;
 
     let sentences_len = read_u32(bytes, pos)?;

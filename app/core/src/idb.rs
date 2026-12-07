@@ -69,7 +69,14 @@ async fn open() -> Result<Database, idb::Error> {
         let wiped: &[&str] = if (1..7).contains(&old_version) {
             &[STORE, TOMB_STORE]
         } else if (7..10).contains(&old_version) {
-            &[STORE, TOMB_STORE, REVIEW_STORE, DRILL_STORE, DIRTY_STORE, META_STORE]
+            &[
+                STORE,
+                TOMB_STORE,
+                REVIEW_STORE,
+                DRILL_STORE,
+                DIRTY_STORE,
+                META_STORE,
+            ]
         } else {
             &[]
         };

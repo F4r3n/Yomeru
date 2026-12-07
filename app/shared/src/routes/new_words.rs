@@ -51,7 +51,10 @@ pub fn NewWordsTab() -> Element {
                     let found = match grammar_by_seq(&grammar_seqs).await {
                         Ok(v) => v,
                         Err(e) => {
-                            warn!("grammar_by_seq({} staged cards) failed: {e}", grammar_seqs.len());
+                            warn!(
+                                "grammar_by_seq({} staged cards) failed: {e}",
+                                grammar_seqs.len()
+                            );
                             Vec::new()
                         }
                     };

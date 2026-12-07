@@ -5,14 +5,16 @@
 //! migration (`schema::migrate_card_keys`) does to it. `real_db_migrates_whole`
 //! runs the same on a copy of the real database.
 
-use super::schema::init_schema;
 use super::Db;
+use super::schema::init_schema;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 use std::collections::BTreeMap;
 use std::str::FromStr;
 
-const SERVER_TODAY: &str =
-    include_str!(concat!(env!("CARGO_MANIFEST_DIR"), "/../testdata/backup/server-today.sql"));
+const SERVER_TODAY: &str = include_str!(concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../testdata/backup/server-today.sql"
+));
 
 /// Tables a start must leave row for row as they were.
 const TABLES: [&str; 8] = [
@@ -43,11 +45,12 @@ async fn fixture_db() -> Db {
 /// Every row of `table`, each as its columns `quote()`d and joined, sorted:
 /// compares whole tables without a struct per table.
 async fn rows(pool: &Db, table: &str) -> Vec<String> {
-    let cols: Vec<String> =
-        sqlx::query_scalar(&format!("SELECT name FROM pragma_table_info('{table}') ORDER BY cid"))
-            .fetch_all(pool)
-            .await
-            .unwrap();
+    let cols: Vec<String> = sqlx::query_scalar(&format!(
+        "SELECT name FROM pragma_table_info('{table}') ORDER BY cid"
+    ))
+    .fetch_all(pool)
+    .await
+    .unwrap();
     let row = cols
         .iter()
         .map(|c| format!("{c} || '=' || quote({c})"))
@@ -126,7 +129,9 @@ async fn answers(pool: &Db) -> BTreeMap<(i64, String), Vec<String>> {
 }
 
 /// `before`'s rows under their new ids, the ones without one left out.
-fn rekeyed<K: Ord + Clone, V: Clone>(before: &BTreeMap<(K, String), V>) -> BTreeMap<(K, String), V> {
+fn rekeyed<K: Ord + Clone, V: Clone>(
+    before: &BTreeMap<(K, String), V>,
+) -> BTreeMap<(K, String), V> {
     before
         .iter()
         .filter_map(|((k, id), v)| Some(((k.clone(), new_id(id)?), v.clone())))
@@ -148,7 +153,10 @@ async fn a_start_rekeys_todays_cards_and_their_answers() {
     let before = snapshot(&pool).await;
     let fields = card_fields(&pool).await;
     let history = answers(&pool).await;
-    let epoch: String = sqlx::query_scalar("SELECT epoch FROM sync_meta").fetch_one(&pool).await.unwrap();
+    let epoch: String = sqlx::query_scalar("SELECT epoch FROM sync_meta")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
 
     init_schema(&pool).await.unwrap();
 
@@ -156,13 +164,19 @@ async fn a_start_rekeys_todays_cards_and_their_answers() {
     let after_fields = card_fields(&pool).await;
     assert_eq!(after_fields, rekeyed(&fields));
     assert_eq!(after_fields.len(), 7);
-    let keys: Vec<(String, String, String, String)> =
-        sqlx::query_as("SELECT id, kind, item, direction FROM cards WHERE email = 'alice@example.com' ORDER BY id")
-            .fetch_all(&pool)
-            .await
-            .unwrap();
+    let keys: Vec<(String, String, String, String)> = sqlx::query_as(
+        "SELECT id, kind, item, direction FROM cards WHERE email = 'alice@example.com' ORDER BY id",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
     let row = |id: &str, kind: &str, item: &str, dir: &str| {
-        (id.to_owned(), kind.to_owned(), item.to_owned(), dir.to_owned())
+        (
+            id.to_owned(),
+            kind.to_owned(),
+            item.to_owned(),
+            dir.to_owned(),
+        )
     };
     assert_eq!(
         keys,
@@ -185,7 +199,10 @@ async fn a_start_rekeys_todays_cards_and_their_answers() {
     // Tombstones name old ids: gone. A new epoch refuses every old cursor.
     let after = snapshot(&pool).await;
     assert!(after["deletions"].is_empty());
-    let new_epoch: String = sqlx::query_scalar("SELECT epoch FROM sync_meta").fetch_one(&pool).await.unwrap();
+    let new_epoch: String = sqlx::query_scalar("SELECT epoch FROM sync_meta")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     assert_ne!(new_epoch, epoch);
     for t in ["users", "sessions", "settings", "otps"] {
         assert_eq!(after[t], before[t], "{t}");
@@ -214,17 +231,25 @@ async fn answers_without_a_numeric_sequence_are_dropped_not_collided() {
 
     init_schema(&pool).await.unwrap();
 
-    assert_eq!(answers(&pool).await.values().map(Vec::len).sum::<usize>(), 8);
+    assert_eq!(
+        answers(&pool).await.values().map(Vec::len).sum::<usize>(),
+        8
+    );
 }
 
 #[tokio::test]
 async fn migrated_cards_read_back_through_the_api() {
     let pool = fixture_db().await;
     init_schema(&pool).await.unwrap();
-    let bob = super::cards::get_all_cards(&pool, "bob@example.com").await.unwrap();
+    let bob = super::cards::get_all_cards(&pool, "bob@example.com")
+        .await
+        .unwrap();
     assert_eq!(bob.len(), 1);
     assert_eq!(bob[0].id, "word:1358280:recognition");
-    assert_eq!((bob[0].kind.as_str(), bob[0].item.as_str()), ("word", "1358280"));
+    assert_eq!(
+        (bob[0].kind.as_str(), bob[0].item.as_str()),
+        ("word", "1358280")
+    );
     assert_eq!(bob[0].reps, 2);
 }
 
@@ -239,7 +264,10 @@ async fn real_db_migrates_whole() {
     std::fs::copy(&src, &tmp).expect("copy YOMERU_DB");
     let pool = one_conn(SqliteConnectOptions::new().filename(&tmp)).await;
 
-    let ok: String = sqlx::query_scalar("PRAGMA integrity_check").fetch_one(&pool).await.unwrap();
+    let ok: String = sqlx::query_scalar("PRAGMA integrity_check")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     assert_eq!(ok, "ok");
     let before = snapshot(&pool).await;
     let fields = card_fields(&pool).await;
@@ -250,7 +278,10 @@ async fn real_db_migrates_whole() {
     let after_fields = card_fields(&pool).await;
     let after_history = answers(&pool).await;
     let after = snapshot(&pool).await;
-    let ok: String = sqlx::query_scalar("PRAGMA integrity_check").fetch_one(&pool).await.unwrap();
+    let ok: String = sqlx::query_scalar("PRAGMA integrity_check")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
     let kinds: Vec<(String, String, i64)> =
         sqlx::query_as("SELECT kind, direction, count(*) FROM cards GROUP BY 1, 2 ORDER BY 1, 2")
             .fetch_all(&pool)
@@ -269,8 +300,16 @@ async fn real_db_migrates_whole() {
         after_fields.len()
     );
     println!("cards by kind: {kinds:?}");
-    assert_eq!(after_fields, rekeyed(&fields), "every card, every field, under its new id");
-    assert_eq!(after_history, rekeyed(&history), "every answer, under its card's new id");
+    assert_eq!(
+        after_fields,
+        rekeyed(&fields),
+        "every card, every field, under its new id"
+    );
+    assert_eq!(
+        after_history,
+        rekeyed(&history),
+        "every answer, under its card's new id"
+    );
     assert!(after["deletions"].is_empty());
     for t in ["users", "sessions", "settings", "otps"] {
         assert_eq!(after[t], before[t], "{t}");
