@@ -132,12 +132,14 @@ const NESTED_SHOWN: &[&str] = &[
 /// which may be "with" (友達と話す).
 fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
     // After a verb or adjective, と can't be "with": 話す quotes too
-    // (悪かったと話し).
-    let talk = talk
-        || words.iter().any(|w| {
-            w.start + w.len + 1 == end
-                && matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
-        });
+    // (悪かったと話し), and so does any する verb or 見る right after it
+    // (起こったと報道されている, あると見ていた): a report's verbs are too
+    // many to list.
+    let after_predicate = words.iter().any(|w| {
+        w.start + w.len + 1 == end
+            && matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
+    });
+    let talk = talk || after_predicate;
     const VERBS: [&str; 40] = [
         "言う",
         "いう",
@@ -189,7 +191,15 @@ fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
             } else {
                 w.base.clone()
             };
-            w.start == at && (VERBS.contains(&base.as_str()) || (talk && base == "話す"))
+            w.start == at
+                && (VERBS.contains(&base.as_str())
+                    || (talk && base == "話す")
+                    || (at == end
+                        && w.class == Class::Verb
+                        && ((after_predicate
+                            && (w.reasons.contains(Reason::SuruStem) || w.base == "見る"))
+                            // 乗員と見られる "taken to be": 見る's passive.
+                            || (w.base == "見る" && w.reasons.contains(Reason::Passive)))))
         }) || {
             // A verb's stem ending its clause: と考え、, と思い、.
             words.iter().any(|w| {
