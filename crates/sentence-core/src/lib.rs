@@ -350,17 +350,23 @@ impl<'a> Analyzer<'a> {
         }
         grammar.retain(|m| !m.entries.is_empty());
         // A word that is a point of its own (まったく) isn't also read
-        // off its form.
+        // off its form, nor a て a longer point holds (てあげる, くて).
         let reads: Vec<GrammarMatch> = self
-            .read_matches(&words)
+            .read_matches(&text.chars, &words)
             .into_iter()
-            .filter(|r| !grammar.iter().any(|m| (m.start, m.len) == (r.start, r.len)))
+            .filter(|r| {
+                !grammar.iter().any(|m| {
+                    (m.start, m.len) == (r.start, r.len)
+                        || (r.len == 1 && m.start <= r.start && r.start < m.start + m.len)
+                })
+            })
             .collect();
         grammar.extend(reads);
         drop_misreads(&text, &words, &mut grammar);
         self.unask_invitations(&words, &mut grammar);
         self.ask_not(&text.chars, &mut grammar);
         self.try_to(&text, &words, &mut grammar);
+        self.copula(&text, &words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
             // No slot on the は of には or では (私には, 交渉では).
@@ -523,6 +529,41 @@ impl<'a> Analyzer<'a> {
                         .iter()
                         .any(|&(s, l)| s <= m.start && m.start + m.len <= s + l))
         });
+    }
+
+    /// Readings of the copula the matcher can't tell by spelling:
+    /// - そうです opening a sentence is そう + です "that's right", not
+    ///   hearsay, which follows what was heard (雨だそうです);
+    /// - で after a な adjective, before a comma, is its て form "is …,
+    ///   and" (内気で、…), not the particle.
+    fn copula(&self, text: &Text<'_>, words: &[Word], grammar: &mut [GrammarMatch]) {
+        let (desu, join) = (self.dict.by_id("desu"), self.dict.by_id("te-form-sequence"));
+        for m in grammar.iter_mut() {
+            let only = |id: &str| m.entries.iter().all(|e| e.id == id);
+            if only("sou-da-hearsay")
+                && matches!(head_before(&text.chars, words, m.start), Head::Nothing)
+                && text.slice(m.start, m.start + m.len) == Some("そうです")
+                && let Some(e) = &desu
+            {
+                m.entries = vec![e.clone()];
+                m.start += 2;
+                m.len = 2;
+                m.pieces = vec![(m.start, m.len)];
+            } else if only("de-particle")
+                && m.len == 1
+                && text.chars.get(m.start + 1) == Some(&'、')
+                && words.iter().any(|w| {
+                    w.start + w.len == m.start
+                        && w.reasons.is_empty()
+                        && w.entry
+                            .is_some_and(|e| segment::classes(e).contains(&Class::NaAdjective))
+                })
+                && let Some(e) = &join
+            {
+                m.entries = vec![e.clone()];
+                m.kind = MatchKind::Conjugation;
+            }
+        }
     }
 
     /// ないで ending a sentence, or before ね, よ, くれ, is a request
@@ -1111,23 +1152,30 @@ impl<'a> Analyzer<'a> {
 
     /// The points read off a word's form ([`reads_form`]), on the whole
     /// word.
-    fn read_matches(&self, words: &[Word]) -> Vec<GrammarMatch> {
+    fn read_matches(&self, chars: &[char], words: &[Word]) -> Vec<GrammarMatch> {
         let mut out: Vec<GrammarMatch> = Vec::new();
         for (i, w) in words.iter().enumerate() {
             for (r, e) in &self.reads {
-                let Some(len) = reads_form(words, i, *r) else {
+                let Some(len) = reads_form(chars, words, i, *r) else {
                     continue;
                 };
-                match out.iter_mut().find(|m| {
-                    (m.start, m.len) == (w.start, len) && m.kind == MatchKind::Conjugation
-                }) {
+                // The て join shows on the て or で alone (読ん|で).
+                let (start, len) = if *r == Reasons::of(&[Reason::TeForm]) {
+                    (w.start + len - 1, 1)
+                } else {
+                    (w.start, len)
+                };
+                match out
+                    .iter_mut()
+                    .find(|m| (m.start, m.len) == (start, len) && m.kind == MatchKind::Conjugation)
+                {
                     Some(m) if !m.entries.iter().any(|x| x.id == e.id) => m.entries.push(e.clone()),
                     Some(_) => {}
                     None => out.push(GrammarMatch {
-                        start: w.start,
+                        start,
                         len,
                         entries: vec![e.clone()],
-                        pieces: vec![(w.start, len)],
+                        pieces: vec![(start, len)],
                         kind: MatchKind::Conjugation,
                     }),
                 }
@@ -1143,7 +1191,7 @@ impl<'a> Analyzer<'a> {
 /// adverb). Besides the reasons the lattice gave the word, a word the
 /// dictionary has whole (速く, 高さ, 便利さ) counts by its head: an い
 /// adjective less its い, or for さ a な adjective.
-fn reads_form(words: &[Word], i: usize, reasons: Reasons) -> Option<usize> {
+fn reads_form(chars: &[char], words: &[Word], i: usize, reasons: Reasons) -> Option<usize> {
     let w = words.get(i)?;
     w.entry?;
     let only = |r: Reason| reasons == Reasons::of(&[r]);
@@ -1174,6 +1222,24 @@ fn reads_form(words: &[Word], i: usize, reasons: Reasons) -> Option<usize> {
         })
     {
         return None;
+    }
+    // The て join, of a verb or a する noun (結婚して): the verb goes on to
+    // more of the sentence (past a comma: 終わって、春が), not a request ending it (待って。, 聞いてよ).
+    if only(Reason::TeForm) {
+        let end = w.start + w.len;
+        // Past a comma or digits the lattice leaves out (歩いて１時間).
+        let next = end
+            + chars
+                .iter()
+                .skip(end)
+                .take_while(|c| **c == '、' || c.is_numeric())
+                .count();
+        let te = Reasons::of(&[Reason::TeForm, Reason::SuruStem]);
+        return ((w.reasons == reasons || w.reasons == te)
+            && words.get(i + 1).is_some_and(|n| {
+                n.start == next && !["よ", "ね", "な"].contains(&n.base.as_str())
+            }))
+        .then_some(w.len);
     }
     if w.reasons.contains_all(reasons) {
         return Some(w.len);

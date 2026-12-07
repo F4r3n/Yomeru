@@ -1046,8 +1046,7 @@
 # 67113
 アレックスは「色」と答えるのである。
 は wa-particle
-である de-aru
-の n-desu
+のである n-desu
 
 # 269879
 人が多ければ多いほど愉快だ。
@@ -1594,9 +1593,6 @@
 は wa-particle
 を wo-particle
 には ru-ni-wa
-ではない desu
-ですか desu
-か ka-particle/question-ka
 ではないですか ja-nai-ka
 
 # 280806
@@ -2284,6 +2280,7 @@
 たち tachi
 は wa-particle
 を wo-particle
+で te-form-sequence
 ます masu
 か ka-particle/question-ka
 

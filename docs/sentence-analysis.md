@@ -263,6 +263,11 @@ The general rules in code (each comment in `lib.rs` names its example):
   nor on a word that is a point of its own (まったく, そのように);
 - `unask_invitations`: ませんか after a potential or receiving verb, or
   one nobody chooses (ありませんか), is ます + か, not an invitation;
+- the て join is read off the word's form (読んで, 結婚して), on its て
+  or で, when the sentence goes on past it (not 待って。, 聞いてよ) and no
+  longer point holds it (てあげる);
+- `copula`: そうです opening a sentence is そう + です, not hearsay; で
+  after a な adjective before a comma is its て form (内気で、);
 - `ask_not`: ないで ending a sentence (or before ね, よ, くれ) is
   ないでください with ください left out;
 - `try_to`: とする after a volitional is ようとする (ようとしない when

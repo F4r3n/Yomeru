@@ -584,7 +584,7 @@ examples = [
 id = "n-desu"
 seq = 18
 pattern = "んです"
-forms = ["のです", "んだ", "のだ"]
+forms = ["のです", "んだ", "のだ", "なんです", "なんだ", "なのです", "なのだ", "のである"]
 jlpt = "N5"
 meaning = "explaining, asking about the background"
 formation = ["Verb / ［い］Adjective + んです", "［な］Adjective / Noun + なんです   (学生なんです)"]
@@ -1029,6 +1029,7 @@ examples = [
   { source = "yomeru", id = "y4", ja = "友達に会っ{て}、映画を見ました。", en = "I met a friend and then saw a movie." },
 ]
 check = "self"
+reads = ["te-form"]
 
 [[point]]
 id = "kute"
