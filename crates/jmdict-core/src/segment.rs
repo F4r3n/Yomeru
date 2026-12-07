@@ -189,6 +189,14 @@ pub fn takes_suru(e: &ArchivedWordEntry) -> bool {
         .any(|p| matches!(p, P::VerbSuru))
 }
 
+/// Whether `e`'s first sense is a な adjective (上手, 静か; not 冒険 or 罪,
+/// whose な use comes later).
+pub fn na_adjective_first(e: &ArchivedWordEntry) -> bool {
+    e.senses
+        .first()
+        .is_some_and(|s| s.pos.iter().any(|p| matches!(p, P::AdjectiveNa)))
+}
+
 /// Whether `e` is a transitive verb (`vt` on a sense): 片づける, not 片づく.
 pub fn transitive(e: &ArchivedWordEntry) -> bool {
     e.senses

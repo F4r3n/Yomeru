@@ -165,8 +165,7 @@ pub(crate) fn reads_form(
         // そのように, どのように: ように's, not an adverb.
         let na = w.reasons.is_empty()
             && !w.base.ends_with("よう")
-            && w.entry
-                .is_some_and(|e| segment::classes(e).contains(&Class::NaAdjective))
+            && w.entry.is_some_and(segment::na_adjective_first)
             && next.start == w.start + w.len
             && next.class == Class::Particle
             && next.base == "に";

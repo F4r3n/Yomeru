@@ -370,7 +370,25 @@ impl Analyzer<'_> {
                 "datte-question" => ends(end) || chars.get(end) == Some(&'？'),
                 // 堂々とした: a "-ly" word's と, not とする "assume".
                 "to-suru" => !before(m.start).is_some_and(|w| w.class == Class::Adverb),
-                "ku-adverb" => !amount(m.start),
+                "ku-adverb" => {
+                    let next = text.slice(end, end + 3).unwrap_or_default();
+                    !amount(m.start)
+                        // 楽しくありません, 少なくない: the adjective's
+                        // negative, not an adverb.
+                        && !(spelled.ends_with('く')
+                            && ["ない", "なかっ", "なく", "あり", "はな", "もな"]
+                                .iter()
+                                .any(|k| next.starts_with(k)))
+                        // 駅近く, ５年近く, 遠くへ: the noun "near", "far".
+                        && !(["近く", "遠く"].contains(&spelled.as_str())
+                            && (before(m.start).is_some_and(|w| {
+                                matches!(w.class, Class::Noun | Class::Suffix)
+                                    || (w.start > 0
+                                        && chars.get(w.start - 1).is_some_and(|c| c.is_numeric()))
+                            }) || ["へ", "に", "の", "で", "から", "まで", "を"]
+                                .iter()
+                                .any(|k| next.starts_with(k))))
+                }
                 // 帰れるよう, いただけますよう, 遅れないよう: "so that"; the
                 // volitional よう only follows a stem (食べよう).
                 "volitional" => {

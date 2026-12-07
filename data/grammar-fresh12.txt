@@ -605,6 +605,7 @@
 が ga-particle
 の no-particle
 ていた te-ita
+に ni-particle
 
 # 20501
 棄権が二票あった。
