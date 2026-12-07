@@ -582,6 +582,14 @@ fn conjugates(
     {
         return false;
     }
+    // A verb's imperative doesn't take する: おかけした is お|かけ|した,
+    // not 掻く's かけ + した. (勉強しろ, a noun's する in the imperative, is
+    // the noun branch below.)
+    if class == Class::Verb
+        && reasons.contains_all(Reasons::of(&[Reason::SuruStem, Reason::Imperative]))
+    {
+        return false;
+    }
     match class {
         // An auxiliary that is a verb too (成る) in its own row: なよ isn't
         // なる's.
