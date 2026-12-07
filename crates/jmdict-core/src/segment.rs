@@ -373,6 +373,10 @@ pub struct Costs {
     pub extra_form: i32,
     /// An imperative that doesn't end its sentence (see [`mid_imperative`]).
     pub mid_imperative: i32,
+    /// A conjugated form spelled in kana of a verb written in kanji: it
+    /// ties with a plain kana word of the same span, which is likelier
+    /// (さっそう is 颯爽, not 察す's volitional).
+    pub conjugated_kana: i32,
     /// The frequency cost of a content word with an IPADIC word cost
     /// (`word_cost`, against its part of speech's median): `ipadic_base`
     /// plus `ipadic_scale` percent of it, at least 0, when that is less
@@ -407,6 +411,7 @@ impl Default for Costs {
             function_freq_percent: 50,
             extra_form: 600,
             mid_imperative: 500,
+            conjugated_kana: 100,
             ipadic_base: 600,
             ipadic_scale: 15,
         }
@@ -442,6 +447,7 @@ impl Costs {
                 "particle_head" => &mut self.particle_head,
                 "function_freq_percent" => &mut self.function_freq_percent,
                 "extra_form" => &mut self.extra_form,
+                "conjugated_kana" => &mut self.conjugated_kana,
                 "mid_imperative" => &mut self.mid_imperative,
                 "ipadic_base" => &mut self.ipadic_base,
                 "ipadic_scale" => &mut self.ipadic_scale,
@@ -780,6 +786,11 @@ fn push_nodes(
                         // particle の has 乃 and 之 too.
                         + if kana_for_kanji && content(class) {
                             costs.kana_for_kanji
+                        } else {
+                            0
+                        }
+                        + if kana_for_kanji && !reasons.is_empty() && content(class) {
+                            costs.conjugated_kana
                         } else {
                             0
                         }

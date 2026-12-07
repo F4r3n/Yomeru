@@ -104,9 +104,9 @@ Segmentation (`segment.rs`):
   - a cost or lattice change moves the hand costs under weights trained on
     the old ones: measure it, then **retrain** and measure again before
     keeping it:
-    `JMDICT_BIN=… SEG_MODEL_OUT=/tmp/m.tsv SEG_WEIGHTS_OUT=crates/jmdict-core/data/segment-weights.bin cargo test --release -p jmdict-core --features train --test segmentation train_segmenter -- --ignored --nocapture`
+    `JMDICT_BIN=… SEG_MODEL_OUT=/tmp/m.tsv SEG_WEIGHTS_OUT=$PWD/crates/jmdict-core/data/segment-weights.bin cargo test --release -p jmdict-core --features train --test segmentation train_segmenter -- --ignored --nocapture`
     (about 20 min; nine tenths of the corpus, `score.sh` scores the tenth
-    left);
+    left; the path must be absolute: the test runs in the crate's folder);
   - `SEG_HAND=1 score.sh TAG` scores the hand costs alone, and `probe.sh
     sentences=` prints both splits when they differ;
   - a corpus convention the learner shouldn't copy goes in `convention()`
