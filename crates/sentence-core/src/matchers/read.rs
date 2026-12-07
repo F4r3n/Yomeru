@@ -85,6 +85,23 @@ pub(crate) fn reads_form(
     // more of the sentence (past a comma: 終わって、春が), not a request ending it (待って。, 聞いてよ).
     if only(Reason::TeForm) {
         let end = w.start + w.len;
+        // A て form the dictionary lists as an adverb or a conjunction of
+        // its own (極めて, 加えて, 過って) is that word, not a join.
+        // する's own して stays a join.
+        let spelled: String = chars.iter().skip(w.start).take(w.len).collect();
+        if w.base != "する"
+            && jmdict_core::lookup(&spelled).iter().any(|e| {
+                let classes = segment::classes(e);
+                (e.kanji_forms.iter().any(|f| f.text.as_str() == spelled)
+                    || e.reading_forms.iter().any(|f| f.text.as_str() == spelled))
+                    && !classes.contains(&Class::Verb)
+                    && classes
+                        .iter()
+                        .any(|c| matches!(c, Class::Adverb | Class::Conjunction))
+            })
+        {
+            return None;
+        }
         // Past a comma or digits the lattice leaves out (歩いて１時間).
         let next = end
             + chars
