@@ -64,6 +64,12 @@ impl Analyzer<'_> {
             .map(|m| (m.start, m.len))
             .collect();
         let entry = |id: &str| self.dict.by_id(id);
+        // Where a さ noun ends (美しさ): its さ isn't the particle さ.
+        let sa_noun_ends: Vec<usize> = grammar
+            .iter()
+            .filter(|m| m.entries.iter().any(|e| e.id == "sa-noun"))
+            .map(|m| m.start + m.len)
+            .collect();
         let amount = |at: usize| {
             before(at).is_some_and(|w| {
                 text_of(w)
@@ -283,7 +289,8 @@ impl Analyzer<'_> {
                 continue;
             }
             m.entries.retain(|e| match e.id.as_str() {
-                "nai-to" | "ni-iku" | "sa-particle" | "to-conditional" => !inside_word(m.start),
+                "sa-particle" => !inside_word(m.start) && !sa_noun_ends.contains(&end),
+                "nai-to" | "ni-iku" | "to-conditional" => !inside_word(m.start),
                 "yo" => ends(end),
                 "tsui" => !chars.get(end).is_some_and(|c| ['て', 'た'].contains(c)),
                 "demo" => !question(&prev),
@@ -364,6 +371,27 @@ impl Analyzer<'_> {
                 // 堂々とした: a "-ly" word's と, not とする "assume".
                 "to-suru" => !before(m.start).is_some_and(|w| w.class == Class::Adverb),
                 "ku-adverb" => !amount(m.start),
+                // 帰れるよう, いただけますよう, 遅れないよう: "so that"; the
+                // volitional よう only follows a stem (食べよう).
+                "volitional" => {
+                    !(spelled == "よう"
+                        && m.start > 0
+                        && (chars
+                            .get(m.start - 1)
+                            .is_some_and(|c| ['る', 'す'].contains(c))
+                            || text.slice(m.start.saturating_sub(2), m.start) == Some("ない")))
+                }
+                // 計画していたもの。: news prose's "it is a case of", not
+                // the casual "because" (だって寒いもの).
+                "mono-reason" => {
+                    !(spelled == "もの"
+                        && !text.slice(0, m.start).is_some_and(|t| t.contains("だって"))
+                        && words.iter().any(|w| {
+                            w.class == Class::Particle
+                                && ["を", "が"].contains(&w.base.as_str())
+                                && w.start < m.start
+                        }))
+                }
                 "hodo-nai" => !ba_hodo.iter().any(|&(s, l)| s < end && m.start < s + l),
                 "aida" | "aida-ni" => {
                     let at = if spelled.starts_with('の') {
