@@ -344,6 +344,59 @@ impl Analyzer<'_> {
                 {
                     return false;
                 }
+                // Nor, without `inside_glosses` or an affix flag, a point
+                // that takes chars of a word's own stem, the part its
+                // dictionary form shares: らしい of すばらしい, たり of
+                // ぴったり, 込む of 見込まれる, あり of あり金, 通り of
+                // 通り過ぎた, 立て of 立てさせる. Its conjugated ending
+                // (燃え|ている) is open.
+                if e.inside_glosses.is_empty() && !e.suffix && !e.prefix {
+                    let stem_end = |w: &Word| {
+                        w.start
+                            + text
+                                .chars
+                                .iter()
+                                .skip(w.start)
+                                .take(w.len)
+                                .zip(w.base.chars())
+                                .take_while(|(a, b)| *a == b)
+                                .count()
+                    };
+                    // A content word, not an expression holding particles
+                    // (には, これにより, そのような).
+                    let content = |w: &Word| {
+                        w.entry.is_some()
+                            && matches!(
+                                w.class,
+                                Class::Noun
+                                    | Class::NaAdjective
+                                    | Class::Verb
+                                    | Class::Adjective
+                                    | Class::Adverb
+                            )
+                    };
+                    // A word, conjugated or a verb's stem (書き|方, 太り|気味,
+                    // 驚いた|ことに) too.
+                    let is_word = |t: &str| {
+                        let n = t.chars().count();
+                        n > 0
+                            && (jmdict_core::lookup_longest_match(t, n)
+                                .is_some_and(|(_, l)| l == n)
+                                || (!t.ends_with('っ') && !segment::masu_stem_verbs(t).is_empty()))
+                    };
+                    let in_stem = words.iter().any(|w| {
+                        content(w)
+                            && w.class != Class::Verb
+                            && (w.start < start
+                                && start < stem_end(w)
+                                // The head before it no word (すばら, ぴっ),
+                                // unlike 私|たち, 子供|らしい.
+                                && !is_word(text.slice(w.start, start).unwrap_or_default()))
+                    });
+                    if in_stem {
+                        return false;
+                    }
+                }
                 // An adjective's own suffix (熱っぽい, 未練がましい) goes there too.
                 if okurigana && !e.suffix && !e.after.iter().any(|k| k == "adjective-stem") {
                     return false;

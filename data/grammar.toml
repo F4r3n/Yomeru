@@ -2494,6 +2494,7 @@ examples = [
   { tatoeba = "61057_223720", ja = "このサイズは私には大き{すぎます}。", en = "This size is too large for me." },
   { source = "yomeru", id = "y2", ja = "この部屋は静か{すぎます}。", en = "This room is too quiet." },
 ]
+inside_glosses = ["too ", "too.", "over"]
 
 [[point]]
 id = "no-ending"
@@ -12324,6 +12325,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "こんなにたくさん、一人では食べ{きれない}。", en = "I can't eat this much all by myself." },
 ]
 after = ["masu-stem"]
+inside_glosses = [" up", "completely", "finish", "through", " out", "more than one can"]
 
 [[point]]
 id = "komu"
@@ -12353,6 +12355,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "かばんに服を詰め{込んだ}。", en = "I crammed my clothes into the bag." },
 ]
 after = ["masu-stem"]
+inside_glosses = [" into", " in", "cram", "stuff", "pack", "ponder", "brood"]
 
 [[point]]
 id = "au"
@@ -12492,6 +12495,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "押されたので押し{返した}。", en = "He pushed me, so I pushed him back." },
 ]
 after = ["masu-stem"]
+inside_glosses = [" back", "reread", "re-"]
 
 [[point]]
 id = "nareru"
@@ -12549,6 +12553,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "子どもがなかなか泣き{やまない}。", en = "The child just won't stop crying." },
 ]
 after = ["masu-stem"]
+inside_glosses = ["stop *ing", "cease"]
 
 [[point]]
 id = "tate"
