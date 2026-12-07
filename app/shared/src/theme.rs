@@ -1061,6 +1061,23 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
     border-bottom: 1px solid var(--border);
 }
 .example-row .jp { font-size: 15px; }
+/* An example whose words open their cards in place. */
+.jp.tappable { cursor: pointer; }
+.jp.tappable .tw { border-radius: 3px; }
+.jp.tappable .tw:hover { text-decoration: underline dotted; text-underline-offset: 4px; }
+.jp.tappable .tw.open { background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.example-note { font-size: 12px; margin-top: 4px; }
+.example-panel {
+    margin: 8px 0 4px; padding: 8px;
+    border: 1px solid var(--border); border-radius: 8px;
+    background: var(--surface);
+}
+.example-panel-point { margin-bottom: 8px; }
+.unsure-note { font-size: 12px; color: var(--subtext); margin-bottom: 4px; display: flex; gap: 6px; align-items: center; }
+.unsure-note .unsure-badge {
+    font-size: 11px; padding: 0 6px; border-radius: 999px;
+    border: 1px dashed var(--subtext);
+}
 .example-row .en { color: var(--subtext); font-size: 13px; margin-top: 2px; }
 .example-row mark {
     background: color-mix(in srgb, var(--yellow) 60%, transparent);

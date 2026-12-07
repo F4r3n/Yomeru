@@ -4,8 +4,9 @@ use dioxus::prelude::*;
 use jmdict_types::WordEntry;
 
 use crate::app::Route;
-use crate::components::{EntryCard, ExampleJp};
+use crate::components::{EntryCard, example_parts};
 use crate::dict::{self, examples_for, kanji_for, primary_headword};
+use crate::example_words::TappableExample;
 use crate::grammar::GrammarEntry;
 use crate::icons::{Icon, IconName};
 use crate::idb::{bump_priority, get_cards_of, put_cards, reset_card};
@@ -745,8 +746,7 @@ fn ExpansionPanel(
                     div {
                         for ex in examples.iter().cloned() {
                             div { class: "example-row",
-                                div { class: "jp", ExampleJp { example: ex.clone(), word: word.clone() } }
-                                div { class: "en", "{ex.english}" }
+                                                                TappableExample { parts: example_parts(&ex, &word), en: ex.english.clone() }
                             }
                         }
                     }

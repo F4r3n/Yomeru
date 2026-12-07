@@ -360,7 +360,7 @@ fn select(mut selected: Signal<Option<usize>>, g: usize) {
 }
 
 /// What a conjugation reason reads as under a word: `te-form` → "te form".
-fn reason_label(name: &str) -> String {
+pub(crate) fn reason_label(name: &str) -> String {
     match name {
         "desiderative" => "たい".to_owned(),
         "progressive" => "ている".to_owned(),
@@ -618,7 +618,7 @@ fn GrammarList(
                             }
                             if open {
                                 for entry in m.entries {
-                                    GrammarEntryCard { key: "{entry.id}", entry, on_search }
+                                    GrammarEntryCard { key: "{entry.id}", entry, on_search: Some(on_search) }
                                 }
                             }
                         }
