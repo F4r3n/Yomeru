@@ -254,7 +254,7 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
 pub(crate) fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
     let adverbs: Vec<(usize, usize)> = grammar
         .iter()
-        .filter(|m| m.entries.iter().any(|e| e.id == "ku-adverb"))
+        .filter(|m| m.entries.iter().any(|e| e.id == PointId::KuAdverb))
         .map(|m| (m.start, m.len))
         .collect();
     let negative_after = |from: usize| {
@@ -281,22 +281,22 @@ pub(crate) fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<G
         if m.entries.iter().any(|e| e.quote) {
             m.entries.retain(|e| e.quote);
         }
-        m.entries.retain(|e| match e.id.as_str() {
-            "ni-particle" => !adverbs.iter().any(|&(s, l)| s <= m.start && end <= s + l),
-            "you-ni-purpose" => !match &head {
+        m.entries.retain(|e| match e.id {
+            PointId::NiParticle => !adverbs.iter().any(|&(s, l)| s <= m.start && end <= s + l),
+            PointId::YouNiPurpose => !match &head {
                 Head::Word(w, _, _, _) => {
                     w.reasons.contains(Reason::Past)
                         || (w.class == Class::Prenominal && w.base.ends_with('の'))
                 }
                 _ => false,
             },
-            "amari-nai" => matched.contains("ない") || negative_after(end),
-            "kamoshirenai" | "ka-mo-question-words" => !words.iter().any(|w| {
+            PointId::AmariNai => matched.contains("ない") || negative_after(end),
+            PointId::Kamoshirenai | PointId::KaMoQuestionWords => !words.iter().any(|w| {
                 let w_end = w.start + w.len;
                 (w.start < m.start && m.start < w_end) || (w.start < end && end < w_end)
             }),
             // あれ of あれば, a verb's form; not その of そのよう.
-            "ko-so-a-do" => !words
+            PointId::KoSoADo => !words
                 .iter()
                 .any(|w| !w.reasons.is_empty() && w.start <= m.start && end <= w.start + w.len),
             _ => true,
@@ -378,7 +378,7 @@ impl Analyzer<'_> {
         ];
         let mut added = Vec::new();
         for m in grammar.iter_mut() {
-            if !m.entries.iter().any(|e| e.id == "masen-ka") || m.len != 4 {
+            if !m.entries.iter().any(|e| e.id == PointId::MasenKa) || m.len != 4 {
                 continue;
             }
             let verb = words
@@ -394,13 +394,17 @@ impl Analyzer<'_> {
             {
                 continue;
             }
-            m.entries.retain(|e| e.id != "masen-ka");
-            let entries = |ids: &[&str]| -> Vec<GrammarEntry> {
-                ids.iter().filter_map(|id| self.dict.by_id(id)).collect()
+            m.entries.retain(|e| e.id != PointId::MasenKa);
+            let entries = |ids: &[PointId]| -> Vec<GrammarEntry> {
+                ids.iter().filter_map(|&id| self.dict.by_id(id)).collect()
             };
             for (start, len, ids) in [
-                (m.start, 3, &["masu"][..]),
-                (m.start + 3, 1, &["ka-particle", "question-ka"][..]),
+                (m.start, 3, &[PointId::Masu][..]),
+                (
+                    m.start + 3,
+                    1,
+                    &[PointId::KaParticle, PointId::QuestionKa][..],
+                ),
             ] {
                 added.push(GrammarMatch {
                     start,
@@ -423,14 +427,14 @@ impl Analyzer<'_> {
     /// word's (ちょっとした, 必要とする).
     pub(crate) fn try_to(&self, text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
         let (try_to, wont, mean_to) = (
-            self.dict.by_id("you-to-suru"),
-            self.dict.by_id("you-to-shinai"),
-            self.dict.by_id("you-to-omou"),
+            self.dict.by_id(PointId::YouToSuru),
+            self.dict.by_id(PointId::YouToShinai),
+            self.dict.by_id(PointId::YouToOmou),
         );
         let mut taken = Vec::new();
         for m in grammar.iter_mut() {
-            let think = m.entries.iter().any(|e| e.id == "to-omou");
-            if !think && !m.entries.iter().any(|e| e.id == "to-suru") {
+            let think = m.entries.iter().any(|e| e.id == PointId::ToOmou);
+            if !think && !m.entries.iter().any(|e| e.id == PointId::ToSuru) {
                 continue;
             }
             let volitional = words.iter().any(|w| {
@@ -456,12 +460,12 @@ impl Analyzer<'_> {
                 m.pieces = vec![(m.start, m.len)];
                 taken.push((m.start, m.len));
             } else if !think && !text.word_start(m.start) {
-                m.entries.retain(|e| e.id != "to-suru");
+                m.entries.retain(|e| e.id != PointId::ToSuru);
             }
         }
         grammar.retain(|m| {
             !m.entries.is_empty()
-                && !(m.entries.iter().all(|e| e.id == "you-ga")
+                && !(m.entries.iter().all(|e| e.id == PointId::YouGa)
                     && taken
                         .iter()
                         .any(|&(s, l)| s <= m.start && m.start + m.len <= s + l))
@@ -479,9 +483,9 @@ impl Analyzer<'_> {
     ///   ？, is じゃないか "isn't it?" (格好いいじゃない), not "is not".
     pub(crate) fn copula(&self, text: &Text<'_>, words: &[Word], grammar: &mut [GrammarMatch]) {
         let (desu, join, isnt) = (
-            self.dict.by_id("desu"),
-            self.dict.by_id("te-form-sequence"),
-            self.dict.by_id("ja-nai-ka"),
+            self.dict.by_id(PointId::Desu),
+            self.dict.by_id(PointId::TeFormSequence),
+            self.dict.by_id(PointId::JaNaiKa),
         );
         let ends_sentence = |at: usize| {
             text.chars
@@ -489,8 +493,8 @@ impl Analyzer<'_> {
                 .is_none_or(|c| "。！？!?」…".contains(*c))
         };
         for m in grammar.iter_mut() {
-            let only = |id: &str| m.entries.iter().all(|e| e.id == id);
-            if only("sou-da-hearsay")
+            let only = |id: PointId| m.entries.iter().all(|e| e.id == id);
+            if only(PointId::SouDaHearsay)
                 && matches!(head_before(&text.chars, words, m.start), Head::Nothing)
                 && text.slice(m.start, m.start + m.len) == Some("そうです")
                 && let Some(e) = &desu
@@ -499,7 +503,7 @@ impl Analyzer<'_> {
                 m.start += 2;
                 m.len = 2;
                 m.pieces = vec![(m.start, m.len)];
-            } else if only("desu")
+            } else if only(PointId::Desu)
                 && text.slice(m.start, m.start + m.len) == Some("じゃない")
                 && ends_sentence(m.start + m.len)
                 && (text
@@ -513,7 +517,7 @@ impl Analyzer<'_> {
                 && let Some(e) = &isnt
             {
                 m.entries = vec![e.clone()];
-            } else if only("de-particle")
+            } else if only(PointId::DeParticle)
                 && m.len == 1
                 && text.chars.get(m.start + 1) == Some(&'、')
                 && (words.iter().any(|w| {
@@ -563,17 +567,21 @@ impl Analyzer<'_> {
                     TIMES.contains(&t.as_str()) || t.ends_with(['時', '日', '月', '年', '週', '分'])
                 })
         };
-        let go_after = self.dict.by_id("go-after");
+        let go_after = self.dict.by_id(PointId::GoAfter);
         for m in grammar.iter_mut() {
             // Borrow the match's points: a branch that changes them is the
             // last thing done to the match.
-            let has = |id: &str| m.entries.iter().any(|e| e.id == id);
-            let only = |id: &str| matches!(m.entries.as_slice(), [e] if e.id == id);
+            let has = |id: PointId| m.entries.iter().any(|e| e.id == id);
+            let only = |id: PointId| matches!(m.entries.as_slice(), [e] if e.id == id);
             let spelled = text.slice(m.start, m.start + m.len).unwrap_or_default();
-            if has("goro") && has("koro") {
-                let keep = if time(m.start) { "goro" } else { "koro" };
+            if has(PointId::Goro) && has(PointId::Koro) {
+                let keep = if time(m.start) {
+                    PointId::Goro
+                } else {
+                    PointId::Koro
+                };
                 m.entries.retain(|e| e.id == keep);
-            } else if only("aida")
+            } else if only(PointId::Aida)
                 // 15日間: 間 after a counted time is the length.
                 && (amount(m.start)
                     || before(m.start).is_some_and(|w| {
@@ -582,9 +590,9 @@ impl Analyzer<'_> {
                     }))
             {
                 m.entries.clear();
-            } else if has("go-after") && has("ato-quantity") {
-                m.entries.retain(|e| e.id == "go-after");
-            } else if only("ta-ato-de")
+            } else if has(PointId::GoAfter) && has(PointId::AtoQuantity) {
+                m.entries.retain(|e| e.id == PointId::GoAfter);
+            } else if only(PointId::TaAtoDe)
                 && spelled.starts_with('後')
                 // After an amount or right after a noun (卒業後に), not
                 // after の (授業の後で) or a particle (さもないと後で).
@@ -598,7 +606,7 @@ impl Analyzer<'_> {
                 m.entries = vec![e.clone()];
                 m.len = 1;
                 m.pieces = vec![(m.start, 1)];
-            } else if only("ato-quantity")
+            } else if only(PointId::AtoQuantity)
                 && amount(m.start)
                 && let Some(e) = &go_after
             {
@@ -608,7 +616,7 @@ impl Analyzer<'_> {
         }
         grammar.retain(|m| !m.entries.is_empty());
         // 頃 ending a word the dictionary has whole (子供の頃).
-        if let Some(koro) = self.dict.by_id("koro") {
+        if let Some(koro) = self.dict.by_id(PointId::Koro) {
             for w in words.iter().filter(|w| w.len > 1) {
                 let at = w.start + w.len - 1;
                 if text.chars.get(at) == Some(&'頃')
@@ -633,12 +641,12 @@ impl Analyzer<'_> {
     /// with ください left out (忘れないでね, 干渉しないでくれ), not
     /// "without doing".
     pub(crate) fn ask_not(&self, chars: &[char], grammar: &mut [GrammarMatch]) {
-        let Some(ask) = self.dict.by_id("naide-kudasai") else {
+        let Some(ask) = self.dict.by_id(PointId::NaideKudasai) else {
             return;
         };
         let ends = |at: usize| chars.get(at).is_none_or(|c| "。！？!?」』…".contains(*c));
         for m in grammar.iter_mut() {
-            if !m.entries.iter().any(|e| e.id == "naide") || m.len != 3 {
+            if !m.entries.iter().any(|e| e.id == PointId::Naide) || m.len != 3 {
                 continue;
             }
             let after = m.start + m.len;

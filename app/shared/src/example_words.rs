@@ -302,7 +302,7 @@ pub fn TappableExample(
                 }
                 for entry in o.points.iter().cloned() {
                     div { key: "{entry.id}", class: "example-panel-point",
-                        if unsure_point(&entry.id) {
+                        if unsure_point(entry.id) {
                             div {
                                 class: "unsure-note",
                                 span { class: "unsure-badge", "maybe" }

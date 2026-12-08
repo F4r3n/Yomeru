@@ -24,7 +24,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Span, compile};
+use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, PointId, Span, compile};
 
 const MAX_CHARS: usize = 24;
 
@@ -64,7 +64,7 @@ fn marked(ja: &[Span]) -> Option<(String, usize, usize)> {
 fn scan(
     text: &str,
     matcher: &impl Fn(&str) -> Option<(Vec<GrammarEntry>, usize)>,
-) -> Vec<(usize, usize, Vec<String>)> {
+) -> Vec<(usize, usize, Vec<PointId>)> {
     text.char_indices()
         .enumerate()
         .filter_map(|(c, (b, _))| {
@@ -80,9 +80,9 @@ fn outcome(
     text: &str,
     start: usize,
     len: usize,
-    found: &[(usize, usize, Vec<String>)],
+    found: &[(usize, usize, Vec<PointId>)],
 ) -> Outcome {
-    let has = |ids: &[String]| ids.contains(&entry.id);
+    let has = |ids: &[PointId]| ids.contains(&entry.id);
     if found
         .iter()
         .any(|(s, n, ids)| (*s, *n) == (start, len) && has(ids))
@@ -172,7 +172,7 @@ fn grammar_found_where_the_examples_mark_it() {
                 all.add(o);
                 by_kind.entry(kind(e)).or_default().add(o);
                 by_level.entry(e.jlpt.clone()).or_default().add(o);
-                let slot = per_entry.entry(e.id.clone()).or_default();
+                let slot = per_entry.entry(e.id.to_string()).or_default();
                 slot.0.add(o);
                 if o != Outcome::Exact && slot.1.is_none() {
                     let shown: Vec<String> = found
@@ -180,7 +180,10 @@ fn grammar_found_where_the_examples_mark_it() {
                         .filter(|(s, n, _)| *s < start + len && s + n > start)
                         .map(|(s, n, ids)| {
                             let t: String = text.chars().skip(*s).take(*n).collect();
-                            format!("{t}={}", ids.join("/"))
+                            format!(
+                                "{t}={}",
+                                ids.iter().map(|i| i.as_str()).collect::<Vec<_>>().join("/")
+                            )
                         })
                         .collect();
                     let mark: String = text.chars().skip(start).take(len).collect();

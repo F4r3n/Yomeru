@@ -4,7 +4,7 @@
 //! Android app's bundled copy, or the extension's background.
 
 pub use grammar_core::types::plain;
-pub use grammar_core::{AnswerCheck, Example, GrammarEntry, Related, Rich, Span, Verdict};
+pub use grammar_core::{AnswerCheck, Example, GrammarEntry, PointId, Related, Rich, Span, Verdict};
 
 mod compare;
 mod hints;

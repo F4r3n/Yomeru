@@ -2,6 +2,7 @@
 
 #![allow(clippy::unwrap_used, clippy::indexing_slicing, clippy::panic)]
 
+use crate::PointId;
 use crate::types::{Span, parse_marked, plain};
 use crate::{AnswerCheck, GrammarDict, Inflection, compile};
 
@@ -73,12 +74,12 @@ fn sample() -> String {
             r#"related = ["you-ni-naru", "not-written"]"#,
         ),
         point("you-ni-naru", "ようになる", &[], ""),
-        point("you-ni", "ように", &[], ""),
+        point("you-ni-purpose", "ように", &[], ""),
         point("te-yokatta", "てよかった", &[], "").replace(
             "en = \"Ours.\"",
             "en = \"Ours.\", also = [\"よかったです。\"]",
         ),
-        point("yokatta", "よかった", &[], ""),
+        point("ba-yokatta", "よかった", &[], ""),
         point("tte", "って", &[], "hover = false\ncheck = \"self\""),
         point("wa-particle", "は", &[], ""),
         point(
@@ -87,9 +88,14 @@ fn sample() -> String {
             &[],
             r#"check = { inflection = ["causative", "causative-passive"] }"#,
         ),
-        point("shidai", "次第", &[], r#"homographs = ["shidai-de"]"#),
         point(
-            "shidai-de",
+            "shidai",
+            "次第",
+            &[],
+            r#"homographs = ["shidai-depending"]"#,
+        ),
+        point(
+            "shidai-depending",
             "次第で",
             &["次第"],
             r#"homographs = ["shidai"]"#,
@@ -117,7 +123,7 @@ fn compiles_every_field() {
     );
     let dict = GrammarDict::from_bytes(&compiled.bytes).unwrap();
     assert_eq!(dict.len(), 10);
-    let e = dict.by_id("you-ni-suru").unwrap();
+    let e = dict.by_id(PointId::YouNiSuru).unwrap();
     assert_eq!(e.pattern, "ようにする");
     assert_eq!(e.forms, ["ようにします"]);
     assert_eq!(e.jlpt, "N4");
@@ -125,7 +131,7 @@ fn compiles_every_field() {
     assert_eq!(e.notes, "");
     assert!(e.hover);
     assert_eq!(e.related.len(), 1);
-    assert_eq!(e.related[0].id, "you-ni-naru");
+    assert_eq!(e.related[0].id, PointId::YouNiNaru);
     assert_eq!(e.related[0].pattern, "ようになる");
     assert_eq!(e.examples.len(), 2);
     assert_eq!(
@@ -146,23 +152,26 @@ fn compiles_every_field() {
     assert_eq!(e.examples[1].key, "y1");
     assert!(e.examples[1].also.is_empty());
     assert_eq!(
-        dict.by_id("te-yokatta").unwrap().examples[1].also,
+        dict.by_id(PointId::TeYokatta).unwrap().examples[1].also,
         ["よかったです。"]
     );
-    assert!(!dict.by_id("tte").unwrap().hover);
+    assert!(!dict.by_id(PointId::Tte).unwrap().hover);
     assert_eq!(e.check, AnswerCheck::Forms);
-    assert_eq!(dict.by_id("tte").unwrap().check, AnswerCheck::SelfGraded);
     assert_eq!(
-        dict.by_id("causative").unwrap().check,
+        dict.by_id(PointId::Tte).unwrap().check,
+        AnswerCheck::SelfGraded
+    );
+    assert_eq!(
+        dict.by_id(PointId::Causative).unwrap().check,
         AnswerCheck::Inflection {
             forms: vec![Inflection::Causative, Inflection::CausativePassive]
         }
     );
-    assert!(dict.by_id("missing").is_none());
+    assert!(dict.by_id(PointId::Desu).is_none());
     // Numbered in file order: you-ni-suru is the first.
     assert_eq!(e.seq, 1);
-    assert_eq!(dict.by_seq(1).unwrap().id, "you-ni-suru");
-    assert_eq!(dict.by_seq(3).unwrap().id, "you-ni");
+    assert_eq!(dict.by_seq(1).unwrap().id, PointId::YouNiSuru);
+    assert_eq!(dict.by_seq(3).unwrap().id, PointId::YouNiPurpose);
     assert!(dict.by_seq(999).is_none());
 }
 
@@ -187,8 +196,8 @@ fn looks_up_by_pattern_and_by_form() {
 fn a_lookup_brings_the_homographs_along() {
     let dict = sample_dict();
     // 次第 is both entries' spelling; 次第で only the second's.
-    assert_eq!(ids(&dict.lookup("次第")), ["shidai", "shidai-de"]);
-    assert_eq!(ids(&dict.lookup("次第で")), ["shidai-de", "shidai"]);
+    assert_eq!(ids(&dict.lookup("次第")), ["shidai", "shidai-depending"]);
+    assert_eq!(ids(&dict.lookup("次第で")), ["shidai-depending", "shidai"]);
 }
 
 #[test]
@@ -199,7 +208,7 @@ fn longest_match_prefers_the_longer_pattern_and_deinflects() {
     let (entries, len) = dict.lookup_longest_match("ようにしなかった。", 24).unwrap();
     assert_eq!((ids(&entries), len), (vec!["you-ni-suru"], 8));
     let (entries, len) = dict.lookup_longest_match("ように", 24).unwrap();
-    assert_eq!((ids(&entries), len), (vec!["you-ni"], 3));
+    assert_eq!((ids(&entries), len), (vec!["you-ni-purpose"], 3));
     assert!(dict.lookup_longest_match("ようにする", 2).is_none());
     assert!(dict.lookup_longest_match("全然", 24).is_none());
 }
@@ -229,7 +238,7 @@ fn hover_fills_the_gap_of_honorific_patterns() {
         point("o-da", "お〜だ", &["お〜です", "ご〜です"], ""),
         point("o-ni-naru", "お〜になる", &["ご〜になる"], ""),
         point("o-kudasai", "お〜ください", &["ご〜ください"], ""),
-        point("ni-naru", "になる", &[], ""),
+        point("naru", "になる", &[], ""),
     ]
     .concat();
     let dict = GrammarDict::from_bytes(&compile(&numbered(&src)).unwrap().bytes).unwrap();
@@ -259,7 +268,7 @@ fn search_puts_exact_then_conjugated_then_inner_then_prefix_hits() {
     assert_eq!(ids(&dict.search("来てよかった", 10)), ["te-yokatta"]);
     assert_eq!(
         ids(&dict.search("ように", 10)),
-        ["you-ni", "you-ni-suru", "you-ni-naru"]
+        ["you-ni-purpose", "you-ni-suru", "you-ni-naru"]
     );
     // Search finds what hover leaves out.
     assert_eq!(ids(&dict.search("って", 10)), ["tte"]);
@@ -276,7 +285,7 @@ fn prefix_search_lists_each_entry_once() {
 
 #[test]
 fn refuses_what_a_lookup_would_get_wrong() {
-    let base = point("a", "あい", &[], "");
+    let base = point("aida", "あい", &[], "");
     let cases = [
         (format!("{base}{base}"), "duplicate id"),
         (point("A b", "あい", &[], ""), "slug"),
@@ -299,15 +308,15 @@ fn refuses_what_a_lookup_would_get_wrong() {
             "keyed 1_2",
         ),
         (
-            format!("{base}{}", point("b", "うえ", &["あい"], "")),
+            format!("{base}{}", point("ue-ni", "うえ", &["あい"], "")),
             "both spell",
         ),
         (
-            point("c", "うえ", &[], r#"homographs = ["a"]"#),
+            point("ue-de", "うえ", &[], r#"homographs = ["aida"]"#),
             "not an entry",
         ),
         (
-            format!("{base}{}", point("c", "あい", &[], r#"homographs = ["a"]"#)),
+            format!("{base}{}", point("ue-de", "あい", &[], r#"homographs = ["aida"]"#)),
             "doesn't name it back",
         ),
         (format!("{base}\nunknown = 1"), "parsing"),
@@ -324,8 +333,8 @@ fn refuses_what_a_lookup_would_get_wrong() {
         assert!(err.contains(want), "{want}: {err}");
     }
     // The numbers: given by hand here, [`numbered`] would fix them.
-    let a = point("a", "あい", &[], "");
-    let b = point("b", "うえ", &[], "");
+    let a = point("aida", "あい", &[], "");
+    let b = point("ue-ni", "うえ", &[], "");
     let cases = [
         (
             format!(
@@ -333,7 +342,7 @@ fn refuses_what_a_lookup_would_get_wrong() {
                 a.replace("@", "1"),
                 b.replace("@", "1")
             ),
-            "already a's",
+            "already aida's",
         ),
         (format!("next_seq = 5\n{}", a.replace("@", "5")), "next_seq"),
         (format!("next_seq = 5\n{}", a.replace("@", "0")), "from 1"),
@@ -365,7 +374,7 @@ fn refuses_bad_or_other_version_bytes() {
 
 mod answers {
     use super::{numbered, point};
-    use crate::{GrammarDict, Related, Verdict, Vocabulary, compile};
+    use crate::{GrammarDict, PointId, Related, Verdict, Vocabulary, compile};
 
     /// A dictionary of a few words: `verbs` in dictionary form, `words`
     /// for the word boundaries.
@@ -400,7 +409,7 @@ mod answers {
             point("ta-ato-de", "たあとで", &[], ""),
             point("te-kudasai", "てください", &[], ""),
             point("te-shimau", "てしまう", &[], ""),
-            point("koto-ga-aru", "ることがある", &[], ""),
+            point("koto-ga-aru-sometimes", "ることがある", &[], ""),
             point("you-to-omou", "ようと思う", &[], ""),
             point("shika-nai", "しか〜ない", &[], ""),
             point("koto-wa-nai", "ことはない", &[], ""),
@@ -413,7 +422,7 @@ mod answers {
             point("n-datta", "んだった", &[], ""),
             point("sa-particle", "さ", &[], ""),
             point("yo", "よ", &[], ""),
-            point("yone", "よね", &[], ""),
+            point("ne", "よね", &[], ""),
             point("tte", "って", &[], "check = \"self\""),
             point(
                 "causative",
@@ -422,7 +431,7 @@ mod answers {
                 r#"check = { inflection = ["causative"] }"#,
             ),
             point(
-                "imperative",
+                "command-form",
                 "命令形",
                 &[],
                 r#"check = { inflection = ["imperative"] }"#,
@@ -440,7 +449,7 @@ mod answers {
 
     fn related(id: &str, pattern: &str) -> Related {
         Related {
-            id: id.into(),
+            id: PointId::parse(id).unwrap(),
             pattern: pattern.into(),
         }
     }
@@ -453,8 +462,8 @@ mod answers {
             ("te-kara", "ご飯を 食べて から 出かけます"),
             ("te-shimau", "全部食べてしまった。"),
             // A leading る stands for any dictionary form.
-            ("koto-ga-aru", "たまに手紙を書くことがある。"),
-            ("koto-ga-aru", "たまに見ることがあります。"),
+            ("koto-ga-aru-sometimes", "たまに手紙を書くことがある。"),
+            ("koto-ga-aru-sometimes", "たまに見ることがあります。"),
             // A leading よう, for the godan volitional too.
             ("you-to-omou", "帰ろうと思います。"),
             ("you-to-omou", "寝ようと思う。"),
@@ -474,7 +483,7 @@ mod answers {
             ("you-to-shinai", "誰の話も聞こうとしません。"),
         ] {
             assert_eq!(
-                d.check_answer(id, answer, &NONE),
+                d.check_answer(PointId::parse(id).unwrap(), answer, &NONE),
                 Verdict::Accepted,
                 "{id}: {answer}"
             );
@@ -485,24 +494,24 @@ mod answers {
     fn a_related_point_is_close_and_others_are_named() {
         let d = dict();
         assert_eq!(
-            d.check_answer("te-kara", "食べたあとで出かけます。", &NONE),
+            d.check_answer(PointId::TeKara, "食べたあとで出かけます。", &NONE),
             Verdict::Close {
                 related: related("ta-ato-de", "たあとで")
             }
         );
         assert_eq!(
-            d.check_answer("te-kara", "食べてください。", &NONE),
+            d.check_answer(PointId::TeKara, "食べてください。", &NONE),
             Verdict::Other {
                 found: vec![related("te-kudasai", "てください")]
             }
         );
         assert_eq!(
-            d.check_answer("te-kara", "出かけます。", &NONE),
+            d.check_answer(PointId::TeKara, "出かけます。", &NONE),
             Verdict::NotFound
         );
         // In order, not anywhere: ない before しか isn't the pattern.
         assert_eq!(
-            d.check_answer("shika-nai", "ないしか", &NONE),
+            d.check_answer(PointId::ShikaNai, "ないしか", &NONE),
             Verdict::NotFound
         );
     }
@@ -510,8 +519,14 @@ mod answers {
     #[test]
     fn self_graded_and_unknown_points_are_not_checked() {
         let d = dict();
-        assert_eq!(d.check_answer("tte", "何でも", &NONE), Verdict::SelfGraded);
-        assert_eq!(d.check_answer("gone", "何でも", &NONE), Verdict::SelfGraded);
+        assert_eq!(
+            d.check_answer(PointId::Tte, "何でも", &NONE),
+            Verdict::SelfGraded
+        );
+        assert_eq!(
+            d.check_answer(PointId::Kedo, "何でも", &NONE),
+            Verdict::SelfGraded
+        );
     }
 
     #[test]
@@ -522,26 +537,26 @@ mod answers {
             words: &[],
         };
         assert_eq!(
-            d.check_answer("causative", "子供に手紙を書かせた。", &words),
+            d.check_answer(PointId::Causative, "子供に手紙を書かせた。", &words),
             Verdict::Accepted
         );
         assert_eq!(
-            d.check_answer("causative-passive", "一時間も待たされた。", &words),
+            d.check_answer(PointId::CausativePassive, "一時間も待たされた。", &words),
             Verdict::Accepted
         );
         // 書かせる is causative but not causative-passive.
         assert_ne!(
-            d.check_answer("causative-passive", "書かせた。", &words),
+            d.check_answer(PointId::CausativePassive, "書かせた。", &words),
             Verdict::Accepted
         );
         assert_eq!(
-            d.check_answer("imperative", "早く書け！", &words),
+            d.check_answer(PointId::CommandForm, "早く書け！", &words),
             Verdict::Accepted
         );
         // まえ → まう is the imperative rule: it counts only when the
         // vocabulary knows まう as a verb.
         assert_eq!(
-            d.check_answer("imperative", "駅のまえで", &words),
+            d.check_answer(PointId::CommandForm, "駅のまえで", &words),
             Verdict::NotFound
         );
         let mau = Words {
@@ -549,7 +564,7 @@ mod answers {
             words: &[],
         };
         assert_eq!(
-            d.check_answer("imperative", "駅のまえで", &mau),
+            d.check_answer(PointId::CommandForm, "駅のまえで", &mau),
             Verdict::Accepted
         );
     }
@@ -562,24 +577,24 @@ mod answers {
             words: &["さん", "高さ", "よく", "田中"],
         };
         assert_eq!(
-            d.check_answer("sa-particle", "田中さんが来た。", &words),
+            d.check_answer(PointId::SaParticle, "田中さんが来た。", &words),
             Verdict::NotFound
         );
         assert_eq!(
-            d.check_answer("sa-particle", "それがさ、困ったんだ。", &words),
+            d.check_answer(PointId::SaParticle, "それがさ、困ったんだ。", &words),
             Verdict::Accepted
         );
         // A word before it ends on it: the さ of 高さ passes.
         assert_eq!(
-            d.check_answer("sa-particle", "高さが違う。", &words),
+            d.check_answer(PointId::SaParticle, "高さが違う。", &words),
             Verdict::Accepted
         );
         assert_eq!(
-            d.check_answer("yo", "よく食べる。", &words),
+            d.check_answer(PointId::Yo, "よく食べる。", &words),
             Verdict::NotFound
         );
         assert_eq!(
-            d.check_answer("yo", "いい天気だよ。", &words),
+            d.check_answer(PointId::Yo, "いい天気だよ。", &words),
             Verdict::Accepted
         );
         // A kana word that is a point itself doesn't hide it.
@@ -588,7 +603,7 @@ mod answers {
             words: &["よね"],
         };
         assert_eq!(
-            d.check_answer("yo", "いいよね。", &with_yone),
+            d.check_answer(PointId::Yo, "いいよね。", &with_yone),
             Verdict::Accepted
         );
     }
@@ -614,7 +629,7 @@ mod answers {
 #[test]
 fn a_pattern_with_kanji_needs_a_reading_that_fits() {
     let with = |pattern: &str, reading: &str| {
-        let p = point("p", pattern, &[], "").replace(
+        let p = point("shidai", pattern, &[], "").replace(
             "forms = [",
             &if reading.is_empty() {
                 "forms = [".to_owned()
@@ -625,7 +640,7 @@ fn a_pattern_with_kanji_needs_a_reading_that_fits() {
         compile(&numbered(&p))
     };
     // reading_of gives 次第 its reading; strip it to test the refusal.
-    let bare = numbered(&point("p", "次第", &[], "")).replace("reading = \"しだい\"\n", "");
+    let bare = numbered(&point("shidai", "次第", &[], "")).replace("reading = \"しだい\"\n", "");
     let err = compile(&bare).err().unwrap().to_string();
     assert!(err.contains("give its reading"), "{err}");
     assert!(with("に前もって", "にまえもって").is_ok());
@@ -638,5 +653,5 @@ fn a_pattern_with_kanji_needs_a_reading_that_fits() {
     assert!(with("ように", "ように").is_err());
 
     let dict = GrammarDict::from_bytes(&with("に前もって", "にまえもって").unwrap().bytes).unwrap();
-    assert_eq!(dict.by_id("p").unwrap().reading, "にまえもって");
+    assert_eq!(dict.by_id(PointId::Shidai).unwrap().reading, "にまえもって");
 }

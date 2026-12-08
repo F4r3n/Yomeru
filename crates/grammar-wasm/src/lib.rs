@@ -70,7 +70,7 @@ struct Match<'a> {
 /// What the hover popup shows of an entry: a glance, not the explanation.
 #[derive(Serialize)]
 struct PopupEntry {
-    id: String,
+    id: grammar_core::PointId,
     /// The entry's number, the `item` of its review card.
     seq: u32,
     pattern: String,
@@ -173,6 +173,10 @@ impl GrammarDictionary {
         let vocab = JsVocabulary {
             is_verb,
             word_len_at,
+        };
+        // An id this build doesn't know grades like a point with no entry.
+        let Some(id) = grammar_core::PointId::parse(id) else {
+            return to_js(&grammar_core::Verdict::SelfGraded);
         };
         to_js(&self.inner.check_answer(id, answer, &vocab))
     }

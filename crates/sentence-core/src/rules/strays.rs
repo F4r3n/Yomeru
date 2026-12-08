@@ -60,14 +60,14 @@ impl Analyzer<'_> {
         };
         let ba_hodo: Vec<(usize, usize)> = grammar
             .iter()
-            .filter(|m| m.entries.iter().any(|e| e.id == "ba-hodo"))
+            .filter(|m| m.entries.iter().any(|e| e.id == PointId::BaHodo))
             .map(|m| (m.start, m.len))
             .collect();
-        let entry = |id: &str| self.dict.by_id(id);
+        let entry = |id: PointId| self.dict.by_id(id);
         // Where a さ noun ends (美しさ): its さ isn't the particle さ.
         let sa_noun_ends: Vec<usize> = grammar
             .iter()
-            .filter(|m| m.entries.iter().any(|e| e.id == "sa-noun"))
+            .filter(|m| m.entries.iter().any(|e| e.id == PointId::SaNoun))
             .map(|m| m.start + m.len)
             .collect();
         let amount = |at: usize| {
@@ -160,13 +160,13 @@ impl Analyzer<'_> {
         ];
         let mut added = Vec::new();
         // The particle a dropped point opened (が of がした), to show alone.
-        let mut particle: Vec<(usize, &str)> = Vec::new();
+        let mut particle: Vec<(usize, PointId)> = Vec::new();
         // と right after a closing quote mark, with no point there yet.
         for (i, c) in chars.iter().enumerate() {
             if ['」', '』'].contains(c)
                 && chars.get(i + 1) == Some(&'と')
                 && !grammar.iter().any(|m| m.start == i + 1)
-                && let Some(e) = entry("to-quote")
+                && let Some(e) = entry(PointId::ToQuote)
             {
                 added.push(GrammarMatch {
                     start: i + 1,
@@ -184,7 +184,7 @@ impl Analyzer<'_> {
                 && chars
                     .get(m.start - 1)
                     .is_some_and(|c| ['」', '』'].contains(c))
-                && let Some(e) = m.entries.iter().find(|e| e.id == "to-quote").cloned()
+                && let Some(e) = m.entries.iter().find(|e| e.id == PointId::ToQuote).cloned()
             {
                 m.entries = vec![e];
                 continue;
@@ -193,13 +193,13 @@ impl Analyzer<'_> {
             let prev = before(m.start).map(text_of).unwrap_or_default();
             // Borrows the match's points: each rule below that changes them
             // goes on to the next match.
-            let has = |id: &str| m.entries.iter().any(|e| e.id == id);
-            if has("ka-particle") && spelled == "か" && m.start > 0 {
+            let has = |id: PointId| m.entries.iter().any(|e| e.id == id);
+            if has(PointId::KaParticle) && spelled == "か" && m.start > 0 {
                 let counter = prev.starts_with('何') && prev.chars().count() > 1;
                 let id = if counter {
-                    Some("nan-counter-ka")
+                    Some(PointId::NanCounterKa)
                 } else if question(&prev) {
-                    Some("ka-mo-question-words")
+                    Some(PointId::KaMoQuestionWords)
                 } else {
                     None
                 };
@@ -209,18 +209,18 @@ impl Analyzer<'_> {
                 }
             }
             // 悩んでも, 選んでも, 言わないでも: a verb's ても (voiced after ん).
-            if has("demo")
+            if has(PointId::Demo)
                 && spelled == "でも"
                 && words.iter().any(|w| {
                     w.class == Class::Verb && w.start < m.start && m.start <= w.start + w.len
                 })
-                && let Some(e) = entry("temo")
+                && let Some(e) = entry(PointId::Temo)
             {
                 m.entries = vec![e];
                 continue;
             }
             // 茶魔のです: a noun's の and です (んです needs な after a noun).
-            if has("n-desu")
+            if has(PointId::NDesu)
                 && spelled.starts_with('の')
                 && before(m.start).is_some_and(|w| {
                     w.reasons.is_empty()
@@ -229,7 +229,7 @@ impl Analyzer<'_> {
                             Class::Verb | Class::Adjective | Class::NaAdjective | Class::Auxiliary
                         )
                 })
-                && let (Some(no), Some(desu)) = (entry("no-particle"), entry("desu"))
+                && let (Some(no), Some(desu)) = (entry(PointId::NoParticle), entry(PointId::Desu))
             {
                 added.push(GrammarMatch {
                     start: m.start + 1,
@@ -245,30 +245,30 @@ impl Analyzer<'_> {
             }
             // 得ようと努力した: trying to, not "even if" (that ようと is
             // followed by 、, も or まい).
-            if has("you-ga")
+            if has(PointId::YouGa)
                 && spelled.ends_with('と')
                 && !chars.get(end).is_some_and(|c| "、もま".contains(*c))
                 && !matches!(text.slice(end, end + 3), Some("しまい" | "すまい"))
-                && let Some(e) = entry("you-to-suru")
+                && let Some(e) = entry(PointId::YouToSuru)
             {
                 m.entries = vec![e];
                 continue;
             }
-            if has("ni-shite")
+            if has(PointId::NiShite)
                 && spelled == "にして"
                 && chars.get(end) != Some(&'、')
                 && !amount(m.start)
                 && !["一瞬", "瞬時", "一夜", "一日"].contains(&prev.as_str())
-                && let Some(e) = entry("ni-suru")
+                && let Some(e) = entry(PointId::NiSuru)
             {
                 m.entries = vec![e];
                 continue;
             }
-            if (has("command-form") || has("te-iru"))
+            if (has(PointId::CommandForm) || has(PointId::TeIru))
                 && (spelled.ends_with("てよ") || spelled.ends_with("でよ"))
                 && ends(end)
             {
-                if let Some(e) = entry("te-kudasai") {
+                if let Some(e) = entry(PointId::TeKudasai) {
                     added.push(GrammarMatch {
                         start: end - 2,
                         len: 1,
@@ -286,9 +286,9 @@ impl Analyzer<'_> {
                 && chars.get(end).is_none_or(|c| "。！？!?".contains(*c))
                 && m.entries
                     .iter()
-                    .all(|e| e.id.starts_with("ni-") && e.pattern.ends_with('て'))
+                    .all(|e| e.id.as_str().starts_with("ni-") && e.pattern.ends_with('て'))
             {
-                if let Some(e) = entry("ni-particle") {
+                if let Some(e) = entry(PointId::NiParticle) {
                     added.push(GrammarMatch {
                         start: m.start,
                         len: 1,
@@ -300,26 +300,26 @@ impl Analyzer<'_> {
                 m.entries.clear();
                 continue;
             }
-            m.entries.retain(|e| match e.id.as_str() {
-                "sa-particle" => !inside_word(m.start) && !sa_noun_ends.contains(&end),
-                "nai-to" | "ni-iku" | "to-conditional" => !inside_word(m.start),
-                "yo" => ends(end),
-                "tsui" => !chars.get(end).is_some_and(|c| ['て', 'た'].contains(c)),
-                "demo" => !question(&prev),
-                "you-ni-purpose" | "you-ni-suru" => {
+            m.entries.retain(|e| match e.id {
+                PointId::SaParticle => !inside_word(m.start) && !sa_noun_ends.contains(&end),
+                PointId::NaiTo | PointId::NiIku | PointId::ToConditional => !inside_word(m.start),
+                PointId::Yo => ends(end),
+                PointId::Tsui => !chars.get(end).is_some_and(|c| ['て', 'た'].contains(c)),
+                PointId::Demo => !question(&prev),
+                PointId::YouNiPurpose | PointId::YouNiSuru => {
                     !(m.start >= 2
                         && ["その", "この", "あの", "どの"]
                             .contains(&text.slice(m.start - 2, m.start).unwrap_or_default()))
                 }
-                "wo-moto-ni" => chars.get(end) != Some(&'戻'),
-                "daiichi" => {
+                PointId::WoMotoNi => chars.get(end) != Some(&'戻'),
+                PointId::Daiichi => {
                     spelled != "第一"
                         || !chars.get(end).is_some_and(|&c| japanese_utils::is_kanji(c))
                 }
                 // への, からの… end in の (not 以前からある).
-                "particle-plus-no" => spelled.ends_with('の'),
+                PointId::ParticlePlusNo => spelled.ends_with('の'),
                 // それどころか: one word.
-                "ko-so-a-do" => {
+                PointId::KoSoADo => {
                     !(spelled == "あれ" && m.start == 0 && chars.get(end) == Some(&'、'))
                         && !word_at(m.start).is_some_and(|w| {
                             w.start == m.start
@@ -329,9 +329,9 @@ impl Analyzer<'_> {
                                 && w.class == Class::Conjunction
                         })
                 }
-                "koto-ni-emotion" => !(m.start > 0 && chars.get(m.start - 1) == Some(&'の')),
+                PointId::KotoNiEmotion => !(m.start > 0 && chars.get(m.start - 1) == Some(&'の')),
                 // そんなこと, このこと: the noun "thing", nothing nominalized.
-                "koto-nominalizer" | "koto-wa-ga" => ![
+                PointId::KotoNominalizer | PointId::KotoWaGa => ![
                     "そんな",
                     "こんな",
                     "あんな",
@@ -344,53 +344,53 @@ impl Analyzer<'_> {
                 .contains(&prev.as_str()),
                 // 人間だけに "only to people": だけ and に; "precisely
                 // because" follows a clause or comes before 、 (静かなだけに, 店だけに、).
-                "dake-ni" => {
+                PointId::DakeNi => {
                     chars.get(end) == Some(&'、')
                         || !before(m.start).is_some_and(|w| {
                             w.reasons.is_empty() && matches!(w.class, Class::Noun | Class::Unknown)
                         })
                 }
                 // それには, それにも: それ and に, not "besides".
-                "soreni" => !chars.get(end).is_some_and(|c| ['は', 'も'].contains(c)),
+                PointId::Soreni => !chars.get(end).is_some_and(|c| ['は', 'も'].contains(c)),
                 // 今週末に: the end of a time word; 末に "after (much)"
                 // follows の or a past verb (努力の末に, 考えた末に).
-                "sue-ni" => {
+                PointId::SueNi => {
                     spelled.starts_with(['の', 'た'])
                         || m.start == 0
                         || matches!(chars.get(m.start - 1), Some('の' | 'た' | 'だ'))
                 }
                 // 腹を立てた: 立てる, not 〜たて "freshly".
-                "tate" => {
+                PointId::Tate => {
                     !(spelled == "立て"
                         && chars.get(end).is_some_and(|c| "たてるまらず".contains(*c)))
                 }
                 // 準備をはじめた: the verb "begin".
-                "wo-hajime" => {
+                PointId::WoHajime => {
                     let keep = !chars.get(end).is_some_and(|c| "たてまるよ".contains(*c));
                     if !keep {
-                        particle.push((m.start, "wo-particle"));
+                        particle.push((m.start, PointId::WoParticle));
                     }
                     keep
                 }
                 // 何でもありません: "it's nothing".
-                "de-aru" => {
+                PointId::DeAru => {
                     !(spelled.starts_with("でも")
                         && m.start > 0
                         && chars.get(m.start - 1) == Some(&'何'))
                 }
                 // 君だって "even you": the question only ends a clause.
-                "datte-question" => ends(end) || chars.get(end) == Some(&'？'),
+                PointId::DatteQuestion => ends(end) || chars.get(end) == Some(&'？'),
                 // 堂々とした: a "-ly" word's と, not とする "assume".
-                "to-suru" => !before(m.start).is_some_and(|w| w.class == Class::Adverb),
+                PointId::ToSuru => !before(m.start).is_some_and(|w| w.class == Class::Adverb),
                 // 無駄なことだ, 思いついたことだ, ことだと思う: "it is a … thing".
-                "koto-da-advice" => {
+                PointId::KotoDaAdvice => {
                     !(m.start > 0 && chars.get(m.start - 1) == Some(&'な')
                         || before(m.start).is_some_and(|w| w.reasons.contains(Reason::Past))
                         || (m.start > 0 && chars.get(m.start - 1) == Some(&'た'))
                         || chars.get(end) == Some(&'と'))
                 }
                 // 亡くなった, 重なった, 単なる: なる inside another word.
-                "naru" => !words.iter().any(|w| {
+                PointId::Naru => !words.iter().any(|w| {
                     w.start < m.start
                         && m.start < w.start + w.len
                         && (w.class == Class::Prenominal
@@ -399,7 +399,7 @@ impl Analyzer<'_> {
                 }),
                 // 300系は、, 第2課は, 13人は…メンバーだ: a topic, not "at
                 // least" (二回は歯をみがく, 100人は出席した).
-                "number-wa" => {
+                PointId::NumberWa => {
                     let number = before(m.start).map_or(m.start, |w| w.start);
                     let clause: String = chars
                         .iter()
@@ -423,7 +423,7 @@ impl Analyzer<'_> {
                                 })
                             }))
                 }
-                "ku-adverb" => {
+                PointId::KuAdverb => {
                     let next = text.slice(end, end + 3).unwrap_or_default();
                     !amount(m.start)
                         // 楽しくありません, 少なくない: the adjective's
@@ -444,7 +444,7 @@ impl Analyzer<'_> {
                 }
                 // 帰れるよう, いただけますよう, 遅れないよう: "so that"; the
                 // volitional よう only follows a stem (食べよう).
-                "volitional" => {
+                PointId::Volitional => {
                     !(spelled == "よう"
                         && m.start > 0
                         && (chars
@@ -454,7 +454,7 @@ impl Analyzer<'_> {
                 }
                 // 計画していたもの。: news prose's "it is a case of", not
                 // the casual "because" (だって寒いもの).
-                "mono-reason" => {
+                PointId::MonoReason => {
                     !(spelled == "もの"
                         && !text.slice(0, m.start).is_some_and(|t| t.contains("だって"))
                         && words.iter().any(|w| {
@@ -463,8 +463,8 @@ impl Analyzer<'_> {
                                 && w.start < m.start
                         }))
                 }
-                "hodo-nai" => !ba_hodo.iter().any(|&(s, l)| s < end && m.start < s + l),
-                "aida" | "aida-ni" => {
+                PointId::HodoNai => !ba_hodo.iter().any(|&(s, l)| s < end && m.start < s + l),
+                PointId::Aida | PointId::AidaNi => {
                     let at = if spelled.starts_with('の') {
                         m.start + 1
                     } else {
@@ -479,16 +479,16 @@ impl Analyzer<'_> {
                     });
                     let keep = !between(at) && !amount_word;
                     if between(at) && spelled.starts_with('の') {
-                        particle.push((m.start, "no-particle"));
+                        particle.push((m.start, PointId::NoParticle));
                     }
                     keep
                 }
-                "ageru" => !word_at(m.start).is_some_and(|w| {
+                PointId::Ageru => !word_at(m.start).is_some_and(|w| {
                     w.start < m.start && !["あげる", "上げる"].contains(&w.base.as_str())
                 }),
                 // Xの前に is "before" for an event (食事の前に, 授業の前に) and
                 // "in front of" for a place or thing (映画館の前に).
-                "mae-ni" => {
+                PointId::MaeNi => {
                     !(m.start >= 1 && chars.get(m.start - 1) == Some(&'の'))
                         || before(m.start - 1).is_some_and(|w| {
                             let t = text_of(w);
@@ -497,16 +497,16 @@ impl Analyzer<'_> {
                         })
                 }
                 // 召し上がる: one verb.
-                "agaru" => {
+                PointId::Agaru => {
                     !word_at(m.start).is_some_and(|w| w.start < m.start && w.base.starts_with('召'))
                 }
                 // といけない, てはいけない: "must not", not "can go".
-                "potential-form" => {
+                PointId::PotentialForm => {
                     !(m.start >= 2
                         && text.slice(m.start - 1, m.start + 3) == Some("いけない")
                         && matches!(chars.get(m.start - 2), Some('と' | 'は' | 'ゃ')))
                 }
-                "ma-prefix" => !word_at(m.start).is_some_and(|w| {
+                PointId::MaPrefix => !word_at(m.start).is_some_and(|w| {
                     w.start == m.start
                         && w.entry.is_some_and(|x| {
                             x.reading_forms
@@ -514,18 +514,18 @@ impl Analyzer<'_> {
                                 .is_some_and(|r| !r.text.starts_with('ま'))
                         })
                 }),
-                "ga-suru" => {
+                PointId::GaSuru => {
                     let keep = SENSES.iter().any(|n| {
                         let k = n.chars().count();
                         m.start >= k && text.slice(m.start - k, m.start) == Some(n)
                     });
                     if !keep {
-                        particle.push((m.start, "ga-particle"));
+                        particle.push((m.start, PointId::GaParticle));
                     }
                     keep
                 }
                 // Running into the middle of another word (によろ of によろしく).
-                "ni-yotte" => !words.iter().any(|w| {
+                PointId::NiYotte => !words.iter().any(|w| {
                     w.entry.is_some() && m.start < w.start && w.start < end && end < w.start + w.len
                 }),
                 _ => true,
@@ -536,15 +536,15 @@ impl Analyzer<'_> {
         // 散歩しませんか, ている of 読んでる, たい of すみたい. The dictionary
         // returns only the longest point at a place (ませんか), and a
         // longer point (にかかっている) holds these forms whole.
-        const ENDINGS: [(Reason, &str, &[&str]); 5] = [
+        const ENDINGS: [(Reason, PointId, &[&str]); 5] = [
             (
                 Reason::Polite,
-                "masu",
+                PointId::Masu,
                 &["ませんでした", "ません", "ました", "ます"],
             ),
             (
                 Reason::Progressive,
-                "te-iru",
+                PointId::TeIru,
                 &[
                     "ていた",
                     "でいた",
@@ -564,12 +564,12 @@ impl Analyzer<'_> {
             ),
             (
                 Reason::Desiderative,
-                "tai",
+                PointId::Tai,
                 &["たかった", "たくない", "たくて", "たい", "たく"],
             ),
             (
                 Reason::TeIku,
-                "te-iku",
+                PointId::TeIku,
                 &[
                     "ていっ",
                     "て行っ",
@@ -591,7 +591,7 @@ impl Analyzer<'_> {
             ),
             (
                 Reason::TeKuru,
-                "te-kuru",
+                PointId::TeKuru,
                 &[
                     "てきた",
                     "て来た",
@@ -625,9 +625,9 @@ impl Analyzer<'_> {
                 && !grammar.iter().chain(added.iter()).any(|m| {
                     m.start <= w.start
                         && w.start < m.start + m.len
-                        && m.entries.iter().any(|e| e.id == "passive")
+                        && m.entries.iter().any(|e| e.id == PointId::Passive)
                 })
-                && let Some(e) = entry("passive")
+                && let Some(e) = entry(PointId::Passive)
             {
                 added.push(GrammarMatch {
                     start: w.start,
@@ -663,22 +663,23 @@ impl Analyzer<'_> {
                     continue;
                 }
                 // ていた is ていた's own point.
-                let id =
-                    if id == "te-iru" && w.reasons.contains(Reason::Past) && ending.contains('た')
-                    {
-                        "te-ita"
-                    } else {
-                        id
-                    };
-                let kin: &[&str] = match id {
-                    "masu" => &["masu", "mashou"],
-                    "te-iru" | "te-ita" => &["te-iru", "te-ita"],
+                let id = if id == PointId::TeIru
+                    && w.reasons.contains(Reason::Past)
+                    && ending.contains('た')
+                {
+                    PointId::TeIta
+                } else {
+                    id
+                };
+                let kin: &[PointId] = match id {
+                    PointId::Masu => &[PointId::Masu, PointId::Mashou],
+                    PointId::TeIru | PointId::TeIta => &[PointId::TeIru, PointId::TeIta],
                     _ => &[id],
                 };
                 let shown = grammar.iter().chain(added.iter()).any(|m| {
                     m.start <= start
                         && start < m.start + m.len
-                        && m.entries.iter().any(|e| kin.contains(&e.id.as_str()))
+                        && m.entries.iter().any(|e| kin.contains(&e.id))
                 });
                 if !shown && let Some(e) = entry(id) {
                     added.push(GrammarMatch {
@@ -706,8 +707,8 @@ impl Analyzer<'_> {
                     !m.entries.is_empty() && m.start <= w.start && w.start < m.start + m.len
                 })
             {
-                particle.push((w.start, "de-particle"));
-                particle.push((w.start + 1, "mo-particle"));
+                particle.push((w.start, PointId::DeParticle));
+                particle.push((w.start + 1, PointId::MoParticle));
             }
         }
         for (start, id) in particle {

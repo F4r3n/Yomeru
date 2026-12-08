@@ -41,7 +41,7 @@ pub(crate) fn write(entries: &[GrammarEntry]) -> anyhow::Result<Vec<u8>> {
         }
         blob.extend_from_slice(&u32::try_from(bytes.len())?.to_le_bytes());
         blob.extend_from_slice(&bytes);
-        ids.push((entry.id.clone(), entry.seq, offset));
+        ids.push((entry.id.as_str().to_owned(), entry.seq, offset));
         for key in entry.keys() {
             let group = keys.entry(key).or_default();
             if !group.contains(&offset) {

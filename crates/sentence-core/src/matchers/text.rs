@@ -153,11 +153,11 @@ impl Analyzer<'_> {
             // (話してくれ), and よかったら, できたら after が are "if it is
             // good", "when it's done" (点数がよかったら), not "if you
             // like", "if possible".
-            let misspelled = |e: &GrammarEntry, matched: &str| match e.id.as_str() {
-                "ga-suru" => words.iter().any(|w| {
+            let misspelled = |e: &GrammarEntry, matched: &str| match e.id {
+                PointId::GaSuru => words.iter().any(|w| {
                     w.start == start + 1 && ["できる", "出来る"].contains(&w.base.as_str())
                 }),
-                "te-kuru" => {
+                PointId::TeKuru => {
                     matched.ends_with("くれ")
                         // でき of できた is できる's, not a で-form's.
                         || (matched.starts_with("でき")
@@ -167,10 +167,12 @@ impl Analyzer<'_> {
                 }
                 // てき of 帰ってきます is てくる's, not the casual てく's
                 // stem.
-                "te-iku" if matched.starts_with("てき") || matched.starts_with("でき") => true,
+                PointId::TeIku if matched.starts_with("てき") || matched.starts_with("でき") => {
+                    true
+                }
                 // で opens ていく only after a verb's sound change (読んで
                 // いく), not after a noun (飛行機で行った).
-                "te-iku"
+                PointId::TeIku
                     if matched.starts_with('で')
                         && (start == 0
                             || !text
@@ -182,13 +184,13 @@ impl Analyzer<'_> {
                 }
                 // とは before 思う, 言う… is a quote's と and は
                 // (年老いてるとは思われなかった).
-                "to-wa-surprise" => words.iter().any(|w| {
+                PointId::ToWaSurprise => words.iter().any(|w| {
                     w.start == start + 2
                         && ["思う", "言う", "考える", "信じる"].contains(&w.base.as_str())
                 }),
                 // 上に "besides" and 〜上 "in terms of" don't follow の: 丘の
                 // 上に is "on the hill" (but その上に is "besides").
-                "ue-ni" | "jou" => {
+                PointId::UeNi | PointId::Jou => {
                     start > 0
                         && text.chars.get(start - 1) == Some(&'の')
                         && !(start >= 2 && text.slice(start - 2, start) == Some("その"))
@@ -196,7 +198,7 @@ impl Analyzer<'_> {
                 // 致 of 一致して: the word's own kanji, not 致す "do".
                 // 結果 "as a result" closes its clause (調査の結果、, た結果,
                 // 結果として), unlike the noun (結果次第, 最終結果発表).
-                "kekka" => {
+                PointId::Kekka => {
                     !(matched.starts_with('た')
                         || matched.ends_with("として")
                         || text
@@ -206,7 +208,7 @@ impl Analyzer<'_> {
                 }
                 // ところで "by the way" opens its clause: 上がるところで
                 // is ところ + で.
-                "tokorode" => {
+                PointId::Tokorode => {
                     start > 0
                         && !text
                             .chars
@@ -214,14 +216,14 @@ impl Analyzer<'_> {
                             .is_some_and(|&c| "、。「".contains(c))
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
-                "amari-ni" => head.is("amount"),
+                PointId::AmariNi => head.is("amount"),
                 // The でも of "even, or something" stands for the clause's
                 // が or を (子供でもわかる, お茶でも飲む): with its own が or
                 // を after it, the clause makes it で + も "also in, also
                 // by" (地域でも被害が発生, 集会でも勝ち名乗りを挙げた), as
                 // after など (ショップなどでも). After こと it can be "even"
                 // (ちょっとしたことでも理解に苦しむ).
-                "demo" => {
+                PointId::Demo => {
                     let end = start + 2;
                     let clause_end = text
                         .chars
@@ -255,7 +257,7 @@ impl Analyzer<'_> {
                 }
                 // もう before one or a little is "another, more" (もう1人,
                 // もう一つ, もう少し), not "already".
-                "mou" => {
+                PointId::Mou => {
                     let rest: String = text.chars.iter().skip(start + 2).take(2).collect();
                     // Not もう2日連続で "already two days".
                     ["少し", "ちょっと", "数", "一", "1", "１", "ひと", "いち"]
@@ -265,7 +267,7 @@ impl Analyzer<'_> {
                 // The feeling's ことに follows a feeling in the past or an
                 // adjective (驚いたことに, 残念なことに); after a plain verb
                 // it is こと + に (働くことに同意した).
-                "koto-ni-emotion" => {
+                PointId::KotoNiEmotion => {
                     matches!(&head, Head::Word(w, ..)
                     if w.class == Class::Verb && w.reasons.is_empty())
                         // ことにより, ことによる: "by", not "how (surprising)".
@@ -273,7 +275,7 @@ impl Analyzer<'_> {
                 }
                 // 中 after a verb is なか, "while" (調査を行う中で); before
                 // の and a number, "among" (18チーム中の14位).
-                "chuu-juu" => {
+                PointId::ChuuJuu => {
                     let rest: String = text.chars.iter().skip(start + 1).take(2).collect();
                     // 中 after a particle stands alone: なか "inside"
                     // (業務の中で), not じゅう or ちゅう.
@@ -287,7 +289,7 @@ impl Analyzer<'_> {
                 }
                 // と after an amount, right before a verb, is the result
                 // "as, at" (14位と低迷, 削減と強化した), not "and", "with".
-                "to-particle" => {
+                PointId::ToParticle => {
                     head.is("amount")
                         && words.iter().any(|w| {
                             w.start == start + 1
@@ -296,11 +298,11 @@ impl Analyzer<'_> {
                 }
                 // After an amount 以上の is "N or more" (50人以上の), not
                 // "more than expected" (予想以上の).
-                "ijou-ni" => matched == "以上の" && head.is("amount"),
+                PointId::IjouNi => matched == "以上の" && head.is("amount"),
                 // Don't-do-it な goes after a verb one can choose to do: after
                 // ある, a state or a potential (必要があるな, 見えるな) it
                 // marvels.
-                "na-prohibition" => words.iter().any(|w| {
+                PointId::NaProhibition => words.iter().any(|w| {
                     w.start + w.len == start
                         && (w.reasons.contains(Reason::Potential)
                             || [
@@ -321,7 +323,7 @@ impl Analyzer<'_> {
                 // After a particle, あり is a noun only before the copula or
                 // the end (それもありだね "an option too"); going on, it is
                 // ある's stem joining clauses (通報があり、, 情報もあり、).
-                "ari" => {
+                PointId::Ari => {
                     let next = text.chars.get(start + matched.chars().count());
                     matches!(&head, Head::Word(w, ..) if w.class == Class::Particle)
                         && !next.is_none_or(|c| "だでじか。！？!?」".contains(*c))
@@ -330,7 +332,7 @@ impl Analyzer<'_> {
                 // it is the adverb "more" (、より大きな), after これ, それ
                 // "from" (これより), and after a date before a verb "since"
                 // (1日より施行された, 2004年より駐留している).
-                "yori-hou-ga" if matched == "より" => {
+                PointId::YoriHouGa if matched == "より" => {
                     let before = start
                         .checked_sub(1)
                         .and_then(|i| text.chars.get(i))
@@ -355,7 +357,7 @@ impl Analyzer<'_> {
                 // 前に after an amount is "ago", "ahead" (10年前に, 数分前に),
                 // not "before (doing)"; a bare 前 before a noun is "former"
                 // (前参議院幹事長): 前 goes on with a particle (前から, 前の).
-                "mae-ni" => {
+                PointId::MaeNi => {
                     let next = text.chars.get(start + matched.chars().count());
                     // Past ほど, くらい: 3週間ほど前から.
                     let around = ["ほど", "程", "くらい", "ぐらい"].iter().find_map(|w| {
@@ -370,7 +372,7 @@ impl Analyzer<'_> {
                 }
                 // あと "N more" goes before an amount (あと3日, あと少し):
                 // その後, 夕食の後 are "after".
-                "ato-quantity" => {
+                PointId::AtoQuantity => {
                     // その後, この後 are "after that", dates after them or not
                     // (その後1952年に).
                     let that = ["その", "この", "あの"]
@@ -390,33 +392,35 @@ impl Analyzer<'_> {
                 // A verb's form inside a verb that is plain (免れる): the
                 // word's own spelling, unless it reads as another verb's
                 // form too (取れる, 取る's potential).
-                "passive" | "potential-form" | "causative" => words.iter().any(|w| {
-                    w.class == Class::Verb
-                        && w.start < start
-                        && start + matched.chars().count() <= w.start + w.len
-                        && w.reasons.is_empty()
-                        && !deinflect::deinflect_with_reasons(&w.base).iter().any(|d| {
-                            d.text != w.base
-                                && d.reasons.iter().any(|r| {
-                                    matches!(
-                                        r,
-                                        Reason::Passive | Reason::Potential | Reason::Causative
-                                    )
-                                })
-                                && jmdict_core::lookup(&d.text)
-                                    .iter()
-                                    .any(|e| segment::classes(e).contains(&Class::Verb))
-                        })
-                }),
+                PointId::Passive | PointId::PotentialForm | PointId::Causative => {
+                    words.iter().any(|w| {
+                        w.class == Class::Verb
+                            && w.start < start
+                            && start + matched.chars().count() <= w.start + w.len
+                            && w.reasons.is_empty()
+                            && !deinflect::deinflect_with_reasons(&w.base).iter().any(|d| {
+                                d.text != w.base
+                                    && d.reasons.iter().any(|r| {
+                                        matches!(
+                                            r,
+                                            Reason::Passive | Reason::Potential | Reason::Causative
+                                        )
+                                    })
+                                    && jmdict_core::lookup(&d.text)
+                                        .iter()
+                                        .any(|e| segment::classes(e).contains(&Class::Verb))
+                            })
+                    })
+                }
                 // と before なる is the result (「…条約」となった), not a quote.
-                "to-quote" => words
+                PointId::ToQuote => words
                     .iter()
                     .any(|w| w.start == start + matched.chars().count() && w.base == "なる"),
-                "itasu" => words
+                PointId::Itasu => words
                     .iter()
                     .any(|w| w.start < start && start < w.start + w.len),
                 // み of a word with no kanji (きみ "you") isn't an adjective's.
-                "mi-suffix" => words.iter().any(|w| {
+                PointId::MiSuffix => words.iter().any(|w| {
                     w.start < start
                         && start < w.start + w.len
                         && !text
@@ -427,25 +431,25 @@ impl Analyzer<'_> {
                             .any(|&c| japanese_utils::is_kanji(c))
                 }),
                 // てく before れ is てくれ (しないでくれ).
-                "te-iku" => {
+                PointId::TeIku => {
                     matched.ends_with('く')
                         && text.chars.get(start + matched.chars().count()) == Some(&'れ')
                 }
                 // The で of ないで isn't a て-form's: しないでくれ is ないで
                 // and くれ.
-                "te-kureru" => {
+                PointId::TeKureru => {
                     matched.starts_with('で')
                         && start >= 2
                         && text.slice(start - 2, start) == Some("ない")
                 }
-                "de-yokereba" | "dekireba" => {
-                    (e.id == "dekireba" || !matched.starts_with('で'))
+                PointId::DeYokereba | PointId::Dekireba => {
+                    (e.id == PointId::Dekireba || !matched.starts_with('で'))
                         && start > 0
                         && text.chars.get(start - 1) == Some(&'が')
                 }
                 // ったら "speaking of" follows a noun (母ったら), not the
                 // middle of a word (よかったら).
-                "ttara" => !text.word_start(start),
+                PointId::Ttara => !text.word_start(start),
                 _ => false,
             };
             let keep = |e: &GrammarEntry, len: usize| {
@@ -817,19 +821,16 @@ impl Analyzer<'_> {
             })
         };
         let hidden = |m: &GrammarMatch| {
-            let shown = m
-                .entries
-                .iter()
-                .any(|e| NESTED_SHOWN.contains(&e.id.as_str()));
+            let shown = m.entries.iter().any(|e| NESTED_SHOWN.contains(&e.id));
             let pattern_only = m
                 .entries
                 .iter()
-                .any(|e| ["masu", "ka-particle", "question-ka"].contains(&e.id.as_str()));
+                .any(|e| [PointId::Masu, PointId::KaParticle, PointId::QuestionKa].contains(&e.id));
             let inner = text.slice(m.start, m.start + m.len).unwrap_or_default();
             let end = m.start + m.len;
             found.iter().zip(&top).any(|(o, &top)| {
                 // ます of a polite word, not of ますます.
-                let masu = m.entries.iter().any(|e| e.id == "masu")
+                let masu = m.entries.iter().any(|e| e.id == PointId::Masu)
                     && words.iter().any(|w| {
                         w.start <= m.start
                             && end <= w.start + w.len

@@ -322,11 +322,13 @@ impl DictClient for LocalDict {
         // UI thread, as it takes a while on a phone.
         let (id, answer) = (id.to_owned(), answer.to_owned());
         off_ui_thread(move || {
-            GRAMMAR_DICT.get().map_or(Verdict::SelfGraded, |d| {
-                ANALYZER
-                    .get_or_init(|| sentence_core::Analyzer::new(d))
-                    .check_answer(&id, &answer, &JmdictVocabulary)
-            })
+            let (Some(d), Some(id)) = (GRAMMAR_DICT.get(), grammar_core::PointId::parse(&id))
+            else {
+                return Verdict::SelfGraded;
+            };
+            ANALYZER
+                .get_or_init(|| sentence_core::Analyzer::new(d))
+                .check_answer(id, &answer, &JmdictVocabulary)
         })
         .await
     }

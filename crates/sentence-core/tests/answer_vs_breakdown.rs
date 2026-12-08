@@ -26,7 +26,9 @@
 
 use std::collections::BTreeSet;
 
-use grammar_core::{AnswerCheck, GrammarDict, JmdictVocabulary, Verdict, compile, types::plain};
+use grammar_core::{
+    AnswerCheck, GrammarDict, JmdictVocabulary, PointId, Verdict, compile, types::plain,
+};
 use sentence_core::Analyzer;
 
 fn load() -> GrammarDict {
@@ -38,7 +40,7 @@ fn load() -> GrammarDict {
 }
 
 /// Every point the check grades (not `check = "self"`), by seq.
-fn graded(dict: &GrammarDict) -> Vec<String> {
+fn graded(dict: &GrammarDict) -> Vec<PointId> {
     (0..100_000)
         .filter_map(|seq| dict.by_seq(seq))
         .filter(|e| e.check != AnswerCheck::SelfGraded)
@@ -53,14 +55,14 @@ fn own_examples() {
     let analyzer = Analyzer::new(&dict);
     let (mut n, mut accepted) = (0, 0);
     for id in graded(&dict) {
-        let e = dict.by_id(&id).unwrap();
+        let e = dict.by_id(id).unwrap();
         for ja in e
             .examples
             .iter()
             .flat_map(|x| std::iter::once(plain(&x.ja)).chain(x.also.iter().cloned()))
         {
             n += 1;
-            let v = analyzer.check_answer(&id, &ja, &JmdictVocabulary);
+            let v = analyzer.check_answer(id, &ja, &JmdictVocabulary);
             if v == Verdict::Accepted {
                 accepted += 1;
             } else {
@@ -91,9 +93,9 @@ fn corpus_accepts() {
             .analyze(s)
             .grammar
             .into_iter()
-            .flat_map(|m| m.entries.into_iter().map(|e| e.id))
+            .flat_map(|m| m.entries.into_iter().map(|e| e.id.to_string()))
             .collect();
-        for id in &ids {
+        for &id in &ids {
             let v = if plain_search {
                 dict.check_answer(id, s, &JmdictVocabulary)
             } else {
@@ -102,7 +104,7 @@ fn corpus_accepts() {
             if v != Verdict::Accepted {
                 continue;
             }
-            if breakdown.contains(id) {
+            if breakdown.contains(id.as_str()) {
                 found += 1;
                 if all {
                     println!("FOUND\t{id}\t{s}");

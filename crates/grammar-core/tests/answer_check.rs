@@ -30,7 +30,7 @@ fn misses(
 ) -> (usize, Vec<(String, String, Verdict)>) {
     let mut checked = 0;
     let mut out = Vec::new();
-    let mut ids: Vec<String> = Vec::new();
+    let mut ids: Vec<grammar_core::PointId> = Vec::new();
     // Seqs have gaps (removed points) but stay under next_seq; every
     // point must be reached, or the bound is too low.
     for seq in 0..100_000 {
@@ -40,7 +40,7 @@ fn misses(
     }
     assert_eq!(ids.len(), dict.len(), "some points weren't reached by seq");
     for id in ids {
-        let e = dict.by_id(&id).unwrap();
+        let e = dict.by_id(id).unwrap();
         if !keep(&e.check) {
             continue;
         }
@@ -51,9 +51,9 @@ fn misses(
             .flat_map(|ex| std::iter::once(plain(&ex.ja)).chain(ex.also.iter().cloned()))
         {
             checked += 1;
-            let v = dict.check_answer(&e.id, &ja, vocab);
+            let v = dict.check_answer(e.id, &ja, vocab);
             if v != Verdict::Accepted && v != Verdict::SelfGraded {
-                out.push((e.id.clone(), ja, v));
+                out.push((e.id.to_string(), ja, v));
             }
         }
     }

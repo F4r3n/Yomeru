@@ -26,6 +26,8 @@ COPY server ./server
 COPY crates ./crates
 COPY xtask ./xtask
 COPY app ./app
+# grammar-core generates its PointId enum from the grammar dictionary.
+COPY data/grammar.toml ./data/grammar.toml
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \

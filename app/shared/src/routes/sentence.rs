@@ -594,7 +594,7 @@ fn GrammarList(
                                     for entry in m.entries.iter() {
                                         {
                                             // Often misread on new text: shown, but marked.
-                                            let unsure = unsure_point(&entry.id);
+                                            let unsure = unsure_point(entry.id);
                                             rsx! {
                                                 span {
                                                     key: "{entry.id}",

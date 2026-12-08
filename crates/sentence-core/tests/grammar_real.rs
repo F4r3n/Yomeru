@@ -107,7 +107,9 @@ fn parse(text: &str) -> Vec<Sentence> {
 fn shares(m: &GrammarMatch, p: &Point) -> bool {
     m.start < p.start + p.len
         && p.start < m.start + m.len
-        && m.entries.iter().any(|e| p.ids.contains(&e.id))
+        && m.entries
+            .iter()
+            .any(|e| p.ids.iter().any(|i| i == e.id.as_str()))
 }
 
 fn analyzer_dict() -> GrammarDict {
@@ -127,7 +129,7 @@ fn analyzer_dict() -> GrammarDict {
 fn grammar_on_real_sentences() {
     let dict = analyzer_dict();
     let analyzer = Analyzer::new(&dict);
-    let ids: Vec<String> = dict.entries().map(|e| e.id.clone()).collect();
+    let ids: Vec<String> = dict.entries().map(|e| e.id.to_string()).collect();
     // GRAMMAR_REAL_FILE: another file in the same format, to score a part.
     let file = std::env::var("GRAMMAR_REAL_FILE").unwrap_or_else(|_| GOLD.to_owned());
     let gold = parse(&std::fs::read_to_string(file).unwrap());

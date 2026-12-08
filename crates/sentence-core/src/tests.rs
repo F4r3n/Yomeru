@@ -7,7 +7,7 @@ use grammar_core::GrammarDict;
 use jmdict_core::test_utils::{build_binary, word};
 use jmdict_types::PartOfSpeech as P;
 
-use crate::{Analyzer, MatchKind};
+use crate::{Analyzer, MatchKind, PointId};
 
 fn dict() -> &'static GrammarDict {
     static GRAMMAR: OnceLock<GrammarDict> = OnceLock::new();
@@ -174,7 +174,7 @@ fn dict() -> &'static GrammarDict {
             point("nari", 20, "なり", "見る{なり}。", "after = [\"verb-plain\"]"),
             point("garu", 21, "がる", "高{がる}。", "after = [\"adjective-stem\"]"),
             point("ijou-ni", 18, "以上に", "思った{以上に}高い。", "no_suru = true"),
-            point("wa-ga", 22, "は〜が", "彼女{は本が}高い。", ""),
+            point("toka", 22, "は〜が", "彼女{は本が}高い。", ""),
             point("nai-to", 23, "ないと", "食べ{ないと}。", "no_suru = true"),
             point(
                 "to-shite",
@@ -191,7 +191,7 @@ fn dict() -> &'static GrammarDict {
             point("dasu", 30, "出す", "泣き{出す}。", "after = [\"masu-stem\"]"),
             point("to-conditional", 31, "と", "雨が降る{と}寒い。", "after = [\"predicate\"]\nno_quote = true"),
             point("kekka", 32, "結果", "雨の{結果}、出た。", "no_particle = true"),
-            point("da", 33, "だ", "本{だ}。", ""),
+            point("koso", 33, "だ", "本{だ}。", ""),
             point("kai-dai", 34, "かい", "本{かい}。", ""),
             point("ari", 35, "あり", "本{あり}。", ""),
             point("nan-counter-ka", 36, "何〜か", "{何人か}来た。", ""),
@@ -267,7 +267,11 @@ fn grammar(sentence: &str) -> Vec<(String, Vec<String>, MatchKind)> {
         .into_iter()
         .map(|m| {
             let text: String = sentence.chars().skip(m.start).take(m.len).collect();
-            (text, m.entries.into_iter().map(|e| e.id).collect(), m.kind)
+            (
+                text,
+                m.entries.into_iter().map(|e| e.id.to_string()).collect(),
+                m.kind,
+            )
         })
         .collect()
 }
@@ -304,7 +308,7 @@ fn slot_pieces_are_found_on_word_edges_with_words_between() {
         .iter()
         .find(|m| m.kind == MatchKind::Slots)
         .expect("しか〜ない");
-    assert_eq!(m.entries[0].id, "shika-nai");
+    assert_eq!(m.entries[0].id, PointId::ShikaNai);
     // しか at 1, ない (the ending of 食べない) at 5.
     assert_eq!(m.pieces, [(1, 2), (5, 2)]);
     assert_eq!((m.start, m.len), (1, 6));
@@ -518,7 +522,7 @@ fn a_ga_after_a_predicate_isnt_wa_gas() {
     let has = |sentence: &str| {
         grammar(sentence)
             .iter()
-            .any(|(_, ids, _)| ids.contains(&"wa-ga".to_owned()))
+            .any(|(_, ids, _)| ids.contains(&"toka".to_owned()))
     };
     assert!(has("彼女は本が高い。"));
     // That が joins two clauses: "she eats it, but…".
@@ -631,9 +635,9 @@ fn ids(sentence: &str) -> Vec<String> {
 
 #[test]
 fn a_verbs_past_ending_isnt_the_copula() {
-    assert!(ids("本だ").contains(&"da".to_owned()));
-    assert!(!ids("本を選んだ").contains(&"da".to_owned()));
-    assert!(!ids("本を泳いだ").contains(&"da".to_owned()));
+    assert!(ids("本だ").contains(&"koso".to_owned()));
+    assert!(!ids("本を選んだ").contains(&"koso".to_owned()));
+    assert!(!ids("本を泳いだ").contains(&"koso".to_owned()));
 }
 
 #[test]
@@ -673,6 +677,7 @@ impl grammar_core::Vocabulary for NoWords {
 }
 
 fn check(id: &str, answer: &str) -> grammar_core::Verdict {
+    let id = PointId::parse(id).unwrap_or_else(|| panic!("no point {id}"));
     Analyzer::new(dict()).check_answer(id, answer, &NoWords)
 }
 
@@ -682,7 +687,7 @@ fn the_answer_check_takes_a_one_char_point_only_where_the_breakdown_finds_it() {
     // The plain search takes any は for "at least"; the breakdown wants an
     // amount before it.
     assert_eq!(
-        dict().check_answer("number-wa", "彼女は本を食べる", &NoWords),
+        dict().check_answer(PointId::NumberWa, "彼女は本を食べる", &NoWords),
         Verdict::Accepted
     );
     assert_ne!(check("number-wa", "彼女は本を食べる"), Verdict::Accepted);
@@ -693,11 +698,13 @@ fn the_answer_check_takes_a_one_char_point_only_where_the_breakdown_finds_it() {
 fn the_answer_check_names_the_points_the_breakdown_finds() {
     use grammar_core::Verdict;
     assert_eq!(check("te-mo-ii", "本を食べてもいい"), Verdict::Accepted);
-    match check("da", "本を食べてもいい") {
-        Verdict::Other { found } => assert!(found.iter().any(|r| r.id == "te-mo-ii"), "{found:?}"),
+    match check("koso", "本を食べてもいい") {
+        Verdict::Other { found } => {
+            assert!(found.iter().any(|r| r.id == PointId::TeMoIi), "{found:?}")
+        }
         v => panic!("{v:?}"),
     }
-    assert_eq!(check("da", "本を"), Verdict::NotFound);
+    assert_eq!(check("koso", "本を"), Verdict::NotFound);
 }
 
 #[test]
@@ -722,7 +729,7 @@ fn the_answer_check_takes_a_plain_match_only_on_the_breakdowns_edges() {
     // The plain search finds として "as" in としている, where it ends
     // inside a word (とする).
     assert_eq!(
-        dict().check_answer("to-shite", "彼女は本としている", &NoWords),
+        dict().check_answer(PointId::ToShite, "彼女は本としている", &NoWords),
         Verdict::Accepted
     );
     assert_eq!(check("to-shite", "本として食べる"), Verdict::Accepted);
@@ -766,7 +773,7 @@ fn a_point_inside_a_word_only_where_its_gloss_says_it() {
     assert!(!ids("本に出かけた").contains(&"kakeru".to_owned()));
     // The answer check too: the plain search takes かける in 出かけた.
     assert_eq!(
-        dict().check_answer("kakeru", "本に出かけた", &NoWords),
+        dict().check_answer(PointId::Kakeru, "本に出かけた", &NoWords),
         Verdict::Accepted
     );
     assert_eq!(check("kakeru", "本を食べかけた"), Verdict::Accepted);

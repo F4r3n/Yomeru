@@ -240,7 +240,7 @@ pub(crate) fn GrammarReview() -> Element {
         attempt.with_mut(|a| a.checking = true);
         let card_at = *idx.peek();
         spawn(async move {
-            let verdict = grammar_check(&point.id, &a.answer).await;
+            let verdict = grammar_check(point.id.as_str(), &a.answer).await;
             // The user moved on (or undid) while the check ran.
             if *idx.peek() != card_at || *show_back.peek() {
                 return;

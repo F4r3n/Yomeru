@@ -8,7 +8,7 @@
 use dioxus::prelude::*;
 
 use crate::example_words::TappableExample;
-use crate::grammar::{Example, GrammarEntry, Span};
+use crate::grammar::{Example, GrammarEntry, PointId, Span};
 use crate::icons::{Icon, IconName};
 use crate::idb::{bump_priority, get_cards_of, put_cards, reset_card};
 use crate::srs::now_ms;
@@ -87,7 +87,7 @@ pub fn GrammarEntryCard(
                     }
                 }
                 div { class: "gloss grammar-meaning", "{entry.meaning}" }
-                GrammarDeckButton { id: entry.id.clone(), seq: entry.seq }
+                GrammarDeckButton { id: entry.id, seq: entry.seq }
                 if !is_open {
                     if let Some(first) = entry.formation.first() {
                         div { class: "grammar-structure", lang: "ja", "{first}" }
@@ -187,7 +187,7 @@ fn recognition(cards: Vec<SrsCard>) -> Option<SrsCard> {
 }
 
 #[component]
-fn GrammarDeckButton(id: String, seq: u32) -> Element {
+fn GrammarDeckButton(id: PointId, seq: u32) -> Element {
     let item = CardItem::Grammar(seq);
     let mut card = use_signal(|| None::<SrsCard>);
     let mut busy = use_signal(|| false);
@@ -204,14 +204,12 @@ fn GrammarDeckButton(id: String, seq: u32) -> Element {
         let cards = get_cards_of(item).await.unwrap_or_default();
         card.set(recognition(cards));
     };
-    let id_for_add = id.clone();
     let on_add = move |e: MouseEvent| {
         e.stop_propagation();
         if *busy.peek() {
             return;
         }
         busy.set(true);
-        let id = id_for_add.clone();
         spawn(async move {
             let current = card.peek().clone();
             let res = match current {

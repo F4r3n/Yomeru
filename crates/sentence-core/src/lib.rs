@@ -38,7 +38,7 @@ pub const MAX_SLOT_WORDS: usize = 6;
 
 /// The points the breakdown often misreads, kept in grammar-core so the
 /// web app, which gets its breakdown from the server, can mark them too.
-pub use grammar_core::{UNSURE, unsure};
+pub use grammar_core::{PointId, UNSURE, unsure};
 
 /// How a grammar point was found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -65,20 +65,20 @@ pub struct GrammarMatch {
 /// The points shown inside a longer point that ends with them (see
 /// `text_matches`): ます, ている, ていた, ていく, てくる, たい, ば, なさい
 /// and the particles の, に, は, か.
-const NESTED_SHOWN: &[&str] = &[
-    "masu",
-    "nasai",
-    "te-iru",
-    "te-ita",
-    "te-iku",
-    "te-kuru",
-    "tai",
-    "ba",
-    "no-particle",
-    "ni-particle",
-    "wa-particle",
-    "ka-particle",
-    "question-ka",
+const NESTED_SHOWN: &[PointId] = &[
+    PointId::Masu,
+    PointId::Nasai,
+    PointId::TeIru,
+    PointId::TeIta,
+    PointId::TeIku,
+    PointId::TeKuru,
+    PointId::Tai,
+    PointId::Ba,
+    PointId::NoParticle,
+    PointId::NiParticle,
+    PointId::WaParticle,
+    PointId::KaParticle,
+    PointId::QuestionKa,
 ];
 
 /// The most chars after a phrase read along when splitting it.
@@ -377,7 +377,7 @@ impl<'a> Analyzer<'a> {
         // として〜ない "not even one" counts one of something first (一人
         // として, 誰一人として): not として "as" (証拠が無いとして).
         for m in &mut slots {
-            if m.entries.iter().all(|e| e.id == "to-shite-nai")
+            if m.entries.iter().all(|e| e.id == PointId::ToShiteNai)
                 && !words
                     .iter()
                     .rfind(|w| w.start + w.len <= m.start)
@@ -395,15 +395,14 @@ impl<'a> Analyzer<'a> {
         slots.retain(|m| !m.entries.is_empty());
         // まだ inside まだ〜ていない is that point's; with another negative
         // later in its clause it is "not yet" too (まだ…したことがない).
-        let not_yet = self.dict.by_id("mada-te-inai");
+        let not_yet = self.dict.by_id(PointId::MadaTeInai);
         grammar.retain_mut(|m| {
-            if !m.entries.iter().all(|e| e.id == "mada") {
+            if !m.entries.iter().all(|e| e.id == PointId::Mada) {
                 return true;
             }
-            if slots
-                .iter()
-                .any(|s| s.start == m.start && s.entries.iter().any(|e| e.id == "mada-te-inai"))
-            {
+            if slots.iter().any(|s| {
+                s.start == m.start && s.entries.iter().any(|e| e.id == PointId::MadaTeInai)
+            }) {
                 return false;
             }
             let clause: String = text

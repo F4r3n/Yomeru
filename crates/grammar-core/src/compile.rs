@@ -8,6 +8,7 @@ use std::collections::{HashMap, HashSet};
 use anyhow::{Context, bail};
 use serde::Deserialize;
 
+use crate::PointId;
 use crate::format;
 use crate::types::{AnswerCheck, Example, GrammarEntry, Inflection, Related, parse_marked};
 
@@ -322,18 +323,34 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
                 );
             }
         }
+        // Every id names a `PointId`, generated from grammar.toml itself:
+        // one it lacks is an id this build of the code doesn't know.
+        let point_id = |id: &str| {
+            PointId::parse(id).with_context(|| {
+                format!(
+                    "{}: {id} is no PointId: rebuild grammar-core after editing grammar.toml",
+                    p.id
+                )
+            })
+        };
+        let id = point_id(&p.id)?;
+        let homographs = p
+            .homographs
+            .iter()
+            .map(|h| point_id(h))
+            .collect::<anyhow::Result<Vec<_>>>()?;
         let mut related = Vec::with_capacity(p.related.len());
-        for id in p.related {
-            match pattern_of.get(&id) {
+        for r in p.related {
+            match pattern_of.get(&r) {
                 Some(pattern) => related.push(Related {
                     pattern: pattern.clone(),
-                    id,
+                    id: point_id(&r)?,
                 }),
-                None => warnings.push(format!("{}: related {id} isn't written yet", p.id)),
+                None => warnings.push(format!("{}: related {r} isn't written yet", p.id)),
             }
         }
         entries.push(GrammarEntry {
-            id: p.id,
+            id,
             seq: p.seq,
             pattern: p.pattern,
             reading: p.reading,
@@ -345,7 +362,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             explanation: p.explanation.trim().to_owned(),
             notes: p.notes.trim().to_owned(),
             related,
-            homographs: p.homographs,
+            homographs,
             examples,
             hover: p.hover,
             check,

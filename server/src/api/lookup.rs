@@ -403,10 +403,14 @@ pub async fn grammar_check_handler(
     // On the breakdown when JMdict is loaded; the plain search otherwise.
     let verdict = run_blocking("grammar_check", move || {
         let vocab = grammar_core::JmdictVocabulary;
+        // An id this build doesn't know grades like a point with no entry.
+        let Some(id) = grammar_core::PointId::parse(&id) else {
+            return Ok(grammar_core::Verdict::SelfGraded);
+        };
         Ok(match crate::dicts::analyzer() {
-            Some(a) if jmdict_core::dictionary::is_loaded() => a.check_answer(&id, &answer, &vocab),
+            Some(a) if jmdict_core::dictionary::is_loaded() => a.check_answer(id, &answer, &vocab),
             _ => crate::dicts::grammar().map_or(grammar_core::Verdict::SelfGraded, |d| {
-                d.check_answer(&id, &answer, &vocab)
+                d.check_answer(id, &answer, &vocab)
             }),
         })
     })

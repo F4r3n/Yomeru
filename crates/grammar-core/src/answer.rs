@@ -8,6 +8,7 @@
 use deinflect::{Reason, Reasons};
 use serde::{Deserialize, Serialize};
 
+use crate::PointId;
 use crate::dict::{GrammarDict, MAX_PATTERN_CHARS};
 use crate::types::{AnswerCheck, GrammarEntry, Inflection, Related};
 
@@ -66,7 +67,7 @@ pub enum Verdict {
 
 impl GrammarDict {
     /// Checks a typed production answer for the point `id`.
-    pub fn check_answer(&self, id: &str, answer: &str, vocab: &impl Vocabulary) -> Verdict {
+    pub fn check_answer(&self, id: PointId, answer: &str, vocab: &impl Vocabulary) -> Verdict {
         let Some(entry) = self.by_id(id) else {
             return Verdict::SelfGraded;
         };
@@ -84,7 +85,7 @@ impl GrammarDict {
             return Verdict::Accepted;
         }
         for r in &entry.related {
-            let used = self.by_id(&r.id).is_some_and(|e| uses(&e));
+            let used = self.by_id(r.id).is_some_and(|e| uses(&e));
             if used {
                 return Verdict::Close { related: r.clone() };
             }

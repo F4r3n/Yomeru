@@ -5,6 +5,7 @@ use std::sync::OnceLock;
 
 use fst::{IntoStreamer, Streamer};
 
+use crate::PointId;
 use crate::format;
 use crate::types::GrammarEntry;
 
@@ -104,10 +105,10 @@ impl GrammarDict {
     }
 
     /// The entry with this id.
-    pub fn by_id(&self, id: &str) -> Option<GrammarEntry> {
+    pub fn by_id(&self, id: PointId) -> Option<GrammarEntry> {
         let i = self
             .ids
-            .binary_search_by(|(k, _, _)| k.as_str().cmp(id))
+            .binary_search_by(|(k, _, _)| k.as_str().cmp(id.as_str()))
             .ok()?;
         let &(_, _, offset) = self.ids.get(i)?;
         self.entry(offset)
@@ -433,15 +434,15 @@ impl GrammarDict {
             .flatten()
             .filter_map(|&offset| self.entry(offset))
             .collect();
-        let missing: Vec<String> = out
+        let missing: Vec<PointId> = out
             .iter()
             .flat_map(|e| &e.homographs)
-            .filter(|h| !out.iter().any(|e| &e.id == *h))
-            .cloned()
+            .filter(|h| !out.iter().any(|e| e.id == **h))
+            .copied()
             .collect();
         for id in missing {
             if !out.iter().any(|e| e.id == id)
-                && let Some(e) = self.by_id(&id)
+                && let Some(e) = self.by_id(id)
             {
                 out.push(e);
             }

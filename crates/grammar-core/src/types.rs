@@ -3,11 +3,13 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::PointId;
+
 /// One grammar point.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GrammarEntry {
     /// ASCII slug ("te-mo-ii"): the readable key, for links and lookups.
-    pub id: String,
+    pub id: PointId,
     /// The entry's number, issued once from `grammar.toml`'s `next_seq` and
     /// never reused: review cards key on it.
     pub seq: u32,
@@ -35,7 +37,7 @@ pub struct GrammarEntry {
     pub related: Vec<Related>,
     /// Ids of the entries sharing a spelling with this one; a lookup shows
     /// them together.
-    pub homographs: Vec<String>,
+    pub homographs: Vec<PointId>,
     pub examples: Vec<Example>,
     /// False keeps the entry out of the hover popup: search only.
     pub hover: bool,
@@ -189,9 +191,9 @@ impl Inflection {
 }
 
 /// A related point: its id, and its pattern for the link's label.
-#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Related {
-    pub id: String,
+    pub id: PointId,
     pub pattern: String,
 }
 

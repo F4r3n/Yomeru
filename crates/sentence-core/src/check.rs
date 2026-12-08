@@ -12,7 +12,7 @@
 //! 楽しみに待つ), which the breakdown keeps as one word, or within a
 //! longer point the breakdown shows instead (こと of ことです).
 
-use grammar_core::{AnswerCheck, GrammarEntry, Related, Verdict, Vocabulary};
+use grammar_core::{AnswerCheck, GrammarEntry, PointId, Related, Verdict, Vocabulary};
 
 use jmdict_core::segment::{self, Class};
 
@@ -30,7 +30,7 @@ impl Analyzer<'_> {
     /// Checks a typed production answer for the point `id`: accepted when
     /// it uses the point, close when it uses one of the point's `related`
     /// instead, other when it uses other points.
-    pub fn check_answer(&self, id: &str, answer: &str, vocab: &impl Vocabulary) -> Verdict {
+    pub fn check_answer(&self, id: PointId, answer: &str, vocab: &impl Vocabulary) -> Verdict {
         let dict = self.dict;
         let Some(entry) = dict.by_id(id) else {
             return Verdict::SelfGraded;
@@ -41,11 +41,7 @@ impl Analyzer<'_> {
         let answer: String = answer.chars().filter(|c| !c.is_whitespace()).collect();
         let breakdown = self.analyze(&answer);
         let found = &breakdown.grammar;
-        let found_ids = || {
-            found
-                .iter()
-                .flat_map(|m| m.entries.iter().map(|e| e.id.as_str()))
-        };
+        let found_ids = || found.iter().flat_map(|m| m.entries.iter().map(|e| e.id));
         let chars: Vec<char> = answer.chars().collect();
         // Where the plain search is trusted for any point:
         // - a phrase kept as one word (暇なとき, 楽しみに待つ), but not
@@ -216,13 +212,13 @@ impl Analyzer<'_> {
             found_ids().any(|f| f == e.id)
                 || ((plain_trusted(e) && (if has_slot(e) { starts(e) } else { on_edges(e) })
                     || held(e))
-                    && dict.check_answer(&e.id, &answer, vocab) == Verdict::Accepted)
+                    && dict.check_answer(e.id, &answer, vocab) == Verdict::Accepted)
         };
         if uses(&entry) {
             return Verdict::Accepted;
         }
         for r in &entry.related {
-            if dict.by_id(&r.id).is_some_and(|e| uses(&e)) {
+            if dict.by_id(r.id).is_some_and(|e| uses(&e)) {
                 return Verdict::Close { related: r.clone() };
             }
         }
@@ -231,7 +227,7 @@ impl Analyzer<'_> {
             for e in &m.entries {
                 if e.id != entry.id && !others.iter().any(|o| o.id == e.id) {
                     others.push(Related {
-                        id: e.id.clone(),
+                        id: e.id,
                         pattern: e.pattern.clone(),
                     });
                 }

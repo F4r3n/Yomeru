@@ -59,6 +59,8 @@ COPY app ./app
 COPY crates ./crates
 COPY server ./server
 COPY xtask ./xtask
+# grammar-core generates its PointId enum from the grammar dictionary.
+COPY data/grammar.toml ./data/grammar.toml
 
 # Cache the cargo registry + the workspace target dir across builds.
 # Copy the bundle out of the cache mount before it's discarded.

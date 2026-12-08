@@ -79,11 +79,11 @@ fn convention(
     }
     let t: String = text.chars().skip(m.start).take(m.len).collect();
     dict.lookup_longest_match(&t, m.len)
-        .is_some_and(|(es, n)| n == m.len && es.iter().any(|e| e.id == id))
+        .is_some_and(|(es, n)| n == m.len && es.iter().any(|e| e.id.as_str() == id))
 }
 
 fn has(m: &GrammarMatch, id: &str) -> bool {
-    m.entries.iter().any(|e| e.id == id)
+    m.entries.iter().any(|e| e.id.as_str() == id)
 }
 
 fn kind(e: &GrammarEntry) -> &'static str {
@@ -155,13 +155,13 @@ fn grammar_found_on_the_words() {
             let o = if b
                 .grammar
                 .iter()
-                .any(|m| (m.start, m.len) == (start, len) && has(m, &e.id))
+                .any(|m| (m.start, m.len) == (start, len) && has(m, e.id.as_str()))
             {
                 Outcome::Exact
             } else if b
                 .grammar
                 .iter()
-                .any(|m| overlaps(m, start, len) && has(m, &e.id))
+                .any(|m| overlaps(m, start, len) && has(m, e.id.as_str()))
             {
                 Outcome::Overlap
             } else {
@@ -178,14 +178,14 @@ fn grammar_found_on_the_words() {
                         let r: Vec<String> = w.reasons.iter().map(|r| format!("{r:?}")).collect();
                         format!("{:?} {}", w.class, r.join("+"))
                     });
-                    let marked = *id == e.id && overlaps(m, start, len);
+                    let marked = id == e.id.as_str() && overlaps(m, start, len);
                     let slot = before.entry((id.clone(), marked, what)).or_default();
                     slot.0 += 1;
                     if slot.1.len() < 30 {
                         slot.1.push(text.clone());
                     }
                 }
-                if overlaps(m, start, len) && has(m, &e.id) {
+                if overlaps(m, start, len) && has(m, e.id.as_str()) {
                     continue;
                 }
                 other_matches += 1;
@@ -207,11 +207,11 @@ fn grammar_found_on_the_words() {
             let forgiven = o == Outcome::Overlap
                 && b.grammar
                     .iter()
-                    .any(|m| convention(&dict, &text, m, &e.id, start, len));
+                    .any(|m| convention(&dict, &text, m, e.id.as_str(), start, len));
             aside.add(if forgiven { Outcome::Exact } else { o });
             by_kind.entry(kind(&e)).or_default().add(o);
             by_level.entry(e.jlpt.clone()).or_default().add(o);
-            let slot = per_entry.entry(e.id.clone()).or_default();
+            let slot = per_entry.entry(e.id.to_string()).or_default();
             slot.0.add(o);
             if o != Outcome::Exact && !forgiven {
                 let mark: String = text.chars().skip(start).take(len).collect();
