@@ -44,15 +44,27 @@ pub struct SyncBody {
     pub since: Option<db::Cursor>,
 }
 
-/// The parts of a card id, `"<kind>:<item>:<direction>"`, none empty. The
-/// item may hold a `:` of its own; kind and direction can't.
-fn card_id_parts(id: &str) -> Option<(&str, &str, &str)> {
+/// The parts of a card id, `"<kind>:<item>:<direction>"`.
+#[derive(Debug, PartialEq, Eq)]
+struct CardIdParts<'a> {
+    kind: &'a str,
+    item: &'a str,
+    direction: &'a str,
+}
+
+/// The parts of a card id, none empty. The item may hold a `:` of its own;
+/// kind and direction can't.
+fn card_id_parts(id: &str) -> Option<CardIdParts<'_>> {
     let (kind, rest) = id.split_once(':')?;
     let (item, direction) = rest.rsplit_once(':')?;
     [kind, item, direction]
         .iter()
         .all(|p| !p.is_empty())
-        .then_some((kind, item, direction))
+        .then_some(CardIdParts {
+            kind,
+            item,
+            direction,
+        })
 }
 
 /// Refuses a request naming a card by anything but its current id. A client
@@ -65,7 +77,12 @@ fn card_id_parts(id: &str) -> Option<(&str, &str, &str)> {
 fn check_card_ids(body: &SyncBody, deletions: &[db::Deletion]) -> Result<(), ApiError> {
     let bad = |id: &str| ApiError::BadRequest(format!("not a card id: {id:?}"));
     for c in &body.cards {
-        if card_id_parts(&c.id) != Some((c.kind.as_str(), c.item.as_str(), c.direction.as_str())) {
+        let own = CardIdParts {
+            kind: &c.kind,
+            item: &c.item,
+            direction: &c.direction,
+        };
+        if card_id_parts(&c.id) != Some(own) {
             return Err(bad(&c.id));
         }
     }

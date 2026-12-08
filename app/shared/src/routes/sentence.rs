@@ -159,7 +159,6 @@ pub fn SentenceBreakdownPage() -> Element {
             });
         });
     };
-    // The open word or expression, its text, and its entry.
     let open_entry = breakdown.as_ref().and_then(|b| {
         let w = match (*word.read(), *phrase.read()) {
             (Some(i), _) => b.words.get(i)?,
@@ -170,7 +169,7 @@ pub fn SentenceBreakdownPage() -> Element {
         // The grammar points inside it (the passive of 活かされる), but a
         // point that is the whole word, which opens instead of the word.
         let end = w.start + w.len;
-        let points: Vec<(usize, String, String)> = b
+        let points: Vec<InnerPoint> = b
             .grammar
             .iter()
             .enumerate()
@@ -180,10 +179,19 @@ pub fn SentenceBreakdownPage() -> Element {
             })
             .filter_map(|(g, m)| {
                 let e = m.entries.first()?;
-                Some((g, e.pattern.clone(), e.meaning.clone()))
+                Some(InnerPoint {
+                    grammar: g,
+                    pattern: e.pattern.clone(),
+                    meaning: e.meaning.clone(),
+                })
             })
             .collect();
-        Some((w.clone(), surface, w.entry.clone()?, points))
+        Some(OpenWord {
+            entry: w.entry.clone()?,
+            word: w.clone(),
+            surface,
+            points,
+        })
     });
     // The open expression's text, marked in the sentence.
     let open_phrase = breakdown
@@ -218,7 +226,7 @@ pub fn SentenceBreakdownPage() -> Element {
                         selected: sel,
                         open_word: *word.read(),
                         open_phrase,
-                        on_word: EventHandler::new(move |(i, start, len): (usize, usize, usize)| {
+                        on_word: EventHandler::new(move |Block { word: i, start, len }: Block| {
                             let Some(w) = BREAKDOWN.read().as_ref().and_then(|(_, b)| b.words.get(i).cloned()) else {
                                 return;
                             };
@@ -242,7 +250,7 @@ pub fn SentenceBreakdownPage() -> Element {
                             }
                         }),
                     }
-                    if let Some((w, surface, entry, points)) = open_entry {
+                    if let Some(OpenWord { word: w, surface, entry, points }) = open_entry {
                         {
                             let seq = entry.sequence;
                             let head = primary_headword(&entry).to_owned();
@@ -264,7 +272,7 @@ pub fn SentenceBreakdownPage() -> Element {
                                     }
                                     if !points.is_empty() {
                                         div { class: "sentence-word-points",
-                                            for (g, pattern, meaning) in points {
+                                            for InnerPoint { grammar: g, pattern, meaning } in points {
                                                 button {
                                                     class: "sentence-word-point",
                                                     onclick: move |_| {
@@ -388,8 +396,7 @@ fn Words(
     open_word: Option<usize>,
     /// The text of the expression whose card is open, marked.
     open_phrase: Option<(usize, usize)>,
-    /// The first word tapped, and the block's start and length in chars.
-    on_word: EventHandler<(usize, usize, usize)>,
+    on_word: EventHandler<Block>,
 ) -> Element {
     let marked = |start: usize, len: usize| -> bool {
         selected.and_then(|g| grammar.get(g)).is_some_and(|m| {
@@ -403,30 +410,40 @@ fn Words(
     let cut = |start: usize, len: usize| -> String { chars.iter().skip(start).take(len).collect() };
     // Each word, or block of words a point covers whole, and the uncovered
     // text before it.
-    let mut parts: Vec<(Option<usize>, usize, usize)> = Vec::new();
+    let mut parts: Vec<Part> = Vec::new();
     let mut at = 0;
     let mut i = 0;
     while let Some(w) = words.get(i) {
         if w.start > at {
-            parts.push((None, at, w.start - at));
+            parts.push(Part::Text {
+                start: at,
+                len: w.start - at,
+            });
         }
         let n = block_at(&chars, &words, &grammar, i);
         let len = words
             .get(i + n - 1)
             .map_or(w.len, |last| last.start + last.len - w.start);
-        parts.push((Some(i), w.start, len));
+        parts.push(Part::Block(Block {
+            word: i,
+            start: w.start,
+            len,
+        }));
         at = w.start + len;
         i += n;
     }
     if at < chars.len() {
-        parts.push((None, at, chars.len() - at));
+        parts.push(Part::Text {
+            start: at,
+            len: chars.len() - at,
+        });
     }
 
     rsx! {
         div { class: "card sentence-text", lang: "ja",
-            for (i, start, len) in parts {
-                match i.and_then(|i| words.get(i).map(|w| (i, w))) {
-                    Some((i, w)) => {
+            for part in parts {
+                match part {
+                    Part::Block(block @ Block { word: i, start, len }) if let Some(w) = words.get(i) => {
                         let mut class = String::from("sentence-word");
                         if own_point(start, len) {
                             class.push_str(" point");
@@ -449,18 +466,52 @@ fn Words(
                                 class,
                                 role: "button",
                                 title: w.entry.as_ref().map(dict::short_gloss).unwrap_or_default(),
-                                onclick: move |_| on_word.call((i, start, len)),
+                                onclick: move |_| on_word.call(block),
                                 {cut(start, len)}
                             }
                         }
                     }
-                    None => rsx! {
+                    Part::Text { start, len } | Part::Block(Block { start, len, .. }) => rsx! {
                         span { key: "t{start}", {cut(start, len)} }
                     },
                 }
             }
         }
     }
+}
+
+/// The word or expression whose card is open.
+struct OpenWord {
+    word: BreakdownWord,
+    /// Its text in the sentence (言われ for 言う).
+    surface: String,
+    entry: WordEntry,
+    /// The grammar points inside it (the passive of 活かされる), but a
+    /// point that is the whole word.
+    points: Vec<InnerPoint>,
+}
+
+/// A grammar point inside the open word.
+struct InnerPoint {
+    /// Its index in the breakdown's grammar.
+    grammar: usize,
+    pattern: String,
+    meaning: String,
+}
+
+/// A word, or a block of words a point covers whole, as the sentence shows
+/// it: its first word, and its start and length in chars.
+#[derive(Clone, Copy)]
+struct Block {
+    word: usize,
+    start: usize,
+    len: usize,
+}
+
+/// A piece of the sentence: a block of words, or text between them.
+enum Part {
+    Block(Block),
+    Text { start: usize, len: usize },
 }
 
 /// How many words, from `i`, show as one block: a grammar point that

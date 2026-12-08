@@ -173,9 +173,9 @@ pub fn EntryCard(
     }
 }
 
-/// `(before, word, after)` of an example: where the build marked the word,
-/// else the first literal occurrence of `word`.
-fn split_example<'a>(ex: &'a ExampleEntry, word: &str) -> Option<(&'a str, &'a str, &'a str)> {
+/// Where `word` is in an example's text, in bytes: where the build marked
+/// it, else its first literal occurrence.
+fn word_in_example(ex: &ExampleEntry, word: &str) -> Option<std::ops::Range<usize>> {
     let s = ex.japanese.as_str();
     let (start, end) = match ex.mark {
         Some((from, len)) => {
@@ -187,19 +187,18 @@ fn split_example<'a>(ex: &'a ExampleEntry, word: &str) -> Option<(&'a str, &'a s
             (i, i + word.len())
         }
     };
-    Some((s.get(..start)?, s.get(start..end)?, s.get(end..)?))
+    s.get(start..end).map(|_| start..end)
 }
 
 /// An example sentence in runs, the looked-up word's marked.
 pub fn example_parts(example: &ExampleEntry, word: &str) -> Vec<(String, bool)> {
-    match split_example(example, word) {
-        Some((before, mark, after)) => {
-            vec![
-                (before.to_owned(), false),
-                (mark.to_owned(), true),
-                (after.to_owned(), false),
-            ]
-        }
+    let s = example.japanese.as_str();
+    match word_in_example(example, word) {
+        Some(mark) => vec![
+            (s[..mark.start].to_owned(), false),
+            (s[mark.clone()].to_owned(), true),
+            (s[mark.end..].to_owned(), false),
+        ],
         None => vec![(example.japanese.clone(), false)],
     }
 }

@@ -59,9 +59,18 @@ fn word_seq(c: &SrsCard) -> u32 {
     c.word_seq().unwrap_or_default()
 }
 
-async fn attach_entries(cards: Vec<SrsCard>) -> (Vec<SrsCard>, Vec<WordEntry>, Vec<String>) {
+/// Word cards with their entries, in the same order.
+#[derive(Default)]
+struct Attached {
+    cards: Vec<SrsCard>,
+    entries: Vec<WordEntry>,
+    /// The cards left out, as the warning names them.
+    skipped: Vec<String>,
+}
+
+async fn attach_entries(cards: Vec<SrsCard>) -> Attached {
     if cards.is_empty() {
-        return (vec![], vec![], vec![]);
+        return Attached::default();
     }
     // Word cards only reach here, so each has an ent_seq.
     let seqs: Vec<u32> = cards.iter().map(word_seq).collect();
@@ -83,7 +92,19 @@ async fn attach_entries(cards: Vec<SrsCard>) -> (Vec<SrsCard>, Vec<WordEntry>, V
         }));
         kept.push(c);
     }
-    (kept, entries, skipped)
+    Attached {
+        cards: kept,
+        entries,
+        skipped,
+    }
+}
+
+/// A trouble word as its row shows it.
+struct TroubleRow {
+    word: TroubleWord,
+    entry: Option<WordEntry>,
+    /// Times drilled.
+    drilled: u32,
 }
 
 /// "Next card due in …" for the cards a tab reviews; callers pass only their
@@ -240,7 +261,11 @@ fn WordReview() -> Element {
             // Stage 2: their words. Waits for the dictionary on a cold start.
             // `attach_entries` keeps the cards' (shuffled) order and drops the
             // ones it can't show, so cards and entries stay aligned.
-            let (kept, ents, skips) = attach_entries(limited).await;
+            let Attached {
+                cards: kept,
+                entries: ents,
+                skipped: skips,
+            } = attach_entries(limited).await;
             if !current() {
                 return;
             }
@@ -289,7 +314,11 @@ fn WordReview() -> Element {
             .flat_map(|w| w.cards.iter().cloned())
             .collect();
         spawn(async move {
-            let (kept, ents, skips) = attach_entries(cards).await;
+            let Attached {
+                cards: kept,
+                entries: ents,
+                skipped: skips,
+            } = attach_entries(cards).await;
             let paired: Vec<_> = shuffle(kept.into_iter().zip(ents).collect());
             let (kept_final, ents_final) = paired.into_iter().unzip();
             due_cards.set(kept_final);
@@ -552,13 +581,14 @@ fn WordReview() -> Element {
                         } else {
                             total.min(DRILL_BATCH)
                         };
-                        let rows: Vec<(TroubleWord, Option<WordEntry>, u32)> = trouble
+                        let rows: Vec<TroubleRow> = trouble
                             .read()
                             .iter()
                             .take(shown)
-                            .map(|(w, e)| {
-                                let n = drilled.read().get(&w.item).copied().unwrap_or(0);
-                                (w.clone(), e.clone(), n)
+                            .map(|(w, e)| TroubleRow {
+                                drilled: drilled.read().get(&w.item).copied().unwrap_or(0),
+                                word: w.clone(),
+                                entry: e.clone(),
                             })
                             .collect();
                         rsx! {
@@ -580,7 +610,7 @@ fn WordReview() -> Element {
                                 }
                             }
                             div { class: "word-rows",
-                                for (w, e, n) in rows {
+                                for TroubleRow { word: w, entry: e, drilled: n } in rows {
                                     WordRow {
                                         key: "{w.item.key()}",
                                         sequence: w.item.word_seq().unwrap_or_default(),

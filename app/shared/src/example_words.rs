@@ -20,8 +20,21 @@ use crate::srs::now_ms;
 use crate::sync::schedule_sync;
 use crate::types::{CardItem, CardStatus};
 
-/// A span of the example: its first char, its text, its class.
-type Piece = (usize, String, &'static str);
+/// A span of the example, which a tap opens from.
+struct Piece {
+    /// Its first char.
+    start: usize,
+    text: String,
+    class: &'static str,
+}
+
+/// A run of the example's text, marked (the point's own text) or not, in
+/// chars.
+struct Run {
+    from: usize,
+    to: usize,
+    marked: bool,
+}
 
 /// What a tap on char `at` opens: the chars it covers (`start`, `len`), the
 /// word there when it has an entry, and the grammar points over it.
@@ -208,11 +221,15 @@ pub fn TappableExample(
     // Where the text is cut into spans: the marked runs' ends, and the
     // words' once read (every char before: a tap must know where it fell).
     let mut cuts: Vec<usize> = vec![0, chars.len()];
-    let mut runs: Vec<(usize, usize, bool)> = Vec::new();
+    let mut runs: Vec<Run> = Vec::new();
     let mut at = 0;
     for (t, marked) in &parts {
         let n = t.chars().count();
-        runs.push((at, at + n, *marked));
+        runs.push(Run {
+            from: at,
+            to: at + n,
+            marked: *marked,
+        });
         at += n;
         cuts.push(at);
     }
@@ -231,7 +248,7 @@ pub fn TappableExample(
     };
     let groups: Vec<(bool, Vec<Piece>)> = runs
         .iter()
-        .map(|&(from, to, marked)| {
+        .map(|&Run { from, to, marked }| {
             let spans = cuts
                 .windows(2)
                 .filter_map(|w| match w {
@@ -245,7 +262,11 @@ pub fn TappableExample(
                         _ if tappable(s) => "tw",
                         _ => "",
                     };
-                    (s, piece, class)
+                    Piece {
+                        start: s,
+                        text: piece,
+                        class,
+                    }
                 })
                 .collect();
             (marked, spans)
@@ -260,14 +281,14 @@ pub fn TappableExample(
             for (k, (marked, spans)) in groups.into_iter().enumerate() {
                 if marked {
                     mark { key: "{k}",
-                        for (s, piece, class) in spans {
-                            span { key: "{s}", class, onclick: move |_| on_tap.call(s), "{piece}" }
+                        for Piece { start: s, text, class } in spans {
+                            span { key: "{s}", class, onclick: move |_| on_tap.call(s), "{text}" }
                         }
                     }
                 } else {
                     span { key: "{k}",
-                        for (s, piece, class) in spans {
-                            span { key: "{s}", class, onclick: move |_| on_tap.call(s), "{piece}" }
+                        for Piece { start: s, text, class } in spans {
+                            span { key: "{s}", class, onclick: move |_| on_tap.call(s), "{text}" }
                         }
                     }
                 }

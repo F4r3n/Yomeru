@@ -410,8 +410,16 @@ mod tests {
         "/../../testdata/backup/export-v2.json"
     ));
 
+    /// A schema-2 backup as import reads it.
+    struct ReadV2 {
+        /// The whole file, as JSON.
+        file: serde_json::Value,
+        cards: Vec<SrsCard>,
+        skips: Skips,
+    }
+
     /// A backup file's cards, read the way import reads a schema-2 file.
-    fn read_v2(text: &str) -> (serde_json::Value, Vec<SrsCard>, Skips) {
+    fn read_v2(text: &str) -> ReadV2 {
         let file: serde_json::Value = serde_json::from_str(text).expect("backup is JSON");
         assert_eq!(file["schema"], 2);
         let raw = file["cards"].as_array().expect("backup has a cards array");
@@ -421,7 +429,7 @@ mod tests {
             0,
             "every card of the backup parses"
         );
-        (file, cards, skips)
+        ReadV2 { file, cards, skips }
     }
 
     /// Every field but the key, as the JSON of a card holds it, so a
@@ -436,7 +444,7 @@ mod tests {
 
     #[test]
     fn export_v2_upgrades_every_card_but_grammar() {
-        let (_, cards, skips) = read_v2(EXPORT_V2);
+        let ReadV2 { cards, skips, .. } = read_v2(EXPORT_V2);
         // The grammar card's number was a hash of its slug: nothing maps it.
         assert_eq!(skips.old_grammar, 1);
         let ids: Vec<&str> = cards.iter().map(|c| c.id.as_str()).collect();
@@ -473,7 +481,7 @@ mod tests {
     /// card is as the file had it.
     #[test]
     fn export_v2_keeps_every_field_but_the_key() {
-        let (file, cards, _) = read_v2(EXPORT_V2);
+        let ReadV2 { file, cards, .. } = read_v2(EXPORT_V2);
         let raw: Vec<_> = file["cards"]
             .as_array()
             .unwrap()
@@ -494,7 +502,7 @@ mod tests {
     /// An export written now is schema 3 and reads back the same cards.
     #[test]
     fn a_new_export_reads_back_whole() {
-        let (_, cards, _) = read_v2(EXPORT_V2);
+        let ReadV2 { cards, .. } = read_v2(EXPORT_V2);
         let written = export_payload(&cards, "0.23.0", 5.0);
         assert_eq!(written["schema"], 3);
         let (back, skips) =
@@ -514,7 +522,7 @@ mod tests {
     fn real_export_reads_whole() {
         let path = std::env::var("YOMERU_EXPORT").expect("set YOMERU_EXPORT");
         let text = std::fs::read_to_string(&path).expect("read YOMERU_EXPORT");
-        let (file, cards, skips) = read_v2(&text);
+        let ReadV2 { file, cards, skips } = read_v2(&text);
         let raw = file["cards"].as_array().unwrap();
         let grammar = raw.iter().filter(|c| c["direction"] == "grammar").count();
         assert_eq!(
