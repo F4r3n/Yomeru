@@ -457,8 +457,10 @@ pub async fn sentence_breakdown_handler(
             base: w.base,
             entry: w.entry,
         };
-        // Without the grammar dictionary, the words alone.
-        let Some(analyzer) = crate::dicts::analyzer() else {
+        // Without the grammar dictionary, the words alone; without JMdict,
+        // nothing (the analyzer would read every char as an unknown word).
+        let analyzer = crate::dicts::analyzer().filter(|_| jmdict_core::dictionary::is_loaded());
+        let Some(analyzer) = analyzer else {
             let words = if jmdict_core::dictionary::is_loaded() {
                 jmdict_core::segment::segment(&text)
             } else {

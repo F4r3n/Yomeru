@@ -218,6 +218,14 @@ fn owned(e: &ArchivedWordEntry) -> Option<WordEntry> {
         .ok()
 }
 
+/// `work` on tokio's blocking pool, as [`load`] reads the dictionaries:
+/// the sentence breakdown is CPU work that would stall the UI thread.
+async fn off_ui_thread<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
+    tokio::task::spawn_blocking(work)
+        .await
+        .map_err(|e| format!("sentence analysis: {e}"))
+}
+
 fn owned_all(entries: Vec<&ArchivedWordEntry>) -> Vec<WordEntry> {
     entries.into_iter().filter_map(owned).collect()
 }
@@ -308,12 +316,17 @@ impl DictClient for LocalDict {
         // The words around the point come from JMdict.
         self.ensure(Part::Words).await?;
         self.ensure(Part::Grammar).await?;
-        // On the breakdown (sentence-core), which reads the words.
-        Ok(GRAMMAR_DICT.get().map_or(Verdict::SelfGraded, |d| {
-            ANALYZER
-                .get_or_init(|| sentence_core::Analyzer::new(d))
-                .check_answer(id, answer, &JmdictVocabulary)
-        }))
+        // On the breakdown (sentence-core), which reads the words: off the
+        // UI thread, as it takes a while on a phone.
+        let (id, answer) = (id.to_owned(), answer.to_owned());
+        off_ui_thread(move || {
+            GRAMMAR_DICT.get().map_or(Verdict::SelfGraded, |d| {
+                ANALYZER
+                    .get_or_init(|| sentence_core::Analyzer::new(d))
+                    .check_answer(&id, &answer, &JmdictVocabulary)
+            })
+        })
+        .await
     }
 
     async fn sentence_words(&self, sentence: &str) -> Result<Vec<SentenceWord>, String> {
@@ -339,42 +352,48 @@ impl DictClient for LocalDict {
         // A grammar.bin that won't load (missing, or of an older format)
         // leaves the words: `warm_up` logs why.
         let grammar = self.ensure(Part::Grammar).await.is_ok();
-        let word = |w: jmdict_core::segment::Word| BreakdownWord {
-            start: w.start,
-            len: w.len,
-            reasons: sentence_core::reason_names(w.reasons)
-                .into_iter()
-                .map(str::to_owned)
-                .collect(),
-            base: w.base,
-            entry: w.entry.and_then(owned),
-        };
-        // Without the grammar dictionary, the words alone.
-        let Some(dict) = GRAMMAR_DICT.get().filter(|_| grammar) else {
-            return Ok(SentenceBreakdown {
-                words: jmdict_core::segment::segment(sentence)
+        let sentence = sentence.to_owned();
+        // The lattice and the grammar rules take a while on a phone: off
+        // the UI thread.
+        off_ui_thread(move || {
+            let word = |w: jmdict_core::segment::Word| BreakdownWord {
+                start: w.start,
+                len: w.len,
+                reasons: sentence_core::reason_names(w.reasons)
                     .into_iter()
-                    .map(word)
+                    .map(str::to_owned)
                     .collect(),
-                ..SentenceBreakdown::default()
-            });
-        };
-        let b = ANALYZER
-            .get_or_init(|| sentence_core::Analyzer::new(dict))
-            .analyze(sentence);
-        Ok(SentenceBreakdown {
-            words: b.words.into_iter().map(word).collect(),
-            phrases: b.phrases.into_iter().map(word).collect(),
-            grammar: b
-                .grammar
-                .into_iter()
-                .map(|m| BreakdownGrammar {
-                    start: m.start,
-                    len: m.len,
-                    pieces: m.pieces,
-                    entries: m.entries,
-                })
-                .collect(),
+                base: w.base,
+                entry: w.entry.and_then(owned),
+            };
+            // Without the grammar dictionary, the words alone.
+            let Some(dict) = GRAMMAR_DICT.get().filter(|_| grammar) else {
+                return SentenceBreakdown {
+                    words: jmdict_core::segment::segment(&sentence)
+                        .into_iter()
+                        .map(word)
+                        .collect(),
+                    ..SentenceBreakdown::default()
+                };
+            };
+            let b = ANALYZER
+                .get_or_init(|| sentence_core::Analyzer::new(dict))
+                .analyze(&sentence);
+            SentenceBreakdown {
+                words: b.words.into_iter().map(word).collect(),
+                phrases: b.phrases.into_iter().map(word).collect(),
+                grammar: b
+                    .grammar
+                    .into_iter()
+                    .map(|m| BreakdownGrammar {
+                        start: m.start,
+                        len: m.len,
+                        pieces: m.pieces,
+                        entries: m.entries,
+                    })
+                    .collect(),
+            }
         })
+        .await
     }
 }

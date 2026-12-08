@@ -78,6 +78,8 @@ pub fn SentenceBreakdownPage() -> Element {
             }
             crate::rt::sleep_ms(300).await;
             reading.set(true);
+            // The last text's error isn't this one's.
+            error.set(None);
             match dict::sentence_breakdown(&text).await {
                 Ok(b) => {
                     error.set(None);

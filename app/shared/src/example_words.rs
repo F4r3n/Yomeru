@@ -75,6 +75,19 @@ fn opened_at(b: &SentenceBreakdown, at: usize) -> Option<Opened> {
     })
 }
 
+/// Whether a tap on char `at` opens anything: [`opened_at`] is `Some`,
+/// without cloning what it would show (asked of every span, each render).
+fn opens_at(b: &SentenceBreakdown, at: usize) -> bool {
+    let covers = |s: usize, n: usize, i: usize| s <= i && i < s + n;
+    // A word with an entry opens; else a point with a piece on the char.
+    b.words
+        .iter()
+        .any(|w| w.entry.is_some() && covers(w.start, w.len, at))
+        || b.grammar
+            .iter()
+            .any(|m| !m.entries.is_empty() && m.pieces.iter().any(|&(s, n)| covers(s, n, at)))
+}
+
 /// Loads word `seq`'s deck state into the two maps.
 async fn load_status(
     seq: u32,
@@ -112,7 +125,9 @@ pub fn TappableExample(
     // review reuses this component for the next card's example.
     let mut breakdown = use_signal(|| Option::<(String, SentenceBreakdown)>::None);
     let mut tapped = use_signal(|| Option::<(String, usize)>::None);
-    let mut reading = use_signal(|| false);
+    // The text being read, if any: a review can move on to the next
+    // card's example while the last one is still being read.
+    let mut reading = use_signal(|| Option::<String>::None);
     let mut failed = use_signal(|| Option::<String>::None);
     let card_status = use_signal(HashMap::<u32, CardStatus>::new);
     let card_priority = use_signal(HashMap::<u32, u32>::new);
@@ -128,10 +143,10 @@ pub fn TappableExample(
                 .filter(|(t, _)| *t == text)
                 .map(|(_, b)| b.clone());
             let Some(b) = loaded else {
-                if *reading.peek() {
+                if reading.peek().as_deref() == Some(text.as_str()) {
                     return;
                 }
-                reading.set(true);
+                reading.set(Some(text.clone()));
                 failed.set(None);
                 spawn(async move {
                     match dict::sentence_breakdown(&text).await {
@@ -139,17 +154,20 @@ pub fn TappableExample(
                             let seq =
                                 opened_at(&b, at).and_then(|o| o.word?.entry.map(|e| e.sequence));
                             breakdown.set(Some((text.clone(), b)));
-                            tapped.set(Some((text, at)));
+                            tapped.set(Some((text.clone(), at)));
                             if let Some(seq) = seq {
                                 load_status(seq, card_status, card_priority).await;
                             }
                         }
                         Err(e) => {
                             warn!("sentence_breakdown of an example failed: {e}");
-                            failed.set(Some(text));
+                            failed.set(Some(text.clone()));
                         }
                     }
-                    reading.set(false);
+                    // Unless another example's read started meanwhile.
+                    if reading.peek().as_deref() == Some(text.as_str()) {
+                        reading.set(None);
+                    }
                 });
                 return;
             };
@@ -208,7 +226,7 @@ pub fn TappableExample(
     cuts.dedup();
     // A span is tappable when a tap there opens something.
     let tappable = |s: usize| match &b {
-        Some(b) => opened_at(b, s).is_some(),
+        Some(b) => opens_at(b, s),
         None => !plain,
     };
     let groups: Vec<(bool, Vec<Piece>)> = runs
@@ -256,7 +274,7 @@ pub fn TappableExample(
             }
         }
         div { class: "en", "{en}" }
-        if *reading.read() {
+        if reading.read().as_deref() == Some(text.as_str()) {
             div { class: "muted example-note", "Reading…" }
         } else if failed.read().as_deref() == Some(text.as_str()) {
             div { class: "muted example-note", "Couldn't read this sentence." }
