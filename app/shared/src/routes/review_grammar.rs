@@ -637,6 +637,9 @@ pub(crate) fn GrammarReview() -> Element {
             {header}
             div { class: "face",
                 div { class: "word grammar-face", lang: "ja", "{point.pattern}" }
+                if !point.reading.is_empty() {
+                    div { class: "reading", lang: "ja", "{point.reading}" }
+                }
             }
             if show_back_v {
                 div { class: "grammar-back",
@@ -917,7 +920,12 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
                 div { class: "grammar-verdict register", "{note}" }
             }
             div { class: "grammar-back-point",
-                span { class: "w", lang: "ja", "{point.pattern}" }
+                span { class: "pattern-stack",
+                    span { class: "w", lang: "ja", "{point.pattern}" }
+                    if !point.reading.is_empty() {
+                        span { class: "pattern-reading", lang: "ja", "{point.reading}" }
+                    }
+                }
                 span { class: "muted", " · {point.meaning}" }
             }
         }

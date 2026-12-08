@@ -84,6 +84,8 @@ export const POPUP_CSS = `
 .jp-grammar-entry { padding-top:8px; border-top:1px solid #313244; }
 .jp-grammar-entry:first-child { border-top:none; padding-top:0; }
 .jp-grammar-term { font-size:19px; }
+.jp-grammar-stack { display:inline-flex; flex-direction:column; }
+.jp-grammar-reading { color:#a6e3a1; font-size:12px; line-height:1.3; }
 .jp-grammar-meaning { color:#cdd6f4; margin:2px 0 4px; }
 .jp-grammar-structure { font-size:12px; color:#a6adc8; background:#313244; border-radius:4px;
                         padding:2px 7px; display:block; width:fit-content; margin-bottom:6px; }

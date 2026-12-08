@@ -74,6 +74,8 @@ struct PopupEntry {
     /// The entry's number, the `item` of its review card.
     seq: u32,
     pattern: String,
+    /// The pattern in kana; empty when it has no kanji.
+    reading: String,
     jlpt: String,
     meaning: String,
     formation: Vec<String>,
@@ -139,6 +141,7 @@ impl GrammarDictionary {
                 seq: e.seq,
                 id: e.id,
                 pattern: e.pattern,
+                reading: e.reading,
                 jlpt: e.jlpt,
                 meaning: e.meaning,
                 formation: e.formation,

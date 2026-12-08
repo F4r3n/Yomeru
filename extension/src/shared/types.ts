@@ -325,6 +325,8 @@ export interface GrammarPopupEntry {
   /** The entry's number, the `item` of its review card. */
   seq: number;
   pattern: string;
+  /** The pattern in kana; empty when it has no kanji. */
+  reading: string;
   jlpt: string;
   meaning: string;
   /** How it attaches, one line per construction. */

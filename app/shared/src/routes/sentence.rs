@@ -599,7 +599,12 @@ fn GrammarList(
                                                 span {
                                                     key: "{entry.id}",
                                                     class: if unsure { "sentence-grammar-point unsure" } else { "sentence-grammar-point" },
-                                                    span { class: "pattern", lang: "ja", "{entry.pattern}" }
+                                                    span { class: "pattern-stack",
+                                                        span { class: "pattern", lang: "ja", "{entry.pattern}" }
+                                                        if !entry.reading.is_empty() {
+                                                            span { class: "pattern-reading", lang: "ja", "{entry.reading}" }
+                                                        }
+                                                    }
                                                     span { class: "freq-badge", "{entry.jlpt}" }
                                                     if unsure {
                                                         span {

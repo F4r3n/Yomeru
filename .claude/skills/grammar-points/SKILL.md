@@ -205,7 +205,11 @@ a Read first, and the file is thousands of lines. Instead:
   raises `next_seq` past the last number it used, so a batch of 20 at
   `next_seq = 938` gets 938…957 and leaves `next_seq = 958`. Never change
   an entry's seq, and never reuse a removed entry's: a gap is fine.
-- **pattern**: the form learners look up. **forms**: other spellings and
+- **pattern**: the form learners look up. **reading**: the pattern in
+  kana, right after it, shown under it in the app and the popup; required
+  when the pattern has kanji (前に → `reading = "まえに"`), left out
+  otherwise. It keeps the pattern's kana as written, and a kanji with two
+  readings joins them with ・ (中: じゅう・ちゅう). **forms**: other spellings and
   variants the lookup should find (でもいい, ていい, わけじゃない,
   に違いありません). The lookup deinflects, so conjugations it can reach
   (ことにした → ことにする) don't need listing; a form that belongs to

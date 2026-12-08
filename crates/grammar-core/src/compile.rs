@@ -25,6 +25,9 @@ struct Point {
     id: String,
     seq: u32,
     pattern: String,
+    /// The pattern in kana, when it has kanji.
+    #[serde(default)]
+    reading: String,
     #[serde(default)]
     forms: Vec<String>,
     jlpt: String,
@@ -176,6 +179,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
         if p.pattern.trim().is_empty() || p.meaning.trim().is_empty() {
             bail!("{}: empty pattern or meaning", p.id);
         }
+        check_reading(p)?;
     }
 
     // A spelling belongs to one entry, or to entries that are each other's
@@ -326,6 +330,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             id: p.id,
             seq: p.seq,
             pattern: p.pattern,
+            reading: p.reading,
             forms: p.forms,
             jlpt: p.jlpt,
             meaning: p.meaning,
@@ -356,5 +361,68 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
         bytes,
         entries: entries.len(),
         warnings,
+    })
+}
+
+fn is_kanji(c: char) -> bool {
+    matches!(c, '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}' | '々')
+}
+
+/// A pattern with kanji has a kana reading, and one without has none. The
+/// reading keeps the pattern's kana as written: each kanji run reads as
+/// one or more kana (前に → まえに); a reading joining two (じゅう・ちゅう)
+/// is checked as a whole only for having no kanji.
+fn check_reading(p: &Point) -> anyhow::Result<()> {
+    let has_kanji = p.pattern.chars().any(is_kanji);
+    if !has_kanji {
+        if !p.reading.is_empty() {
+            bail!(
+                "{}: reading without kanji in the pattern {}",
+                p.id,
+                p.pattern
+            );
+        }
+        return Ok(());
+    }
+    if p.reading.is_empty() {
+        bail!(
+            "{}: the pattern {} has kanji: give its reading",
+            p.id,
+            p.pattern
+        );
+    }
+    if p.reading.chars().any(is_kanji) {
+        bail!("{}: reading {} has kanji", p.id, p.reading);
+    }
+    let pattern: Vec<char> = p.pattern.chars().collect();
+    let reading: Vec<char> = p.reading.chars().collect();
+    if !reading.contains(&'・') && !fits(&pattern, &reading) {
+        bail!(
+            "{}: reading {} doesn't fit the pattern {}",
+            p.id,
+            p.reading,
+            p.pattern
+        );
+    }
+    Ok(())
+}
+
+/// Whether `reading` spells `pattern` with each kanji run read as at least
+/// one kana.
+fn fits(pattern: &[char], reading: &[char]) -> bool {
+    let Some((&c, rest)) = pattern.split_first() else {
+        return reading.is_empty();
+    };
+    if !is_kanji(c) {
+        return match reading.split_first() {
+            Some((&r, tail)) => r == c && fits(rest, tail),
+            None => false,
+        };
+    }
+    let run = pattern.iter().take_while(|&&c| is_kanji(c)).count();
+    let rest = pattern.get(run..).unwrap_or_default();
+    (1..=reading.len()).any(|n| {
+        let (read, tail) = reading.split_at(n);
+        !read.iter().any(|&k| "〜・".contains(k)) && fits(rest, tail)
     })
 }

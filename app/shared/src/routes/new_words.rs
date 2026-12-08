@@ -216,7 +216,10 @@ pub fn NewWordsTab() -> Element {
                                 .map(|e| preferred_headword(e).to_string())
                                 .or_else(|| point.as_ref().map(|p| p.pattern.clone()))
                                 .unwrap_or_else(|| format!("({})", seq.key()));
-                            let reading = entry.map(primary_reading).unwrap_or_default();
+                            let reading = entry
+                                .map(|e| primary_reading(e).to_string())
+                                .or_else(|| point.as_ref().map(|p| p.reading.clone()))
+                                .unwrap_or_default();
                             let show_reading = !reading.is_empty() && reading != label;
                             let freq = entry
                                 .and_then(frequency_label)

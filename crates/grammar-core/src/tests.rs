@@ -18,17 +18,36 @@ fn numbered(points: &str) -> String {
     out
 }
 
+/// The reading of a test pattern with kanji, which compile requires.
+fn reading_of(pattern: &str) -> &'static str {
+    match pattern {
+        "た拍子に" => "たひょうしに",
+        "とは思わなかった" => "とはおもわなかった",
+        "ようと思う" => "ようとおもう",
+        "命令形" => "めいれいけい",
+        "当然だ" => "とうぜんだ",
+        "次第" => "しだい",
+        "次第で" => "しだいで",
+        "考えられない" => "かんがえられない",
+        _ => "",
+    }
+}
+
 /// One `[[point]]`, the fields the tests vary given, the rest filled in;
 /// [`numbered`] gives it its `seq`.
 fn point(id: &str, pattern: &str, forms: &[&str], extra: &str) -> String {
     let forms: Vec<String> = forms.iter().map(|f| format!("{f:?}")).collect();
+    let reading = match reading_of(pattern) {
+        "" => String::new(),
+        r => format!("reading = \"{r}\"\n"),
+    };
     format!(
         r#"
 [[point]]
 id = "{id}"
 seq = @
 pattern = "{pattern}"
-forms = [{forms}]
+{reading}forms = [{forms}]
 jlpt = "N4"
 meaning = "meaning of {id}"
 formation = ["Verb［る］ + {pattern}"]
@@ -590,4 +609,34 @@ mod answers {
             r#"{"kind":"not-found"}"#
         );
     }
+}
+
+#[test]
+fn a_pattern_with_kanji_needs_a_reading_that_fits() {
+    let with = |pattern: &str, reading: &str| {
+        let p = point("p", pattern, &[], "").replace(
+            "forms = [",
+            &if reading.is_empty() {
+                "forms = [".to_owned()
+            } else {
+                format!("reading = \"{reading}\"\nforms = [")
+            },
+        );
+        compile(&numbered(&p))
+    };
+    // reading_of gives 次第 its reading; strip it to test the refusal.
+    let bare = numbered(&point("p", "次第", &[], "")).replace("reading = \"しだい\"\n", "");
+    let err = compile(&bare).err().unwrap().to_string();
+    assert!(err.contains("give its reading"), "{err}");
+    assert!(with("に前もって", "にまえもって").is_ok());
+    assert!(with("何〜も", "なん〜も").is_ok());
+    assert!(with("中", "じゅう・ちゅう").is_ok());
+    // The kana of the pattern stay as written.
+    assert!(with("に前もって", "でまえもって").is_err());
+    assert!(with("に前もって", "に前もって").is_err());
+    // No reading for a kana pattern.
+    assert!(with("ように", "ように").is_err());
+
+    let dict = GrammarDict::from_bytes(&with("に前もって", "にまえもって").unwrap().bytes).unwrap();
+    assert_eq!(dict.by_id("p").unwrap().reading, "にまえもって");
 }

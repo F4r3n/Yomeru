@@ -771,6 +771,9 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .sentence-grammar-points { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
 .sentence-grammar-point { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
 .sentence-grammar-point .pattern { font-size: 14px; }
+/* A grammar pattern with its kana reading on a line under it. */
+.pattern-stack { display: inline-flex; flex-direction: column; align-items: flex-start; }
+.pattern-reading { font-size: 12px; font-weight: normal; color: var(--subtext); line-height: 1.3; }
 .sentence-grammar-point .meaning { font-size: 13px; color: var(--subtext); }
 /* A point the breakdown often reads wrong: shown, but muted and marked. */
 .sentence-grammar-point.unsure .pattern,

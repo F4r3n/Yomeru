@@ -13,6 +13,9 @@ pub struct GrammarEntry {
     pub seq: u32,
     /// The headword as learners look it up, e.g. "てもいい".
     pub pattern: String,
+    /// The pattern in kana ("まえに" for 前に), shown under it; empty when
+    /// the pattern has no kanji.
+    pub reading: String,
     /// Other spellings and variants a lookup also finds.
     pub forms: Vec<String>,
     /// "N5"…"N1" (Bunpro's level for the point).

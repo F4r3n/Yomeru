@@ -54,7 +54,12 @@
         {@const st = statuses[entry.seq]}
         <div class="jp-grammar-entry">
             <div class="jp-header">
-                <span class="jp-word jp-grammar-term">{entry.pattern}</span>
+                <span class="jp-grammar-stack">
+                    <span class="jp-word jp-grammar-term">{entry.pattern}</span>
+                    {#if entry.reading}
+                        <span class="jp-grammar-reading">{entry.reading}</span>
+                    {/if}
+                </span>
                 {#if entry.jlpt}
                     <span class="jp-freq">{entry.jlpt}</span>
                 {/if}

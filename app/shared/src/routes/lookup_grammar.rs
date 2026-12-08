@@ -70,7 +70,12 @@ pub fn GrammarEntryCard(
                 class: "grammar-head clickable",
                 onclick: move |_| open.toggle(),
                 div { class: "grammar-title",
-                    span { class: "headword", lang: "ja", "{entry.pattern}" }
+                    span { class: "pattern-stack",
+                        span { class: "headword", lang: "ja", "{entry.pattern}" }
+                        if !entry.reading.is_empty() {
+                            span { class: "pattern-reading", lang: "ja", "{entry.reading}" }
+                        }
+                    }
                     span { class: "freq-badge", "{entry.jlpt}" }
                     span {
                         class: "grammar-chevron",
