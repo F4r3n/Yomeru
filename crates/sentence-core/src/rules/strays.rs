@@ -191,8 +191,9 @@ impl Analyzer<'_> {
             }
             let spelled = text.slice(m.start, end).unwrap_or_default().to_owned();
             let prev = before(m.start).map(text_of).unwrap_or_default();
-            let ids: Vec<String> = m.entries.iter().map(|e| e.id.clone()).collect();
-            let has = |id: &str| ids.iter().any(|x| x == id);
+            // Borrows the match's points: each rule below that changes them
+            // goes on to the next match.
+            let has = |id: &str| m.entries.iter().any(|e| e.id == id);
             if has("ka-particle") && spelled == "か" && m.start > 0 {
                 let counter = prev.starts_with('何') && prev.chars().count() > 1;
                 let id = if counter {
