@@ -374,7 +374,12 @@ fn refuses_bad_or_other_version_bytes() {
 
 #[test]
 fn after_names_a_kind_of_word() {
-    let ok = point("aida", "あいだ", &["あいだ"], r#"after = ["masu-stem", "amount"]"#);
+    let ok = point(
+        "aida",
+        "あいだ",
+        &["あいだ"],
+        r#"after = ["masu-stem", "amount"]"#,
+    );
     let d = GrammarDict::from_bytes(&compile(&numbered(&ok)).unwrap().bytes).unwrap();
     assert_eq!(
         d.by_id(PointId::Aida).unwrap().after,

@@ -187,7 +187,8 @@ pub struct Analyzer<'a> {
 
 impl<'a> Analyzer<'a> {
     pub fn new(dict: &'a GrammarDict) -> Self {
-        let mut slots: Vec<(String, Vec<String>, Vec<GrammarEntry>)> = Vec::new();
+        // Each slot pattern, with the points it is a key of.
+        let mut slots: Vec<(String, Vec<GrammarEntry>)> = Vec::new();
         let mut inflections = Vec::new();
         let mut reads = Vec::new();
         for e in dict.entries() {
@@ -204,20 +205,13 @@ impl<'a> Analyzer<'a> {
                 if !key.contains('〜') || key.starts_with("お〜") || key.starts_with("ご〜") {
                     continue;
                 }
-                match slots.iter_mut().find(|(k, _, _)| k == key) {
-                    Some((_, _, entries)) => {
+                match slots.iter_mut().find(|(k, _)| k == key) {
+                    Some((_, entries)) => {
                         if !entries.iter().any(|x| x.id == e.id) {
                             entries.push(e.clone());
                         }
                     }
-                    None => {
-                        let pieces = key
-                            .split('〜')
-                            .filter(|p| !p.is_empty())
-                            .map(str::to_owned)
-                            .collect();
-                        slots.push((key.to_owned(), pieces, vec![e.clone()]));
-                    }
+                    None => slots.push((key.to_owned(), vec![e.clone()])),
                 }
             }
         }
@@ -225,7 +219,14 @@ impl<'a> Analyzer<'a> {
             dict,
             slots: slots
                 .into_iter()
-                .map(|(_, pieces, entries)| Slot::new(pieces, entries))
+                .map(|(key, entries)| {
+                    let pieces = key
+                        .split('〜')
+                        .filter(|p| !p.is_empty())
+                        .map(str::to_owned)
+                        .collect();
+                    Slot::new(pieces, entries)
+                })
                 .collect(),
             inflections,
             reads,

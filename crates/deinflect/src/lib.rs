@@ -67,8 +67,8 @@ pub fn can_deinflect(text: &str) -> bool {
 pub struct Deinflector {
     /// Every candidate, end to end.
     buf: String,
-    /// (start, end, depth) of each candidate in `buf`, in the order found.
-    forms: Vec<(u32, u32, u8)>,
+    /// Each candidate, in the order found.
+    forms: Vec<Form>,
     /// The reasons of each of `forms`, kept by [`Deinflector::run_with_reasons`]
     /// only.
     reasons: Vec<Reasons>,
@@ -79,12 +79,28 @@ pub struct Deinflector {
 /// Rules are applied at most this many times in a row.
 const MAX_DEPTH: u8 = 3;
 
+/// A candidate of [`Deinflector`]: where it is in its buffer, and how many
+/// rules made it.
+#[derive(Debug, Clone, Copy)]
+struct Form {
+    /// Byte range in the buffer.
+    start: u32,
+    end: u32,
+    depth: u8,
+}
+
+impl Form {
+    fn text(self, buf: &str) -> &str {
+        slice(buf, self.start, self.end)
+    }
+}
+
 impl Deinflector {
     /// The forms of `text`, itself first, then each new form in the order
     /// found (least transformed first).
     pub fn run(&mut self, text: &str) -> impl Iterator<Item = &str> + '_ {
         self.walk::<false>(text, None);
-        self.forms.iter().map(|&(s, e, _)| slice(&self.buf, s, e))
+        self.forms.iter().map(|f| f.text(&self.buf))
     }
 
     /// The forms of [`Deinflector::run`] reached without ever applying a
@@ -92,7 +108,7 @@ impl Deinflector {
     /// 以上にする but not 以上に. A form another path reaches is kept.
     pub fn run_without(&mut self, text: &str, reason: Reason) -> impl Iterator<Item = &str> + '_ {
         self.walk::<false>(text, Some(reason));
-        self.forms.iter().map(|&(s, e, _)| slice(&self.buf, s, e))
+        self.forms.iter().map(|f| f.text(&self.buf))
     }
 
     /// The forms of [`Deinflector::run`], in the same order, each with its
@@ -103,7 +119,7 @@ impl Deinflector {
         self.forms
             .iter()
             .zip(&self.reasons)
-            .map(|(&(s, e, _), &r)| (slice(&self.buf, s, e), r))
+            .map(|(f, &r)| (f.text(&self.buf), r))
     }
 
     /// The breadth-first search. Without `REASONS`, a form found again is
@@ -119,14 +135,18 @@ impl Deinflector {
         // garbage like "い" matching half a word).
         let min_chars = if text.chars().count() > 2 { 2 } else { 1 };
         self.buf.push_str(text);
-        self.forms.push((0, text.len() as u32, 0));
+        self.forms.push(Form {
+            start: 0,
+            end: text.len() as u32,
+            depth: 0,
+        });
         if REASONS {
             self.reasons.push(Reasons::EMPTY);
         }
 
         let trie = suffix_trie::rules_trie();
         let mut next = 0;
-        while let Some(&(start, end, depth)) = self.forms.get(next) {
+        while let Some(&Form { start, end, depth }) = self.forms.get(next) {
             let parent = next;
             next += 1;
             if depth >= MAX_DEPTH {
@@ -174,8 +194,8 @@ impl Deinflector {
                 } else {
                     Reasons::EMPTY
                 };
-                let known = self.forms.iter().enumerate().any(|(i, &(s, e, _))| {
-                    slice(&self.buf, s, e) == new
+                let known = self.forms.iter().enumerate().any(|(i, f)| {
+                    f.text(&self.buf) == new
                         && (!REASONS
                             || self.reasons.get(i).is_some_and(|r| r.contains_all(reasons)))
                 });
@@ -183,7 +203,11 @@ impl Deinflector {
                     self.buf.truncate(new_start);
                     continue;
                 }
-                self.forms.push((new_start as u32, new_end, depth + 1));
+                self.forms.push(Form {
+                    start: new_start as u32,
+                    end: new_end,
+                    depth: depth + 1,
+                });
                 if REASONS {
                     self.reasons.push(reasons);
                 }
@@ -201,13 +225,13 @@ impl Deinflector {
             let (Some(&form), Some(&reasons)) = (self.forms.get(i), self.reasons.get(i)) else {
                 continue;
             };
-            let text = slice(&self.buf, form.0, form.1);
+            let text = form.text(&self.buf);
             let first = self
                 .forms
                 .get(..kept)
                 .unwrap_or_default()
                 .iter()
-                .position(|&(s, e, _)| slice(&self.buf, s, e) == text);
+                .position(|f| f.text(&self.buf) == text);
             match first {
                 Some(j) => {
                     if let Some(r) = self.reasons.get_mut(j) {

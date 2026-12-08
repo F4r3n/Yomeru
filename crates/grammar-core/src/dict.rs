@@ -38,11 +38,25 @@ fn is_verb_stem(stem: &str) -> bool {
             .is_some_and(|c| "いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ".contains(c))
 }
 
+/// The points a search found at one place of a text, in chars.
+pub(crate) struct Found {
+    pub start: usize,
+    pub len: usize,
+    pub entries: Vec<GrammarEntry>,
+}
+
+impl Found {
+    /// Whether it lies within the `len` chars from `start`.
+    pub fn within(&self, start: usize, len: usize) -> bool {
+        start <= self.start && self.start + self.len <= start + len
+    }
+}
+
 pub struct GrammarDict {
     fst: fst::Map<Vec<u8>>,
     groups: Vec<Vec<u32>>,
-    /// `(id, seq, offset)`, sorted by id.
-    ids: Vec<(String, u32, u32)>,
+    /// Sorted by id.
+    ids: Vec<format::IdRow>,
     /// Each entry's `seq` → its byte offset.
     seqs: HashMap<u32, u32>,
     entries: Vec<u8>,
@@ -58,15 +72,11 @@ impl GrammarDict {
         // Structure only: `compile` already decoded every entry of the file
         // it wrote, and the version byte refuses files of other builds.
         let parts = format::read(bytes)?;
-        let seqs = parts
-            .ids
-            .iter()
-            .map(|&(_, seq, offset)| (seq, offset))
-            .collect();
+        let seqs = parts.ids.iter().map(|r| (r.seq, r.offset)).collect();
         let decoded = parts
             .ids
             .iter()
-            .map(|&(_, _, offset)| (offset, OnceLock::new()))
+            .map(|r| (r.offset, OnceLock::new()))
             .collect();
         Ok(Self {
             fst: fst::Map::new(parts.fst.to_vec())?,
@@ -108,18 +118,15 @@ impl GrammarDict {
     pub fn by_id(&self, id: PointId) -> Option<GrammarEntry> {
         let i = self
             .ids
-            .binary_search_by(|(k, _, _)| k.as_str().cmp(id.as_str()))
+            .binary_search_by(|r| r.id.as_str().cmp(id.as_str()))
             .ok()?;
-        let &(_, _, offset) = self.ids.get(i)?;
-        self.entry(offset)
+        self.entry(self.ids.get(i)?.offset)
     }
 
     /// Every entry, in id order. Decodes (and caches) each: for building an
     /// index once, not for a lookup.
     pub fn entries(&self) -> impl Iterator<Item = GrammarEntry> + '_ {
-        self.ids
-            .iter()
-            .filter_map(|&(_, _, offset)| self.entry(offset))
+        self.ids.iter().filter_map(|r| self.entry(r.offset))
     }
 
     /// The entry numbered `seq`, which a grammar card reviews. `None` once
@@ -367,7 +374,7 @@ impl GrammarDict {
             push(entries, &mut out);
         }
 
-        let mut inner: Vec<(usize, usize, Vec<GrammarEntry>)> = text
+        let mut inner: Vec<Found> = text
             .char_indices()
             .enumerate()
             .filter_map(|(start, (i, _))| {
@@ -377,19 +384,20 @@ impl GrammarDict {
                     .into_iter()
                     .filter(|e| e.pattern.chars().count() >= 2)
                     .collect();
-                (len >= 2 && !entries.is_empty()).then_some((start, len, entries))
+                (len >= 2 && !entries.is_empty()).then_some(Found {
+                    start,
+                    len,
+                    entries,
+                })
             })
             .collect();
-        inner.sort_by_key(|&(start, len, _)| (std::cmp::Reverse(len), start));
-        for (start, len, entries) in inner {
-            let within = spans
-                .iter()
-                .any(|&(s, l)| s <= start && start + len <= s + l);
-            if within {
+        inner.sort_by_key(|f| (std::cmp::Reverse(f.len), f.start));
+        for f in inner {
+            if spans.iter().any(|&(s, l)| f.within(s, l)) {
                 continue;
             }
-            spans.push((start, len));
-            push(entries, &mut out);
+            spans.push((f.start, f.len));
+            push(f.entries, &mut out);
         }
 
         if out.len() < max {

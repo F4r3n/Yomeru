@@ -67,7 +67,14 @@ impl Analyzer<'_> {
             },
             Word,
         }
-        let holders: Vec<(usize, usize, Holder<'_>)> = breakdown
+        /// The chars from `start` a holder covers.
+        #[derive(Clone, Copy)]
+        struct Holding<'w> {
+            start: usize,
+            len: usize,
+            holder: Holder<'w>,
+        }
+        let holders: Vec<Holding<'_>> = breakdown
             .words
             .iter()
             .filter(|w| {
@@ -75,22 +82,34 @@ impl Analyzer<'_> {
                     && w.entry
                         .is_some_and(|e| segment::classes(e).contains(&Class::Expression))
             })
-            .map(|w| (w.start, w.len, Holder::Phrase(w.base.as_str())))
+            .map(|w| Holding {
+                start: w.start,
+                len: w.len,
+                holder: Holder::Phrase(w.base.as_str()),
+            })
             .chain(
                 found
                     .iter()
                     .filter(|m| m.kind != MatchKind::Slots)
                     .map(|m| {
                         let on_edges = m.kind == MatchKind::Text;
-                        (m.start, m.len, Holder::Point { on_edges })
+                        Holding {
+                            start: m.start,
+                            len: m.len,
+                            holder: Holder::Point { on_edges },
+                        }
                     }),
             )
             .collect();
-        let words: Vec<(usize, usize, Holder<'_>)> = breakdown
+        let words: Vec<Holding<'_>> = breakdown
             .words
             .iter()
             .filter(|w| w.len >= 2)
-            .map(|w| (w.start, w.len, Holder::Word))
+            .map(|w| Holding {
+                start: w.start,
+                len: w.len,
+                holder: Holder::Word,
+            })
             .collect();
         let edge = |p: usize| {
             breakdown
@@ -106,10 +125,8 @@ impl Analyzer<'_> {
             e.keys().filter(|k| !k.contains('〜')).any(|k| {
                 let key: Vec<char> = k.chars().collect();
                 let n = key.len();
-                holders
-                    .iter()
-                    .chain(words.iter().filter(|_| affix))
-                    .any(|&(start, len, holder)| {
+                holders.iter().chain(words.iter().filter(|_| affix)).any(
+                    |&Holding { start, len, holder }| {
                         len > n
                             && (start..=start + len - n).any(|p| {
                                 chars.get(p..p + n) == Some(&key[..])
@@ -134,7 +151,8 @@ impl Analyzer<'_> {
                                         Holder::Word => true,
                                     }
                             })
-                    })
+                    },
+                )
             })
         };
         // A slot pattern (に〜ない) is trusted only when its first piece
@@ -156,7 +174,7 @@ impl Analyzer<'_> {
                 found
                     .iter()
                     .any(|m| m.len >= n && at(m.start + m.len - n, first))
-                    || holders.iter().any(|&(start, len, holder)| {
+                    || holders.iter().any(|&Holding { start, len, holder }| {
                         let end = start + len;
                         matches!(holder, Holder::Phrase(_))
                             && ((start..=end.saturating_sub(n))

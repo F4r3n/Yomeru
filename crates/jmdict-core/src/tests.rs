@@ -657,8 +657,8 @@ fn a_field_terms_kana_isnt_the_words() {
     let noun = |text: &str| {
         crate::segment::candidates_at(text, 0, &costs)
             .into_iter()
-            .find(|&(len, class, _, _)| len == 2 && class == crate::segment::Class::Noun)
-            .map(|(_, _, cost, _)| cost)
+            .find(|c| c.len == 2 && c.class == crate::segment::Class::Noun)
+            .map(|c| c.cost)
             .unwrap()
     };
     // して is 仕手 in kana, whose kana sense is Noh's: it pays for it;
@@ -735,8 +735,8 @@ fn a_potential_gives_way_to_a_verb_spelled_the_same() {
     let cost = |base: &str| {
         crate::segment::candidates_at("切り抜けた", 0, &costs)
             .into_iter()
-            .find(|(len, _, _, b)| *len == 5 && b == base)
-            .map(|(_, _, cost, _)| cost)
+            .find(|c| c.len == 5 && c.headword == base)
+            .map(|c| c.cost)
             .unwrap()
     };
     // 切り抜ける's past, not 切り抜く's potential.

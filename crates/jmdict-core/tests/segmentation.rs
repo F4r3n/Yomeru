@@ -778,10 +778,10 @@ fn seg_debug() {
             .with(&std::env::var("SEG_COSTS").unwrap_or_default())
             .unwrap();
         let mut c = jmdict_core::segment::candidates_at(s, at, &costs);
-        c.sort_by_key(|x| (x.0, x.2));
-        for (len, class, cost, head) in c {
-            let t: String = s.chars().skip(at).take(len).collect();
-            eprintln!("{s}@{at} {t} {head} {class:?} {cost}");
+        c.sort_by_key(|x| (x.len, x.cost));
+        for x in c {
+            let t: String = s.chars().skip(at).take(x.len).collect();
+            eprintln!("{s}@{at} {t} {} {:?} {}", x.headword, x.class, x.cost);
         }
     }
     for s in std::env::var("SEG_SENTENCES")

@@ -7,10 +7,16 @@ use crate::*;
 /// match starting inside a word (釣り|に行く of 釣りに行く), the text of
 /// that word before it.
 pub(crate) enum Head<'w> {
-    /// The word, its text, whether a numeral comes right before it (the
-    /// counter of 二|リットル, ５００００|円), and whether it follows a verb
-    /// or adjective (る of 走って|る).
-    Word(&'w Word, String, bool, bool),
+    Word {
+        word: &'w Word,
+        /// Its text as written.
+        text: String,
+        /// A numeral comes right before it: the counter of 二|リットル,
+        /// ５００００|円.
+        numeral_before: bool,
+        /// It follows a verb or adjective: る of 走って|る.
+        after_verb: bool,
+    },
     Text(String),
     /// Digits, which the lattice leaves between words (１００は).
     Digits,
@@ -56,7 +62,12 @@ pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> H
                 .is_some_and(|p| {
                     matches!(p.class, Class::Verb | Class::Adjective | Class::Auxiliary)
                 });
-            Head::Word(w, text(at), numeral_before, after_verb)
+            Head::Word {
+                word: w,
+                text: text(at),
+                numeral_before,
+                after_verb,
+            }
         }
         // A gap between it and the match: digits, or punctuation.
         std::cmp::Ordering::Less if gap_digits(w.start + w.len) => Head::Digits,
@@ -168,14 +179,19 @@ impl Head<'_> {
             (Head::Latin, k) => matches!(k, After::NounOrDemonstrative | After::NounOrParticle),
             // An amount: a word that starts with a numeral (三十分, 一度,
             // 五つ), a word right after one (二|リットル), or digits.
-            (Head::Word(_, t, numeral_before, _), After::Amount) => {
-                *numeral_before || starts_amount(t)
-            }
+            (
+                Head::Word {
+                    text: t,
+                    numeral_before,
+                    ..
+                },
+                After::Amount,
+            ) => *numeral_before || starts_amount(t),
             (Head::Text(t), After::Amount) => starts_amount(t),
             (Head::Digits, After::Amount) => true,
             // A noun (東京のような, 雪のように), a name in katakana, or
             // この, その, あの, どの (このような).
-            (Head::Word(w, _, _, _), After::NounOrDemonstrative) => {
+            (Head::Word { word: w, .. }, After::NounOrDemonstrative) => {
                 // こんな, そんな too (こんな風に).
                 matches!(w.class, Class::Noun | Class::Suffix | Class::Unknown)
                     || (w.class == Class::Prenominal && w.base.ends_with(['の', 'な']))
@@ -184,7 +200,14 @@ impl Head<'_> {
             // A noun (私の), a suffix (由利さんの), a name in katakana, or
             // a particle (東京からの): not a verb or adjective, whose の
             // explains or asks (得たのか).
-            (Head::Word(w, _, _, after_verb), After::NounOrParticle) => {
+            (
+                Head::Word {
+                    word: w,
+                    after_verb,
+                    ..
+                },
+                After::NounOrParticle,
+            ) => {
                 // Unconjugated (失敗した is a verb), and a suffix on a noun
                 // (さん of 由利さん, not る of 走って|る).
                 w.reasons.is_empty()
@@ -209,7 +232,14 @@ impl Head<'_> {
             }
             // A verb, adjective or ending, conjugated or not (行くの,
             // 行ったのか, 高いの, 走って|る|の).
-            (Head::Word(w, _, _, after_verb), After::Predicate) => match w.class {
+            (
+                Head::Word {
+                    word: w,
+                    after_verb,
+                    ..
+                },
+                After::Predicate,
+            ) => match w.class {
                 Class::Verb | Class::Adjective | Class::Auxiliary => true,
                 Class::Suffix => *after_verb,
                 _ => !w.reasons.is_empty(),
@@ -222,7 +252,7 @@ impl Head<'_> {
             }),
             // An adjective's stem (寒|がる, 欲し|がる), a な adjective
             // (嫌|がる), or a verb's stem + た (行きた|がる).
-            (Head::Word(_, t, _, _) | Head::Text(t), After::AdjectiveStem) => {
+            (Head::Word { text: t, .. } | Head::Text(t), After::AdjectiveStem) => {
                 let is =
                     |e: &jmdict_core::segment::Entry, c: Class| segment::classes(e).contains(&c);
                 jmdict_core::lookup(&format!("{t}い"))
@@ -234,25 +264,30 @@ impl Head<'_> {
                     || t.strip_suffix('た')
                         .is_some_and(|stem| !segment::masu_stem_verbs(stem).is_empty())
             }
-            (Head::Word(w, _, _, _), After::VerbPlain) => {
+            (Head::Word { word: w, .. }, After::VerbPlain) => {
                 (w.class == Class::Verb && w.reasons.is_empty())
                     || w.reasons == Reasons::of(&[Reason::SuruStem])
             }
             // Or text read otherwise that is a verb's stem too: 取れ, 取る's
             // command, is 取れる's stem (取れかける).
             // 来, 来る's stem, which is irregular (来そうだ).
-            (Head::Word(_, t, _, _) | Head::Text(t), After::MasuStem) if t == "来" => true,
+            (Head::Word { text: t, .. } | Head::Text(t), After::MasuStem) if t == "来" => true,
             // The み of てみたい, split off as a word of its own.
-            (Head::Word(_, t, _, _) | Head::Text(t), After::MasuStem) if t == "み" => true,
-            (Head::Word(w, t, _, _), After::MasuStem) => {
+            (Head::Word { text: t, .. } | Head::Text(t), After::MasuStem) if t == "み" => true,
+            (
+                Head::Word {
+                    word: w, text: t, ..
+                },
+                After::MasuStem,
+            ) => {
                 w.reasons == Reasons::of(&[Reason::MasuStem])
                     // Not a particle spelling one (で, 出る's).
                     || ((w.reasons.is_empty() || w.reasons == Reasons::of(&[Reason::Imperative]))
                         && w.class != Class::Particle
                         && !segment::masu_stem_verbs(t).is_empty())
             }
-            (Head::Word(w, _, _, _), After::TeForm) => w.reasons.contains(Reason::TeForm),
-            (Head::Word(w, _, _, _), After::SuruNoun) => {
+            (Head::Word { word: w, .. }, After::TeForm) => w.reasons.contains(Reason::TeForm),
+            (Head::Word { word: w, .. }, After::SuruNoun) => {
                 w.reasons.is_empty() && w.entry.is_some_and(segment::takes_suru)
             }
             (Head::Text(t), After::VerbPlain) => jmdict_core::lookup(t)
@@ -280,7 +315,7 @@ impl Head<'_> {
     fn is_noun(&self) -> bool {
         match self {
             Head::Latin => true,
-            Head::Word(w, _, _, _) => {
+            Head::Word { word: w, .. } => {
                 w.reasons.is_empty()
                     && matches!(w.class, Class::Noun | Class::NaAdjective | Class::Unknown)
             }

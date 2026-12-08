@@ -268,7 +268,7 @@ impl Analyzer<'_> {
                 // adjective (驚いたことに, 残念なことに); after a plain verb
                 // it is こと + に (働くことに同意した).
                 PointId::KotoNiEmotion => {
-                    matches!(&head, Head::Word(w, ..)
+                    matches!(&head, Head::Word { word: w, .. }
                     if w.class == Class::Verb && w.reasons.is_empty())
                         // ことにより, ことによる: "by", not "how (surprising)".
                         || text.chars.get(start + matched.chars().count()) == Some(&'よ')
@@ -282,7 +282,7 @@ impl Analyzer<'_> {
                     words
                         .iter()
                         .any(|w| w.start + w.len == start && w.class == Class::Particle)
-                        || matches!(&head, Head::Word(w, ..) if w.class == Class::Verb)
+                        || matches!(&head, Head::Word { word: w, .. } if w.class == Class::Verb)
                         || rest
                             .strip_prefix('の')
                             .is_some_and(|r| r.starts_with(is_numeral))
@@ -325,7 +325,7 @@ impl Analyzer<'_> {
                 // ある's stem joining clauses (通報があり、, 情報もあり、).
                 PointId::Ari => {
                     let next = text.chars.get(start + matched.chars().count());
-                    matches!(&head, Head::Word(w, ..) if w.class == Class::Particle)
+                    matches!(&head, Head::Word { word: w, .. } if w.class == Class::Particle)
                         && !next.is_none_or(|c| "だでじか。！？!?」".contains(*c))
                 }
                 // より compares after what it compares with; opening a clause
@@ -694,9 +694,7 @@ impl Analyzer<'_> {
                             !segment::candidates_at(rest, 0, &segment::Costs::default())
                                 .iter()
                                 // A likely one: not わなかった as 悪い's.
-                                .any(|&(len, class, cost, _)| {
-                                    len == n && class != Class::Unknown && cost <= 2000
-                                })
+                                .any(|c| c.len == n && c.class != Class::Unknown && c.cost <= 2000)
                         }
                     })
                 {

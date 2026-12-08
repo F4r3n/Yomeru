@@ -284,7 +284,7 @@ pub(crate) fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<G
         m.entries.retain(|e| match e.id {
             PointId::NiParticle => !adverbs.iter().any(|&(s, l)| s <= m.start && end <= s + l),
             PointId::YouNiPurpose => !match &head {
-                Head::Word(w, _, _, _) => {
+                Head::Word { word: w, .. } => {
                     w.reasons.contains(Reason::Past)
                         || (w.class == Class::Prenominal && w.base.ends_with('の'))
                 }

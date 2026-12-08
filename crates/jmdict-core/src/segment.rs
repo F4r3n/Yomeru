@@ -90,12 +90,31 @@ pub struct Word {
     pub phrase: bool,
 }
 
-/// Verb forms the deinflection rules don't read, as `(dictionary form,
-/// reasons, ichidan)`: the ます-stem alone (知り → 知る, 食べ → 食べる),
-/// and the negatives ん (泣かん → 泣く) and ねば (書かねば → 書く). Each
-/// form says whether it is an ichidan verb's or a godan one's, which the
-/// entry must be.
-fn extra_forms(surface: &str) -> Vec<(String, Reasons, bool)> {
+/// A verb form the deinflection rules don't read (see [`extra_forms`]).
+struct ExtraForm {
+    /// The dictionary form: 知る for 知り.
+    form: String,
+    reasons: Reasons,
+    /// An ichidan verb's form, else a godan one's: the entry must be that
+    /// kind.
+    ichidan: bool,
+}
+
+impl ExtraForm {
+    /// Whether `e` is a verb of this form's kind.
+    fn fits(&self, e: &ArchivedWordEntry) -> bool {
+        if self.ichidan {
+            ichidan_only(e)
+        } else {
+            godan_only(e)
+        }
+    }
+}
+
+/// Verb forms the deinflection rules don't read: the ます-stem alone
+/// (知り → 知る, 食べ → 食べる), and the negatives ん (泣かん → 泣く) and
+/// ねば (書かねば → 書く).
+fn extra_forms(surface: &str) -> Vec<ExtraForm> {
     let mut out = Vec::new();
     // The u-row kana of an i-row or a-row one: 知り → る, 泣か → く.
     let u_of = |c: char| -> Option<char> {
@@ -113,18 +132,26 @@ fn extra_forms(surface: &str) -> Vec<(String, Reasons, bool)> {
         })
     };
     let a_row = |c: char| "わかがさたなばまら".contains(c);
-    let godan = |stem: &str, reasons: Reasons, out: &mut Vec<(String, Reasons, bool)>| {
+    let godan = |stem: &str, reasons: Reasons, out: &mut Vec<ExtraForm>| {
         if let Some((i, last)) = stem.char_indices().next_back()
             && let Some(u) = u_of(last)
         {
-            out.push((format!("{}{u}", &stem[..i]), reasons, false));
+            out.push(ExtraForm {
+                form: format!("{}{u}", &stem[..i]),
+                reasons,
+                ichidan: false,
+            });
         }
     };
     let masu = Reasons::of(&[Reason::MasuStem]);
     if surface.chars().next_back().is_some_and(|c| !a_row(c)) {
         godan(surface, masu, &mut out);
     }
-    out.push((format!("{surface}る"), masu, true));
+    out.push(ExtraForm {
+        form: format!("{surface}る"),
+        reasons: masu,
+        ichidan: true,
+    });
     for (ending, reasons) in [
         ("ん", Reasons::of(&[Reason::Negative])),
         (
@@ -138,7 +165,11 @@ fn extra_forms(surface: &str) -> Vec<(String, Reasons, bool)> {
         if stem.chars().next_back().is_some_and(a_row) {
             godan(stem, reasons, &mut out);
         }
-        out.push((format!("{stem}る"), reasons, true));
+        out.push(ExtraForm {
+            form: format!("{stem}る"),
+            reasons,
+            ichidan: true,
+        });
     }
     out
 }
@@ -152,18 +183,15 @@ pub type Entry = ArchivedWordEntry;
 pub fn masu_stem_verbs(head: &str) -> Vec<&'static ArchivedWordEntry> {
     let masu = Reasons::of(&[Reason::MasuStem]);
     let mut out: Vec<&'static ArchivedWordEntry> = Vec::new();
-    for (form, reasons, ichidan) in extra_forms(head) {
-        if reasons != masu {
+    for extra in extra_forms(head) {
+        if extra.reasons != masu {
             continue;
         }
-        for e in crate::lookup(&form) {
+        let form = extra.form.as_str();
+        for e in crate::lookup(form) {
             let spelled = e.kanji_forms.iter().any(|k| k.text.as_str() == form)
                 || e.reading_forms.iter().any(|r| r.text.as_str() == form);
-            let kind = if ichidan {
-                ichidan_only(e)
-            } else {
-                godan_only(e)
-            };
+            let kind = extra.fits(e);
             // A kana stem of a verb written in kanji is likelier a word of
             // its own: うち isn't 打つ's, とおり 通る's.
             let kana = form.chars().all(japanese_utils::is_kana);
@@ -922,22 +950,27 @@ fn candidates(
             forms.extend(
                 extra_forms(&format!("{surface}ん"))
                     .into_iter()
-                    .filter(|&(_, _, ichidan)| !ichidan),
+                    .filter(|f| !f.ichidan),
             );
         }
-        for (form, reasons, ichidan) in forms {
-            let Some(indices) = walk.get(&window, &form).and_then(get_entry_group) else {
+        for extra in forms {
+            let Some(indices) = walk.get(&window, &extra.form).and_then(get_entry_group) else {
                 continue;
             };
-            let entries = indices.iter().filter_map(|&i| get_entry(i)).filter(|e| {
-                if ichidan {
-                    ichidan_only(e)
-                } else {
-                    godan_only(e)
-                }
-            });
+            let entries = indices
+                .iter()
+                .filter_map(|&i| get_entry(i))
+                .filter(|e| extra.fits(e));
             let from = out.len();
-            push_nodes(costs, &mut out, entries, surface, len, &form, reasons);
+            push_nodes(
+                costs,
+                &mut out,
+                entries,
+                surface,
+                len,
+                &extra.form,
+                extra.reasons,
+            );
             if out.len() > from {
                 let extra = *kana_noun_cost.get_or_insert_with(|| {
                     costs.extra_form + if kana_noun() { costs.kana_for_kanji } else { 0 }
@@ -1106,10 +1139,23 @@ pub fn segment(sentence: &str) -> Vec<Word> {
     learned::builtin().segment(sentence)
 }
 
-/// The candidates the lattice weighs at char `at` of `sentence`, as
-/// `(len, class, cost, headword)`: for tuning the costs.
+/// A word the lattice weighs at a char ([`candidates_at`]).
 #[doc(hidden)]
-pub fn candidates_at(sentence: &str, at: usize, costs: &Costs) -> Vec<(usize, Class, i32, String)> {
+#[derive(Debug, Clone)]
+pub struct Candidate {
+    /// In chars.
+    pub len: usize,
+    pub class: Class,
+    /// Its node cost, without the connections.
+    pub cost: i32,
+    /// Its entry's headword, or the form read when it has none.
+    pub headword: String,
+}
+
+/// The candidates the lattice weighs at char `at` of `sentence`: for
+/// tuning the costs.
+#[doc(hidden)]
+pub fn candidates_at(sentence: &str, at: usize, costs: &Costs) -> Vec<Candidate> {
     let chars: Vec<char> = sentence.chars().collect();
     let rest = chars.get(at..).unwrap_or_default();
     let run_len = rest.iter().take_while(|&&c| wordy(c)).count();
@@ -1124,10 +1170,15 @@ pub fn candidates_at(sentence: &str, at: usize, costs: &Costs) -> Vec<(usize, Cl
     found
         .into_iter()
         .map(|n| {
-            let head = n
+            let headword = n
                 .entry
                 .map_or_else(|| n.base.clone(), |e| e.headword().to_owned());
-            (n.len, n.class, n.cost, head)
+            Candidate {
+                len: n.len,
+                class: n.class,
+                cost: n.cost,
+                headword,
+            }
         })
         .collect()
 }

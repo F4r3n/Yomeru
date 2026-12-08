@@ -30,7 +30,7 @@ pub(crate) fn write(entries: &[GrammarEntry]) -> anyhow::Result<Vec<u8>> {
 
     let mut blob = Vec::new();
     let mut keys: BTreeMap<&str, Vec<u32>> = BTreeMap::new();
-    let mut ids: Vec<(String, u32, u32)> = Vec::with_capacity(entries.len());
+    let mut ids: Vec<IdRow> = Vec::with_capacity(entries.len());
     for entry in entries {
         let offset = u32::try_from(blob.len()).context("grammar dictionary over 4 GB")?;
         let bytes = compress(&postcard::to_allocvec(entry)?)?;
@@ -41,7 +41,11 @@ pub(crate) fn write(entries: &[GrammarEntry]) -> anyhow::Result<Vec<u8>> {
         }
         blob.extend_from_slice(&u32::try_from(bytes.len())?.to_le_bytes());
         blob.extend_from_slice(&bytes);
-        ids.push((entry.id.as_str().to_owned(), entry.seq, offset));
+        ids.push(IdRow {
+            id: entry.id.as_str().to_owned(),
+            seq: entry.seq,
+            offset,
+        });
         for key in entry.keys() {
             let group = keys.entry(key).or_default();
             if !group.contains(&offset) {
@@ -49,7 +53,7 @@ pub(crate) fn write(entries: &[GrammarEntry]) -> anyhow::Result<Vec<u8>> {
             }
         }
     }
-    ids.sort();
+    ids.sort_by(|a, b| a.id.cmp(&b.id));
 
     let mut fst = fst::MapBuilder::memory();
     let mut groups = Vec::with_capacity(keys.len());
@@ -74,10 +78,21 @@ pub(crate) fn write(entries: &[GrammarEntry]) -> anyhow::Result<Vec<u8>> {
     Ok(out)
 }
 
+/// Where a point's entry is: the file's id table, sorted by id. postcard
+/// writes it as it would the tuple `(id, seq, offset)`.
+#[derive(serde::Serialize, serde::Deserialize)]
+pub(crate) struct IdRow {
+    pub id: String,
+    /// The entry's number, which its cards keep.
+    pub seq: u32,
+    /// Its byte offset in the entries blob.
+    pub offset: u32,
+}
+
 pub(crate) struct Parts<'a> {
     pub fst: &'a [u8],
     pub groups: Vec<Vec<u32>>,
-    pub ids: Vec<(String, u32, u32)>,
+    pub ids: Vec<IdRow>,
     pub entries: &'a [u8],
 }
 
@@ -102,10 +117,10 @@ pub(crate) fn read(bytes: &[u8]) -> anyhow::Result<Parts<'_>> {
     };
     let fst = next("fst")?;
     let groups: Vec<Vec<u32>> = postcard::from_bytes(next("groups")?).context("bad groups")?;
-    let ids: Vec<(String, u32, u32)> = postcard::from_bytes(next("ids")?).context("bad ids")?;
+    let ids: Vec<IdRow> = postcard::from_bytes(next("ids")?).context("bad ids")?;
     let entries = next("entries")?;
     check_offsets(
-        groups.iter().flatten().chain(ids.iter().map(|(_, _, o)| o)),
+        groups.iter().flatten().chain(ids.iter().map(|r| &r.offset)),
         entries,
     )?;
     Ok(Parts {

@@ -9,7 +9,7 @@ use deinflect::{Reason, Reasons};
 use serde::{Deserialize, Serialize};
 
 use crate::PointId;
-use crate::dict::{GrammarDict, MAX_PATTERN_CHARS};
+use crate::dict::{Found, GrammarDict, MAX_PATTERN_CHARS};
 use crate::types::{AnswerCheck, GrammarEntry, Inflection, Related};
 
 /// The longest stretch of an answer tried as one inflected verb, in chars.
@@ -201,7 +201,7 @@ impl GrammarDict {
     /// or more, in order. A match lying within a longer one is left out
     /// (よかった within てよかった).
     fn points_in(&self, answer: &str) -> Vec<GrammarEntry> {
-        let mut matches: Vec<(usize, usize, Vec<GrammarEntry>)> = answer
+        let mut matches: Vec<Found> = answer
             .char_indices()
             .enumerate()
             .filter_map(|(start, (i, _))| {
@@ -209,22 +209,23 @@ impl GrammarDict {
                     self.longest_match_where(answer.get(i..)?, MAX_PATTERN_CHARS, |e, chars| {
                         chars >= 2 && e.pattern.chars().count() >= 2
                     })?;
-                Some((start, len, entries))
+                Some(Found {
+                    start,
+                    len,
+                    entries,
+                })
             })
             .collect();
-        matches.sort_by_key(|&(start, len, _)| (std::cmp::Reverse(len), start));
-        let mut kept: Vec<(usize, usize, Vec<GrammarEntry>)> = Vec::new();
-        for (start, len, entries) in matches {
-            let within = kept
-                .iter()
-                .any(|&(s, l, _)| s <= start && start + len <= s + l);
-            if !within {
-                kept.push((start, len, entries));
+        matches.sort_by_key(|f| (std::cmp::Reverse(f.len), f.start));
+        let mut kept: Vec<Found> = Vec::new();
+        for f in matches {
+            if !kept.iter().any(|k| f.within(k.start, k.len)) {
+                kept.push(f);
             }
         }
-        kept.sort_by_key(|&(start, _, _)| start);
+        kept.sort_by_key(|f| f.start);
         let mut out: Vec<GrammarEntry> = Vec::new();
-        for e in kept.into_iter().flat_map(|(_, _, entries)| entries) {
+        for e in kept.into_iter().flat_map(|f| f.entries) {
             if !out.iter().any(|o| o.id == e.id) {
                 out.push(e);
             }
