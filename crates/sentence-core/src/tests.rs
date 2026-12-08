@@ -203,14 +203,39 @@ fn dict() -> &'static GrammarDict {
     })
 }
 
+/// The reading of a test pattern with kanji, which compile requires.
+fn reading_of(pattern: &str) -> &'static str {
+    match pattern {
+        "ても差し支えない" => "てもさしつかえない",
+        "に行く" => "にいく",
+        "中" => "じゅう・ちゅう",
+        "以上" => "いじょう",
+        "以上に" => "いじょうに",
+        "何〜か" => "なん〜か",
+        "使役形" => "しえきけい",
+        "出す" => "だす",
+        "各" => "かく",
+        "回る" => "まわる",
+        "型" => "がた",
+        "得る" => "うる",
+        "時" => "とき",
+        "結果" => "けっか",
+        _ => "",
+    }
+}
+
 fn point(id: &str, seq: u32, pattern: &str, example: &str, extra: &str) -> String {
+    let reading = match reading_of(pattern) {
+        "" => String::new(),
+        r => format!("reading = \"{r}\"\n"),
+    };
     format!(
         r#"
 [[point]]
 id = "{id}"
 seq = {seq}
 pattern = "{pattern}"
-jlpt = "N4"
+{reading}jlpt = "N4"
 meaning = "meaning of {id}"
 formation = ["Verb + {pattern}"]
 explanation = "What {id} does."
