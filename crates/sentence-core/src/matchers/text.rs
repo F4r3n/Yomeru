@@ -640,44 +640,42 @@ impl Analyzer<'_> {
                 // A point read conjugated isn't a run of particles: なよ,
                 // split な|よ, isn't なる's.
                 let matched_text = text.slice(start, end).unwrap_or_default();
-                let over: Vec<&Word> = words
-                    .iter()
-                    .filter(|w| w.start < end && start < w.start + w.len)
-                    .collect();
+                // The words under the point are all particles, one at least:
+                // the first item, then the rest, in one pass.
+                let particles_only = || {
+                    let particle = |w: &Word| w.class == Class::Particle && w.reasons.is_empty();
+                    let mut over = words
+                        .iter()
+                        .filter(|w| w.start < end && start < w.start + w.len);
+                    over.next().is_some_and(particle) && over.all(particle)
+                };
                 let conjugated = !e.keys().any(|k| k == matched_text);
                 // Nor are a word's forms that don't conjugate: つく isn't the
                 // adverb つい's.
                 let fixed_word = |k: &str| {
                     let entries = jmdict_core::lookup(k);
-                    let spelled: Vec<_> = entries
-                        .iter()
-                        .filter(|x| {
-                            x.kanji_forms.iter().any(|f| f.text.as_str() == k)
-                                || x.reading_forms.iter().any(|f| f.text.as_str() == k)
+                    let fixed = |x: &&segment::Entry| {
+                        !segment::classes(x).iter().any(|c| {
+                            matches!(
+                                c,
+                                Class::Verb
+                                    | Class::Adjective
+                                    | Class::Auxiliary
+                                    | Class::Expression
+                            )
                         })
-                        .collect();
-                    !spelled.is_empty()
-                        && spelled.iter().all(|x| {
-                            !segment::classes(x).iter().any(|c| {
-                                matches!(
-                                    c,
-                                    Class::Verb
-                                        | Class::Adjective
-                                        | Class::Auxiliary
-                                        | Class::Expression
-                                )
-                            })
-                        })
+                    };
+                    // One spelled `k` at least, and all of them fixed.
+                    let mut spelled = entries.iter().filter(|x| {
+                        x.kanji_forms.iter().any(|f| f.text.as_str() == k)
+                            || x.reading_forms.iter().any(|f| f.text.as_str() == k)
+                    });
+                    spelled.next().is_some_and(fixed) && spelled.all(fixed)
                 };
                 if conjugated && e.keys().all(fixed_word) {
                     return false;
                 }
-                if conjugated
-                    && !over.is_empty()
-                    && over
-                        .iter()
-                        .all(|w| w.class == Class::Particle && w.reasons.is_empty())
-                {
+                if conjugated && particles_only() {
                     return false;
                 }
                 // Nor is the start of a conjugated word, stopping inside it
@@ -801,33 +799,24 @@ impl Analyzer<'_> {
                 && o.start <= m.start
                 && m.start + m.len <= o.start + o.len
         };
-        let outer: Vec<(usize, usize, Vec<GrammarEntry>, bool)> = found
+        // Each match is judged against the whole list, then the list is cut
+        // once: nothing is copied to read the list while it shrinks.
+        let top: Vec<bool> = found
             .iter()
-            .map(|m| {
-                let top = !found.iter().any(|o| within(m, o));
-                (m.start, m.len, m.entries.clone(), top)
-            })
+            .map(|m| !found.iter().any(|o| within(m, o)))
             .collect();
         // Nor a point inside the same point (れば inside ければ).
-        let same: Vec<(usize, usize, Vec<String>)> = found
-            .iter()
-            .map(|m| {
-                (
-                    m.start,
-                    m.len,
-                    m.entries.iter().map(|e| e.id.clone()).collect(),
-                )
+        let in_same = |m: &GrammarMatch| {
+            found.iter().any(|o| {
+                (o.start, o.len) != (m.start, m.len)
+                    && o.start <= m.start
+                    && m.start + m.len <= o.start + o.len
+                    && m.entries
+                        .iter()
+                        .any(|e| o.entries.iter().any(|x| x.id == e.id))
             })
-            .collect();
-        found.retain(|m| {
-            !same.iter().any(|(s, l, ids)| {
-                (*s, *l) != (m.start, m.len)
-                    && *s <= m.start
-                    && m.start + m.len <= s + l
-                    && m.entries.iter().any(|e| ids.contains(&e.id))
-            })
-        });
-        found.retain(|m| {
+        };
+        let hidden = |m: &GrammarMatch| {
             let shown = m
                 .entries
                 .iter()
@@ -838,7 +827,7 @@ impl Analyzer<'_> {
                 .any(|e| ["masu", "ka-particle", "question-ka"].contains(&e.id.as_str()));
             let inner = text.slice(m.start, m.start + m.len).unwrap_or_default();
             let end = m.start + m.len;
-            !outer.iter().any(|(s, l, entries, top)| {
+            found.iter().zip(&top).any(|(o, &top)| {
                 // ます of a polite word, not of ますます.
                 let masu = m.entries.iter().any(|e| e.id == "masu")
                     && words.iter().any(|w| {
@@ -847,19 +836,23 @@ impl Analyzer<'_> {
                             && w.reasons.contains(Reason::Polite)
                     });
                 let spelled = !masu
-                    && entries.iter().any(|e| {
+                    && o.entries.iter().any(|e| {
                         e.pattern.contains(inner)
                             || (!pattern_only && e.keys().any(|k| k.contains(inner)))
                     });
                 // Ending it, or but for a question か (いただけますか).
-                let ends = end == s + l || (end + 1 == s + l && text.chars.get(end) == Some(&'か'));
-                (*s, *l) != (m.start, m.len)
-                    && (*top || m.len == 1)
-                    && *s <= m.start
-                    && end <= s + l
+                let ends = end == o.start + o.len
+                    || (end + 1 == o.start + o.len && text.chars.get(end) == Some(&'か'));
+                (o.start, o.len) != (m.start, m.len)
+                    && (top || m.len == 1)
+                    && o.start <= m.start
+                    && end <= o.start + o.len
                     && !(shown && ends && !spelled)
             })
-        });
+        };
+        let keep: Vec<bool> = found.iter().map(|m| !in_same(m) && !hidden(m)).collect();
+        let mut keep = keep.into_iter();
+        found.retain(|_| keep.next().unwrap_or(true));
         found
     }
 }

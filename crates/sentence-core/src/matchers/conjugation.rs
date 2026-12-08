@@ -78,14 +78,12 @@ pub(crate) fn lexical_potential(base: &str) -> bool {
     };
     let stem: String = base.chars().take(base.chars().count() - 1).collect();
     let verb = format!("{stem}{e_row}る");
-    let verbs = |t: &str| -> Vec<&'static segment::Entry> {
+    let verbs = |t: &str| {
         jmdict_core::lookup(t)
             .into_iter()
             .filter(|e| segment::classes(e).contains(&Class::Verb))
-            .collect()
     };
-    !verbs(base).into_iter().any(segment::transitive)
-        && verbs(&verb).into_iter().any(segment::transitive)
+    !verbs(base).any(segment::transitive) && verbs(&verb).any(segment::transitive)
 }
 
 /// Whether the potential of the godan `base` is better read another way:
@@ -105,16 +103,14 @@ pub(crate) fn potential_read_otherwise(base: &str, object: bool) -> Option<bool>
         ('む', 'め', 'ま'),
         ('る', 'れ', 'ら'),
     ];
-    let verbs = |t: &str| -> Vec<&'static segment::Entry> {
-        jmdict_core::lookup(t)
-            .into_iter()
-            .filter(|e| {
-                segment::classes(e).contains(&Class::Verb)
-                    && (e.kanji_forms.iter().any(|f| f.text.as_str() == t)
-                        || e.reading_forms.iter().any(|f| f.text.as_str() == t))
-            })
-            .collect()
-    };
+    // The verbs spelled `t`. A fn, not a closure: its iterator borrows `t`.
+    fn verbs(t: &str) -> impl Iterator<Item = &'static segment::Entry> + '_ {
+        jmdict_core::lookup(t).into_iter().filter(move |e| {
+            segment::classes(e).contains(&Class::Verb)
+                && (e.kanji_forms.iter().any(|f| f.text.as_str() == t)
+                    || e.reading_forms.iter().any(|f| f.text.as_str() == t))
+        })
+    }
     let chars: Vec<char> = base.chars().collect();
     // 刺さる: a-row kana, then る.
     if let [stem @ .., a, 'る'] = chars.as_slice()
@@ -122,7 +118,7 @@ pub(crate) fn potential_read_otherwise(base: &str, object: bool) -> Option<bool>
         && let Some(&(u_row, _, _)) = ROWS.iter().find(|(_, _, r)| r == a)
     {
         let other: String = stem.iter().chain([&u_row]).collect();
-        if verbs(&other).into_iter().any(segment::transitive) {
+        if verbs(&other).any(segment::transitive) {
             return Some(true);
         }
     }
@@ -133,7 +129,6 @@ pub(crate) fn potential_read_otherwise(base: &str, object: bool) -> Option<bool>
     let &(_, e_row, _) = ROWS.iter().find(|(u, _, _)| u == last)?;
     let own: String = stem.iter().chain([&e_row, &'る']).collect();
     verbs(&own)
-        .into_iter()
         .any(|e| {
             segment::transitive(e)
                 && e.senses.first().is_some_and(|s| {

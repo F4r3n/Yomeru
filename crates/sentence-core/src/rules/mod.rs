@@ -127,15 +127,14 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
     let says = |w: &Word| {
         w.entry.is_some_and(|e| {
             e.senses.iter().take(1).any(|sense| {
-                let glosses: Vec<String> = sense
-                    .glosses
-                    .iter()
-                    .map(|g| g.text.as_str().to_lowercase())
-                    .collect();
-                !glosses
-                    .iter()
-                    .any(|g| g.contains("(as)") || g.contains("(to be)"))
-                    && glosses.iter().any(|g| SAYING.iter().any(|k| g.contains(k)))
+                // One pass: a gloss saying it, and none "regard (as)".
+                let (mut saying, mut as_) = (false, false);
+                for g in sense.glosses.iter() {
+                    let g = g.text.as_str().to_lowercase();
+                    as_ |= g.contains("(as)") || g.contains("(to be)");
+                    saying |= SAYING.iter().any(|k| g.contains(k));
+                }
+                saying && !as_
             })
         })
     };
@@ -566,12 +565,15 @@ impl Analyzer<'_> {
         };
         let go_after = self.dict.by_id("go-after");
         for m in grammar.iter_mut() {
-            let ids: Vec<&str> = m.entries.iter().map(|e| e.id.as_str()).collect();
+            // Borrow the match's points: a branch that changes them is the
+            // last thing done to the match.
+            let has = |id: &str| m.entries.iter().any(|e| e.id == id);
+            let only = |id: &str| matches!(m.entries.as_slice(), [e] if e.id == id);
             let spelled = text.slice(m.start, m.start + m.len).unwrap_or_default();
-            if ids.contains(&"goro") && ids.contains(&"koro") {
+            if has("goro") && has("koro") {
                 let keep = if time(m.start) { "goro" } else { "koro" };
                 m.entries.retain(|e| e.id == keep);
-            } else if ids == ["aida"]
+            } else if only("aida")
                 // 15日間: 間 after a counted time is the length.
                 && (amount(m.start)
                     || before(m.start).is_some_and(|w| {
@@ -580,9 +582,9 @@ impl Analyzer<'_> {
                     }))
             {
                 m.entries.clear();
-            } else if ids.contains(&"go-after") && ids.contains(&"ato-quantity") {
+            } else if has("go-after") && has("ato-quantity") {
                 m.entries.retain(|e| e.id == "go-after");
-            } else if ids == ["ta-ato-de"]
+            } else if only("ta-ato-de")
                 && spelled.starts_with('後')
                 // After an amount or right after a noun (卒業後に), not
                 // after の (授業の後で) or a particle (さもないと後で).
@@ -596,7 +598,7 @@ impl Analyzer<'_> {
                 m.entries = vec![e.clone()];
                 m.len = 1;
                 m.pieces = vec![(m.start, 1)];
-            } else if ids == ["ato-quantity"]
+            } else if only("ato-quantity")
                 && amount(m.start)
                 && let Some(e) = &go_after
             {

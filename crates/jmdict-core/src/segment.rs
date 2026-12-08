@@ -706,7 +706,7 @@ struct Node {
 fn push_nodes(
     costs: &Costs,
     out: &mut Vec<Node>,
-    entries: &[&'static ArchivedWordEntry],
+    entries: impl IntoIterator<Item = &'static ArchivedWordEntry>,
     surface: &str,
     len: usize,
     form: &str,
@@ -717,7 +717,7 @@ fn push_nodes(
     let particle_head = kana
         && len >= 2
         && surface.starts_with(['は', 'が', 'を', 'に', 'で', 'と', 'も', 'へ', 'の']);
-    for &e in entries {
+    for e in entries {
         // A form already read for this entry by a less conjugated path.
         if out
             .iter()
@@ -929,19 +929,15 @@ fn candidates(
             let Some(indices) = walk.get(&window, &form).and_then(get_entry_group) else {
                 continue;
             };
-            let entries: Vec<_> = indices
-                .iter()
-                .filter_map(|&i| get_entry(i))
-                .filter(|e| {
-                    if ichidan {
-                        ichidan_only(e)
-                    } else {
-                        godan_only(e)
-                    }
-                })
-                .collect();
+            let entries = indices.iter().filter_map(|&i| get_entry(i)).filter(|e| {
+                if ichidan {
+                    ichidan_only(e)
+                } else {
+                    godan_only(e)
+                }
+            });
             let from = out.len();
-            push_nodes(costs, &mut out, &entries, surface, len, &form, reasons);
+            push_nodes(costs, &mut out, entries, surface, len, &form, reasons);
             if out.len() > from {
                 let extra = *kana_noun_cost.get_or_insert_with(|| {
                     costs.extra_form + if kana_noun() { costs.kana_for_kanji } else { 0 }
@@ -959,8 +955,8 @@ fn candidates(
                 let Some(indices) = get_entry_group(group) else {
                     continue;
                 };
-                let entries: Vec<_> = indices.iter().filter_map(|&i| get_entry(i)).collect();
-                push_nodes(costs, &mut out, &entries, surface, len, form, reasons);
+                let entries = indices.iter().filter_map(|&i| get_entry(i));
+                push_nodes(costs, &mut out, entries, surface, len, form, reasons);
             }
         }
         // The stem of a conjugated verb, which conjugates like an ichidan
@@ -988,12 +984,12 @@ fn candidates(
             let Some(indices) = walk.get(&window, form).and_then(get_entry_group) else {
                 continue;
             };
-            let entries: Vec<_> = indices.iter().filter_map(|&i| get_entry(i)).collect();
+            let entries = indices.iter().filter_map(|&i| get_entry(i));
             let from = out.len();
             push_nodes(
                 costs,
                 &mut out,
-                &entries,
+                entries,
                 surface,
                 len,
                 form,
@@ -1007,25 +1003,28 @@ fn candidates(
     // A potential shadowed by a verb of its own spelled the same, no more
     // than `shadowed_potential` likelier: it loses to that verb, and only
     // to it (おもえない, kana for 思える, stays 思う's).
-    let own_verbs: Vec<(usize, i32)> = out
-        .iter()
-        .filter(|n| {
-            n.class == Class::Verb && n.entry.is_some() && !n.reasons.contains(Reason::Potential)
-        })
-        .map(|n| (n.len, n.cost))
-        .collect();
-    for n in &mut out {
+    // Only potentials change here, and only other readings are read: by
+    // index, so `out` is read while one of its nodes changes.
+    for i in 0..out.len() {
+        let Some(n) = out.get(i) else { continue };
         if n.class != Class::Verb || !n.reasons.contains(Reason::Potential) {
             continue;
         }
-        let own = own_verbs
+        let (len, cost) = (n.len, n.cost);
+        let own = out
             .iter()
-            .filter(|&&(len, _)| len == n.len)
-            .map(|&(_, cost)| cost)
+            .filter(|o| {
+                o.len == len
+                    && o.class == Class::Verb
+                    && o.entry.is_some()
+                    && !o.reasons.contains(Reason::Potential)
+            })
+            .map(|o| o.cost)
             .min();
         if let Some(own) = own
-            && own >= n.cost
-            && own - n.cost < costs.shadowed_potential
+            && own >= cost
+            && own - cost < costs.shadowed_potential
+            && let Some(n) = out.get_mut(i)
         {
             n.cost = own + 1;
         }
