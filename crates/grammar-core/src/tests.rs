@@ -372,6 +372,19 @@ fn refuses_bad_or_other_version_bytes() {
     assert!(GrammarDict::from_bytes(&bytes).is_err());
 }
 
+#[test]
+fn after_names_a_kind_of_word() {
+    let ok = point("aida", "あいだ", &["あいだ"], r#"after = ["masu-stem", "amount"]"#);
+    let d = GrammarDict::from_bytes(&compile(&numbered(&ok)).unwrap().bytes).unwrap();
+    assert_eq!(
+        d.by_id(PointId::Aida).unwrap().after,
+        [crate::After::MasuStem, crate::After::Amount]
+    );
+    let typo = point("aida", "あいだ", &["あいだ"], r#"after = ["masu_stem"]"#);
+    let err = format!("{:#}", compile(&numbered(&typo)).err().unwrap());
+    assert!(err.contains("masu_stem"), "{err}");
+}
+
 mod answers {
     use super::{numbered, point};
     use crate::{GrammarDict, PointId, Related, Verdict, Vocabulary, compile};

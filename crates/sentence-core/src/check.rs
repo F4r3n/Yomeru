@@ -12,7 +12,7 @@
 //! 楽しみに待つ), which the breakdown keeps as one word, or within a
 //! longer point the breakdown shows instead (こと of ことです).
 
-use grammar_core::{AnswerCheck, GrammarEntry, PointId, Related, Verdict, Vocabulary};
+use grammar_core::{After, AnswerCheck, GrammarEntry, PointId, Related, Verdict, Vocabulary};
 
 use jmdict_core::segment::{self, Class};
 
@@ -119,7 +119,7 @@ impl Analyzer<'_> {
                                                 p > start || p + n == start + len || k == base
                                             } else {
                                                 p + n == start + len
-                                                    && !e.after.iter().any(|a| a == "amount")
+                                                    && !e.after.contains(&After::Amount)
                                             }
                                         }
                                         Holder::Point { on_edges } => {

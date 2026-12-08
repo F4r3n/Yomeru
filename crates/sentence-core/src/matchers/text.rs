@@ -216,7 +216,7 @@ impl Analyzer<'_> {
                             .is_some_and(|&c| "、。「".contains(c))
                 }
                 // あまり after an amount is "over" (1,200人あまりの).
-                PointId::AmariNi => head.is("amount"),
+                PointId::AmariNi => head.is(After::Amount),
                 // The でも of "even, or something" stands for the clause's
                 // が or を (子供でもわかる, お茶でも飲む): with its own が or
                 // を after it, the clause makes it で + も "also in, also
@@ -238,7 +238,7 @@ impl Analyzer<'_> {
                         // 長く), nor before a can-do verb, whose object
                         // takes が (金持ちでもすべてのものが買える).
                         && text.chars.get(start - 1) != Some(&'て')
-                        && !head.is("amount")
+                        && !head.is(After::Amount)
                         && !["少し", "ちょっと", "一つ", "一人", "一度", "一日", "一瞬"]
                             .iter()
                             .any(|w| text.slice(start.saturating_sub(w.chars().count()), start) == Some(*w))
@@ -290,7 +290,7 @@ impl Analyzer<'_> {
                 // と after an amount, right before a verb, is the result
                 // "as, at" (14位と低迷, 削減と強化した), not "and", "with".
                 PointId::ToParticle => {
-                    head.is("amount")
+                    head.is(After::Amount)
                         && words.iter().any(|w| {
                             w.start == start + 1
                                 && (w.class == Class::Verb || w.reasons.contains(Reason::SuruStem))
@@ -298,7 +298,7 @@ impl Analyzer<'_> {
                 }
                 // After an amount 以上の is "N or more" (50人以上の), not
                 // "more than expected" (予想以上の).
-                PointId::IjouNi => matched == "以上の" && head.is("amount"),
+                PointId::IjouNi => matched == "以上の" && head.is(After::Amount),
                 // Don't-do-it な goes after a verb one can choose to do: after
                 // ある, a state or a potential (必要があるな, 見えるな) it
                 // marvels.
@@ -347,12 +347,12 @@ impl Analyzer<'_> {
                             w.class == Class::Verb || w.reasons.contains(Reason::SuruStem)
                         });
                     // A date's より is "from, since" (22日より、ベイルートを).
-                    let date = head.is("amount")
+                    let date = head.is(After::Amount)
                         && text
                             .chars
                             .get(start.wrapping_sub(1))
                             .is_some_and(|c| "日月年時".contains(*c));
-                    before || demonstrative || (head.is("amount") && verb_next) || date
+                    before || demonstrative || (head.is(After::Amount) && verb_next) || date
                 }
                 // 前に after an amount is "ago", "ahead" (10年前に, 数分前に),
                 // not "before (doing)"; a bare 前 before a noun is "former"
@@ -363,9 +363,9 @@ impl Analyzer<'_> {
                     let around = ["ほど", "程", "くらい", "ぐらい"].iter().find_map(|w| {
                         let n = w.chars().count();
                         (start >= n && text.slice(start - n, start) == Some(*w))
-                            .then(|| head_before(&text.chars, words, start - n).is("amount"))
+                            .then(|| head_before(&text.chars, words, start - n).is(After::Amount))
                     });
-                    head.is("amount")
+                    head.is(After::Amount)
                         || around == Some(true)
                         || (matched == "前"
                             && !next.is_some_and(|c| "からのはにでまも、。".contains(*c)))
@@ -492,7 +492,7 @@ impl Analyzer<'_> {
                         .get(start)
                         .is_some_and(|&c| japanese_utils::is_kanji(c))
                     && text.chars.get(start - 1).is_some_and(|&c| is_numeral(c))
-                    && !e.after.iter().any(|k| k == "amount")
+                    && !e.after.contains(&After::Amount)
                     && !e.formation.iter().any(|f| f.starts_with("Number"));
                 if after_number {
                     return false;
@@ -638,7 +638,7 @@ impl Analyzer<'_> {
                     }
                 }
                 // An adjective's own suffix (熱っぽい, 未練がましい) goes there too.
-                if okurigana && !e.suffix && !e.after.iter().any(|k| k == "adjective-stem") {
+                if okurigana && !e.suffix && !e.after.contains(&After::AdjectiveStem) {
                     return false;
                 }
                 // A point read conjugated isn't a run of particles: なよ,

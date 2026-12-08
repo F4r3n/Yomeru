@@ -10,7 +10,7 @@ use serde::Deserialize;
 
 use crate::PointId;
 use crate::format;
-use crate::types::{AnswerCheck, Example, GrammarEntry, Inflection, Related, parse_marked};
+use crate::types::{After, AnswerCheck, Example, GrammarEntry, Inflection, Related, parse_marked};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -55,7 +55,7 @@ struct Point {
     /// Kinds of word the point comes after (`masu-stem`), for the sentence
     /// breakdown.
     #[serde(default)]
-    after: Vec<String>,
+    after: Vec<After>,
     /// Whether the point ends a sentence, for the sentence breakdown.
     #[serde(default, rename = "final")]
     ends: bool,
@@ -313,15 +313,6 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
         }
         if p.ends && p.continues {
             bail!("{}: final and continues both set", p.id);
-        }
-        for kind in &p.after {
-            if !crate::types::AFTER_KINDS.contains(&kind.as_str()) {
-                bail!(
-                    "{}: after {kind:?}, not one of {}",
-                    p.id,
-                    crate::types::AFTER_KINDS.join(", ")
-                );
-            }
         }
         // Every id names a `PointId`, generated from grammar.toml itself:
         // one it lacks is an id this build of the code doesn't know.

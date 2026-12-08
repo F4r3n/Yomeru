@@ -52,7 +52,7 @@ def load_bee():
 # `Inflection`).
 INFLECTIONS = {"passive", "potential", "causative", "causative-passive", "volitional", "imperative"}
 
-# The kinds of word `after = [...]` can name (grammar-core's `AFTER_KINDS`).
+# The kinds of word `after = [...]` can name (grammar-core's `After`).
 AFTER = {"verb-plain", "clause-start", "masu-stem", "suru-noun", "amount", "noun-or-demonstrative",
          "noun-or-particle", "predicate", "adjective-stem", "te-form"}
 

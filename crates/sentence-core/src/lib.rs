@@ -22,7 +22,7 @@ mod rules;
 mod text;
 
 use deinflect::{Reason, Reasons};
-use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Inflection};
+use grammar_core::{After, AnswerCheck, GrammarDict, GrammarEntry, Inflection};
 use head::*;
 use jmdict_core::segment::{self, Class, Word};
 use matchers::Slot;
@@ -333,7 +333,7 @@ impl<'a> Analyzer<'a> {
             }
             let head = head_before(&text.chars, &words, m.start);
             m.entries
-                .retain(|e| e.after.is_empty() || e.after.iter().any(|k| head.is(k)));
+                .retain(|e| e.after.is_empty() || e.after.iter().any(|&k| head.is(k)));
             // A verb (or a する noun with its する) right after を takes it
             // as its object: モックを推奨するロンドン学派とし isn't を〜とする.
             if let Some(&(s, n)) = m.pieces.first()
@@ -365,7 +365,7 @@ impl<'a> Analyzer<'a> {
                     n == 1
                         && text.chars.get(s) == Some(&'が')
                         // Or a copula's ending (そうだが, のですが).
-                        && (head_before(&text.chars, &words, s).is("predicate")
+                        && (head_before(&text.chars, &words, s).is(After::Predicate)
                             || s > 0
                                 && ['だ', 'す'].contains(text.chars.get(s - 1).unwrap_or(&' '))
                                 && words.iter().any(|w| w.start + w.len == s && w.len >= 2))

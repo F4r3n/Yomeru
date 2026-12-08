@@ -48,11 +48,11 @@ pub struct GrammarEntry {
     /// the sentence breakdown only; the answer check reads `check`.
     #[serde(default)]
     pub reads: Vec<String>,
-    /// What the point attaches to ([`AFTER_KINDS`]): the sentence
+    /// What the point attaches to ([`After`]): the sentence
     /// breakdown finds it only after one of them (に行く after a ます-stem
     /// or a する noun, not 学校に行く). Empty: after anything.
     #[serde(default)]
-    pub after: Vec<String>,
+    pub after: Vec<After>,
     /// The point ends a sentence (the の of 行くの？): the breakdown finds
     /// it only before the end, punctuation or a sentence-ending particle
     /// (よ, ね), not before the は of 行くのは.
@@ -102,29 +102,35 @@ pub struct GrammarEntry {
     pub inside_glosses: Vec<String>,
 }
 
-/// The kinds of word `after` can name: `verb-plain` (a verb in its
-/// dictionary form: 走る, 電話する), `masu-stem` (食べ, 遊び), `suru-noun`
-/// (散歩, 勉強), `amount` (a number, with or without its counter: 三十分,
-/// 100, 五つ), `noun-or-demonstrative` (東京, この), `noun-or-particle`
-/// (私, 由利さん, から), `predicate` (a verb, adjective or ending,
-/// conjugated or not: 行くの, 高いの, 行ったのか; a form starting with な
-/// also after a noun or な-adjective: 休みなの), `adjective-stem` (寒,
-/// 欲し, 嫌, 行きた: what がる follows), `te-form` (a verb's て-form: 見て
-/// of 見て回る), `clause-start` (nothing: the start of a sentence or a
-/// clause, after punctuation: the では of では、始めましょう, not of
-/// 交渉では).
-pub const AFTER_KINDS: [&str; 10] = [
-    "verb-plain",
-    "masu-stem",
-    "suru-noun",
-    "amount",
-    "noun-or-demonstrative",
-    "noun-or-particle",
-    "predicate",
-    "adjective-stem",
-    "te-form",
-    "clause-start",
-];
+/// The kinds of word `after` can name, written in kebab case in
+/// `grammar.toml` (`after = ["masu-stem"]`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum After {
+    /// A verb in its dictionary form: 走る, 電話する.
+    VerbPlain,
+    /// A verb's ます-stem: 食べ, 遊び.
+    MasuStem,
+    /// A noun that takes する: 散歩, 勉強.
+    SuruNoun,
+    /// A number, with or without its counter: 三十分, 100, 五つ.
+    Amount,
+    /// A noun or この, その…: 東京, この.
+    NounOrDemonstrative,
+    /// A noun or a particle: 私, 由利さん, から.
+    NounOrParticle,
+    /// A verb, adjective or ending, conjugated or not: 行くの, 高いの,
+    /// 行ったのか; a form starting with な also after a noun or
+    /// な-adjective: 休みなの.
+    Predicate,
+    /// What がる follows: 寒, 欲し, 嫌, 行きた.
+    AdjectiveStem,
+    /// A verb's て-form: 見て of 見て回る.
+    TeForm,
+    /// Nothing: the start of a sentence or a clause, after punctuation
+    /// (the では of では、始めましょう, not of 交渉では).
+    ClauseStart,
+}
 
 /// How a production review checks that the typed answer uses the point.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
