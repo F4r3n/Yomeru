@@ -98,9 +98,10 @@ impl FstWalk {
     }
 }
 
-pub(crate) fn get_entry_group(group_idx: u64) -> Option<Vec<u32>> {
+pub(crate) fn get_entry_group(group_idx: u64) -> Option<&'static [u32]> {
     DICT.get()
-        .and_then(|d| d.lookup_table.get(group_idx as usize).cloned())
+        .and_then(|d| d.lookup_table.get(group_idx as usize))
+        .map(Vec::as_slice)
 }
 
 /// Zero-copy access to the entry at byte `idx` in the entries blob.

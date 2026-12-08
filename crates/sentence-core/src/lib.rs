@@ -25,6 +25,7 @@ use deinflect::{Reason, Reasons};
 use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Inflection};
 use head::*;
 use jmdict_core::segment::{self, Class, Word};
+use matchers::Slot;
 use rules::*;
 use std::cell::Cell;
 use text::*;
@@ -176,8 +177,8 @@ pub struct Breakdown {
 /// patterns and its conjugation points. Build once, analyze many.
 pub struct Analyzer<'a> {
     dict: &'a GrammarDict,
-    /// The pieces of each key with a `〜`, and the entries it spells.
-    slots: Vec<(Vec<String>, Vec<GrammarEntry>)>,
+    /// Each key with a `〜`: its pieces and the entries it spells.
+    slots: Vec<Slot>,
     inflections: Vec<(Inflection, GrammarEntry)>,
     /// The points read off a word's form (`reads`): the く adverb, the さ
     /// noun.
@@ -222,7 +223,10 @@ impl<'a> Analyzer<'a> {
         }
         Self {
             dict,
-            slots: slots.into_iter().map(|(_, p, e)| (p, e)).collect(),
+            slots: slots
+                .into_iter()
+                .map(|(_, pieces, entries)| Slot::new(pieces, entries))
+                .collect(),
             inflections,
             reads,
         }
@@ -233,8 +237,8 @@ impl<'a> Analyzer<'a> {
         let chars: Vec<char> = sentence.chars().collect();
         // The grammar is read on the words a learner sees: a phrase JMdict
         // lists whole (家を出る) split, so its particle is a point too.
-        let hand = segment::segment_with(sentence, &segment::Costs::default());
-        let (words, phrases) = split_phrases(&chars, segment::segment(sentence), &hand);
+        let (learned, hand) = segment::segment_and_hand(sentence);
+        let (words, phrases) = split_phrases(&chars, learned, &hand);
         let text = Text::new(sentence, &words);
         let mut grammar = self.text_matches(&text, &words);
         // A verb form inside a conjugated word is what the word's

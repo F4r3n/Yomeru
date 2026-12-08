@@ -113,7 +113,7 @@ pub fn lookup_prefix(text: &str, max_results: u8) -> Vec<&'static ArchivedWordEn
 
     // Exact match first, then FST prefix hits.
     let exact = fst_get(text).and_then(get_entry_group).unwrap_or_default();
-    for i in exact {
+    for &i in exact {
         if seen.insert(i)
             && let Some(e) = get_entry(i)
         {
@@ -126,7 +126,7 @@ pub fn lookup_prefix(text: &str, max_results: u8) -> Vec<&'static ArchivedWordEn
             if entries.len() >= max {
                 break;
             }
-            for i in get_entry_group(group_idx).unwrap_or_default() {
+            for &i in get_entry_group(group_idx).unwrap_or_default() {
                 if entries.len() >= max {
                     break;
                 }

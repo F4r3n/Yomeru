@@ -31,8 +31,33 @@ use std::fmt::Write as _;
 use deinflect::Reason;
 
 use super::{
-    AFTER_NUMBER, CLASSES, Class, Costs, Node, START, Word, lattice_nodes, state, word_of, wordy,
+    AFTER_NUMBER, CLASSES, Class, Costs, Node, START, Word, hand_decode, lattice_nodes, state,
+    word_of, wordy,
 };
+
+/// Hashes a `u64` feature key as itself: [`key`] already mixes its bits,
+/// and the decoder looks a weight up for every pair of neighbours.
+#[derive(Default, Clone, Copy)]
+pub struct KeyHasher(u64);
+
+impl std::hash::Hasher for KeyHasher {
+    fn finish(&self) -> u64 {
+        self.0
+    }
+
+    fn write(&mut self, bytes: &[u8]) {
+        // Only `u64` keys are hashed; fold anything else in all the same.
+        for &b in bytes {
+            self.0 = mix(self.0, u64::from(b));
+        }
+    }
+
+    fn write_u64(&mut self, k: u64) {
+        self.0 = k;
+    }
+}
+
+type Weights = HashMap<u64, f64, std::hash::BuildHasherDefault<KeyHasher>>;
 
 /// What the corpus says of the boundary before char `p` of a sentence.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -55,7 +80,7 @@ pub struct Example {
 /// The learned weights.
 #[derive(Default)]
 pub struct Model {
-    w: HashMap<u64, f64>,
+    w: Weights,
     /// Feature names, for the report.
     names: HashMap<u64, String>,
 }
@@ -304,6 +329,10 @@ fn pair_keys(prev: Prev, cur: &Info, out: &mut Vec<u64>) {
     }
 }
 
+fn same_prev(a: Prev, b: Prev) -> bool {
+    a.state == b.state && a.lex == b.lex
+}
+
 fn end_keys(prev: Prev, out: &mut Vec<u64>) {
     out.push(key(T_END, &[prev.state as u64]));
     if let Some(l) = prev.lex {
@@ -351,6 +380,11 @@ impl Lattice {
     fn new(sentence: &str, costs: &Costs) -> Self {
         let chars: Vec<char> = sentence.chars().collect();
         let nodes = lattice_nodes(&chars, costs);
+        Self::from_nodes(chars, nodes)
+    }
+
+    /// The lattice over `nodes`, the candidates at each char of `chars`.
+    fn from_nodes(chars: Vec<char>, nodes: Vec<Vec<Node>>) -> Self {
         let mut infos = Vec::new();
         let mut by_start = vec![Vec::new(); chars.len()];
         for (start, here) in nodes.iter().enumerate() {
@@ -473,7 +507,15 @@ impl Lattice {
                     }
                 }
                 if let Some(b) = best {
-                    ways[at + node.len].push(b);
+                    // What follows sees a way only through its `Prev`: of
+                    // two with the same, only the cheaper can be on the
+                    // best path (ties keep the first, as before).
+                    let to = &mut ways[at + node.len];
+                    match to.iter_mut().find(|w| same_prev(w.prev, b.prev)) {
+                        Some(w) if b.cost < w.cost => *w = b,
+                        Some(_) => {}
+                        None => to.push(b),
+                    }
                 }
             }
         }
@@ -635,7 +677,20 @@ impl Model {
     }
 
     pub fn segment_with(&self, sentence: &str, costs: &Costs) -> Vec<Word> {
-        let lattice = Lattice::new(sentence, costs);
+        self.read(Lattice::new(sentence, costs), costs)
+    }
+
+    /// [`Self::segment_with`] and [`super::segment_with`] (the hand costs
+    /// alone), from one lattice.
+    pub fn segment_and_hand(&self, sentence: &str, costs: &Costs) -> (Vec<Word>, Vec<Word>) {
+        let chars: Vec<char> = sentence.chars().collect();
+        let nodes = lattice_nodes(&chars, costs);
+        let hand = hand_decode(&chars, &nodes, costs);
+        (self.read(Lattice::from_nodes(chars, nodes), costs), hand)
+    }
+
+    /// The words of `lattice`'s sentence.
+    fn read(&self, lattice: Lattice, costs: &Costs) -> Vec<Word> {
         let Some(path) = lattice.decode(self, costs, None) else {
             return Vec::new();
         };
@@ -697,7 +752,19 @@ impl Model {
         let Some(rest) = bytes.strip_prefix(b"SEGW") else {
             return m;
         };
-        for row in rest.get(4..).unwrap_or_default().as_chunks::<12>().0 {
+        let (rows, tail) = rest.get(4..).unwrap_or_default().as_chunks::<12>();
+        // A file cut short (or padded) reads as fewer weights: say so in
+        // debug builds rather than segment a little worse in silence.
+        let count = rest
+            .first_chunk::<4>()
+            .map_or(0, |c| u32::from_le_bytes(*c) as usize);
+        debug_assert!(
+            tail.is_empty() && rows.len() == count,
+            "segment weights: {} rows of {count}, {} stray bytes",
+            rows.len(),
+            tail.len()
+        );
+        for row in rows {
             let (k, w) = row.split_at(8);
             let (Ok(k), Ok(w)) = (k.try_into(), w.try_into()) else {
                 continue;

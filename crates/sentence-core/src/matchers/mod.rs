@@ -4,4 +4,5 @@
 mod conjugation;
 mod read;
 mod slot;
+pub(crate) use slot::Slot;
 mod text;

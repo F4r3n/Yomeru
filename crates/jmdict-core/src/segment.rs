@@ -894,19 +894,23 @@ fn candidates(
         let before_zaru = run.get(len..).is_some_and(|r| r.starts_with(&['ざ', 'る']));
         // A common noun spelled the same in kana (とき as 時, not 解く's
         // stem) is likelier still than its kana costs it.
-        let kana_noun = surface.chars().all(japanese_utils::is_kana)
-            && walk
-                .get(&window, surface)
-                .and_then(get_entry_group)
-                .is_some_and(|indices| {
-                    indices.iter().filter_map(|&i| get_entry(i)).any(|e| {
-                        classes(e).contains(&Class::Noun)
-                            && (costs.freq(e, surface) == 0
-                                || e.kanji_forms
-                                    .iter()
-                                    .any(|k| costs.freq(e, k.text.as_str()) == 0))
+        let kana_noun = || {
+            surface.chars().all(japanese_utils::is_kana)
+                && walk
+                    .get(&window, surface)
+                    .and_then(get_entry_group)
+                    .is_some_and(|indices| {
+                        indices.iter().filter_map(|&i| get_entry(i)).any(|e| {
+                            classes(e).contains(&Class::Noun)
+                                && (costs.freq(e, surface) == 0
+                                    || e.kanji_forms
+                                        .iter()
+                                        .any(|k| costs.freq(e, k.text.as_str()) == 0))
+                        })
                     })
-                });
+        };
+        // Worked out for the first extra form read, if any.
+        let mut kana_noun_cost: Option<i32> = None;
         let mut forms = extra_forms(surface);
         if before_zaru {
             forms.extend(
@@ -932,8 +936,13 @@ fn candidates(
                 .collect();
             let from = out.len();
             push_nodes(costs, &mut out, &entries, surface, len, &form, reasons);
-            for n in out.get_mut(from..).into_iter().flatten() {
-                n.cost += costs.extra_form + if kana_noun { costs.kana_for_kanji } else { 0 };
+            if out.len() > from {
+                let extra = *kana_noun_cost.get_or_insert_with(|| {
+                    costs.extra_form + if kana_noun() { costs.kana_for_kanji } else { 0 }
+                });
+                for n in out.get_mut(from..).into_iter().flatten() {
+                    n.cost += extra;
+                }
             }
         }
         if walk.reaches(byte_end) || deinflect::can_deinflect(surface) {
@@ -954,6 +963,15 @@ fn candidates(
         // After the plain readings, which win for the same entry (止まれ is
         // 止まる's imperative before the stem of its potential), and only
         // the forms that make such a verb.
+        // Such a stem ends on an e-row kana (言われ, 書け, 食べさせ), or is
+        // でき (する's potential): skip the deinflection for any other.
+        if !surface
+            .chars()
+            .next_back()
+            .is_some_and(|c| "えけげせぜてでねへべぺめれき".contains(c))
+        {
+            continue;
+        }
         let masu = Reasons::of(&[Reason::MasuStem]);
         let ichidan_like = Reasons::of(&[Reason::Passive, Reason::Potential, Reason::Causative]);
         let stem_form = format!("{surface}る");
@@ -1178,8 +1196,25 @@ fn word_of(chars: &[char], start: usize, node: &Node) -> Word {
 /// [`segment`] with other costs, for tuning them.
 pub fn segment_with(sentence: &str, costs: &Costs) -> Vec<Word> {
     let chars: Vec<char> = sentence.chars().collect();
-    let n = chars.len();
     let nodes = lattice_nodes(&chars, costs);
+    hand_decode(&chars, &nodes, costs)
+}
+
+/// [`segment`] and [`segment_with`] at the default costs, from one
+/// lattice: the candidates are most of the work, and the sentence
+/// breakdown wants both readings.
+pub fn segment_and_hand(sentence: &str) -> (Vec<Word>, Vec<Word>) {
+    #[cfg(feature = "train")]
+    if let Some(model) = learned::env_model() {
+        return model.segment_and_hand(sentence, &Costs::default());
+    }
+    learned::builtin().segment_and_hand(sentence, &Costs::default())
+}
+
+/// The cheapest path through `nodes` (the candidates at each char of
+/// `chars`) at the hand costs alone.
+fn hand_decode(chars: &[char], nodes: &[Vec<Node>], costs: &Costs) -> Vec<Word> {
+    let n = chars.len();
 
     let mut best = Table(vec![[None; STATES]; n + 1]);
     best.relax(
@@ -1191,7 +1226,7 @@ pub fn segment_with(sentence: &str, costs: &Costs) -> Vec<Word> {
             node: None,
         },
     );
-    for (at, (&c, here_nodes)) in chars.iter().zip(&nodes).enumerate() {
+    for (at, (&c, here_nodes)) in chars.iter().zip(nodes).enumerate() {
         for st in 0..STATES {
             let Some(here) = best.get(at, st) else {
                 continue;
@@ -1250,7 +1285,7 @@ pub fn segment_with(sentence: &str, costs: &Costs) -> Vec<Word> {
             .node
             .and_then(|(start, i)| nodes.get(start).and_then(|ns| ns.get(i)))
         {
-            out.push(word_of(&chars, b.from.0, node));
+            out.push(word_of(chars, b.from.0, node));
         }
         (pos, st) = b.from;
     }

@@ -1,6 +1,7 @@
 //! A loaded `grammar.bin` and its lookups.
 
 use std::collections::HashMap;
+use std::sync::OnceLock;
 
 use fst::{IntoStreamer, Streamer};
 
@@ -44,6 +45,10 @@ pub struct GrammarDict {
     /// Each entry's `seq` → its byte offset.
     seqs: HashMap<u32, u32>,
     entries: Vec<u8>,
+    /// Each entry decoded, by its byte offset, on its first lookup: the
+    /// sentence breakdown looks the same few up again and again, and an
+    /// entry is deflated postcard.
+    decoded: HashMap<u32, OnceLock<Option<GrammarEntry>>>,
 }
 
 impl GrammarDict {
@@ -57,13 +62,31 @@ impl GrammarDict {
             .iter()
             .map(|&(_, seq, offset)| (seq, offset))
             .collect();
+        let decoded = parts
+            .ids
+            .iter()
+            .map(|&(_, _, offset)| (offset, OnceLock::new()))
+            .collect();
         Ok(Self {
             fst: fst::Map::new(parts.fst.to_vec())?,
             groups: parts.groups,
             ids: parts.ids,
             seqs,
             entries: parts.entries.to_vec(),
+            decoded,
         })
+    }
+
+    /// The entry at byte `offset` of the entries blob, decoded once.
+    fn entry(&self, offset: u32) -> Option<GrammarEntry> {
+        match self.decoded.get(&offset) {
+            Some(cell) => cell
+                .get_or_init(|| format::entry_at(&self.entries, offset).ok())
+                .clone(),
+            // Every offset is an id's (`format::read` checks they start
+            // entries); decode one that isn't, uncached.
+            None => format::entry_at(&self.entries, offset).ok(),
+        }
     }
 
     /// Number of grammar points.
@@ -87,22 +110,22 @@ impl GrammarDict {
             .binary_search_by(|(k, _, _)| k.as_str().cmp(id))
             .ok()?;
         let &(_, _, offset) = self.ids.get(i)?;
-        format::entry_at(&self.entries, offset).ok()
+        self.entry(offset)
     }
 
-    /// Every entry, in id order. Decodes each: for building an index once,
-    /// not for a lookup.
+    /// Every entry, in id order. Decodes (and caches) each: for building an
+    /// index once, not for a lookup.
     pub fn entries(&self) -> impl Iterator<Item = GrammarEntry> + '_ {
         self.ids
             .iter()
-            .filter_map(|&(_, _, offset)| format::entry_at(&self.entries, offset).ok())
+            .filter_map(|&(_, _, offset)| self.entry(offset))
     }
 
     /// The entry numbered `seq`, which a grammar card reviews. `None` once
     /// the point left the dictionary.
     pub fn by_seq(&self, seq: u32) -> Option<GrammarEntry> {
         let &offset = self.seqs.get(&seq)?;
-        format::entry_at(&self.entries, offset).ok()
+        self.entry(offset)
     }
 
     /// Entries whose pattern or a form is exactly `text`, with their
@@ -393,7 +416,7 @@ impl GrammarDict {
                     continue;
                 }
                 seen.push(offset);
-                if let Ok(e) = format::entry_at(&self.entries, offset) {
+                if let Some(e) = self.entry(offset) {
                     out.push(e);
                 }
             }
@@ -408,7 +431,7 @@ impl GrammarDict {
             .get(g as usize)
             .into_iter()
             .flatten()
-            .filter_map(|&offset| format::entry_at(&self.entries, offset).ok())
+            .filter_map(|&offset| self.entry(offset))
             .collect();
         let missing: Vec<String> = out
             .iter()

@@ -7394,6 +7394,7 @@ dependencies = [
 name = "sentence-core"
 version = "0.25.0"
 dependencies = [
+ "criterion",
  "deinflect",
  "grammar-core",
  "japanese-utils",

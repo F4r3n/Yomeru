@@ -44,23 +44,26 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
             }
             let head: String = head.iter().collect();
             let tail: String = tail.iter().collect();
+            // The tail's longest word, looked up once if at all.
+            let tail_cell = std::cell::OnceCell::new();
+            let tail_match = || {
+                tail_cell
+                    .get_or_init(|| jmdict_core::lookup_longest_match(&tail, MAX_PATTERN_CHARS))
+            };
             // A suffix or auxiliary takes any head (女|らしい, 春|めく), if no
             // word of its own is spelled the same (なる, 成る).
             let suffix = || {
-                jmdict_core::lookup_longest_match(&tail, MAX_PATTERN_CHARS).is_some_and(
-                    |(es, _)| {
-                        let affix = |e: &&_| {
+                tail_match().as_ref().is_some_and(|(es, _)| {
+                    let affix = |e: &&_| {
+                        let c = segment::classes(e);
+                        c.contains(&Class::Suffix) || c.contains(&Class::Auxiliary)
+                    };
+                    es.iter().any(affix)
+                        && !es.iter().any(|e| {
                             let c = segment::classes(e);
-                            c.contains(&Class::Suffix) || c.contains(&Class::Auxiliary)
-                        };
-                        es.iter().any(affix)
-                            && !es.iter().any(|e| {
-                                let c = segment::classes(e);
-                                !affix(e)
-                                    && (c.contains(&Class::Verb) || c.contains(&Class::Adjective))
-                            })
-                    },
-                )
+                            !affix(e) && (c.contains(&Class::Verb) || c.contains(&Class::Adjective))
+                        })
+                })
             };
             if one_piece
                 && cut < 2
@@ -78,7 +81,7 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
                     .iter()
                     .any(|v| !jmdict_core::lookup(v).is_empty());
             if whole_head
-                && jmdict_core::lookup_longest_match(&tail, MAX_PATTERN_CHARS).is_some()
+                && tail_match().is_some()
                 && let Some(slot) = soft.get_mut(w.start + cut)
             {
                 *slot = true;
