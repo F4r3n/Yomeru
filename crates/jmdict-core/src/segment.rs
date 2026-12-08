@@ -385,6 +385,10 @@ pub struct Costs {
     /// ties with a plain kana word of the same span, which is likelier
     /// (さっそう is 颯爽, not 察す's volitional).
     pub conjugated_kana: i32,
+    /// A verb's potential where another verb is spelled the same in a form
+    /// of its own: 切り抜けた is 切り抜ける's past more than 切り抜く's
+    /// potential.
+    pub shadowed_potential: i32,
     /// The frequency cost of a content word with an IPADIC word cost
     /// (`word_cost`, against its part of speech's median): `ipadic_base`
     /// plus `ipadic_scale` percent of it, at least 0, when that is less
@@ -420,6 +424,7 @@ impl Default for Costs {
             extra_form: 600,
             mid_imperative: 500,
             conjugated_kana: 100,
+            shadowed_potential: 100,
             ipadic_base: 600,
             ipadic_scale: 15,
         }
@@ -456,6 +461,7 @@ impl Costs {
                 "function_freq_percent" => &mut self.function_freq_percent,
                 "extra_form" => &mut self.extra_form,
                 "conjugated_kana" => &mut self.conjugated_kana,
+                "shadowed_potential" => &mut self.shadowed_potential,
                 "mid_imperative" => &mut self.mid_imperative,
                 "ipadic_base" => &mut self.ipadic_base,
                 "ipadic_scale" => &mut self.ipadic_scale,
@@ -996,6 +1002,32 @@ fn candidates(
             for n in out.get_mut(from..).into_iter().flatten() {
                 n.cost += costs.extra_form;
             }
+        }
+    }
+    // A potential shadowed by a verb of its own spelled the same, no more
+    // than `shadowed_potential` likelier: it loses to that verb, and only
+    // to it (おもえない, kana for 思える, stays 思う's).
+    let own_verbs: Vec<(usize, i32)> = out
+        .iter()
+        .filter(|n| {
+            n.class == Class::Verb && n.entry.is_some() && !n.reasons.contains(Reason::Potential)
+        })
+        .map(|n| (n.len, n.cost))
+        .collect();
+    for n in &mut out {
+        if n.class != Class::Verb || !n.reasons.contains(Reason::Potential) {
+            continue;
+        }
+        let own = own_verbs
+            .iter()
+            .filter(|&&(len, _)| len == n.len)
+            .map(|&(_, cost)| cost)
+            .min();
+        if let Some(own) = own
+            && own >= n.cost
+            && own - n.cost < costs.shadowed_potential
+        {
+            n.cost = own + 1;
         }
     }
     // Text no word covers still has to be read: one char, or a whole

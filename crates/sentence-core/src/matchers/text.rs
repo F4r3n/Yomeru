@@ -493,6 +493,44 @@ impl Analyzer<'_> {
                 if after_number {
                     return false;
                 }
+                // A compound verb's first half, a verb's ます-stem, is that
+                // verb, not a point spelled the same (通り of 通り抜けた,
+                // 通り過ぎた isn't "as"), but for a prefix point.
+                let compound_head = !e.prefix
+                    && text.soft(end)
+                    && words.iter().any(|w| {
+                        w.start == start
+                            && end < w.start + w.len
+                            && w.class == Class::Verb
+                            && w.entry.is_some()
+                    })
+                    && !segment::masu_stem_verbs(text.slice(start, end).unwrap_or_default())
+                        .is_empty();
+                if compound_head {
+                    return false;
+                }
+                // A compound's second half, conjugated, is the compound's own
+                // ending: the point is there only if the word the dictionary
+                // lists whole ends in it (走り抜く ends in 抜く; 通り抜ける
+                // ends in 抜ける, not 抜く's potential).
+                let matched_here = text.slice(start, end).unwrap_or_default();
+                let not_its_ending = !e.keys().any(|k| k == matched_here)
+                    && words.iter().any(|w| {
+                        w.entry.is_some()
+                            && w.start < start
+                            && start < w.start + w.stem
+                            && end <= w.start + w.len
+                            && !e.keys().any(|k| w.base.ends_with(k))
+                            // After a ます-stem: a compound verb (not 取っ of
+                            // 取ってくれた, read as 取って来る's).
+                            && !segment::masu_stem_verbs(
+                                text.slice(w.start, start).unwrap_or_default(),
+                            )
+                            .is_empty()
+                    });
+                if not_its_ending {
+                    return false;
+                }
                 // Inside a word the dictionary lists whole, a point with
                 // `inside_glosses` only where the word's first sense says
                 // it (食べかける "to start eating", not 出かける "to go

@@ -88,10 +88,19 @@ fn dict() -> &'static GrammarDict {
             word(72, "泳ぐ", "およぐ", vec![P::VerbGodanGu], "to swim"),
             word(73, "食べかける", "たべかける", vec![P::VerbIchidan], "to start eating"),
             word(74, "出かける", "でかける", vec![P::VerbIchidan], "to go out"),
+            // Compound verbs: 通り|抜ける, 通り|過ぎる and 走り|抜く.
+            word(75, "通る", "とおる", vec![P::VerbGodanRu], "to pass"),
+            word(76, "通り", "とおり", vec![P::Noun], "street; way"),
+            word(77, "抜く", "ぬく", vec![P::VerbGodanKu], "to pull out"),
+            word(78, "抜ける", "ぬける", vec![P::VerbIchidan], "to come out"),
+            word(79, "通り抜ける", "とおりぬける", vec![P::VerbIchidan], "to pass through"),
+            word(80, "走り抜く", "はしりぬく", vec![P::VerbGodanKu], "to run through"),
+            word(81, "過ぎる", "すぎる", vec![P::VerbIchidan], "to pass"),
+            word(82, "通り過ぎる", "とおりすぎる", vec![P::VerbIchidan], "to pass by"),
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 43\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 45\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("tachi", 2, "ら", "彼{ら}。", ""),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
@@ -198,6 +207,8 @@ fn dict() -> &'static GrammarDict {
                 "after = [\"masu-stem\"]\ninside_glosses = [\"start *ing\", \"about to\"]"
             ),
             point("te-mo-sashitsukaenai", 42, "ても差し支えない", "食べ{ても差し支えない}。", ""),
+            point("toori", 43, "通り", "言った{通り}だ。", ""),
+            point("nuku", 44, "抜く", "走り{抜いた}。", "after = [\"masu-stem\"]"),
         );
         GrammarDict::from_bytes(&grammar_core::compile(&toml).unwrap().bytes).unwrap()
     })
@@ -220,6 +231,8 @@ fn reading_of(pattern: &str) -> &'static str {
         "得る" => "うる",
         "時" => "とき",
         "結果" => "けっか",
+        "通り" => "とおり",
+        "抜く" => "ぬく",
         _ => "",
     }
 }
@@ -760,4 +773,24 @@ fn a_point_inside_a_word_only_where_its_gloss_says_it() {
     assert_ne!(check("kakeru", "本に出かけた"), Verdict::Accepted);
     assert!(crate::gloss_has("to start eating", "start *ing"));
     assert!(!crate::gloss_has("to start; to set out", "start *ing"));
+}
+
+#[test]
+fn a_compound_verbs_halves_are_its_own() {
+    let ids = |sentence: &str| -> Vec<String> {
+        grammar(sentence)
+            .into_iter()
+            .flat_map(|(_, ids, _)| ids)
+            .collect()
+    };
+    // 走り抜く ends in 抜く: the point is there.
+    assert!(ids("走り抜いた").contains(&"nuku".to_owned()));
+    // 通り抜ける's 抜けた is its own ending, not 抜く's potential, and
+    // its 通り is 通る's stem, not "as".
+    let through = ids("通り抜けた");
+    assert!(!through.contains(&"nuku".to_owned()), "{through:?}");
+    assert!(!through.contains(&"toori".to_owned()), "{through:?}");
+    assert!(!ids("通り過ぎた").contains(&"toori".to_owned()));
+    // After a verb, 通り is the point.
+    assert!(ids("言った通りだ").contains(&"toori".to_owned()));
 }

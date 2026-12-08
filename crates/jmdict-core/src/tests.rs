@@ -141,6 +141,22 @@ fn build_test_binary() -> Vec<u8> {
             make_entry(26, "其処", "そこ", vec![PartOfSpeech::Noun], "there"),
             false,
         ),
+        // A godan verb whose potential is spelled as an ichidan verb of its
+        // own: 切り抜けた.
+        make_entry(
+            27,
+            "切り抜く",
+            "きりぬく",
+            vec![PartOfSpeech::VerbGodanKu],
+            "to cut out",
+        ),
+        make_entry(
+            28,
+            "切り抜ける",
+            "きりぬける",
+            vec![PartOfSpeech::VerbIchidan],
+            "to get through",
+        ),
     ];
     build_binary(&entries)
 }
@@ -710,4 +726,25 @@ fn a_conjugated_verbs_stem_reads_back_to_the_verb() {
     assert_eq!(words[0].base, "止まる");
     assert!(words[0].reasons.contains(deinflect::Reason::Imperative));
     assert!(!words[0].reasons.contains(deinflect::Reason::MasuStem));
+}
+
+#[test]
+fn a_potential_gives_way_to_a_verb_spelled_the_same() {
+    ensure_test_dict();
+    let costs = crate::segment::Costs::default();
+    let cost = |base: &str| {
+        crate::segment::candidates_at("切り抜けた", 0, &costs)
+            .into_iter()
+            .find(|(len, _, _, b)| *len == 5 && b == base)
+            .map(|(_, _, cost, _)| cost)
+            .unwrap()
+    };
+    // 切り抜ける's past, not 切り抜く's potential.
+    assert!(cost("切り抜ける") < cost("切り抜く"));
+    assert_eq!(
+        crate::segment::segment("切り抜けた")
+            .first()
+            .map(|w| w.base.clone()),
+        Some("切り抜ける".to_owned())
+    );
 }
