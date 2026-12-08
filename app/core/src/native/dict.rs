@@ -220,7 +220,9 @@ fn owned(e: &ArchivedWordEntry) -> Option<WordEntry> {
 
 /// `work` on tokio's blocking pool, as [`load`] reads the dictionaries:
 /// the sentence breakdown is CPU work that would stall the UI thread.
-async fn off_ui_thread<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Result<T, String> {
+async fn off_ui_thread<T: Send + 'static>(
+    work: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, String> {
     tokio::task::spawn_blocking(work)
         .await
         .map_err(|e| format!("sentence analysis: {e}"))

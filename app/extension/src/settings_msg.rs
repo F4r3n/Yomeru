@@ -164,7 +164,7 @@ impl SettingsStore for ExtensionSettings {
             return Err(e);
         }
         if resp.queued {
-            return Ok("Sync already in progress — will repeat when it finishes.".into());
+            return Ok(yomeru_shared::sync::SYNC_IN_PROGRESS.into());
         }
         Ok(yomeru_shared::sync::sync_summary(
             resp.sent.unwrap_or(0) as usize,

@@ -32,6 +32,10 @@ pub fn sync_summary(sent: usize, received: usize) -> String {
 /// transient failure, so the two strings must stay identical.
 pub const SESSION_EXPIRED: &str = "session expired — re-verify";
 
+/// What `sync_now` answers while another sync is running: that one's outcome
+/// is the one to record, not this.
+pub const SYNC_IN_PROGRESS: &str = "Sync already in progress — will repeat when it finishes.";
+
 /// Error returned when no server/token is configured. Not a failure worth
 /// warning about: the user simply hasn't set sync up.
 pub const NOT_AUTHENTICATED: &str = "not authenticated";
@@ -91,7 +95,10 @@ pub async fn sync_now(platform: &Platform) -> Result<String, String> {
     // Signed out, the call returns at once: no point flashing the spinner.
     let _running = (!settings.load().server_token.is_empty()).then(SyncRunning::start);
     let result = settings.sync_now().await;
-    record_sync_result(result.as_ref().map(|_| ()).map_err(Clone::clone));
+    // Not a sync: the warning of the last failure stays until one succeeds.
+    if result.as_deref() != Ok(SYNC_IN_PROGRESS) {
+        record_sync_result(result.as_ref().map(|_| ()).map_err(Clone::clone));
+    }
     result
 }
 

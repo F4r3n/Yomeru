@@ -243,9 +243,23 @@ mod imp {
         }
     }
 
+    /// With timeouts: without them, a request on a connection the network
+    /// dropped under (a phone going offline) waits until TCP gives up, many
+    /// minutes, and holds the sync "in flight" all that time, so no later
+    /// change gets synced. Connecting gets 10 s; a read waiting 30 s for any
+    /// byte fails; a whole request is cut at 2 min, which leaves a first
+    /// sync uploading the whole deck on a slow link the time it needs.
     fn client() -> &'static reqwest::Client {
+        use std::time::Duration;
         static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-        CLIENT.get_or_init(reqwest::Client::new)
+        CLIENT.get_or_init(|| {
+            reqwest::Client::builder()
+                .connect_timeout(Duration::from_secs(10))
+                .read_timeout(Duration::from_secs(30))
+                .timeout(Duration::from_secs(120))
+                .build()
+                .unwrap_or_default()
+        })
     }
 
     pub(super) async fn post(

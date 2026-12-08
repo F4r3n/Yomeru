@@ -836,7 +836,7 @@ impl SettingsStore for LocalSettings {
             st.generation = st.generation.wrapping_add(1);
             if st.in_flight {
                 st.retry = true;
-                return Ok("Sync already in progress — will repeat when it finishes.".into());
+                return Ok(crate::sync::SYNC_IN_PROGRESS.into());
             }
             st.in_flight = true;
         }
