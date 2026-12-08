@@ -16,6 +16,9 @@ pub struct GrammarEntry {
     /// The pattern in kana ("まえに" for 前に), shown under it; empty when
     /// the pattern has no kanji.
     pub reading: String,
+    /// For a generic pattern (疑問詞＋か／も), a few of the words it stands
+    /// for (誰か, 何か), shown under it; empty otherwise.
+    pub covers: Vec<String>,
     /// Other spellings and variants a lookup also finds.
     pub forms: Vec<String>,
     /// "N5"…"N1" (Bunpro's level for the point).

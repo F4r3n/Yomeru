@@ -76,6 +76,8 @@ struct PopupEntry {
     pattern: String,
     /// The pattern in kana; empty when it has no kanji.
     reading: String,
+    /// Words a generic pattern stands for; empty for most.
+    covers: Vec<String>,
     jlpt: String,
     meaning: String,
     formation: Vec<String>,
@@ -142,6 +144,7 @@ impl GrammarDictionary {
                 id: e.id,
                 pattern: e.pattern,
                 reading: e.reading,
+                covers: e.covers,
                 jlpt: e.jlpt,
                 meaning: e.meaning,
                 formation: e.formation,

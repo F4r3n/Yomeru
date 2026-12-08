@@ -209,7 +209,10 @@ a Read first, and the file is thousands of lines. Instead:
   kana, right after it, shown under it in the app and the popup; required
   when the pattern has kanji (前に → `reading = "まえに"`), left out
   otherwise. It keeps the pattern's kana as written, and a kanji with two
-  readings joins them with ・ (中: じゅう・ちゅう). **forms**: other spellings and
+  readings joins them with ・ (中: じゅう・ちゅう). A point that is a
+  family of words gets a generic pattern (疑問詞＋か／も, 毎〜のように, not
+  one member like 誰か), its members in `forms`, and a few in **covers**
+  (`covers = ["誰か", "何か"]`, after `reading`), shown under it. **forms**: other spellings and
   variants the lookup should find (でもいい, ていい, わけじゃない,
   に違いありません). The lookup deinflects, so conjugations it can reach
   (ことにした → ことにする) don't need listing; a form that belongs to

@@ -28,6 +28,9 @@ struct Point {
     /// The pattern in kana, when it has kanji.
     #[serde(default)]
     reading: String,
+    /// Words a generic pattern stands for, shown under it.
+    #[serde(default)]
+    covers: Vec<String>,
     #[serde(default)]
     forms: Vec<String>,
     jlpt: String,
@@ -180,6 +183,9 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             bail!("{}: empty pattern or meaning", p.id);
         }
         check_reading(p)?;
+        if p.covers.iter().any(|w| w.trim().is_empty()) {
+            bail!("{}: an empty word in covers", p.id);
+        }
     }
 
     // A spelling belongs to one entry, or to entries that are each other's
@@ -331,6 +337,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             seq: p.seq,
             pattern: p.pattern,
             reading: p.reading,
+            covers: p.covers,
             forms: p.forms,
             jlpt: p.jlpt,
             meaning: p.meaning,

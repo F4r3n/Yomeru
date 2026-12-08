@@ -327,6 +327,8 @@ export interface GrammarPopupEntry {
   pattern: string;
   /** The pattern in kana; empty when it has no kanji. */
   reading: string;
+  /** Words a generic pattern stands for (誰か, 何か); empty for most. */
+  covers: string[];
   jlpt: string;
   meaning: string;
   /** How it attaches, one line per construction. */

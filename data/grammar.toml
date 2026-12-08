@@ -17,6 +17,9 @@
 #   reading      the pattern in kana, shown under it; required when the
 #                pattern has kanji, left out otherwise. Readings of a
 #                kanji with two (中: じゅう・ちゅう) are joined with ・
+#   covers       optional: for a generic pattern (疑問詞＋か／も, 毎〜のように),
+#                a few of the words it stands for, shown under it
+#                (誰か・何か・どこか). After `reading`
 #   forms        other spellings and variants a lookup should also find
 #   jlpt         N5…N1. Levels are unofficial since 2010: we follow
 #                Bunpro's level for the point
@@ -449,9 +452,9 @@ examples = [
 [[point]]
 id = "ni-iku"
 seq = 13
-pattern = "に行く"
-reading = "にいく"
-forms = ["にいく", "に来る", "にくる", "に帰る", "にかえる", "に行きます"]
+pattern = "に行く／来る／帰る"
+reading = "にいく／くる／かえる"
+forms = ["に行く", "にいく", "に来る", "にくる", "に帰る", "にかえる", "に行きます"]
 jlpt = "N5"
 meaning = "go (somewhere) to do, come to do (purpose)"
 formation = ["Verb［stem］ + に行く / に来る / に帰る", "Noun + に行く   (買い物に行く)"]
@@ -620,9 +623,9 @@ examples = [
 [[point]]
 id = "no-ga-suki"
 seq = 19
-pattern = "のが好き"
-reading = "のがすき"
-forms = ["のがすき", "のが嫌い", "のがきらい", "のが大好き"]
+pattern = "のが好き／嫌い"
+reading = "のがすき／きらい"
+forms = ["のが好き", "のがすき", "のが嫌い", "のがきらい", "のが大好き"]
 jlpt = "N5"
 meaning = "like doing, love doing (dislike: のが嫌い)"
 formation = ["Verb［る］ + のが好き / のが嫌い"]
@@ -954,9 +957,10 @@ examples = [
 [[point]]
 id = "ka-mo-question-words"
 seq = 31
-pattern = "誰か"
-reading = "だれか"
-forms = ["だれか", "何か", "なにか", "どこか", "いつか", "誰も", "だれも", "何も", "なにも", "どこも", "どこにも"]
+pattern = "疑問詞＋か／も"
+reading = "ぎもんし＋か／も"
+covers = ["誰か", "何か", "どこか", "誰も", "何も"]
+forms = ["誰か", "だれか", "何か", "なにか", "どこか", "いつか", "誰も", "だれも", "何も", "なにも", "どこも", "どこにも"]
 jlpt = "N5"
 meaning = "someone, something (+か); no one, nothing (+も + negative)"
 formation = [
@@ -1241,9 +1245,10 @@ examples = [
 [[point]]
 id = "en-suru"
 seq = 41
-pattern = "円する"
-reading = "えんする"
-forms = ["円もする", "分して", "時間して"]
+pattern = "数量＋する／して"
+reading = "すうりょう＋する／して"
+covers = ["三千円する", "一時間して"]
+forms = ["円する", "円もする", "分して", "時間して"]
 jlpt = "N5"
 meaning = "cost (a price); (after a time) later"
 formation = ["Price + する   (三千円する)", "Time + して   (一時間して)"]
@@ -1348,6 +1353,7 @@ examples = [
 id = "ko-so-a-do"
 seq = 45
 pattern = "こそあど"
+covers = ["これ", "この", "ここ", "こんな"]
 forms = ["これ", "それ", "あれ", "どれ", "この", "その", "あの", "どの", "ここ", "そこ", "あそこ", "どこ", "こちら", "そちら", "あちら", "どちら", "こんな", "そんな", "あんな", "どんな", "こう", "そう", "ああ", "こういう", "そういう", "ああいう", "どういう"]
 jlpt = "N5"
 meaning = "this / that / that over there / which (demonstratives)"
@@ -1507,9 +1513,9 @@ examples = [
 [[point]]
 id = "no-ga-jouzu"
 seq = 51
-pattern = "のが上手"
-reading = "のがじょうず"
-forms = ["のがじょうず", "のが下手", "のがへた", "のが得意", "のが苦手"]
+pattern = "のが上手／下手"
+reading = "のがじょうず／へた"
+forms = ["のが上手", "のがじょうず", "のが下手", "のがへた", "のが得意", "のが苦手"]
 jlpt = "N5"
 meaning = "be good at doing (上手), bad at doing (下手)"
 formation = ["Verb［る］ + のが上手 / のが下手"]
@@ -2738,6 +2744,7 @@ id = "nan-mo"
 seq = 92
 pattern = "何〜も"
 reading = "なん〜も"
+covers = ["何回も", "何時間も", "何人も"]
 forms = ["何回も", "何度も", "何時間も", "何人も", "何年も", "何日も"]
 jlpt = "N4"
 meaning = "many (times, hours, people …), for hours"
@@ -3702,6 +3709,7 @@ id = "command-form"
 seq = 125
 pattern = "命令形"
 reading = "めいれいけい"
+covers = ["行け", "食べろ", "しろ", "来い"]
 forms = ["しろ", "来い", "せよ"]
 jlpt = "N4"
 meaning = "do it! (blunt command form)"
@@ -4609,9 +4617,9 @@ examples = [
 [[point]]
 id = "you-ni-iu"
 seq = 155
-pattern = "ように言う"
-reading = "ようにいう"
-forms = ["ようにいう", "ようにと", "ないように言う", "ように言われた", "ように伝える", "ように頼む"]
+pattern = "ように言う／頼む"
+reading = "ようにいう／たのむ"
+forms = ["ように言う", "ようにいう", "ようにと", "ないように言う", "ように言われた", "ように伝える", "ように頼む"]
 jlpt = "N4"
 meaning = "tell (someone) to do, ask (someone) to do"
 formation = [
@@ -5045,9 +5053,10 @@ after = ["noun-or-demonstrative"]
 [[point]]
 id = "mai-no-you-ni"
 seq = 169
-pattern = "毎日のように"
-reading = "まいにちのように"
-forms = ["毎晩のように", "毎週のように", "毎年のように", "毎朝のように", "毎月のように"]
+pattern = "毎〜のように"
+reading = "まい〜のように"
+covers = ["毎日のように", "毎晩のように", "毎週のように"]
+forms = ["毎日のように", "毎晩のように", "毎週のように", "毎年のように", "毎朝のように", "毎月のように"]
 jlpt = "N4"
 meaning = "almost every (day, week…)"
 formation = ["毎 + time word + のように   (毎日のように, 毎週のように)"]
@@ -7061,6 +7070,7 @@ id = "nan-counter-ka"
 seq = 238
 pattern = "何〜か"
 reading = "なん〜か"
+covers = ["何人か", "何回か", "何冊か"]
 forms = ["何人か", "何回か", "何度か", "何冊か", "何本か", "何日か", "いくつか"]
 jlpt = "N4"
 meaning = "some, a few, several (people, times, things …)"
@@ -23350,6 +23360,7 @@ examples = [
 id = "tsu-tsu"
 seq = 811
 pattern = "つ〜つ"
+covers = ["行きつ戻りつ", "持ちつ持たれつ"]
 forms = ["行きつ戻りつ", "持ちつ持たれつ", "抜きつ抜かれつ", "差しつ差されつ", "浮きつ沈みつ"]
 jlpt = "N1"
 meaning = "back and forth, alternately (set phrases)"
@@ -23376,6 +23387,7 @@ examples = [
 id = "kare-kare"
 seq = 812
 pattern = "かれ〜かれ"
+covers = ["遅かれ早かれ", "多かれ少なかれ"]
 forms = ["遅かれ早かれ", "多かれ少なかれ", "良かれ悪しかれ", "善かれ悪しかれ", "よかれあしかれ"]
 jlpt = "N1"
 meaning = "whether (X) or (Y), either way (set phrases)"
@@ -25042,6 +25054,7 @@ examples = [
 id = "to-shite-nai"
 seq = 871
 pattern = "として〜ない"
+covers = ["一人として", "何一つとして"]
 forms = ["一人として", "誰一人として", "一つとして", "何一つとして", "一度として", "一日として", "一瞬として"]
 jlpt = "N1"
 meaning = "not a single (one), not even one"
@@ -26789,6 +26802,7 @@ examples = [
 id = "ni-nai-repeat"
 seq = 934
 pattern = "に〜ない"
+covers = ["泣くに泣けない", "笑うに笑えない"]
 forms = ["泣くに泣けない", "笑うに笑えない", "言うに言えない", "引くに引けない", "行くに行けない", "寝るに寝られない"]
 jlpt = "N1"
 meaning = "can't (do it) even though one wants to"

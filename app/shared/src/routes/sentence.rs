@@ -604,6 +604,9 @@ fn GrammarList(
                                                         if !entry.reading.is_empty() {
                                                             span { class: "pattern-reading", lang: "ja", "{entry.reading}" }
                                                         }
+                                                        if !entry.covers.is_empty() {
+                                                            span { class: "pattern-covers", lang: "ja", {entry.covers.join("・")} }
+                                                        }
                                                     }
                                                     span { class: "freq-badge", "{entry.jlpt}" }
                                                     if unsure {

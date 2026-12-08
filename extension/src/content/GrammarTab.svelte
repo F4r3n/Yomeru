@@ -59,6 +59,9 @@
                     {#if entry.reading}
                         <span class="jp-grammar-reading">{entry.reading}</span>
                     {/if}
+                    {#if entry.covers?.length}
+                        <span class="jp-grammar-covers">{entry.covers.join("・")}</span>
+                    {/if}
                 </span>
                 {#if entry.jlpt}
                     <span class="jp-freq">{entry.jlpt}</span>

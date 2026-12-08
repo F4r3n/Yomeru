@@ -640,6 +640,9 @@ pub(crate) fn GrammarReview() -> Element {
                 if !point.reading.is_empty() {
                     div { class: "reading", lang: "ja", "{point.reading}" }
                 }
+                if !point.covers.is_empty() {
+                    div { class: "pattern-covers", lang: "ja", {point.covers.join("・")} }
+                }
             }
             if show_back_v {
                 div { class: "grammar-back",
