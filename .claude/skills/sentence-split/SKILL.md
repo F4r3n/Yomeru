@@ -167,17 +167,17 @@ Segmentation:
   cost, and the noun wins: よいのか as 宵 (not 良い). Needs a cost pass,
   measured with `score.sh`. (して as 仕手 was its Noh sense's `uk`: a
   sense with a field no longer waives `kana_for_kanji`.)
-- 上手だし as 上|手だし (上手|だ|し: three words at 1000 each lose to
-  上 + 手だし); was 上手|だし (出し, also wrong) before the field rule.
-- 置いたらいいか cut as …ら|いい|か wrong (らい|いか); 今なお as な|おそれ;
-  やっつけておいで as おい|で; 行くってば as 行|くって.
+- 置いたらいいか as 置いた|ら|いい|か (still, 2026-12-09); やっつけておいで
+  as おい|で; 行くってば as 行|くって. (上手だし and 今なお read right now.)
 - 乗り違えた: JMdict has no 乗り違える, so it is 乗り|違えた.
 
 Grammar points (breakdown):
-- 中 of 田中さん read as 中 "throughout" (~60 corpus sentences); 間 of
-  一時間 as aida-ni. A rule against cuts splitting a two-kanji word lost
-  一年中 and 着心地: reverted.
-- め of 初めに (me-adjective).
+- Names (2026-12-09): kanji before an honorific read as one name
+  (`unknown_name`), so 田中さん is no longer 田|中 "throughout". Still
+  open: a one-kanji word before a 2-kanji name (夜|加藤さん reads 夜加藤,
+  the shape of 加奈子), a given name JMdict lists (山田太郎 as 山|田|太郎),
+  大垣先生 as 大|垣. The corpus drops names, so `score.sh` can't see these;
+  retraining after the change cost recall on the news sets (reverted).
 - は〜が across a relative clause (はコンサートが始まるのを…).
 - 待たされた is 待たす + passive, not causative-passive: a short causative
   (待たす) and a transitive verb (鳴らす, 動かす, 減らす) look the same,

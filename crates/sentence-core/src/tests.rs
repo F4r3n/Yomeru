@@ -97,10 +97,17 @@ fn dict() -> &'static GrammarDict {
             word(80, "走り抜く", "はしりぬく", vec![P::VerbGodanKu], "to run through"),
             word(81, "過ぎる", "すぎる", vec![P::VerbIchidan], "to pass"),
             word(82, "通り過ぎる", "とおりすぎる", vec![P::VerbIchidan], "to pass by"),
+            word(83, "時々", "ときどき", vec![P::Adverb], "sometimes"),
+            word(89, "時", "どき", vec![P::Suffix], "time of"),
+            word(84, "物", "もの", vec![P::Noun], "thing"),
+            word(85, "交換", "こうかん", vec![P::Noun, P::VerbSuru], "exchange; swap"),
+            word(86, "思う", "おもう", vec![P::VerbGodanU], "to think"),
+            word(87, "必要", "ひつよう", vec![P::AdjectiveNa, P::Noun], "necessary; need"),
+            word(88, "必要とする", "ひつようとする", vec![P::Expression, P::VerbSuru], "to require"),
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 45\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 47\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("tachi", 2, "ら", "彼{ら}。", ""),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
@@ -189,7 +196,7 @@ fn dict() -> &'static GrammarDict {
             point("kaku", 28, "各", "{各}国。", "prefix = true"),
             point("wo-particle", 29, "を", "本{を}食べる。", ""),
             point("dasu", 30, "出す", "泣き{出す}。", "after = [\"masu-stem\"]"),
-            point("to-conditional", 31, "と", "雨が降る{と}寒い。", "after = [\"predicate\"]\nno_quote = true"),
+            point("to-conditional", 31, "と", "雨が降る{と}寒い。", "after = [\"predicate\"]\nno_quote = true\nhomographs = [\"to-quote\"]"),
             point("kekka", 32, "結果", "雨の{結果}、出た。", "no_particle = true"),
             point("koso", 33, "だ", "本{だ}。", ""),
             point("kai-dai", 34, "かい", "本{かい}。", ""),
@@ -198,7 +205,7 @@ fn dict() -> &'static GrammarDict {
             point("mou", 38, "もう", "{もう}食べた。", ""),
             point("mo-particle", 39, "も", "本{も}食べた。", ""),
             point("mawaru", 37, "回る", "見て{回る}。", "after = [\"masu-stem\", \"te-form\"]"),
-            point("toki", 40, "時", "本の{時}。", ""),
+            point("toki", 40, "時", "本の{時}。", "forms = [\"とき\"]"),
             point(
                 "kakeru",
                 41,
@@ -209,6 +216,14 @@ fn dict() -> &'static GrammarDict {
             point("te-mo-sashitsukaenai", 42, "ても差し支えない", "食べ{ても差し支えない}。", ""),
             point("toori", 43, "通り", "言った{通り}だ。", ""),
             point("nuku", 44, "抜く", "走り{抜いた}。", "after = [\"masu-stem\"]"),
+            point("to-quote", 45, "と", "いい{と}思う。", "quote = true\nhomographs = [\"to-conditional\"]"),
+            point(
+                "hitsuyou-ga-aru",
+                46,
+                "必要がある",
+                "行く{必要がある}。",
+                "forms = [\"が必要\"]"
+            ),
         );
         GrammarDict::from_bytes(&grammar_core::compile(&toml).unwrap().bytes).unwrap()
     })
@@ -233,6 +248,7 @@ fn reading_of(pattern: &str) -> &'static str {
         "結果" => "けっか",
         "通り" => "とおり",
         "抜く" => "ぬく",
+        "必要がある" => "ひつようがある",
         _ => "",
     }
 }
@@ -800,4 +816,39 @@ fn a_compound_verbs_halves_are_its_own() {
     assert!(!ids("通り過ぎた").contains(&"toori".to_owned()));
     // After a verb, 通り is the point.
     assert!(ids("言った通りだ").contains(&"toori".to_owned()));
+}
+
+#[test]
+fn a_point_isnt_half_of_a_doubled_word() {
+    // ときどき is とき doubled with its second half voiced.
+    let found = grammar("本はときどき食べる。");
+    assert!(!found.iter().any(|(t, _, _)| t == "とき"), "{found:?}");
+}
+
+#[test]
+fn mono_to_quotes_only_before_a_verb_of_judging() {
+    let quotes = |sentence: &str| {
+        grammar(sentence)
+            .iter()
+            .any(|(_, ids, _)| ids.contains(&"to-quote".to_owned()))
+    };
+    assert!(quotes("いいものと思う。"));
+    // ものと交換する: "exchange with", not a quote.
+    assert!(!quotes("いいものと交換する。"));
+}
+
+#[test]
+fn ga_hitsuyou_isnt_hitsuyou_to_suru() {
+    let found = grammar("本が必要とするもの。");
+    assert!(
+        !found
+            .iter()
+            .any(|(_, ids, _)| ids.contains(&"hitsuyou-ga-aru".to_owned())),
+        "{found:?}"
+    );
+    assert!(
+        grammar("本が必要だ。")
+            .iter()
+            .any(|(_, ids, _)| ids.contains(&"hitsuyou-ga-aru".to_owned()))
+    );
 }

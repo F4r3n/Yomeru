@@ -63,7 +63,10 @@ lists every word that could start there, up to `MAX_WORD_CHARS` (20):
   (知り → 知る), the negatives ん (泣かん) and ねば (書かねば), and the stem
   of a conjugated verb that clauses end on (言われ、);
 - for text no word covers, one char, or a whole katakana run read as a
-  single unknown name or loanword.
+  single unknown name or loanword;
+- 2 to 4 kanji no word covers before an honorific (さん, 様, 君, 先生…),
+  read as one name (田中さん), unless a common word of two kanji or more
+  opens them (午後|田中さん).
 
 A candidate gets one node per class its senses have (`Class`: particle,
 noun, verb, auxiliary, suffix…). The class is what the next word connects
@@ -90,7 +93,7 @@ between neighbouring nodes. Lower wins. Everything is in `Costs`, and
 | `kana_for_kanji` | kana read as a word usually written in kanji (は as 歯) |
 | `conjugated_kana` | on top of it, that word conjugated (さっそう as 察す's form, not 颯爽) |
 | `lone_kana` | a lone kana that isn't a particle, auxiliary or affix |
-| `unknown_char` / `unknown_katakana` | text no word covers |
+| `unknown_char` / `unknown_katakana` / `unknown_name` | text no word covers |
 | `expression` / `phrase` | an expression; a kanji+particle phrase (と言う, 雨が降る) costs more |
 | `kana_mismatch` | matched only because the index folds kana (があ for ガー) |
 | `extra_form` | a verb form only the lattice reads (休み the stem vs 休み the noun) |
@@ -277,13 +280,14 @@ The general rules in code (each comment in `rules/` and `matchers/` names its ex
 - `drop_strays`: a point starting inside an unconjugated dictionary word
   (さもないと, いくらか, 難しさ, ええと); よ that ends nothing (よくない);
   でも after a question word; ように after その/この/あの/どの; か after a
-  question word is "some-" (何枚か); にして that isn't "only at" is
+  question word is "some-" (何枚か); が必要 before とする (必要とする
+  "to require"); にして that isn't "only at" is
   にする's (席にしてください); 聞いてよ is the て-form and よ; に応じた
   ending a sentence is the verb; XとYの間 is "between"; がする needs a
   sense noun (音, におい, 気…); と after 」 quotes; のです after a noun is
   の and です; ようと before a verb is "trying to"; no short point stops
   inside an adverb or is half of a doubled one (もし of も|しばしば, すら of
-  すらすら); and a few more, each
+  すらすら, とき of ときどき); and a few more, each
   listed on the function. A dropped point's opening particle (が of
   がした, の of の間に) is shown alone;
 - `copula`: そうです opening a sentence is そう + です, not hearsay; で
@@ -299,6 +303,8 @@ The general rules in code (each comment in `rules/` and `matchers/` names its ex
   inside a conjugated one (あれば), aren't points;
 - `ask_not`: ないで ending a sentence (or before ね, よ, くれ) is
   ないでください with ください left out;
+- と after もの before a verb of exchanging, comparing or joining
+  (ものと交換する, ものと違う) is "with", not the quote;
 - `try_to`: とする after a volitional is ようとする (ようとしない when
   negative), と思う after one ようと思う, and とする inside a word (ちょっとした, 必要とする) is the
   word's.

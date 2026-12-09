@@ -138,6 +138,21 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
             })
         })
     };
+    // ものと交換する, ものと違う: "with", not a quote.
+    const WITH: [&str; 12] = [
+        "exchange", "replac", "swap", "compar", "differ", "similar", "resembl", "mix", "combin",
+        "match", "marry", "consult",
+    ];
+    let with = |w: &Word| {
+        w.entry.is_some_and(|e| {
+            e.senses.first().is_some_and(|sense| {
+                sense.glosses.iter().any(|g| {
+                    let g = g.text.as_str().to_lowercase();
+                    WITH.iter().any(|k| g.contains(k))
+                })
+            })
+        })
+    };
     let verb_at = |at: usize| {
         words.iter().any(|w| {
             // 主張している reads as the noun 主張 and its する.
@@ -154,7 +169,8 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
                         && ((after_predicate
                             && (w.reasons.contains(Reason::SuruStem)
                                 || w.base == "見る"
-                                || after_mono))
+                                || after_mono)
+                            && !(after_mono && with(w)))
                             // 乗員と見られる "taken to be": 見る's passive.
                             || (["見る", "みる"].contains(&w.base.as_str())
                                 && w.reasons.contains(Reason::Passive))))

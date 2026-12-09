@@ -23,7 +23,8 @@ impl Analyzer<'_> {
     ///   inside an unconjugated word (によろ of によろしく); 間 of XとYの間
     ///   ("between"); あげる inside another verb (持ち上げる); 真 on a word
     ///   not read ま… (真実); がする after no sense noun (彼がしたこと);
-    ///   ようにする after この, その… ("in this way");
+    ///   ようにする after この, その… ("in this way"); が必要 before
+    ///   とする (必要とする "to require");
     /// - と right after a closing quote mark quotes (「…」と彼は言う).
     pub(crate) fn drop_strays(
         &self,
@@ -109,7 +110,7 @@ impl Analyzer<'_> {
             "感触",
         ];
         // A point that stops inside an adverb (もし of こと|も|しばしば) or
-        // is half of a doubled adverb (すら of すらすら); short points only.
+        // is half of a doubled adverb (すら of すらすら, とき of ときどき); short points only.
         // Other words often hold grammar whole (予想以上, 取りたて), so a
         // point may cross their edges.
         let across = |m: &GrammarMatch| {
@@ -129,7 +130,7 @@ impl Analyzer<'_> {
                             || (w.start == m.start
                                 && w.len % 2 == 0
                                 && end == w.start + w.len / 2
-                                && text.slice(w.start, end) == text.slice(end, w_end)))
+                                && doubled(chars, w.start, end, w_end)))
                 })
         };
         grammar.retain(|m| !across(m));
@@ -304,6 +305,16 @@ impl Analyzer<'_> {
                 PointId::SaParticle => !inside_word(m.start) && !sa_noun_ends.contains(&end),
                 PointId::NaiTo | PointId::NiIku | PointId::ToConditional => !inside_word(m.start),
                 PointId::Yo => ends(end),
+                // 私たちが必要とするもの: 必要とする "to require", with no がある (not 必要となる).
+                PointId::HitsuyouGaAru => {
+                    let keep = !(spelled.ends_with("必要")
+                        && chars.get(end) == Some(&'と')
+                        && chars.get(end + 1).is_some_and(|c| "すしさせ".contains(*c)));
+                    if !keep && spelled.starts_with('が') {
+                        particle.push((m.start, PointId::GaParticle));
+                    }
+                    keep
+                }
                 PointId::Tsui => !chars.get(end).is_some_and(|c| ['て', 'た'].contains(c)),
                 PointId::Demo => !question(&prev),
                 PointId::YouNiPurpose | PointId::YouNiSuru => {
@@ -726,4 +737,21 @@ impl Analyzer<'_> {
         }
         grammar.extend(added);
     }
+}
+
+/// Whether `start..mid` comes again at `mid..end`, its first kana maybe voiced (ときどき).
+fn doubled(chars: &[char], start: usize, mid: usize, end: usize) -> bool {
+    const VOICED: &str = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ";
+    const PLAIN: &str = "かきくけこさしすせそたちつてとはひふへほはひふへほ";
+    let plain = |c: char| {
+        VOICED
+            .chars()
+            .position(|v| v == c)
+            .and_then(|i| PLAIN.chars().nth(i))
+            .unwrap_or(c)
+    };
+    let (Some(a), Some(b)) = (chars.get(start..mid), chars.get(mid..end)) else {
+        return false;
+    };
+    a.first().map(|&c| plain(c)) == b.first().map(|&c| plain(c)) && a.get(1..) == b.get(1..)
 }

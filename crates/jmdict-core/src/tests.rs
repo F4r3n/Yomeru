@@ -157,6 +157,10 @@ fn build_test_binary() -> Vec<u8> {
             vec![PartOfSpeech::VerbIchidan],
             "to get through",
         ),
+        // A name no entry holds, before an honorific: 田中さん.
+        make_entry(29, "田", "た", vec![PartOfSpeech::Noun], "rice field"),
+        make_entry(30, "中", "なか", vec![PartOfSpeech::Noun], "inside"),
+        make_entry(31, "", "さん", vec![PartOfSpeech::Suffix], "Mr., Ms."),
     ];
     build_binary(&entries)
 }
@@ -648,6 +652,14 @@ fn the_lattice_reads_two_words_over_a_word_and_a_leftover() {
     // The longest match takes があ, and る is no word.
     assert_eq!(lookup_longest_match("がある", 20).map(|(_, n)| n), Some(2));
     assert_eq!(split("本がある"), ["本", "が", "ある"]);
+}
+
+#[test]
+fn kanji_before_an_honorific_read_as_one_name() {
+    ensure_test_dict();
+    assert_eq!(split("田中さんは"), ["田中", "さん", "は"]);
+    // Without the honorific they stay two words.
+    assert_eq!(split("田中は"), ["田", "中", "は"]);
 }
 
 #[test]

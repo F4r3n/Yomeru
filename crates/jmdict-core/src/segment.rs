@@ -311,6 +311,8 @@ pub struct Costs {
     pub unknown_char: i32,
     /// A katakana run no word covers, read as one name or loanword.
     pub unknown_katakana: i32,
+    /// Kanji no word covers before an honorific, read as one name (田中さん).
+    pub unknown_name: i32,
     /// An expression (それは, という): a breakdown would rather show its
     /// words, and the grammar layer names the pattern.
     pub expression: i32,
@@ -368,6 +370,7 @@ impl Default for Costs {
             lone_kana: 1500,
             unknown_char: 4000,
             unknown_katakana: 2500,
+            unknown_name: 1500,
             expression: 0,
             phrase: 700,
             mid_conjunction: 600,
@@ -404,6 +407,7 @@ impl Costs {
                 "lone_kana" => &mut self.lone_kana,
                 "unknown_char" => &mut self.unknown_char,
                 "unknown_katakana" => &mut self.unknown_katakana,
+                "unknown_name" => &mut self.unknown_name,
                 "expression" => &mut self.expression,
                 "phrase" => &mut self.phrase,
                 "mid_conjunction" => &mut self.mid_conjunction,
@@ -985,6 +989,29 @@ fn candidates(
         .count();
     if katakana > 1 && !out.iter().any(|n| n.len == katakana) {
         out.push(unknown(run, katakana, costs.unknown_katakana));
+    }
+    // 2 to 4 kanji no word covers before an honorific: a name (田中さん).
+    const HONORIFICS: [&str; 8] = ["さん", "さま", "くん", "ちゃん", "様", "君", "氏", "先生"];
+    for len in 2..=4 {
+        if !run
+            .get(..len)
+            .is_some_and(|r| r.iter().all(|&c| japanese_utils::is_kanji(c)))
+        {
+            break;
+        }
+        let rest: String = run.iter().skip(len).take(3).collect();
+        // Past two kanji, not when a common word of two or more opens it
+        // (午後|田中さん); one kanji can't tell 夜|加藤 from 加奈子.
+        let common_head = len > 2
+            && out
+                .iter()
+                .any(|n| (2..len).contains(&n.len) && n.entry.is_some() && n.cost <= costs.word);
+        if HONORIFICS.iter().any(|h| rest.starts_with(h))
+            && !common_head
+            && !out.iter().any(|n| n.len == len)
+        {
+            out.push(unknown(run, len, costs.unknown_name));
+        }
     }
     out.push(unknown(run, 1, costs.unknown_char));
     out
