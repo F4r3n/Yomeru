@@ -10,14 +10,11 @@ Yomeru is an on-hover Japanese dictionary with spaced-repetition (SRS) review of
 
 An optional account (email + one-time code) syncs your deck between all three.
 
-Built with as much Rust as possible. Dictionary lookup, deinflection, sentence analysis and scheduling are Rust crates, compiled to WebAssembly for the extension. The extension's options page and the web/Android apps are written in [Dioxus](https://dioxuslabs.com/). The hover popup is a small Svelte component, and the rest of the JavaScript is a thin WebExtensions bridge.
-
 ## Features
 
 **Lookup**
 - Hover any Japanese text → popup with reading, POS tags, glosses and word frequency
 - Longest-match algorithm: hovering over a conjugated form like 食べられなかった finds 食べる
-- Deinflection covers ichidan, godan (all 9 types), i-adjectives, する, 来る
 - A highlight shows exactly which characters were matched
 - Kanji tab: on/kun readings, stroke count, JLPT level, meanings, and the kanji's parts (from KanjiVG) with a mnemonic phrase
 - Examples tab: example sentences, simplest first
@@ -95,6 +92,8 @@ From the [Releases page](https://github.com/F4r3n/Yomeru/releases):
 - **Android:** download the `.apk` and install it (allow installs from unknown sources when asked).
 
 ## Repository layout
+
+Built with as much Rust as possible. Dictionary lookup, deinflection, sentence analysis and scheduling are Rust crates, compiled to WebAssembly for the extension. The extension's options page and the web/Android apps are written in [Dioxus](https://dioxuslabs.com/). The hover popup is a small Svelte component, and the rest of the JavaScript is a thin WebExtensions bridge.
 
 | Path | What's there |
 |---|---|
