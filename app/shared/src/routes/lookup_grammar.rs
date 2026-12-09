@@ -47,6 +47,9 @@ pub fn GrammarEntryCard(
     entry: GrammarEntry,
     /// Searches a pattern the card links to (none: no links).
     on_search: Option<EventHandler<String>>,
+    /// The add-to-deck button; a review's card is in the deck already.
+    #[props(default = true)]
+    deck_button: bool,
 ) -> Element {
     let mut open = use_signal(|| false);
     let is_open = *open.read();
@@ -87,7 +90,9 @@ pub fn GrammarEntryCard(
                     }
                 }
                 div { class: "gloss grammar-meaning", "{entry.meaning}" }
-                GrammarDeckButton { id: entry.id, seq: entry.seq }
+                if deck_button {
+                    GrammarDeckButton { id: entry.id, seq: entry.seq }
+                }
                 if !is_open {
                     if let Some(first) = entry.formation.first() {
                         div { class: "grammar-structure", lang: "ja", "{first}" }

@@ -124,12 +124,14 @@ async fn load_status(
 }
 
 /// An example, Japanese over English, `parts` its text in runs marked
-/// (the point or word it illustrates) or not. Where the platform reads
-/// sentences, a tap on a word opens its cards under it. `on_search` is for
-/// the links of the grammar cards opened (none: no links, as in a review).
+/// (the point or word it illustrates) or not, `classes` a CSS class per
+/// run if any (a review's diff). Where the platform reads sentences, a tap
+/// on a word opens its cards under it. `on_search` is for the links of the
+/// grammar cards opened (none: no links, as in a review).
 #[component]
 pub fn TappableExample(
     parts: Vec<(String, bool)>,
+    #[props(default)] classes: Vec<&'static str>,
     en: String,
     on_search: Option<EventHandler<String>>,
 ) -> Element {
@@ -246,9 +248,10 @@ pub fn TappableExample(
         Some(b) => opens_at(b, s),
         None => !plain,
     };
-    let groups: Vec<(bool, Vec<Piece>)> = runs
+    let groups: Vec<(bool, &'static str, Vec<Piece>)> = runs
         .iter()
-        .map(|&Run { from, to, marked }| {
+        .enumerate()
+        .map(|(k, &Run { from, to, marked })| {
             let spans = cuts
                 .windows(2)
                 .filter_map(|w| match w {
@@ -269,7 +272,7 @@ pub fn TappableExample(
                     }
                 })
                 .collect();
-            (marked, spans)
+            (marked, classes.get(k).copied().unwrap_or_default(), spans)
         })
         .collect();
 
@@ -278,15 +281,15 @@ pub fn TappableExample(
             class: if plain { "jp" } else { "jp tappable" },
             lang: "ja",
             title: if plain { "" } else { "Tap a word for its card" },
-            for (k, (marked, spans)) in groups.into_iter().enumerate() {
+            for (k, (marked, run_class, spans)) in groups.into_iter().enumerate() {
                 if marked {
-                    mark { key: "{k}",
+                    mark { key: "{k}", class: run_class,
                         for Piece { start: s, text, class } in spans {
                             span { key: "{s}", class, onclick: move |_| on_tap.call(s), "{text}" }
                         }
                     }
                 } else {
-                    span { key: "{k}",
+                    span { key: "{k}", class: run_class,
                         for Piece { start: s, text, class } in spans {
                             span { key: "{s}", class, onclick: move |_| on_tap.call(s), "{text}" }
                         }

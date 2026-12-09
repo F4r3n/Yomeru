@@ -11,6 +11,7 @@ use dioxus::prelude::*;
 
 use crate::dict::{grammar_by_seq, grammar_check, sentence_words};
 use crate::drill_log;
+use crate::example_words::TappableExample;
 use crate::grammar::{
     AnswerCheck, Diff, Example, GrammarEntry, Register, Span, Verdict, WordHint, bare_formation,
     closest_also, hint_words, plain, register, sentence_diff, topic_is_optional,
@@ -21,6 +22,7 @@ use crate::idb::{
     get_due_grammar_cards, put_card_logged,
 };
 use crate::platform::SentenceWord;
+use crate::routes::lookup_grammar::GrammarEntryCard;
 use crate::settings::load as load_settings;
 use crate::srs::{ReviewOutcome, apply_review, now_ms, rating_from_u8};
 use crate::sync::{schedule_sync, use_reload_on_sync};
@@ -929,29 +931,26 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
                     if typed {
                         div { class: "muted", "Reference" }
                     }
-                    div { class: "jp", lang: "ja",
-                        for (k, (text, (class, point_part))) in reference_runs.into_iter().enumerate() {
-                            if point_part {
-                                mark { key: "{k}", class, "{text}" }
-                            } else {
-                                span { key: "{k}", class, "{text}" }
-                            }
-                        }
+                    TappableExample {
+                        parts: reference_runs
+                            .iter()
+                            .map(|(text, (_, point_part))| (text.clone(), *point_part))
+                            .collect::<Vec<_>>(),
+                        classes: reference_runs.iter().map(|(_, (class, _))| *class).collect::<Vec<_>>(),
+                        en: example.en.clone(),
                     }
-                    div { class: "en", "{example.en}" }
                 }
             }
             if let Some(note) = register_note {
                 div { class: "grammar-verdict register", "{note}" }
             }
+            // The point's card, closed: a tap opens its full explanation.
             div { class: "grammar-back-point",
-                span { class: "pattern-stack",
-                    span { class: "w", lang: "ja", "{point.pattern}" }
-                    if !point.reading.is_empty() {
-                        span { class: "pattern-reading", lang: "ja", "{point.reading}" }
-                    }
+                GrammarEntryCard {
+                    entry: point.clone(),
+                    on_search: None,
+                    deck_button: false,
                 }
-                span { class: "muted", " · {point.meaning}" }
             }
         }
     }

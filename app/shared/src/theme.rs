@@ -971,8 +971,7 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .diff-missing { text-decoration: underline wavy var(--yellow); text-underline-offset: 4px; }
 .diff-optional { opacity: 0.45; }
 .grammar-example .muted { font-size: 13px; }
-.grammar-back-point { margin-top: 10px; font-size: 15px; }
-.grammar-back-point .w { font-size: 18px; font-weight: 600; }
+.grammar-back-point { margin-top: 10px; }
 .grammar-cap { margin-top: 10px; font-size: 13px; }
 /* The words hint: word, reading, meaning, one per line. */
 .grammar-words { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 4px; }
