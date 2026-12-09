@@ -80,7 +80,7 @@ impl Analyzer<'_> {
             .filter(|w| {
                 w.len >= 2
                     && w.entry
-                        .is_some_and(|e| segment::classes(e).contains(&Class::Expression))
+                        .is_some_and(|e| segment::classes(e).contains(Class::Expression))
             })
             .map(|w| Holding {
                 start: w.start,

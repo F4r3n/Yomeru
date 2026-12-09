@@ -20,6 +20,7 @@ pub fn word(
     gloss: &str,
 ) -> WordEntry {
     WordEntry {
+        classes: 0,
         sequence,
         kanji_forms: if kanji.is_empty() {
             vec![]
@@ -46,7 +47,7 @@ pub fn build_binary(entries: &[WordEntry]) -> Vec<u8> {
     let mut entry_offsets: Vec<u32> = Vec::with_capacity(entries.len());
     let mut seq_pairs: Vec<(u32, u32)> = Vec::with_capacity(entries.len());
     for entry in entries {
-        let serialized = rkyv::to_bytes::<rkyv::rancor::Error>(entry).unwrap();
+        let serialized = rkyv::to_bytes::<rkyv::rancor::Error>(&entry.with_classes()).unwrap();
         let offset = entries_bytes.len() as u32;
         entry_offsets.push(offset);
         seq_pairs.push((entry.sequence, offset));
@@ -98,8 +99,8 @@ pub fn build_binary(entries: &[WordEntry]) -> Vec<u8> {
 
     let mut out = Vec::new();
     out.extend_from_slice(b"JMDI");
-    // v5: rkyv-archived entries + trailing seq index section.
-    out.push(7u8);
+    // The version `jmdict-build` writes.
+    out.push(8u8);
     for blob in [&fst_bytes, &lt_bytes, &entries_bytes, &seq_bytes] {
         out.extend_from_slice(&(blob.len() as u32).to_le_bytes());
         out.extend_from_slice(blob);

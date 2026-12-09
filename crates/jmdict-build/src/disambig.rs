@@ -105,6 +105,7 @@ mod tests {
 
     fn entry(seq: u32, kanji: &[&str], readings: &[&str]) -> WordEntry {
         WordEntry {
+            classes: 0,
             sequence: seq,
             kanji_forms: kanji.iter().map(|k| KanjiElement::from_text(*k)).collect(),
             reading_forms: readings
@@ -119,6 +120,7 @@ mod tests {
     /// restricted to a subset of the kanji — the shape `re_restr` exists for.
     fn restricted_entry(seq: u32, kanji: &[&str], readings: &[(&str, &[&str])]) -> WordEntry {
         WordEntry {
+            classes: 0,
             sequence: seq,
             kanji_forms: kanji.iter().map(|k| KanjiElement::from_text(*k)).collect(),
             reading_forms: readings

@@ -151,7 +151,7 @@ fn hand_words(w: &Word, hand: &[Word]) -> Option<Vec<Word>> {
         && parts.iter().all(|h| h.entry.is_some())
         && (w
             .entry
-            .is_some_and(|e| segment::classes(e).contains(&Class::Expression))
+            .is_some_and(|e| segment::classes(e).contains(Class::Expression))
             || segment::segment_with(&w.base, &segment::Costs::default()).len() >= 2))
         .then_some(parts)
 }

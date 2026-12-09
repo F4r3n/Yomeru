@@ -407,6 +407,7 @@ mod tests {
         use jmdict_types::{KanjiElement, ReadingElement, WordEntry};
 
         let entry = |kanji: &str, reading: &str| WordEntry {
+            classes: 0,
             kanji_forms: vec![KanjiElement::from_text(kanji)],
             reading_forms: vec![ReadingElement::from_reading(reading)],
             sequence: 0,

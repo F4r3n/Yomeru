@@ -226,18 +226,18 @@ impl Head<'_> {
                         // A noun read as an adverb (夜 of 夜型, 今日).
                         Class::Adverb => w
                             .entry
-                            .is_some_and(|e| segment::classes(e).contains(&Class::Noun)),
+                            .is_some_and(|e| segment::classes(e).contains(Class::Noun)),
                         _ => false,
                     }
             }
             (Head::Text(t), After::NounOrParticle) => jmdict_core::lookup(t)
                 .iter()
-                .any(|e| spelled(e, t) && segment::classes(e).contains(&Class::Noun)),
+                .any(|e| spelled(e, t) && segment::classes(e).contains(Class::Noun)),
             (Head::Text(t), After::NounOrDemonstrative) => {
                 ["こ", "そ", "あ", "ど"].contains(&t.as_str())
                     || jmdict_core::lookup(t)
                         .iter()
-                        .any(|e| spelled(e, t) && segment::classes(e).contains(&Class::Noun))
+                        .any(|e| spelled(e, t) && segment::classes(e).contains(Class::Noun))
             }
             // A verb, adjective or ending, conjugated or not (行くの,
             // 行ったのか, 高いの, 走って|る|の).
@@ -263,7 +263,7 @@ impl Head<'_> {
             // (嫌|がる), or a verb's stem + た (行きた|がる).
             (Head::Word { text: t, .. } | Head::Text(t), After::AdjectiveStem) => {
                 let is =
-                    |e: &jmdict_core::segment::Entry, c: Class| segment::classes(e).contains(&c);
+                    |e: &jmdict_core::segment::Entry, c: Class| segment::classes(e).contains(c);
                 jmdict_core::lookup(&format!("{t}い"))
                     .iter()
                     .any(|e| is(e, Class::Adjective))
@@ -301,7 +301,7 @@ impl Head<'_> {
             }
             (Head::Text(t), After::VerbPlain) => jmdict_core::lookup(t)
                 .iter()
-                .any(|e| segment::classes(e).contains(&Class::Verb) && spelled(e, t)),
+                .any(|e| segment::classes(e).contains(Class::Verb) && spelled(e, t)),
             // A する noun's し too (休憩し|たい), or する's own.
             (Head::Text(t), After::MasuStem) => {
                 !segment::masu_stem_verbs(t).is_empty()

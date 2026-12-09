@@ -194,6 +194,7 @@ mod tests {
     fn entry(kanji: &[&str], reading: &str, glosses: &[&str]) -> WordEntry {
         use jmdict_types::{Gloss, KanjiElement, ReadingElement, Sense};
         WordEntry {
+            classes: 0,
             sequence: 1_000_000,
             kanji_forms: kanji.iter().map(|k| KanjiElement::from_text(*k)).collect(),
             reading_forms: vec![ReadingElement::from_reading(reading)],

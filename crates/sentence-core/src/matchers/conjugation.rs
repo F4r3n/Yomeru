@@ -15,7 +15,7 @@ pub(crate) fn lexical_causative(
     // 合わせる "to match", 知らせる "to notify", 見せる "to show" are
     // verbs of their own, 働かせる "to make someone work" a causative.
     let own = jmdict_core::lookup(base).iter().any(|e| {
-        segment::classes(e).contains(&Class::Verb)
+        segment::classes(e).contains(Class::Verb)
             && (e.kanji_forms.iter().any(|f| f.text.as_str() == base)
                 || e.reading_forms.iter().any(|f| f.text.as_str() == base))
             && e.senses.first().is_some_and(|s| {
@@ -45,7 +45,7 @@ pub(crate) fn lexical_causative(
         .find(|f| {
             jmdict_core::lookup(f)
                 .iter()
-                .any(|e| segment::classes(e).contains(&Class::Verb))
+                .any(|e| segment::classes(e).contains(Class::Verb))
         })?;
     Some(
         base.chars()
@@ -81,7 +81,7 @@ pub(crate) fn lexical_potential(base: &str) -> bool {
     let verbs = |t: &str| {
         jmdict_core::lookup(t)
             .into_iter()
-            .filter(|e| segment::classes(e).contains(&Class::Verb))
+            .filter(|e| segment::classes(e).contains(Class::Verb))
     };
     !verbs(base).any(segment::transitive) && verbs(&verb).any(segment::transitive)
 }
@@ -106,7 +106,7 @@ pub(crate) fn potential_read_otherwise(base: &str, object: bool) -> Option<bool>
     // The verbs spelled `t`. A fn, not a closure: its iterator borrows `t`.
     fn verbs(t: &str) -> impl Iterator<Item = &'static segment::Entry> + '_ {
         jmdict_core::lookup(t).into_iter().filter(move |e| {
-            segment::classes(e).contains(&Class::Verb)
+            segment::classes(e).contains(Class::Verb)
                 && (e.kanji_forms.iter().any(|f| f.text.as_str() == t)
                     || e.reading_forms.iter().any(|f| f.text.as_str() == t))
         })
@@ -182,7 +182,7 @@ impl Analyzer<'_> {
             let surface: String = chars.iter().skip(w.start).take(w.len).collect();
             if reasons.contains(Reason::Potential)
                 && jmdict_core::lookup(&surface).iter().any(|e| {
-                    segment::classes(e).contains(&Class::Adverb)
+                    segment::classes(e).contains(Class::Adverb)
                         && (e.kanji_forms.iter().any(|f| f.text.as_str() == surface)
                             || e.reading_forms.iter().any(|f| f.text.as_str() == surface))
                 })

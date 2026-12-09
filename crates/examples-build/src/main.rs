@@ -583,6 +583,7 @@ mod tests {
             }
         };
         WordEntry {
+            classes: 0,
             sequence: 1,
             kanji_forms: kanji
                 .iter()

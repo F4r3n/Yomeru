@@ -9,7 +9,10 @@
 //! the Tanaka corpus.
 
 use deinflect::{Reason, Reasons};
-use jmdict_types::{ArchivedFreqKind, ArchivedMisc, ArchivedPartOfSpeech as P, ArchivedWordEntry};
+use jmdict_types::{
+    ArchivedFreqKind, ArchivedMisc, ArchivedPartOfSpeech, ArchivedPartOfSpeech as P,
+    ArchivedWordEntry,
+};
 
 use crate::dictionary::{FstWalk, get_entry, get_entry_group};
 
@@ -18,28 +21,7 @@ pub mod learned;
 /// The longest word tried, in chars.
 const MAX_WORD_CHARS: usize = 20;
 
-/// What a word is to its neighbours: the part of speech, coarsely.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Class {
-    Particle,
-    Noun,
-    NaAdjective,
-    Verb,
-    Adjective,
-    /// Auxiliaries and the copula: だ, です, らしい, そうだ.
-    Auxiliary,
-    Adverb,
-    Prefix,
-    /// Suffixes and counters: さん, 的, 個.
-    Suffix,
-    /// この, その, 大きな.
-    Prenominal,
-    Conjunction,
-    Interjection,
-    Expression,
-    /// No dictionary word: a name in katakana, a rare kanji.
-    Unknown,
-}
+pub use jmdict_types::{Class, ClassSet};
 
 const CLASSES: [Class; 14] = [
     Class::Particle,
@@ -251,7 +233,7 @@ fn ichidan_only(e: &ArchivedWordEntry) -> bool {
     for p in e.senses.iter().flat_map(|s| s.pos.iter()) {
         if matches!(p, P::VerbIchidan | P::VerbIchidanS) {
             ichidan = true;
-        } else if class_of(p) == Some(Class::Verb) {
+        } else if p.class() == Some(Class::Verb) {
             return false;
         }
     }
@@ -264,7 +246,7 @@ fn godan_only(e: &ArchivedWordEntry) -> bool {
     for p in e.senses.iter().flat_map(|s| s.pos.iter()) {
         if godan_row(p).is_some() {
             godan = true;
-        } else if class_of(p) == Some(Class::Verb) {
+        } else if p.class() == Some(Class::Verb) {
             return false;
         }
     }
@@ -289,66 +271,9 @@ fn stem_len(surface: &[char], node: &Node) -> (usize, usize) {
     (shared, (shared + usize::from(row_kana)).min(len))
 }
 
-fn class_of(p: &P) -> Option<Class> {
-    Some(match p {
-        P::Particle => Class::Particle,
-        P::Conjunction => Class::Conjunction,
-        P::Interjection => Class::Interjection,
-        P::Noun
-        | P::NounAdverbial
-        | P::NounTemporal
-        | P::NounProper
-        | P::Pronoun
-        | P::Numeric
-        | P::AdjectiveNo => Class::Noun,
-        P::AdjectiveNa => Class::NaAdjective,
-        P::Adjective | P::AdjectiveFormal => Class::Adjective,
-        P::Auxiliary | P::AuxiliaryAdjective | P::AuxiliaryVerb | P::Copula => Class::Auxiliary,
-        P::Adverb | P::AdverbTo | P::AdjectiveT => Class::Adverb,
-        P::Prefix | P::NounPrefix => Class::Prefix,
-        P::Suffix | P::NounSuffix | P::Counter => Class::Suffix,
-        P::AdjectivePrenominal => Class::Prenominal,
-        P::Expression => Class::Expression,
-        P::VerbIchidan
-        | P::VerbIchidanS
-        | P::VerbGodanBu
-        | P::VerbGodanGu
-        | P::VerbGodanKu
-        | P::VerbGodanKuS
-        | P::VerbGodanMu
-        | P::VerbGodanNu
-        | P::VerbGodanRu
-        | P::VerbGodanRuIrr
-        | P::VerbGodanSu
-        | P::VerbGodanTsu
-        | P::VerbGodanU
-        | P::VerbGodanUS
-        | P::VerbGodanUru
-        | P::VerbSuru
-        | P::VerbSuruS
-        | P::VerbSuruC
-        | P::VerbKuru
-        | P::VerbNu
-        | P::VerbRu
-        | P::VerbUnclassified => Class::Verb,
-        P::VerbTransitive | P::VerbIntransitive | P::Unknown => return None,
-    })
-}
-
-/// The classes of `e`'s senses, in sense order, each once.
-pub fn classes(e: &ArchivedWordEntry) -> Vec<Class> {
-    // Most entries have one to three.
-    let mut out = Vec::with_capacity(4);
-    for c in e
-        .senses
-        .iter()
-        .flat_map(|s| s.pos.iter().filter_map(class_of))
-    {
-        if !out.contains(&c) {
-            out.push(c);
-        }
-    }
-    out
+/// The classes of `e`'s senses, worked out when `jmdict.bin` was built.
+pub fn classes(e: &ArchivedWordEntry) -> ClassSet {
+    ClassSet::from_bits(e.classes.to_native())
 }
 
 fn state(c: Class) -> usize {
@@ -693,7 +618,7 @@ fn verb_fits(e: &ArchivedWordEntry, base: &str, surface: &str) -> bool {
             Some(row) => rows.push(row),
             None if matches!(p, P::VerbIchidan | P::VerbIchidanS) => ichidan = true,
             // Another verb type (する, くる…): no check.
-            None if class_of(p) == Some(Class::Verb) => return true,
+            None if p.class() == Some(Class::Verb) => return true,
             None => {}
         }
     }
@@ -781,7 +706,7 @@ fn push_nodes(
             || e.reading_forms.iter().any(|r| r.text.as_str() == form);
         let freq = costs.freq(e, form);
         let entry_classes = classes(e);
-        let expression = entry_classes.contains(&Class::Expression);
+        let expression = entry_classes.contains(Class::Expression);
         // An expression (気がつく) keeps the tags: IPADIC's cost is its
         // verb's, and made cheap it swallows the noun before (電|気がつく).
         let ipadic_freq = costs.ipadic_freq(e, form).filter(|_| !expression);
@@ -790,12 +715,12 @@ fn push_nodes(
         // grammar layer names the pattern. Kana ones (じゃない, ほうがいい)
         // stay whole.
         // A conjunction too: と言った "and yet" is と|言った to a learner.
-        let phrase = (expression || entry_classes.contains(&Class::Conjunction))
+        let phrase = (expression || entry_classes.contains(Class::Conjunction))
             && surface.chars().any(japanese_utils::is_kanji)
             && !phrase_particles(surface).is_empty();
         let kanji_expression = surface.starts_with(japanese_utils::is_kanji)
             && expression
-            && entry_classes.contains(&Class::Verb);
+            && entry_classes.contains(Class::Verb);
         let base_cost = costs.word + if spelled { 0 } else { costs.kana_mismatch };
         for (rank, s) in e.senses.iter().enumerate() {
             // `vs` (merged with する's own `vs-i`) tags a noun taking する:
@@ -804,7 +729,7 @@ fn push_nodes(
             let pos = s.pos.iter().filter(|p| {
                 !matches!(p, P::VerbSuru) || form.ends_with("する") || form.ends_with("ずる")
             });
-            for class in pos.filter_map(class_of) {
+            for class in pos.filter_map(ArchivedPartOfSpeech::class) {
                 if seen.contains(&class)
                     || (!reasons.is_empty() && !conjugates(class, e, reasons, form, surface))
                 {
@@ -950,7 +875,7 @@ fn candidates(
                     .and_then(get_entry_group)
                     .is_some_and(|indices| {
                         indices.iter().filter_map(|&i| get_entry(i)).any(|e| {
-                            classes(e).contains(&Class::Noun)
+                            classes(e).contains(Class::Noun)
                                 && (costs.freq(e, surface) == 0
                                     || e.kanji_forms
                                         .iter()

@@ -96,6 +96,7 @@ mod tests {
         };
 
         let entry = |seq, kanji: &str, reading: &str, pos: P, gloss: &str| WordEntry {
+            classes: 0,
             sequence: seq,
             kanji_forms: if kanji.is_empty() {
                 vec![]

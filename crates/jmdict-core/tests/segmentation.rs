@@ -291,8 +291,11 @@ fn convention(
         };
         if kana(surface)
             && (function(&t.class)
-                || t.entry
-                    .is_some_and(|e| jmdict_core::segment::classes(e).iter().any(function)))
+                || t.entry.is_some_and(|e| {
+                    jmdict_core::segment::classes(e)
+                        .iter()
+                        .any(|c| function(&c))
+                }))
         {
             return true;
         }

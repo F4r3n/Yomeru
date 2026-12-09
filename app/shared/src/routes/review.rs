@@ -85,6 +85,7 @@ async fn attach_entries(cards: Vec<SrsCard>) -> Attached {
             continue;
         }
         entries.push(entry.unwrap_or_else(|| WordEntry {
+            classes: 0,
             sequence: word_seq(&c),
             kanji_forms: vec![],
             reading_forms: vec![],

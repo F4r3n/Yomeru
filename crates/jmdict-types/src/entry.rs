@@ -2,7 +2,7 @@ use rkyv::{Archive, Deserialize as RkyvDeserialize, Serialize as RkyvSerialize};
 use serde::{Deserialize, Serialize};
 use serde_repr::{Deserialize_repr, Serialize_repr};
 
-use crate::PartOfSpeech;
+use crate::{ClassSet, PartOfSpeech};
 
 #[derive(
     Debug,
@@ -458,9 +458,29 @@ pub struct WordEntry {
     pub reading_forms: Vec<ReadingElement>,
     /// Senses (meanings), each sense can have multiple glosses and POS tags.
     pub senses: Vec<Sense>,
+    /// [`ClassSet`] bits of the senses' tags, worked out once: written by
+    /// the dictionary build ([`Self::with_classes`]), read by the lookup.
+    #[serde(skip)]
+    pub classes: u16,
 }
 
 impl WordEntry {
+    /// The classes of the senses' tags.
+    pub fn class_set(&self) -> ClassSet {
+        self.senses
+            .iter()
+            .flat_map(|s| s.pos.iter().filter_map(PartOfSpeech::class))
+            .collect()
+    }
+
+    /// The entry with [`Self::classes`] filled in, as `jmdict.bin` stores it.
+    pub fn with_classes(&self) -> Self {
+        Self {
+            classes: self.class_set().bits(),
+            ..self.clone()
+        }
+    }
+
     /// Primary headword: first kanji form, or first reading if no kanji.
     pub fn headword(&self) -> &str {
         self.kanji_forms

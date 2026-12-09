@@ -22,7 +22,7 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
         let one_piece = matches!(w.class, Class::Verb | Class::Adjective)
             && !w
                 .entry
-                .is_some_and(|e| segment::classes(e).contains(&Class::Expression));
+                .is_some_and(|e| segment::classes(e).contains(Class::Expression));
         let Some(text) = chars.get(w.start..w.start + w.len) else {
             continue;
         };
@@ -56,12 +56,12 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
                 tail_match().as_ref().is_some_and(|(es, _)| {
                     let affix = |e: &&_| {
                         let c = segment::classes(e);
-                        c.contains(&Class::Suffix) || c.contains(&Class::Auxiliary)
+                        c.contains(Class::Suffix) || c.contains(Class::Auxiliary)
                     };
                     es.iter().any(affix)
                         && !es.iter().any(|e| {
                             let c = segment::classes(e);
-                            !affix(e) && (c.contains(&Class::Verb) || c.contains(&Class::Adjective))
+                            !affix(e) && (c.contains(Class::Verb) || c.contains(Class::Adjective))
                         })
                 })
             };
@@ -71,7 +71,7 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
                 && segment::masu_stem_verbs(&head).is_empty()
                 && !jmdict_core::lookup(&format!("{head}い"))
                     .iter()
-                    .any(|e| segment::classes(e).contains(&Class::Adjective))
+                    .any(|e| segment::classes(e).contains(Class::Adjective))
             {
                 continue;
             }
@@ -185,7 +185,7 @@ impl<'s> Text<'s> {
                         v.start + v.len == w.start
                             && v.entry.is_some_and(|e| {
                                 let c = segment::classes(e);
-                                c.contains(&Class::NaAdjective) && !c.contains(&Class::Noun)
+                                c.contains(Class::NaAdjective) && !c.contains(Class::Noun)
                             })
                     }))
             {

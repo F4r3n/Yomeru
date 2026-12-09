@@ -107,7 +107,7 @@ impl Analyzer<'_> {
                         !jmdict_core::lookup(rest).is_empty()
                             || jmdict_core::lookup(&format!("{rest}い"))
                                 .iter()
-                                .any(|e| segment::classes(e).contains(&Class::Adjective))
+                                .any(|e| segment::classes(e).contains(Class::Adjective))
                     }
                 })
             };
@@ -148,7 +148,7 @@ impl Analyzer<'_> {
                     && !text.word_end(start + 1)
                     && words.iter().find(|w| w.start == start).is_some_and(|w| {
                         w.entry
-                            .is_none_or(|e| !segment::classes(e).contains(&Class::Expression))
+                            .is_none_or(|e| !segment::classes(e).contains(Class::Expression))
                     })
             };
             // Spellings that belong to another word: が + できる isn't がする
@@ -411,7 +411,7 @@ impl Analyzer<'_> {
                                     })
                                     && jmdict_core::lookup(&d.text)
                                         .iter()
-                                        .any(|e| segment::classes(e).contains(&Class::Verb))
+                                        .any(|e| segment::classes(e).contains(Class::Verb))
                             })
                     })
                 }
@@ -612,7 +612,7 @@ impl Analyzer<'_> {
                                 f.text != t
                                     && jmdict_core::lookup(&f.text)
                                         .iter()
-                                        .any(|e| segment::classes(e).contains(&Class::Verb))
+                                        .any(|e| segment::classes(e).contains(Class::Verb))
                             })
                     };
                     let kana_word = words.iter().any(|w| {

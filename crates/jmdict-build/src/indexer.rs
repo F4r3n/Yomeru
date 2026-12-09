@@ -23,7 +23,7 @@ pub fn build_index(entries: &[WordEntry]) -> Result<DictionaryIndex> {
         // rkyv archived layout: read back zero-copy at runtime. The `unaligned`
         // repr (see jmdict-types/Cargo.toml) lets the entry sit at any byte
         // offset in the blob, so the existing u32 length-prefix framing holds.
-        let serialized = rkyv::to_bytes::<rkyv::rancor::Error>(entry)?;
+        let serialized = rkyv::to_bytes::<rkyv::rancor::Error>(&entry.with_classes())?;
         let offset = entries_bytes.len();
         if offset > u32::MAX as usize {
             bail!("jmdict entries blob exceeds 4 GiB ({} bytes)", offset);

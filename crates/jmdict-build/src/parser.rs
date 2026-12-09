@@ -153,6 +153,7 @@ pub fn parse_jmdict_bytes_scoped(raw: &[u8]) -> Result<(Vec<WordEntry>, Vec<Vec<
                     ctx = Ctx::Root;
                     if !b.senses.is_empty() {
                         entries.push(WordEntry {
+                            classes: 0,
                             sequence: b.sequence,
                             kanji_forms: b.kanji_forms.clone(),
                             reading_forms: b.reading_forms.clone(),

@@ -524,7 +524,7 @@ impl Analyzer<'_> {
                     w.start + w.len == m.start
                         && w.reasons.is_empty()
                         && w.entry
-                            .is_some_and(|e| segment::classes(e).contains(&Class::NaAdjective))
+                            .is_some_and(|e| segment::classes(e).contains(Class::NaAdjective))
                 }) || topic_names(&text.chars, words, m.start))
                 && let Some(e) = &join
             {

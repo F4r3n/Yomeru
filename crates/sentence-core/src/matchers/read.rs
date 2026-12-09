@@ -111,7 +111,7 @@ pub(crate) fn reads_form(
                 let classes = segment::classes(e);
                 (e.kanji_forms.iter().any(|f| f.text.as_str() == spelled)
                     || e.reading_forms.iter().any(|f| f.text.as_str() == spelled))
-                    && !classes.contains(&Class::Verb)
+                    && !classes.contains(Class::Verb)
                     && classes
                         .iter()
                         .any(|c| matches!(c, Class::Adverb | Class::Conjunction))
@@ -140,11 +140,11 @@ pub(crate) fn reads_form(
         !head.is_empty()
             && (jmdict_core::lookup(&format!("{head}い"))
                 .iter()
-                .any(|e| segment::classes(e).contains(&Class::Adjective))
+                .any(|e| segment::classes(e).contains(Class::Adjective))
                 || (ending == "さ"
                     && jmdict_core::lookup(head)
                         .iter()
-                        .any(|e| segment::classes(e).contains(&Class::NaAdjective))))
+                        .any(|e| segment::classes(e).contains(Class::NaAdjective))))
     };
     if only(Reason::Adverbial) {
         // An adverb of its own (まったく, 全く) isn't an adjective's form,
@@ -152,7 +152,7 @@ pub(crate) fn reads_form(
         // 遠く) is.
         let adverb_only = w.entry.is_some_and(|e| {
             let c = segment::classes(e);
-            c.contains(&Class::Adverb) && !c.contains(&Class::Noun)
+            c.contains(Class::Adverb) && !c.contains(Class::Noun)
         });
         if w.reasons.is_empty()
             && !adverb_only

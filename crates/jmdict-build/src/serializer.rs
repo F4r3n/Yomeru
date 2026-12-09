@@ -8,7 +8,7 @@ use std::path::Path;
 /// | Field                  | Size   | Notes                                |
 /// |------------------------|--------|--------------------------------------|
 /// | magic                  | 4      | b"JMDI"                              |
-/// | version                | 1      | currently 7                          |
+/// | version                | 1      | currently 8                          |
 /// | fst_len                | 4 LE   | byte length of FST data              |
 /// | fst_data               | fst_len|                                      |
 /// | lookup_table_len       | 4 LE   | byte length of postcard lookup_table |
@@ -32,7 +32,8 @@ pub fn write_index(index: &DictionaryIndex, path: &Path) -> Result<()> {
     // v5: ke_pri/re_pri are Freq structs, ke_inf/misc/field are enums (was
     //     strings), and Gloss dropped its `lang` field — incompatible layout.
     // v6: kanji and reading forms carry an IPADIC `word_cost`.
-    f.write_all(&[7u8])?; // version
+    // v8: entries carry their word classes (`classes`), worked out once.
+    f.write_all(&[8u8])?; // version
 
     let fst_len = index.fst_bytes.len() as u32;
     f.write_all(&fst_len.to_le_bytes())?;

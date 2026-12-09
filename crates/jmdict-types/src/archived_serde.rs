@@ -183,6 +183,7 @@ mod tests {
 
     fn sample() -> WordEntry {
         WordEntry {
+            classes: 0,
             sequence: 1234567,
             kanji_forms: vec![KanjiElement {
                 text: "食べる".into(),
