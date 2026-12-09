@@ -106,7 +106,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 951
+next_seq = 952
 
 [[point]]
 id = "te-mo-ii"
@@ -2926,7 +2926,7 @@ The same event, two views: 友達に手伝ってもらった puts you in front, 
 covers having a job done by someone paid for it: 時計を直してもらう. \
 When something is passed on, like knowledge, から works too: 友達から\
 教えてもらった. The humble version, from a superior, is 〜ていただく."""
-related = ["morau", "te-kureru", "te-ageru", "te-itadakemasen-ka"]
+related = ["morau", "te-kureru", "te-ageru", "te-itadaku", "te-itadakemasen-ka"]
 examples = [
   { tatoeba = "252334_162181", ja = "私は、彼に写真を撮っ{てもらった}。", en = "I had him take my picture." },
   { tatoeba = "52761_215460", ja = "ジョンに時計を直し{てもらう}つもりだ。", en = "I am going to have John repair my watch." },
@@ -2939,7 +2939,7 @@ examples = [
 id = "te-itadakemasen-ka"
 seq = 99
 pattern = "ていただけませんか"
-forms = ["でいただけませんか", "ていただけますか", "でいただけますか", "ていただけないでしょうか", "ていただく", "でいただく"]
+forms = ["でいただけませんか", "ていただけますか", "でいただけますか", "ていただけないでしょうか", "でいただけないでしょうか", "ていただけませんでしょうか", "でいただけませんでしょうか"]
 jlpt = "N4"
 meaning = "could you please…? (very polite request)"
 formation = ["Verb［て］ + いただけませんか"]
@@ -2950,16 +2950,44 @@ form: roughly "could I not receive the favour of…?". 少し待っていた\
 だけませんか, "would you mind waiting a moment?"."""
 notes = """
 Asking with ませんか is softer than with ますか, and ていただけないで\
-しょうか softer still. 〜ていただく on its own is the humble \
-〜てもらう: 先生に教えていただいた, "my teacher kindly taught me". \
-Between friends it sounds stiff: 〜てくれる？ is enough."""
-related = ["te-morau", "te-kureru", "te-kudasai"]
+しょうか softer still. 〜ていただく on its own, the humble 〜てもらう, \
+is its own entry. Between friends it sounds stiff: 〜てくれる？ is \
+enough."""
+related = ["te-morau", "te-itadaku", "te-kureru", "te-kudasai"]
 examples = [
   { tatoeba = "267764_146797", ja = "少し待っ{ていただけませんか}。", en = "Would you mind waiting a moment?" },
   { tatoeba = "29780_192616", ja = "ラジオの音を小さくし{ていただけませんか}。", en = "Could you turn down the radio?" },
   { tatoeba = "26020_188873", ja = "駅へ行く道を教え{ていただけません}でしょうか。", en = "Could you tell me the way to the station?" },
   { tatoeba = "265862_148698", ja = "主人を呼ん{でいただけませんか}。", en = "Would you call up my husband?" },
   { source = "yomeru", id = "y1", ja = "もう一度言っ{ていただけますか}。", en = "Could you please say that again?" },
+]
+
+[[point]]
+id = "te-itadaku"
+seq = 951
+pattern = "ていただく"
+forms = ["でいただく"]
+jlpt = "N4"
+meaning = "have someone kindly do something for you (humble てもらう)"
+formation = ["Person + に + Verb［て］ + いただく"]
+explanation = """
+The humble 〜てもらう: someone above you, or a guest or customer, does \
+something for you, and you receive it gratefully. You are the subject, \
+often unsaid, and the one who does it takes に: 先生に辞書を貸していた\
+だいた, "my teacher kindly lent me a dictionary"."""
+notes = """
+Its "can" form いただける is common in polite speech: 喜んでいただけて\
+よかったです, "I'm glad you were pleased". 〜ていただきたい says what \
+you'd like someone to do; staff state rules with 〜ていただきます \
+(ここで靴を脱いでいただきます). As a question, 〜ていただけませんか is \
+a request, its own entry. From the giver's side, it is 〜てくださる."""
+related = ["te-morau", "te-itadakemasen-ka", "te-itadakeru-to-arigatai", "sasete-itadaku", "te-kureru"]
+examples = [
+  { tatoeba = "20675_183552", ja = "喜ん{でいただけて}よかったです。", en = "I'm glad you enjoyed it." },
+  { tatoeba = "18401_179544", ja = "九時に来{ていただきたい}のですが。", en = "I'd like you to come at nine." },
+  { source = "yomeru", id = "y1", ja = "先生に道を教え{ていただきました}。", en = "My teacher kindly showed me the way." },
+  { source = "yomeru", id = "y2", ja = "部長に駅まで送っ{ていただいた}。", en = "My manager kindly drove me to the station." },
+  { source = "yomeru", id = "y3", ja = "今日は来{ていただいて}、ありがとうございます。", en = "Thank you for coming today." },
 ]
 
 [[point]]
