@@ -355,14 +355,6 @@ pub struct Costs {
     /// of its own: 切り抜けた is 切り抜ける's past more than 切り抜く's
     /// potential.
     pub shadowed_potential: i32,
-    /// The frequency cost of a content word with an IPADIC word cost
-    /// (`word_cost`, against its part of speech's median): `ipadic_base`
-    /// plus `ipadic_scale` percent of it, at least 0, when that is less
-    /// than its JMdict tags give. The tags still mark the commonest; the
-    /// costs grade the rest (拠点 isn't as rare as an untagged word). An
-    /// `ipadic_scale` of 0 keeps the tags alone.
-    pub ipadic_base: i32,
-    pub ipadic_scale: i32,
 }
 
 impl Default for Costs {
@@ -391,8 +383,6 @@ impl Default for Costs {
             mid_imperative: 500,
             conjugated_kana: 100,
             shadowed_potential: 100,
-            ipadic_base: 600,
-            ipadic_scale: 15,
         }
     }
 }
@@ -429,8 +419,6 @@ impl Costs {
                 "conjugated_kana" => &mut self.conjugated_kana,
                 "shadowed_potential" => &mut self.shadowed_potential,
                 "mid_imperative" => &mut self.mid_imperative,
-                "ipadic_base" => &mut self.ipadic_base,
-                "ipadic_scale" => &mut self.ipadic_scale,
                 other => return Err(format!("no cost named {other}")),
             };
             *slot = v;
@@ -465,28 +453,6 @@ impl Costs {
             (Some(C::Noun), _) if node.kanji_expression => self.noun_noun,
             _ => 0,
         }
-    }
-
-    /// The frequency cost of `e` written as `form` from its IPADIC word
-    /// cost, if it has one (and [`Costs::ipadic_scale`] isn't 0).
-    fn ipadic_freq(&self, e: &ArchivedWordEntry, form: &str) -> Option<i32> {
-        if self.ipadic_scale == 0 {
-            return None;
-        }
-        let cost = e
-            .kanji_forms
-            .iter()
-            .find(|k| k.text.as_str() == form)
-            .map(|k| &k.word_cost)
-            .or_else(|| {
-                e.reading_forms
-                    .iter()
-                    .find(|r| r.text.as_str() == form)
-                    .map(|r| &r.word_cost)
-            })?
-            .as_ref()?
-            .to_native();
-        Some((self.ipadic_base + i32::from(cost) * self.ipadic_scale / 100).max(0))
     }
 
     /// The frequency tags of the form of `e` written as `form`.
@@ -712,9 +678,6 @@ fn push_nodes(
         let freq = costs.freq(e, form);
         let entry_classes = classes(e);
         let expression = entry_classes.contains(Class::Expression);
-        // An expression (気がつく) keeps the tags: IPADIC's cost is its
-        // verb's, and made cheap it swallows the noun before (電|気がつく).
-        let ipadic_freq = costs.ipadic_freq(e, form).filter(|_| !expression);
         // A phrase JMdict lists whole, kanji and particle (と言う, 雨が降る,
         // 時には): the breakdown would rather show its words, and the
         // grammar layer names the pattern. Kana ones (じゃない, ほうがいい)
@@ -747,27 +710,10 @@ fn push_nodes(
                         Class::Particle | Class::Auxiliary | Class::Suffix | Class::Prefix
                     );
                 let function = len == 1 && matches!(class, Class::Particle | Class::Auxiliary);
-                // Only nouns, verbs and adjectives take IPADIC's costs: they
-                // compare within a part of speech, and an adverb (時に, 本に)
-                // or a conjunction (なので, だから) made cheap beats the noun
-                // and particle it competes with. Particles and endings keep
-                // JMdict's tags: their costs only make sense with MeCab's
-                // own connection costs.
-                let content_freq = match ipadic_freq {
-                    Some(f)
-                        if matches!(
-                            class,
-                            Class::Noun | Class::Verb | Class::Adjective | Class::NaAdjective
-                        ) =>
-                    {
-                        f.min(freq)
-                    }
-                    _ => freq,
-                };
                 let paid_freq = if function {
                     freq * costs.function_freq_percent / 100
                 } else {
-                    content_freq
+                    freq
                 };
                 out.push(Node {
                     len,

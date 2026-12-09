@@ -126,11 +126,8 @@ Segmentation (`segment.rs`):
   - a broad condition breaks fixed expressions: exempt
     `Class::Expression` (では|ない, に|なった);
   - frequency tags can sit on the kanji spelling only (時 tagged, とき not);
-  - nouns, verbs and adjectives also take IPADIC's word cost (`word_cost`,
-    `ipadic_base` / `ipadic_scale`), when lower than their tags give; not
-    adverbs, conjunctions or expressions, which made cheap swallow a noun
-    and its particle (時に, なので, 電|気がつく). `ipadic_scale=0` is the
-    tags alone, to see what IPADIC changes;
+  - IPADIC's word costs on nouns, verbs and adjectives were tried and
+    removed (2026-12-09): they moved 3 words in ~6800 of the corpus;
   - the corpus keeps some kanji + particle expressions whole (人気がある,
     に対して) and splits others (と言った, 雨が降る): no cost can follow it
     (`phrase` past ~800 is a cliff). The breakdown splits them for display
@@ -152,11 +149,11 @@ Grammar (`sentence-core`, `data/grammar.toml`):
 
 ## Last scores
 
-2026-11-20, with IPADIC's word costs and `phrase` 700, after the
-adjective-く and field-term kana fixes: segmentation F1 89.3, boundaries
-95.2, right entry 97.8%, exact 59.0%; conventions aside F1 96.3,
-boundaries 98.3, exact 85.2%; grammar exact 89.0%, conventions aside
-97.2% (overlap 0.1, missed 2.6), other matches 2.75 per sentence. Precision
+2026-12-09, after removing IPADIC's word costs: segmentation F1 90.8,
+boundaries 95.9, right entry 97.8%, exact 63.7%; conventions aside F1
+97.3, boundaries 98.7, exact 89.5%; grammar exact 89.7%, conventions
+aside 97.9% (overlap 0.1, missed 2.0), other matches 2.80 per sentence.
+Precision
 of all shown points, judged by hand on 100 random corpus sentences: ~88%
 (45 wrong of 390), ~96% after the fixes of 2026-11-20 (about 15 of 372). Always take a fresh baseline: these move with every change.
 

@@ -33,7 +33,8 @@ pub fn write_index(index: &DictionaryIndex, path: &Path) -> Result<()> {
     //     strings), and Gloss dropped its `lang` field — incompatible layout.
     // v6: kanji and reading forms carry an IPADIC `word_cost`.
     // v8: entries carry their word classes (`classes`), worked out once.
-    f.write_all(&[8u8])?; // version
+    // v9: kanji and reading forms drop v6's `word_cost`.
+    f.write_all(&[9u8])?; // version
 
     let fst_len = index.fst_bytes.len() as u32;
     f.write_all(&fst_len.to_le_bytes())?;

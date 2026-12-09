@@ -4629,7 +4629,6 @@ version = "0.28.0"
 dependencies = [
  "anyhow",
  "clap",
- "encoding_rs",
  "fst",
  "jmdict-types",
  "postcard",

@@ -4,8 +4,8 @@ How Yomeru turns a Japanese sentence into its words and the grammar
 points they make up: the Lookup page's **Sentence** tab, and the answer
 check of grammar production cards.
 
-The words come from a cost lattice over JMdict, with costs set by hand
-(and IPADIC's word costs), plus weights learned from the Tanaka corpus
+The words come from a cost lattice over JMdict, with costs set by hand,
+plus weights learned from the Tanaka corpus
 that decide where words split. The grammar points
 come from Yomeru's own `data/grammar.toml`, matched on those words. Both
 are scored against the Tanaka corpus (`examples.utf`) and the examples
@@ -30,7 +30,6 @@ sentence ──► segment (jmdict-core)    words: entry, base form, conjugation
 | Word lattice | `crates/jmdict-core/src/segment.rs` |
 | Learned weights (where words split) | `crates/jmdict-core/src/segment/learned.rs`, `crates/jmdict-core/data/segment-weights.bin` |
 | Deinflection (conjugated → dictionary form) | `crates/deinflect` |
-| IPADIC word costs, put on JMdict spellings at build time | `crates/jmdict-build/src/ipadic.rs` |
 | Grammar matching | `crates/sentence-core/src/`: `lib.rs` (`analyze`), `matchers/` (text, slots, conjugations, word forms), `rules/` (the general rules; `rules/strays.rs` for points out of place), `head.rs` (`after` kinds, `inside_glosses`), `text.rs` (word edges) |
 | Answer check | `crates/sentence-core/src/check.rs` |
 | Grammar data and its per-point flags | `data/grammar.toml`, `crates/grammar-core/src/types.rs` |
@@ -87,7 +86,6 @@ between neighbouring nodes. Lower wins. Everything is in `Costs`, and
 |---|---|
 | `word` | every word, so fewer and longer words win unless they are rarer |
 | `no_freq` / `some_freq` | the spelling read has no frequency tag, or only a low one (nf graded 1–48) |
-| `ipadic_base` + `ipadic_scale` | for nouns, verbs and adjectives: IPADIC's word cost, measured against the median of its part of speech, when it comes out cheaper than the tags |
 | `later_sense` | the class comes from a later sense (歯 is は's later reading) |
 | `kana_for_kanji` | kana read as a word usually written in kanji (は as 歯) |
 | `conjugated_kana` | on top of it, that word conjugated (さっそう as 察す's form, not 颯爽) |
