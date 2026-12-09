@@ -573,7 +573,7 @@ fn conjugates(
     match class {
         // An auxiliary that is a verb too (成る) in its own row: なよ isn't
         // なる's.
-        Class::Verb | Class::Auxiliary => verb_fits(e, base, surface),
+        Class::Verb | Class::Auxiliary => verb_fits(e, base, surface, reasons),
         Class::Adjective | Class::Expression => true,
         // 勉強して → 勉強, a noun taking する.
         Class::Noun | Class::NaAdjective => {
@@ -609,8 +609,9 @@ fn godan_row(p: &P) -> Option<&'static str> {
 /// Whether `surface` can be the verb `e` conjugated from `base`. A verb
 /// that is godan and nothing else must go on from its stem (`base` less
 /// its last kana) with a kana of its row; one that is ichidan and nothing
-/// else never with っ, り or ん (はめった isn't はめる's past: はめた is).
-fn verb_fits(e: &ArchivedWordEntry, base: &str, surface: &str) -> bool {
+/// else never with っ or り (はめった isn't はめる's past: はめた is), nor
+/// ん but in its ん negative (食べん).
+fn verb_fits(e: &ArchivedWordEntry, base: &str, surface: &str, reasons: Reasons) -> bool {
     let mut rows = Vec::new();
     let mut ichidan = false;
     for p in e.senses.iter().flat_map(|s| s.pos.iter()) {
@@ -636,7 +637,11 @@ fn verb_fits(e: &ArchivedWordEntry, base: &str, surface: &str) -> bool {
         return true;
     };
     if ichidan {
-        return !matches!(next, 'っ' | 'り' | 'ん');
+        return match next {
+            'っ' | 'り' => false,
+            'ん' => reasons == Reasons::of(&[Reason::Negative]),
+            _ => true,
+        };
     }
     rows.iter().any(|row| row.contains(next))
 }
@@ -893,7 +898,16 @@ fn candidates(
                     .filter(|f| !f.ichidan),
             );
         }
+        // An ichidan verb's ん before の, な, だ or じ is its る said short
+        // (食べんの, 見んな, 食べんじゃない), not its negative.
+        let short_ru = surface.ends_with('ん')
+            && run
+                .get(len)
+                .is_some_and(|c| matches!(c, 'の' | 'な' | 'だ' | 'じ'));
         for extra in forms {
+            if short_ru && extra.ichidan && extra.reasons == Reasons::of(&[Reason::Negative]) {
+                continue;
+            }
             let Some(indices) = walk.get(&window, &extra.form).and_then(get_entry_group) else {
                 continue;
             };

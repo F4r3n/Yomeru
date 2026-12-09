@@ -698,6 +698,12 @@ fn the_lattice_reads_a_bare_masu_stem_and_the_negative_n() {
     assert!(words[0].reasons.contains(deinflect::Reason::MasuStem));
     assert_eq!(words[2].base, "泣く");
     assert!(words[2].reasons.contains(deinflect::Reason::Negative));
+    // An ichidan verb's too, but not its る said short before の.
+    let words = crate::segment::segment("食べん");
+    assert_eq!(words[0].base, "食べる");
+    assert!(words[0].reasons.contains(deinflect::Reason::Negative));
+    let words = crate::segment::segment("食べんの");
+    assert!(!words[0].reasons.contains(deinflect::Reason::Negative));
 }
 
 #[test]
