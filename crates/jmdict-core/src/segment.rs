@@ -113,8 +113,10 @@ impl ExtraForm {
 
 /// Verb forms the deinflection rules don't read: the ます-stem alone
 /// (知り → 知る, 食べ → 食べる), and the negatives ん (泣かん → 泣く) and
-/// ねば (書かねば → 書く).
-fn extra_forms(surface: &str) -> Vec<ExtraForm> {
+/// ねば (書かねば → 書く). Each form is `surface`'s first bytes and a
+/// kana: `reach(n)` false skips the forms keeping `n` bytes, which no key
+/// starts with.
+fn extra_forms(surface: &str, reach: impl Fn(usize) -> bool) -> Vec<ExtraForm> {
     let mut out = Vec::new();
     // The u-row kana of an i-row or a-row one: 知り → る, 泣か → く.
     let u_of = |c: char| -> Option<char> {
@@ -131,10 +133,16 @@ fn extra_forms(surface: &str) -> Vec<ExtraForm> {
             _ => return None,
         })
     };
-    let a_row = |c: char| "わかがさたなばまら".contains(c);
+    let a_row = |c: char| {
+        matches!(
+            c,
+            'わ' | 'か' | 'が' | 'さ' | 'た' | 'な' | 'ば' | 'ま' | 'ら'
+        )
+    };
     let godan = |stem: &str, reasons: Reasons, out: &mut Vec<ExtraForm>| {
         if let Some((i, last)) = stem.char_indices().next_back()
             && let Some(u) = u_of(last)
+            && reach(i)
         {
             out.push(ExtraForm {
                 form: format!("{}{u}", &stem[..i]),
@@ -147,11 +155,13 @@ fn extra_forms(surface: &str) -> Vec<ExtraForm> {
     if surface.chars().next_back().is_some_and(|c| !a_row(c)) {
         godan(surface, masu, &mut out);
     }
-    out.push(ExtraForm {
-        form: format!("{surface}る"),
-        reasons: masu,
-        ichidan: true,
-    });
+    if reach(surface.len()) {
+        out.push(ExtraForm {
+            form: format!("{surface}る"),
+            reasons: masu,
+            ichidan: true,
+        });
+    }
     for (ending, reasons) in [
         ("ん", Reasons::of(&[Reason::Negative])),
         (
@@ -165,11 +175,13 @@ fn extra_forms(surface: &str) -> Vec<ExtraForm> {
         if stem.chars().next_back().is_some_and(a_row) {
             godan(stem, reasons, &mut out);
         }
-        out.push(ExtraForm {
-            form: format!("{stem}る"),
-            reasons,
-            ichidan: true,
-        });
+        if reach(stem.len()) {
+            out.push(ExtraForm {
+                form: format!("{stem}る"),
+                reasons,
+                ichidan: true,
+            });
+        }
     }
     out
 }
@@ -183,7 +195,7 @@ pub type Entry = ArchivedWordEntry;
 pub fn masu_stem_verbs(head: &str) -> Vec<&'static ArchivedWordEntry> {
     let masu = Reasons::of(&[Reason::MasuStem]);
     let mut out: Vec<&'static ArchivedWordEntry> = Vec::new();
-    for extra in extra_forms(head) {
+    for extra in extra_forms(head, |_| true) {
         if extra.reasons != masu {
             continue;
         }
@@ -325,7 +337,8 @@ fn class_of(p: &P) -> Option<Class> {
 
 /// The classes of `e`'s senses, in sense order, each once.
 pub fn classes(e: &ArchivedWordEntry) -> Vec<Class> {
-    let mut out = Vec::new();
+    // Most entries have one to three.
+    let mut out = Vec::with_capacity(4);
     for c in e
         .senses
         .iter()
@@ -918,6 +931,8 @@ fn candidates(
         .collect();
     walk.walk(&window);
     let mut out = Vec::new();
+    // `surface` + る for the conjugated-stem reading, one buffer for all.
+    let mut stem_form = String::new();
     for (i, &byte_end) in ends.iter().enumerate().rev() {
         let len = i + 1;
         let Some(surface) = window.get(..byte_end) else {
@@ -945,10 +960,10 @@ fn candidates(
         };
         // Worked out for the first extra form read, if any.
         let mut kana_noun_cost: Option<i32> = None;
-        let mut forms = extra_forms(surface);
+        let mut forms = extra_forms(surface, |n| walk.reaches(n));
         if before_zaru {
             forms.extend(
-                extra_forms(&format!("{surface}ん"))
+                extra_forms(&format!("{surface}ん"), |_| true)
                     .into_iter()
                     .filter(|f| !f.ichidan),
             );
@@ -1000,16 +1015,31 @@ fn candidates(
         // the forms that make such a verb.
         // Such a stem ends on an e-row kana (言われ, 書け, 食べさせ), or is
         // でき (する's potential): skip the deinflection for any other.
-        if !surface
-            .chars()
-            .next_back()
-            .is_some_and(|c| "えけげせぜてでねへべぺめれき".contains(c))
-        {
+        if !surface.chars().next_back().is_some_and(|c| {
+            matches!(
+                c,
+                'え' | 'け'
+                    | 'げ'
+                    | 'せ'
+                    | 'ぜ'
+                    | 'て'
+                    | 'で'
+                    | 'ね'
+                    | 'へ'
+                    | 'べ'
+                    | 'ぺ'
+                    | 'め'
+                    | 'れ'
+                    | 'き'
+            )
+        }) {
             continue;
         }
         let masu = Reasons::of(&[Reason::MasuStem]);
         let ichidan_like = Reasons::of(&[Reason::Passive, Reason::Potential, Reason::Causative]);
-        let stem_form = format!("{surface}る");
+        stem_form.clear();
+        stem_form.push_str(surface);
+        stem_form.push('る');
         for (form, reasons) in deinflector.run_with_reasons(&stem_form) {
             if form == stem_form || reasons.is_empty() || !ichidan_like.contains_all(reasons) {
                 continue;

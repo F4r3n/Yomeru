@@ -25,9 +25,12 @@ impl Analyzer<'_> {
                 })
                 .map(|w| w.start + w.len)
                 .filter(|_| {
-                    text.chars
-                        .get(start)
-                        .is_some_and(|&c| "うくぐすつぬぶむる".contains(c))
+                    text.chars.get(start).is_some_and(|&c| {
+                        matches!(
+                            c,
+                            'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'る'
+                        )
+                    })
                 });
             // A conjugated verb's sound change (持っ|て, 選ん|だ, 泳い|だ): its
             // っ, ん or い opens no point (not って "they say", not んだ), and its て, で,

@@ -222,13 +222,15 @@ fn info(chars: &[char], start: usize, idx: usize, node: &Node) -> Info {
     let surface = chars.get(start..start + node.len).unwrap_or_default();
     let class = state(node.class);
     let c = class as u64;
-    let mut unigram = vec![
+    // Five keys, a flag's each, and the lexical one: sized once.
+    let mut unigram = Vec::with_capacity(5 + FLAGS.len() + 1);
+    unigram.extend([
         key(T_CLASS, &[c]),
         key(T_SCRIPT, &[c, script(surface)]),
         key(T_LEN, &[c, node.len.min(4) as u64]),
         key(T_CONJ, &[c, u64::from(!node.reasons.is_empty())]),
         key(T_FREQ, &[c, freq_band(node.freq)]),
-    ];
+    ]);
     for (i, on) in flags(node).into_iter().enumerate() {
         if on {
             unigram.push(key(T_FLAG, &[i as u64]));
@@ -385,15 +387,17 @@ impl Lattice {
 
     /// The lattice over `nodes`, the candidates at each char of `chars`.
     fn from_nodes(chars: Vec<char>, nodes: Vec<Vec<Node>>) -> Self {
-        let mut infos = Vec::new();
+        let mut infos = Vec::with_capacity(nodes.iter().map(Vec::len).sum());
         let mut by_start = vec![Vec::new(); chars.len()];
         for (start, here) in nodes.iter().enumerate() {
-            for (idx, node) in here.iter().enumerate() {
-                if let Some(list) = by_start.get_mut(start) {
-                    list.push(infos.len());
-                }
-                infos.push(info(&chars, start, idx, node));
+            if let Some(list) = by_start.get_mut(start) {
+                *list = (infos.len()..infos.len() + here.len()).collect();
             }
+            infos.extend(
+                here.iter()
+                    .enumerate()
+                    .map(|(idx, node)| info(&chars, start, idx, node)),
+            );
         }
         Self {
             chars,
@@ -438,10 +442,19 @@ impl Lattice {
             },
         });
         let mut keys = Vec::new();
+        // The hand costs' pass has no weights: skip building the keys.
+        let learned = !model.w.is_empty();
         let uni: Vec<f64> = self
             .infos
             .iter()
-            .map(|i| i.base + i.unigram.iter().map(|k| model.weight(*k)).sum::<f64>())
+            .map(|i| {
+                let w = if learned {
+                    i.unigram.iter().map(|k| model.weight(*k)).sum()
+                } else {
+                    0.0
+                };
+                i.base + w
+            })
             .collect();
         for at in 0..n {
             if ways[at].is_empty() {
@@ -483,12 +496,15 @@ impl Lattice {
                     } else {
                         way.prev.state
                     };
-                    keys.clear();
-                    pair_keys(way.prev, info, &mut keys);
-                    let cost = way.cost
-                        + f64::from(costs.connection(hand_prev, node))
-                        + uni[ii]
-                        + keys.iter().map(|k| model.weight(*k)).sum::<f64>();
+                    let pair = if learned {
+                        keys.clear();
+                        pair_keys(way.prev, info, &mut keys);
+                        keys.iter().map(|k| model.weight(*k)).sum()
+                    } else {
+                        0.0
+                    };
+                    let cost =
+                        way.cost + f64::from(costs.connection(hand_prev, node)) + uni[ii] + pair;
                     if best.is_none_or(|b| {
                         // The previous state of `b`'s way: ties go to the
                         // lowest, as in `segment_with`.

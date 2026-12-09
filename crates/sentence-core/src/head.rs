@@ -55,7 +55,7 @@ pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> H
                 .start
                 .checked_sub(1)
                 .and_then(|i| chars.get(i))
-                .is_some_and(|&c| is_numeral(c) || "数何幾".contains(c));
+                .is_some_and(|&c| is_numeral(c) || matches!(c, '数' | '何' | '幾'));
             let after_verb = words
                 .iter()
                 .rfind(|p| p.start + p.len == w.start)
@@ -87,7 +87,12 @@ pub(crate) fn ends_here(chars: &[char], words: &[Word], at: usize, comma: bool) 
     if next == '、' {
         return comma;
     }
-    if !japanese_utils::is_japanese(next) || "。！？!?」』）…・〜".contains(next) {
+    if !japanese_utils::is_japanese(next)
+        || matches!(
+            next,
+            '。' | '！' | '？' | '!' | '?' | '」' | '』' | '）' | '…' | '・' | '〜'
+        )
+    {
         return true;
     }
     words.iter().find(|w| w.start == at).is_some_and(|w| {
@@ -160,9 +165,13 @@ fn starts_amount(t: &str) -> bool {
 
 /// A digit or a kanji numeral: 3, ３, 三, 十, 万.
 pub(crate) fn is_numeral(c: char) -> bool {
-    c.is_ascii_digit()
-        || ('０'..='９').contains(&c)
-        || "〇一二三四五六七八九十百千万億兆".contains(c)
+    matches!(
+        c,
+        '0'..='9'
+            | '０'..='９'
+            | '〇' | '一' | '二' | '三' | '四' | '五' | '六' | '七' | '八' | '九'
+            | '十' | '百' | '千' | '万' | '億' | '兆'
+    )
 }
 
 impl Head<'_> {
