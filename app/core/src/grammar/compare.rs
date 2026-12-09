@@ -94,6 +94,35 @@ impl Diff {
     }
 }
 
+/// The chars of `text` that are the を or が of a たい form's object
+/// (コーヒーを飲みたい, コーヒーが飲みたい): the particle, then a verb stem
+/// of at most [`MAX_STEM`] chars, then たい, たく, たかっ, たけれ or たが.
+/// Either particle is right there.
+fn desire_objects(text: &str) -> Vec<usize> {
+    let chars: Vec<char> = text.chars().collect();
+    let desire = |at: usize| {
+        let rest = chars.get(at..).unwrap_or_default();
+        ["たい", "たく", "たかっ", "たけれ", "たが"]
+            .iter()
+            .any(|e| rest.starts_with(&e.chars().collect::<Vec<_>>()))
+    };
+    (0..chars.len())
+        .filter(|&i| matches!(chars.get(i), Some('を' | 'が')))
+        .filter(|&i| {
+            (i + 2..=i + 1 + MAX_STEM).any(|t| {
+                desire(t)
+                    && chars.get(i + 1..t).is_some_and(|stem| {
+                        stem.iter()
+                            .all(|&c| !ignored(c) && !matches!(c, 'を' | 'が' | 'は'))
+                    })
+            })
+        })
+        .collect()
+}
+
+/// The longest verb stem [`desire_objects`] looks across (勉強し, 持って来).
+const MAX_STEM: usize = 6;
+
 /// The diff of a production answer `a` and a sentence `b` it is compared
 /// with, for marking on the card's back. Spaces and punctuation are never
 /// marked, so a missing 。 doesn't count; another valid word order is
@@ -104,7 +133,8 @@ impl Diff {
 /// wrong (今日は as こんにちは) costs nothing when both write it alike. With
 /// `optional_topic` ([`topic_is_optional`]), a 私は-like topic one of them
 /// starts with and the other lacks is left out, neither marked nor lined
-/// up: Japanese drops it, and keeping it is right too.
+/// up: Japanese drops it, and keeping it is right too. The を and が of a
+/// たい form's object ([`desire_objects`]) compare as one.
 pub fn sentence_diff(
     a: &str,
     wa: Option<&[crate::platform::SentenceWord]>,
@@ -119,6 +149,19 @@ pub fn sentence_diff(
         ),
         _ => (char_keys(a), char_keys(b)),
     };
+    let same_particle = |keys: Keys, text: &str| -> Keys {
+        let objects = desire_objects(text);
+        keys.into_iter()
+            .map(|(i, c)| {
+                if c == 'を' && objects.contains(&i) {
+                    (i, 'が')
+                } else {
+                    (i, c)
+                }
+            })
+            .collect()
+    };
+    let (ka, kb) = (same_particle(ka, a), same_particle(kb, b));
     let (ta, tb) = if optional_topic {
         match (leading_topic(a), leading_topic(b)) {
             (Some(x), Some(y))
@@ -286,6 +329,27 @@ mod tests {
             .filter(|(_, f)| **f)
             .map(|(c, _)| c)
             .collect()
+    }
+
+    #[test]
+    fn a_desire_takes_its_object_with_wo_or_ga() {
+        assert_eq!(desire_objects("コーヒーを飲みたい"), [4]);
+        assert_eq!(desire_objects("水が飲みたかった"), [1]);
+        assert_eq!(desire_objects("日本語を勉強したくない"), [3]);
+        // Not a subject before another verb, nor a past た.
+        assert!(desire_objects("雨が降った").is_empty());
+        assert!(desire_objects("本を読んだ").is_empty());
+        let (a, b) = answer_diff("コーヒーを飲みたい", "コーヒーが飲みたい。");
+        assert_eq!(
+            (
+                marked("コーヒーを飲みたい", &a),
+                marked("コーヒーが飲みたい。", &b)
+            ),
+            (String::new(), String::new())
+        );
+        // Elsewhere を and が still differ.
+        let (a, _) = answer_diff("本を読んだ", "本が読んだ");
+        assert_eq!(marked("本を読んだ", &a), "を");
     }
 
     #[test]
