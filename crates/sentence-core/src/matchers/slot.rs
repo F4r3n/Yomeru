@@ -6,7 +6,7 @@ use crate::*;
 /// what its examples allow, worked out once.
 pub(crate) struct Slot {
     pieces: Vec<String>,
-    entries: Vec<GrammarEntry>,
+    entries: Vec<Arc<GrammarEntry>>,
     /// Whether the slot may cross 、: only for a point whose examples do
     /// (paired points: もあれば、…も, 書いては消し、書いては), not は〜が.
     commas: bool,
@@ -16,7 +16,7 @@ pub(crate) struct Slot {
 }
 
 impl Slot {
-    pub(crate) fn new(pieces: Vec<String>, entries: Vec<GrammarEntry>) -> Self {
+    pub(crate) fn new(pieces: Vec<String>, entries: Vec<Arc<GrammarEntry>>) -> Self {
         /// The longest gap, in chars, between `pieces` found in order in
         /// an example's mark (何人か: 1); `None` if they aren't all there.
         fn slot_gap(mark: &str, pieces: &[String]) -> Option<usize> {

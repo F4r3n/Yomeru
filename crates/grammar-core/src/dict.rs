@@ -1,7 +1,7 @@
 //! A loaded `grammar.bin` and its lookups.
 
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 
 use fst::{IntoStreamer, Streamer};
 
@@ -42,7 +42,7 @@ fn is_verb_stem(stem: &str) -> bool {
 pub(crate) struct Found {
     pub start: usize,
     pub len: usize,
-    pub entries: Vec<GrammarEntry>,
+    pub entries: Vec<Arc<GrammarEntry>>,
 }
 
 impl Found {
@@ -63,7 +63,7 @@ pub struct GrammarDict {
     /// Each entry decoded, by its byte offset, on its first lookup: the
     /// sentence breakdown looks the same few up again and again, and an
     /// entry is deflated postcard.
-    decoded: HashMap<u32, OnceLock<Option<GrammarEntry>>>,
+    decoded: HashMap<u32, OnceLock<Option<Arc<GrammarEntry>>>>,
 }
 
 impl GrammarDict {
@@ -89,14 +89,14 @@ impl GrammarDict {
     }
 
     /// The entry at byte `offset` of the entries blob, decoded once.
-    fn entry(&self, offset: u32) -> Option<GrammarEntry> {
+    fn entry(&self, offset: u32) -> Option<Arc<GrammarEntry>> {
         match self.decoded.get(&offset) {
             Some(cell) => cell
-                .get_or_init(|| format::entry_at(&self.entries, offset).ok())
+                .get_or_init(|| format::entry_at(&self.entries, offset).ok().map(Arc::new))
                 .clone(),
             // Every offset is an id's (`format::read` checks they start
             // entries); decode one that isn't, uncached.
-            None => format::entry_at(&self.entries, offset).ok(),
+            None => format::entry_at(&self.entries, offset).ok().map(Arc::new),
         }
     }
 
@@ -115,7 +115,7 @@ impl GrammarDict {
     }
 
     /// The entry with this id.
-    pub fn by_id(&self, id: PointId) -> Option<GrammarEntry> {
+    pub fn by_id(&self, id: PointId) -> Option<Arc<GrammarEntry>> {
         let i = self
             .ids
             .binary_search_by(|r| r.id.as_str().cmp(id.as_str()))
@@ -125,20 +125,20 @@ impl GrammarDict {
 
     /// Every entry, in id order. Decodes (and caches) each: for building an
     /// index once, not for a lookup.
-    pub fn entries(&self) -> impl Iterator<Item = GrammarEntry> + '_ {
+    pub fn entries(&self) -> impl Iterator<Item = Arc<GrammarEntry>> + '_ {
         self.ids.iter().filter_map(|r| self.entry(r.offset))
     }
 
     /// The entry numbered `seq`, which a grammar card reviews. `None` once
     /// the point left the dictionary.
-    pub fn by_seq(&self, seq: u32) -> Option<GrammarEntry> {
+    pub fn by_seq(&self, seq: u32) -> Option<Arc<GrammarEntry>> {
         let &offset = self.seqs.get(&seq)?;
         self.entry(offset)
     }
 
     /// Entries whose pattern or a form is exactly `text`, with their
     /// homographs.
-    pub fn lookup(&self, text: &str) -> Vec<GrammarEntry> {
+    pub fn lookup(&self, text: &str) -> Vec<Arc<GrammarEntry>> {
         self.fst
             .get(text)
             .map(|g| self.group(g))
@@ -152,7 +152,7 @@ impl GrammarDict {
         &self,
         text: &str,
         max_chars: usize,
-    ) -> Option<(Vec<GrammarEntry>, usize)> {
+    ) -> Option<(Vec<Arc<GrammarEntry>>, usize)> {
         self.longest_match_where(text, max_chars, |_, _| true)
     }
 
@@ -160,7 +160,11 @@ impl GrammarDict {
     /// entries kept out of hover (`hover = false`) and without matches or
     /// patterns under [`HOVER_MIN_CHARS`]. When every entry of the longest
     /// match is left out, a shorter match can still show.
-    pub fn hover_match(&self, text: &str, max_chars: usize) -> Option<(Vec<GrammarEntry>, usize)> {
+    pub fn hover_match(
+        &self,
+        text: &str,
+        max_chars: usize,
+    ) -> Option<(Vec<Arc<GrammarEntry>>, usize)> {
         self.longest_match_where(text, max_chars, |e, chars| {
             e.hover && chars >= HOVER_MIN_CHARS && e.pattern.chars().count() >= HOVER_MIN_CHARS
         })
@@ -172,7 +176,7 @@ impl GrammarDict {
     /// honorific match ([`Self::honorific_match`]) if there is one. For a
     /// caller that knows where words end and wants the longest match ending
     /// on one.
-    pub fn matches_at(&self, text: &str, max_chars: usize) -> Vec<(Vec<GrammarEntry>, usize)> {
+    pub fn matches_at(&self, text: &str, max_chars: usize) -> Vec<(Vec<Arc<GrammarEntry>>, usize)> {
         self.matches_at_where(text, max_chars, |_, _| true)
     }
 
@@ -184,7 +188,7 @@ impl GrammarDict {
         text: &str,
         max_chars: usize,
         keep: impl Fn(&GrammarEntry, usize) -> bool,
-    ) -> Vec<(Vec<GrammarEntry>, usize)> {
+    ) -> Vec<(Vec<Arc<GrammarEntry>>, usize)> {
         let mut out = self.plain_matches(text, max_chars, &keep, false);
         if let Some(h) = self.honorific_match(text, max_chars, &keep)
             && !out.iter().any(|(_, n)| *n == h.1)
@@ -202,7 +206,7 @@ impl GrammarDict {
         text: &str,
         max_chars: usize,
         keep: impl Fn(&GrammarEntry, usize) -> bool,
-    ) -> Option<(Vec<GrammarEntry>, usize)> {
+    ) -> Option<(Vec<Arc<GrammarEntry>>, usize)> {
         let plain = self.plain_match(text, max_chars, &keep);
         match self.honorific_match(text, max_chars, &keep) {
             Some(h) if plain.as_ref().is_none_or(|p| h.1 > p.1) => Some(h),
@@ -220,13 +224,13 @@ impl GrammarDict {
         text: &str,
         max_chars: usize,
         keep: &impl Fn(&GrammarEntry, usize) -> bool,
-    ) -> Option<(Vec<GrammarEntry>, usize)> {
+    ) -> Option<(Vec<Arc<GrammarEntry>>, usize)> {
         let mut chars = text.char_indices();
         let (_, prefix) = chars.next()?;
         if prefix != 'お' && prefix != 'ご' {
             return None;
         }
-        let mut best: Option<(Vec<GrammarEntry>, usize)> = None;
+        let mut best: Option<(Vec<Arc<GrammarEntry>>, usize)> = None;
         // `stem_len`: chars between お and `i`.
         for (stem_len, (i, _)) in chars.enumerate().take(MAX_STEM_CHARS + 1) {
             let (Some(stem), Some(rest)) = (text.get(prefix.len_utf8()..i), text.get(i..)) else {
@@ -277,7 +281,7 @@ impl GrammarDict {
         text: &str,
         max_chars: usize,
         keep: &impl Fn(&GrammarEntry, usize) -> bool,
-    ) -> Option<(Vec<GrammarEntry>, usize)> {
+    ) -> Option<(Vec<Arc<GrammarEntry>>, usize)> {
         self.plain_matches(text, max_chars, keep, true)
             .into_iter()
             .next()
@@ -291,7 +295,7 @@ impl GrammarDict {
         max_chars: usize,
         keep: &impl Fn(&GrammarEntry, usize) -> bool,
         first_only: bool,
-    ) -> Vec<(Vec<GrammarEntry>, usize)> {
+    ) -> Vec<(Vec<Arc<GrammarEntry>>, usize)> {
         let boundaries: Vec<usize> = text
             .char_indices()
             .map(|(i, _)| i)
@@ -317,7 +321,7 @@ impl GrammarDict {
             // No pattern is a する noun: 以上にしろ (以上にする) isn't 以上に.
             for form in deinflector.run_without(surface, deinflect::Reason::SuruStem) {
                 if let Some(g) = self.fst.get(form) {
-                    let entries: Vec<GrammarEntry> = self
+                    let entries: Vec<Arc<GrammarEntry>> = self
                         .group(g)
                         .into_iter()
                         .filter(|e| keep(e, chars))
@@ -344,13 +348,13 @@ impl GrammarDict {
     ///    てよかった), and so are one-char patterns, or every particle and
     ///    deinflected ending (った → つ) would come up;
     /// 4. patterns and forms starting with `text`.
-    pub fn search(&self, text: &str, max: usize) -> Vec<GrammarEntry> {
+    pub fn search(&self, text: &str, max: usize) -> Vec<Arc<GrammarEntry>> {
         let text = text.trim();
-        let mut out: Vec<GrammarEntry> = Vec::new();
+        let mut out: Vec<Arc<GrammarEntry>> = Vec::new();
         if text.is_empty() || max == 0 {
             return out;
         }
-        let push = |entries: Vec<GrammarEntry>, out: &mut Vec<GrammarEntry>| {
+        let push = |entries: Vec<Arc<GrammarEntry>>, out: &mut Vec<Arc<GrammarEntry>>| {
             for e in entries {
                 let dup = out.iter().any(|o| o.id == e.id);
                 if !dup && out.len() < max {
@@ -380,7 +384,7 @@ impl GrammarDict {
             .filter_map(|(start, (i, _))| {
                 let (entries, len) =
                     self.lookup_longest_match(text.get(i..)?, MAX_PATTERN_CHARS)?;
-                let entries: Vec<GrammarEntry> = entries
+                let entries: Vec<Arc<GrammarEntry>> = entries
                     .into_iter()
                     .filter(|e| e.pattern.chars().count() >= 2)
                     .collect();
@@ -408,7 +412,7 @@ impl GrammarDict {
 
     /// Entries with a pattern or form starting with `prefix`, for a search box.
     /// At most `max` entries, in key order.
-    pub fn lookup_prefix(&self, prefix: &str, max: usize) -> Vec<GrammarEntry> {
+    pub fn lookup_prefix(&self, prefix: &str, max: usize) -> Vec<Arc<GrammarEntry>> {
         let matcher = fst::automaton::Str::new(prefix);
         let mut stream = self
             .fst
@@ -434,8 +438,8 @@ impl GrammarDict {
     }
 
     /// The entries of group `g`, then their homographs not in it.
-    fn group(&self, g: u64) -> Vec<GrammarEntry> {
-        let mut out: Vec<GrammarEntry> = self
+    fn group(&self, g: u64) -> Vec<Arc<GrammarEntry>> {
+        let mut out: Vec<Arc<GrammarEntry>> = self
             .groups
             .get(g as usize)
             .into_iter()

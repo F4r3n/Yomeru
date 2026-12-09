@@ -215,7 +215,7 @@ impl Analyzer<'_> {
                 continue;
             }
             let fits = |f: Inflection| reasons.contains_all(f.reasons());
-            let mut entries: Vec<GrammarEntry> = Vec::new();
+            let mut entries: Vec<Arc<GrammarEntry>> = Vec::new();
             for (f, e) in &self.inflections {
                 let covered = Inflection::ALL
                     .iter()

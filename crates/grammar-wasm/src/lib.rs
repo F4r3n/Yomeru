@@ -2,6 +2,8 @@
 //! background script. It loads the `data/grammar.bin` shipped with the
 //! extension.
 
+use std::sync::Arc;
+
 use grammar_core::{GrammarDict, Vocabulary};
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
@@ -62,32 +64,32 @@ pub struct GrammarDictionary {
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct Match<'a> {
-    entries: &'a [grammar_core::GrammarEntry],
+    entries: &'a [Arc<grammar_core::GrammarEntry>],
     /// Chars of the text the match covers, for highlighting.
     match_len: usize,
 }
 
 /// What the hover popup shows of an entry: a glance, not the explanation.
 #[derive(Serialize)]
-struct PopupEntry {
+struct PopupEntry<'a> {
     id: grammar_core::PointId,
     /// The entry's number, the `item` of its review card.
     seq: u32,
-    pattern: String,
+    pattern: &'a str,
     /// The pattern in kana; empty when it has no kanji.
-    reading: String,
+    reading: &'a str,
     /// Words a generic pattern stands for; empty for most.
-    covers: Vec<String>,
+    covers: &'a [String],
     jlpt: grammar_core::Jlpt,
-    meaning: String,
-    formation: Vec<String>,
-    examples: Vec<grammar_core::Example>,
+    meaning: &'a str,
+    formation: &'a [String],
+    examples: &'a [grammar_core::Example],
 }
 
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
-struct PopupMatch {
-    entries: Vec<PopupEntry>,
+struct PopupMatch<'a> {
+    entries: Vec<PopupEntry<'a>>,
     match_len: usize,
 }
 
@@ -137,18 +139,18 @@ impl GrammarDictionary {
         let Some((entries, match_len)) = self.inner.hover_match(text, max_chars) else {
             return Ok(JsValue::NULL);
         };
-        let entries: Vec<PopupEntry> = entries
-            .into_iter()
+        let entries: Vec<PopupEntry<'_>> = entries
+            .iter()
             .map(|e| PopupEntry {
                 seq: e.seq,
                 id: e.id,
-                pattern: e.pattern,
-                reading: e.reading,
-                covers: e.covers,
+                pattern: &e.pattern,
+                reading: &e.reading,
+                covers: &e.covers,
                 jlpt: e.jlpt,
-                meaning: e.meaning,
-                formation: e.formation,
-                examples: e.examples.into_iter().take(max_examples).collect(),
+                meaning: &e.meaning,
+                formation: &e.formation,
+                examples: e.examples.get(..max_examples).unwrap_or(&e.examples),
             })
             .collect();
         to_js(&PopupMatch { entries, match_len })

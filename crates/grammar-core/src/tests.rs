@@ -109,7 +109,7 @@ fn sample_dict() -> GrammarDict {
     GrammarDict::from_bytes(&compile(&sample()).unwrap().bytes).unwrap()
 }
 
-fn ids(entries: &[crate::GrammarEntry]) -> Vec<&str> {
+fn ids(entries: &[std::sync::Arc<crate::GrammarEntry>]) -> Vec<&str> {
     entries.iter().map(|e| e.id.as_str()).collect()
 }
 

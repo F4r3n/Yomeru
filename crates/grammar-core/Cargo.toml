@@ -16,7 +16,7 @@ deinflect  = { path = "../deinflect" }
 anyhow     = "1"
 fst        = "0.4"
 postcard   = { version = "1", features = ["alloc"] }
-serde      = { version = "1", features = ["derive"] }
+serde      = { version = "1", features = ["derive", "rc"] }
 # Pure-Rust deflate only: the lookups run in WASM too, so no zlib.
 flate2     = { version = "1", default-features = false, features = ["rust_backend"] }
 toml       = { version = "0.8", optional = true }

@@ -302,7 +302,10 @@ impl DictClient for LocalDict {
         Ok(GRAMMAR_DICT
             .get()
             .map(|d| d.search(text, usize::from(max)))
-            .unwrap_or_default())
+            .unwrap_or_default()
+            .into_iter()
+            .map(Arc::unwrap_or_clone)
+            .collect())
     }
 
     async fn grammar_by_seq(&self, sequences: &[u32]) -> Result<Vec<Option<GrammarEntry>>, String> {
@@ -310,7 +313,7 @@ impl DictClient for LocalDict {
         let dict = GRAMMAR_DICT.get();
         Ok(sequences
             .iter()
-            .map(|&s| dict.and_then(|d| d.by_seq(s)))
+            .map(|&s| dict.and_then(|d| d.by_seq(s)).map(Arc::unwrap_or_clone))
             .collect())
     }
 
@@ -393,7 +396,7 @@ impl DictClient for LocalDict {
                         start: m.start,
                         len: m.len,
                         pieces: m.pieces,
-                        entries: m.entries,
+                        entries: m.entries.into_iter().map(Arc::unwrap_or_clone).collect(),
                     })
                     .collect(),
             }

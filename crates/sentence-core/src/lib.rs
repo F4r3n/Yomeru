@@ -28,6 +28,7 @@ use jmdict_core::segment::{self, Class, Word};
 use matchers::Slot;
 use rules::*;
 use std::cell::Cell;
+use std::sync::Arc;
 use text::*;
 
 /// The longest text pattern tried, in chars.
@@ -55,7 +56,7 @@ pub struct GrammarMatch {
     pub start: usize,
     pub len: usize,
     /// The points spelled this way (homographs share a match).
-    pub entries: Vec<GrammarEntry>,
+    pub entries: Vec<Arc<GrammarEntry>>,
     /// The pattern's own text as `(start, len)` pieces: ければ and ほど of
     /// 早ければ早いほど. One piece, the whole match, but for slots.
     pub pieces: Vec<(usize, usize)>,
@@ -179,16 +180,16 @@ pub struct Analyzer<'a> {
     dict: &'a GrammarDict,
     /// Each key with a `〜`: its pieces and the entries it spells.
     slots: Vec<Slot>,
-    inflections: Vec<(Inflection, GrammarEntry)>,
+    inflections: Vec<(Inflection, Arc<GrammarEntry>)>,
     /// The points read off a word's form (`reads`): the く adverb, the さ
     /// noun.
-    reads: Vec<(Reasons, GrammarEntry)>,
+    reads: Vec<(Reasons, Arc<GrammarEntry>)>,
 }
 
 impl<'a> Analyzer<'a> {
     pub fn new(dict: &'a GrammarDict) -> Self {
         // Each slot pattern, with the points it is a key of.
-        let mut slots: Vec<(String, Vec<GrammarEntry>)> = Vec::new();
+        let mut slots: Vec<(String, Vec<Arc<GrammarEntry>>)> = Vec::new();
         let mut inflections = Vec::new();
         let mut reads = Vec::new();
         for e in dict.entries() {

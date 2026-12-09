@@ -139,12 +139,12 @@ fn default_grammar_max() -> u8 {
 
 #[derive(Serialize)]
 pub struct GrammarResponse {
-    pub entries: Vec<grammar_core::GrammarEntry>,
+    pub entries: Vec<std::sync::Arc<grammar_core::GrammarEntry>>,
 }
 
 #[derive(Serialize)]
 pub struct GrammarBySeqResponse {
-    pub results: Vec<Option<grammar_core::GrammarEntry>>,
+    pub results: Vec<Option<std::sync::Arc<grammar_core::GrammarEntry>>>,
 }
 
 #[derive(Deserialize)]
@@ -183,7 +183,7 @@ pub struct BreakdownGrammar {
     pub start: usize,
     pub len: usize,
     pub pieces: Vec<(usize, usize)>,
-    pub entries: Vec<grammar_core::GrammarEntry>,
+    pub entries: Vec<std::sync::Arc<grammar_core::GrammarEntry>>,
 }
 
 #[derive(Serialize)]

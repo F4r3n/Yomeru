@@ -5,6 +5,8 @@
 //! judge against the reference. The words around it come from the caller's
 //! dictionary ([`Vocabulary`]), so this crate stays free of JMdict.
 
+use std::sync::Arc;
+
 use deinflect::{Reason, Reasons};
 use serde::{Deserialize, Serialize};
 
@@ -96,7 +98,7 @@ impl GrammarDict {
             .filter(|e| e.id != entry.id)
             .map(|e| Related {
                 id: e.id,
-                pattern: e.pattern,
+                pattern: e.pattern.clone(),
             })
             .collect();
         if found.is_empty() {
@@ -200,7 +202,7 @@ impl GrammarDict {
     /// The points found in `answer` as the hover popup finds them, two chars
     /// or more, in order. A match lying within a longer one is left out
     /// (よかった within てよかった).
-    fn points_in(&self, answer: &str) -> Vec<GrammarEntry> {
+    fn points_in(&self, answer: &str) -> Vec<Arc<GrammarEntry>> {
         let mut matches: Vec<Found> = answer
             .char_indices()
             .enumerate()
@@ -224,7 +226,7 @@ impl GrammarDict {
             }
         }
         kept.sort_by_key(|f| f.start);
-        let mut out: Vec<GrammarEntry> = Vec::new();
+        let mut out: Vec<Arc<GrammarEntry>> = Vec::new();
         for e in kept.into_iter().flat_map(|f| f.entries) {
             if !out.iter().any(|o| o.id == e.id) {
                 out.push(e);

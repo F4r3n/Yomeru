@@ -23,6 +23,7 @@
 )]
 
 use std::collections::{BTreeMap, HashMap};
+use std::sync::Arc;
 
 use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Jlpt, PointId, Span, compile};
 
@@ -63,7 +64,7 @@ fn marked(ja: &[Span]) -> Option<(String, usize, usize)> {
 /// Every `(start, len, ids)` the scan reports in `text`.
 fn scan(
     text: &str,
-    matcher: &impl Fn(&str) -> Option<(Vec<GrammarEntry>, usize)>,
+    matcher: &impl Fn(&str) -> Option<(Vec<Arc<GrammarEntry>>, usize)>,
 ) -> Vec<(usize, usize, Vec<PointId>)> {
     text.char_indices()
         .enumerate()
@@ -143,7 +144,7 @@ fn grammar_found_where_the_examples_mark_it() {
     let compiled = compile(&std::fs::read_to_string(path).unwrap()).unwrap();
     let dict = GrammarDict::from_bytes(&compiled.bytes).unwrap();
     // Seqs are never reused, so they have gaps; 100k is far past the last.
-    let entries: Vec<GrammarEntry> = (1..100_000).filter_map(|seq| dict.by_seq(seq)).collect();
+    let entries: Vec<Arc<GrammarEntry>> = (1..100_000).filter_map(|seq| dict.by_seq(seq)).collect();
     assert_eq!(entries.len(), dict.len());
 
     let matcher = |t: &str| dict.lookup_longest_match(t, MAX_CHARS);

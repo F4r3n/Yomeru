@@ -395,7 +395,7 @@ impl Analyzer<'_> {
                 continue;
             }
             m.entries.retain(|e| e.id != PointId::MasenKa);
-            let entries = |ids: &[PointId]| -> Vec<GrammarEntry> {
+            let entries = |ids: &[PointId]| -> Vec<Arc<GrammarEntry>> {
                 ids.iter().filter_map(|&id| self.dict.by_id(id)).collect()
             };
             for (start, len, ids) in [
