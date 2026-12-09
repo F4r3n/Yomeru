@@ -4,7 +4,7 @@
 
 use crate::PointId;
 use crate::types::{Span, parse_marked, plain};
-use crate::{AnswerCheck, GrammarDict, Inflection, compile};
+use crate::{AnswerCheck, GrammarDict, Inflection, Jlpt, compile};
 
 /// A `grammar.toml` of `points`: each `seq = @` numbered in order from 1,
 /// and `next_seq` above them all.
@@ -126,7 +126,7 @@ fn compiles_every_field() {
     let e = dict.by_id(PointId::YouNiSuru).unwrap();
     assert_eq!(e.pattern, "ようにする");
     assert_eq!(e.forms, ["ようにします"]);
-    assert_eq!(e.jlpt, "N4");
+    assert_eq!(e.jlpt, Jlpt::N4);
     assert_eq!(e.explanation, "What you-ni-suru does. Second line.");
     assert_eq!(e.notes, "");
     assert!(e.hover);

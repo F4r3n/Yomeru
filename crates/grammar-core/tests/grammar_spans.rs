@@ -24,7 +24,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, PointId, Span, compile};
+use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Jlpt, PointId, Span, compile};
 
 const MAX_CHARS: usize = 24;
 
@@ -150,7 +150,7 @@ fn grammar_found_where_the_examples_mark_it() {
     {
         let mut all = Tally::default();
         let mut by_kind: BTreeMap<&str, Tally> = BTreeMap::new();
-        let mut by_level: BTreeMap<String, Tally> = BTreeMap::new();
+        let mut by_level: BTreeMap<Jlpt, Tally> = BTreeMap::new();
         // id → (outcomes, one sentence it missed).
         let mut per_entry: HashMap<String, (Tally, Option<String>)> = HashMap::new();
         let (mut sentences, mut other_matches) = (0, 0);
@@ -171,7 +171,7 @@ fn grammar_found_where_the_examples_mark_it() {
                     .count();
                 all.add(o);
                 by_kind.entry(kind(e)).or_default().add(o);
-                by_level.entry(e.jlpt.clone()).or_default().add(o);
+                by_level.entry(e.jlpt).or_default().add(o);
                 let slot = per_entry.entry(e.id.to_string()).or_default();
                 slot.0.add(o);
                 if o != Outcome::Exact && slot.1.is_none() {
@@ -203,8 +203,8 @@ fn grammar_found_where_the_examples_mark_it() {
         for (k, t) in &by_kind {
             eprintln!("{}", t.line(k));
         }
-        for (l, t) in by_level.iter().rev() {
-            eprintln!("{}", t.line(l));
+        for (l, t) in &by_level {
+            eprintln!("{}", t.line(l.as_str()));
         }
         eprintln!(
             "other matches per sentence: {:.2}",

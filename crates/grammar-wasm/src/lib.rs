@@ -78,7 +78,7 @@ struct PopupEntry {
     reading: String,
     /// Words a generic pattern stands for; empty for most.
     covers: Vec<String>,
-    jlpt: String,
+    jlpt: grammar_core::Jlpt,
     meaning: String,
     formation: Vec<String>,
     examples: Vec<grammar_core::Example>,

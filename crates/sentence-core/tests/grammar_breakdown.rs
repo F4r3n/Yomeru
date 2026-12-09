@@ -27,7 +27,7 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 
-use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Span, compile};
+use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Jlpt, Span, compile};
 use sentence_core::{Analyzer, GrammarMatch, MatchKind};
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -133,7 +133,7 @@ fn grammar_found_on_the_words() {
     // The same, an overlap that is only a convention counted as exact.
     let mut aside = Tally::default();
     let mut by_kind: BTreeMap<&str, Tally> = BTreeMap::new();
-    let mut by_level: BTreeMap<String, Tally> = BTreeMap::new();
+    let mut by_level: BTreeMap<Jlpt, Tally> = BTreeMap::new();
     let mut per_entry: HashMap<String, (Tally, Option<String>)> = HashMap::new();
     let mut noise: HashMap<String, (usize, String)> = HashMap::new();
     let mut by_match_kind: BTreeMap<&str, usize> = BTreeMap::new();
@@ -210,7 +210,7 @@ fn grammar_found_on_the_words() {
                     .any(|m| convention(&dict, &text, m, e.id.as_str(), start, len));
             aside.add(if forgiven { Outcome::Exact } else { o });
             by_kind.entry(kind(&e)).or_default().add(o);
-            by_level.entry(e.jlpt.clone()).or_default().add(o);
+            by_level.entry(e.jlpt).or_default().add(o);
             let slot = per_entry.entry(e.id.to_string()).or_default();
             slot.0.add(o);
             if o != Outcome::Exact && !forgiven {
@@ -252,8 +252,8 @@ fn grammar_found_on_the_words() {
     for (k, t) in &by_kind {
         eprintln!("{}", t.line(k));
     }
-    for (l, t) in by_level.iter().rev() {
-        eprintln!("{}", t.line(l));
+    for (l, t) in &by_level {
+        eprintln!("{}", t.line(l.as_str()));
     }
     eprintln!(
         "other matches per sentence: {:.2} ({})",

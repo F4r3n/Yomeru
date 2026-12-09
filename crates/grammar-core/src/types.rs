@@ -5,6 +5,35 @@ use serde::{Deserialize, Serialize};
 
 use crate::PointId;
 
+/// A JLPT level, easiest first; written "N5"…"N1".
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+pub enum Jlpt {
+    N5,
+    N4,
+    N3,
+    N2,
+    N1,
+}
+
+impl Jlpt {
+    /// The level as written: "N5"…"N1".
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::N5 => "N5",
+            Self::N4 => "N4",
+            Self::N3 => "N3",
+            Self::N2 => "N2",
+            Self::N1 => "N1",
+        }
+    }
+}
+
+impl std::fmt::Display for Jlpt {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 /// One grammar point.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GrammarEntry {
@@ -23,8 +52,8 @@ pub struct GrammarEntry {
     pub covers: Vec<String>,
     /// Other spellings and variants a lookup also finds.
     pub forms: Vec<String>,
-    /// "N5"…"N1" (Bunpro's level for the point).
-    pub jlpt: String,
+    /// Bunpro's level for the point.
+    pub jlpt: Jlpt,
     /// One line, for the popup and the card's back.
     pub meaning: String,
     /// How it attaches, one line per construction, e.g. "Verb［て］ + もいい".

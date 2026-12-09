@@ -10,7 +10,9 @@ use serde::Deserialize;
 
 use crate::PointId;
 use crate::format;
-use crate::types::{After, AnswerCheck, Example, GrammarEntry, Inflection, Related, parse_marked};
+use crate::types::{
+    After, AnswerCheck, Example, GrammarEntry, Inflection, Jlpt, Related, parse_marked,
+};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -34,7 +36,7 @@ struct Point {
     covers: Vec<String>,
     #[serde(default)]
     forms: Vec<String>,
-    jlpt: String,
+    jlpt: Jlpt,
     meaning: String,
     formation: Vec<String>,
     explanation: String,
@@ -176,9 +178,6 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
         }
         if let Some(other) = seqs.insert(p.seq, &p.id) {
             bail!("{}: seq {} is already {other}'s", p.id, p.seq);
-        }
-        if !matches!(p.jlpt.as_str(), "N5" | "N4" | "N3" | "N2" | "N1") {
-            bail!("{}: jlpt must be one of N5…N1, not {:?}", p.id, p.jlpt);
         }
         if p.pattern.trim().is_empty() || p.meaning.trim().is_empty() {
             bail!("{}: empty pattern or meaning", p.id);
@@ -409,9 +408,7 @@ fn check_reading(p: &Point) -> anyhow::Result<()> {
     if p.reading.chars().any(is_kanji) {
         bail!("{}: reading {} has kanji", p.id, p.reading);
     }
-    let pattern: Vec<char> = p.pattern.chars().collect();
-    let reading: Vec<char> = p.reading.chars().collect();
-    if !reading.contains(&'・') && !fits(&pattern, &reading) {
+    if !p.reading.contains('・') && !fits(&p.pattern, &p.reading) {
         bail!(
             "{}: reading {} doesn't fit the pattern {}",
             p.id,
@@ -424,20 +421,22 @@ fn check_reading(p: &Point) -> anyhow::Result<()> {
 
 /// Whether `reading` spells `pattern` with each kanji run read as at least
 /// one kana.
-fn fits(pattern: &[char], reading: &[char]) -> bool {
-    let Some((&c, rest)) = pattern.split_first() else {
+fn fits(pattern: &str, reading: &str) -> bool {
+    let Some(c) = pattern.chars().next() else {
         return reading.is_empty();
     };
     if !is_kanji(c) {
-        return match reading.split_first() {
-            Some((&r, tail)) => r == c && fits(rest, tail),
-            None => false,
+        return match (pattern.strip_prefix(c), reading.strip_prefix(c)) {
+            (Some(rest), Some(tail)) => fits(rest, tail),
+            _ => false,
         };
     }
-    let run = pattern.iter().take_while(|&&c| is_kanji(c)).count();
-    let rest = pattern.get(run..).unwrap_or_default();
-    (1..=reading.len()).any(|n| {
-        let (read, tail) = reading.split_at(n);
-        !read.iter().any(|&k| "〜・".contains(k)) && fits(rest, tail)
-    })
+    let rest = pattern.trim_start_matches(is_kanji);
+    reading
+        .char_indices()
+        .skip(1)
+        .map(|(i, _)| i)
+        .chain([reading.len()])
+        .filter_map(|n| reading.split_at_checked(n))
+        .any(|(read, tail)| !read.contains(['〜', '・']) && fits(rest, tail))
 }
