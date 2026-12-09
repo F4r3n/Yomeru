@@ -33,3 +33,6 @@ backups/
 *.db-wal
 *.db-shm
 __pycache__/
+# Generated grammar example audio (cargo xtask grammar-audio).
+audio/
+server/grammar-audio/

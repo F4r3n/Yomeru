@@ -411,8 +411,27 @@ image and writes the old format again.
 │   ├── assets/...
 │   └── yomeru-web_bg-<hash>.wasm
 ├── dicts/              # jmdict.bin, kanjidic.bin, examples.bin, grammar.bin
+│   └── audio/grammar/  # optional: example audio, served at /api/grammar-audio/
 └── yomeru.db           # SQLite — sync state
 ```
+
+### Grammar example audio
+
+The examples' audio isn't built with the dicts: it needs a VOICEVOX engine
+(see `cargo xtask grammar-audio --help`). Make it on a build host, then copy
+`audio/grammar/` to the server, which serves it at
+`/api/grammar-audio/<file>` from `YOMERU_AUDIO_DIR` (default
+`$YOMERU_DATA_DIR/audio/grammar`). Rerun after editing `data/grammar.toml`:
+only the changed sentences are made, and the sync sends only those.
+
+```bash
+# Podman: compose mounts server/grammar-audio (create it before the first up)
+rsync -az --delete audio/grammar/ yomeru.example.com:<checkout>/server/grammar-audio/
+# systemd
+rsync -az --delete audio/grammar/ yomeru.example.com:/srv/yomeru/dicts/audio/grammar/
+```
+
+The server reads the files on each request: no restart after a sync.
 
 ## Database backups
 

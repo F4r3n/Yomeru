@@ -8,6 +8,7 @@ use std::collections::{HashMap, HashSet};
 use dioxus::logger::tracing::warn;
 use dioxus::prelude::*;
 
+use crate::audio::AudioButton;
 use crate::components::EntryCard;
 use crate::dict;
 use crate::grammar::GrammarEntry;
@@ -127,13 +128,15 @@ async fn load_status(
 /// (the point or word it illustrates) or not, `classes` a CSS class per
 /// run if any (a review's diff). Where the platform reads sentences, a tap
 /// on a word opens its cards under it. `on_search` is for the links of the
-/// grammar cards opened (none: no links, as in a review).
+/// grammar cards opened (none: no links, as in a review). `audio` is the
+/// sentence's audio url, played by a button after it.
 #[component]
 pub fn TappableExample(
     parts: Vec<(String, bool)>,
     #[props(default)] classes: Vec<&'static str>,
     en: String,
     on_search: Option<EventHandler<String>>,
+    #[props(default)] audio: Option<String>,
 ) -> Element {
     let text: String = parts.iter().map(|(t, _)| t.as_str()).collect();
     // The breakdown and the tapped char, each with the text it is of: a
@@ -295,6 +298,9 @@ pub fn TappableExample(
                         }
                     }
                 }
+            }
+            if let Some(url) = audio {
+                AudioButton { url }
             }
         }
         div { class: "en", "{en}" }

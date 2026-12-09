@@ -70,6 +70,10 @@ impl Harness {
     }
 
     pub(super) async fn with_quotas(auth: Quota, sync: Quota, lookup: Quota) -> Self {
+        Self::build(auth, sync, lookup, String::new()).await
+    }
+
+    async fn build(auth: Quota, sync: Quota, lookup: Quota, audio_dir: String) -> Self {
         let db = db::test_support::single_conn_mem().await;
         let token = "test-session-token".to_string();
         // Seeded directly rather than through the OTP flow: these tests are
@@ -83,6 +87,7 @@ impl Harness {
             bind: "127.0.0.1".to_string(),
             db_path: ":memory:".to_string(),
             data_dir: String::new(),
+            audio_dir,
             trust_proxy: TrustProxy::Private,
             proxy_hops: 1,
             smtp_host: String::new(),
@@ -1615,4 +1620,39 @@ async fn a_card_whose_id_is_not_its_key_is_refused() {
         .post("/api/sync", Some(&h.token), &json!({ "cards": [misfiled] }))
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
+}
+
+// ---- grammar audio --------------------------------------------------------
+
+#[tokio::test]
+async fn grammar_audio_is_served_and_cached_only_when_found() {
+    let dir = std::env::temp_dir().join(format!("yomeru-audio-{}", std::process::id()));
+    std::fs::create_dir_all(dir.join("audio/grammar")).unwrap();
+    std::fs::write(dir.join("audio/grammar/0123456789abcdef.opus"), b"OggS").unwrap();
+    let quota = Quota::per_second(const { NonZeroU32::new(10_000).unwrap() });
+    let audio_dir = dir.join("audio/grammar").to_string_lossy().into_owned();
+    let h = Harness::build(quota, quota, quota, audio_dir).await;
+
+    let get = |path: &str| {
+        let req = Request::builder().uri(path).body(Body::empty()).unwrap();
+        h.app.clone().oneshot(req)
+    };
+    let found = get("/api/grammar-audio/0123456789abcdef.opus")
+        .await
+        .unwrap();
+    assert_eq!(found.status(), StatusCode::OK);
+    assert_eq!(
+        found.headers()[header::CACHE_CONTROL],
+        "public, max-age=31536000, immutable"
+    );
+    let body = axum::body::to_bytes(found.into_body(), 1024).await.unwrap();
+    assert_eq!(&body[..], b"OggS");
+
+    let missing = get("/api/grammar-audio/ffffffffffffffff.opus")
+        .await
+        .unwrap();
+    assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+    assert!(missing.headers().get(header::CACHE_CONTROL).is_none());
+
+    std::fs::remove_dir_all(&dir).unwrap();
 }

@@ -43,6 +43,9 @@
 #                also = ["…"], optional on an example: other correct answers
 #                to its English, plain (no {…}), which production reviews
 #                compare an answer with as well
+#                say = "…", optional on an example: what its audio speaks
+#                instead of `ja` (plain, often kana), when VOICEVOX misreads
+#                it; `cargo xtask grammar-audio --check` lists suspects
 #   check        optional: how a production review checks the typed answer.
 #                Left out, the pattern and forms are searched in it.
 #                check = { inflection = ["causative"] } for a point that is
@@ -585,7 +588,7 @@ and polite speech. To open a sentence, use でも or だけど rather than \
 けど alone."""
 related = ["ga-particle", "demo", "noni"]
 examples = [
-  { tatoeba = "266578_147981", ja = "重い{けど}、何とか運べます。", en = "It's heavy, but I can manage it." },
+  { tatoeba = "266578_147981", ja = "重い{けど}、何とか運べます。", say = "重いけど、なんとか運べます。", en = "It's heavy, but I can manage it." },
   { tatoeba = "63063_225725", ja = "具合が悪かった{けど}、仕事に行った。", en = "I didn't feel well, but I went to work." },
   { tatoeba = "317802_85909", ja = "疲れていた{けれども}、彼女は働き続けました。", en = "Though she was tired, she kept on working." },
   { tatoeba = "32224_195050", ja = "ミルクが少しほしい{けど}、冷蔵庫には全然ない。", en = "I want some milk, but there isn't any in the refrigerator." },
@@ -707,7 +710,7 @@ examples = [
   { tatoeba = "37531_200330", ja = "どの季節{が一番}好きですか。", en = "What season do you like the best?" },
   { tatoeba = "318135_85578", ja = "琵琶湖は日本{で一番}大きな湖です。", en = "Lake Biwa is the largest lake in Japan." },
   { tatoeba = "72680_235302", ja = "３人のうちで私{が一番}年上です。", en = "I am the oldest of the three." },
-  { tatoeba = "65282_227929", ja = "エミリーは学校{で一番}頭がよい。", en = "Emily is the brightest girl in school." },
+  { tatoeba = "65282_227929", ja = "エミリーは学校{で一番}頭がよい。", say = "エミリーは学校で一番あたまがよい。", en = "Emily is the brightest girl in school." },
 ]
 
 [[point]]
@@ -2312,7 +2315,7 @@ examples = [
   { tatoeba = "257745_156789", ja = "私は昨日は朝食をとら{ないで}家を出た。", en = "I left home without having breakfast yesterday." },
   { tatoeba = "39168_201957", ja = "テレビを見て{ないで}、外で遊びなさい。", en = "Play outside instead of watching TV." },
   { tatoeba = "293466_110222", ja = "彼は挨拶し{ないで}出ていった。", en = "He went out without saying good-bye." },
-  { tatoeba = "314953_88754", ja = "彼女は出かけ{ないで}一日中家にいた。", en = "She stayed at home all day instead of going out." },
+  { tatoeba = "314953_88754", ja = "彼女は出かけ{ないで}一日中家にいた。", say = "彼女は出かけないで一日中いえにいた。", en = "She stayed at home all day instead of going out." },
   { source = "yomeru", id = "y1", ja = "辞書を使わ{ないで}読んでみてください。", en = "Try reading it without using a dictionary." },
 ]
 
@@ -2678,7 +2681,7 @@ new sentence; inside one sentence use けど or が. 何でも is "anything \
 related = ["kedo", "ka-mo-question-words"]
 examples = [
   { tatoeba = "266103_148456", ja = "酒{でも}飲もうよ。", en = "Let's have a drink or something." },
-  { tatoeba = "17376_233460", ja = "あなたの為なら何{でも}します。", en = "I will do anything for you." },
+  { tatoeba = "17376_233460", ja = "あなたの為なら何{でも}します。", say = "あなたの為ならなんでもします。", en = "I will do anything for you." },
   { source = "yomeru", id = "y1", ja = "{でも}、今日は時間がありません。", en = "But I don't have time today." },
   { source = "yomeru", id = "y2", ja = "子供{でも}できる簡単な料理です。", en = "It's an easy dish that even a child can make." },
   { source = "yomeru", id = "y3", ja = "お茶{でも}飲みませんか。", en = "Would you like some tea or something?" },
@@ -4129,7 +4132,7 @@ is the usual form. Compare わけがない, \
 related = ["wake-ga-nai", "wake-ni-wa-ikanai", "to-wa-kagiranai"]
 examples = [
   { tatoeba = "320622_83093", ja = "母はいつも家にいる{わけではない}。", en = "My mother is not always at home." },
-  { tatoeba = "51772_214480", ja = "すべての医者が多額の金をかせぐ{わけではない}。", en = "Not all doctors make a lot of money." },
+  { tatoeba = "51772_214480", ja = "すべての医者が多額の金をかせぐ{わけではない}。", say = "すべての医者が多額のかねをかせぐわけではない。", en = "Not all doctors make a lot of money." },
   { source = "yomeru", id = "y2", ja = "料理ができない{わけじゃない}けど、今日は外で食べたい。", en = "It's not that I can't cook, but today I want to eat out." },
   { source = "yomeru", id = "y3", ja = "私はいつも暇な{わけではありません}よ。", en = "I'm not always free, you know." },
   { source = "yomeru", id = "y4", ja = "行きたくない{というわけではない}けど、疲れた。", en = "It's not that I don't want to go, but I'm tired." },
@@ -4329,7 +4332,7 @@ related = ["o-suru", "irassharu", "nasaru", "o-kudasai"]
 examples = [
   { tatoeba = "37614_200412", ja = "どのくらい私を{お待ちになって}いましたか。", en = "How long have you been waiting for me?" },
   { tatoeba = "66333_228975", ja = "いつここを{お立ちになります}か。", en = "What time do you leave here?" },
-  { source = "yomeru", id = "y1", ja = "先生はもう{お帰りになりました}。", en = "The teacher has already gone home." },
+  { source = "yomeru", id = "y1", ja = "先生はもう{お帰りになりました}。", say = "先生はもうおかえりになりました。", en = "The teacher has already gone home." },
   { source = "yomeru", id = "y2", ja = "社長は何時に{お着きになります}か。", en = "What time will the company president arrive?" },
   { source = "yomeru", id = "y3", ja = "先生はこの本を{お読みになりました}か。", en = "Have you read this book, sensei?" },
 ]
@@ -5010,7 +5013,7 @@ polite speech. そうだ (stem) is a first look; ようだ weighs the signs; \
 (まるで夢のようだ). Not ように "so that" (you-ni-purpose)."""
 related = ["mitai", "rashii", "sou-da-appearance", "no-you-na", "ni-mieru", "you-na"]
 examples = [
-  { tatoeba = "66729_229370", ja = "いい家の{ようです}。", en = "It seems to be a good house." },
+  { tatoeba = "66729_229370", ja = "いい家の{ようです}。", say = "いいいえのようです。", en = "It seems to be a good house." },
   { tatoeba = "50620_213334", ja = "そのエレベーターは故障している{ようだ}。", en = "The elevator seems to be out of order." },
   { tatoeba = "40360_136464", ja = "誰も本当の事を知らなかった{ようだ}。", en = "It seems that no one knew the truth." },
   { tatoeba = "32319_195145", ja = "まるで酔っている{ようだ}。", en = "She looks as if she were drunk." },
@@ -5221,7 +5224,7 @@ related = ["you-to-omou", "deshou", "to-kiita", "to-quote"]
 examples = [
   { tatoeba = "36557_199355", ja = "ない{と思う}けど。", en = "I don't think so." },
   { tatoeba = "41060_136884", ja = "誰が選ばれる{と思います}か。", en = "Who do you think will be chosen?" },
-  { tatoeba = "263853_150704", ja = "時がその問題を解決してくれる{と思います}。", en = "I think time will solve the problem." },
+  { tatoeba = "263853_150704", ja = "時がその問題を解決してくれる{と思います}。", say = "ときがその問題を解決してくれると思います。", en = "I think time will solve the problem." },
   { tatoeba = "35392_198200", ja = "バスでは時間がかかる{と思います}か。", en = "Do you think it will take long by bus?" },
   { source = "yomeru", id = "y1", ja = "母は私がまだ寝ている{と思っている}。", en = "My mother thinks I'm still asleep." },
 ]
@@ -5800,7 +5803,7 @@ examples = [
   { tatoeba = "299651_104042", ja = "彼は笑っ{てばかりいる}。", en = "He does nothing but laugh." },
   { tatoeba = "293811_109878", ja = "彼は一日中遊ん{でばかりいる}。", en = "He does nothing but play all day." },
   { tatoeba = "37314_200113", ja = "トムはいつもテレビを見{てばかりいる}。", en = "Tom is always watching television." },
-  { tatoeba = "47535_210269", ja = "その子は１日中泣い{てばかりいた}。", en = "The boy did nothing but cry all day long." },
+  { tatoeba = "47535_210269", ja = "その子は１日中泣い{てばかりいた}。", say = "その子はいちにちじゅう泣いてばかりいた。", en = "The boy did nothing but cry all day long." },
   { source = "yomeru", id = "y1", ja = "寝{てばかりいない}で、手伝って。", en = "Don't just sleep all the time, help me." },
 ]
 
@@ -6024,7 +6027,7 @@ For a price on a tag, use です or する: 千円です, この本は千円し�
 has other meanings too: 電話がかかる, "a call comes in"."""
 related = ["kurai", "noni-purpose"]
 examples = [
-  { tatoeba = "24441_187304", ja = "何分{かかります}か？", en = "How long is the ride?" },
+  { tatoeba = "24441_187304", ja = "何分{かかります}か？", say = "なんぷんかかりますか？", en = "How long is the ride?" },
   { tatoeba = "41849_204608", ja = "それを建てるのに何年も{かかった}。", en = "It took many years to build it." },
   { tatoeba = "49402_212123", ja = "その家の維持にはずいぶんとお金が{かかる}。", en = "The maintenance of the house costs a lot." },
   { tatoeba = "25979_188832", ja = "駅まで歩いてどのくらい{かかります}か。", en = "How long does it take to walk to the station?" },
@@ -6535,7 +6538,7 @@ examples = [
   { tatoeba = "73539_236163", ja = "「疲れたか」「いいや、{ちっとも}」", en = "\"Are you tired?\" \"No, not at all.\"" },
   { tatoeba = "303341_100348", ja = "彼は父親の言うことを{ちっとも}聞かない。", en = "He never takes any notice of what his father says." },
   { tatoeba = "241801_172674", ja = "今は{ちっとも}うれしくない。", en = "I'm not in the least bit happy now." },
-  { tatoeba = "10296455_222863", ja = "この夏は{ちっとも}雨が降りません。", en = "This summer, it hasn't rained at all." },
+  { tatoeba = "10296455_222863", ja = "この夏は{ちっとも}雨が降りません。", say = "この夏はちっとも雨がふりません。", en = "This summer, it hasn't rained at all." },
 ]
 
 [[point]]
@@ -6689,7 +6692,7 @@ homographs = ["koro"]
 examples = [
   { tatoeba = "266488_148071", ja = "十時{ごろ}ですか。", en = "Is it about ten o'clock?" },
   { tatoeba = "243292_171185", ja = "今夜、８時{頃}に電話します。", en = "I'll call you up around eight this evening." },
-  { tatoeba = "72440_77235", ja = "六時{頃}車で迎えにきます。", en = "I will pick you up around six." },
+  { tatoeba = "72440_77235", ja = "六時{頃}車で迎えにきます。", say = "六時頃くるまで迎えにきます。", en = "I will pick you up around six." },
   { source = "yomeru", id = "y1", ja = "荷物は来週{ごろ}届きます。", en = "The package will arrive sometime around next week." },
   { source = "yomeru", id = "y2", ja = "毎朝七時{ごろに}家を出ます。", en = "I leave home around seven every morning." },
 ]
@@ -6916,9 +6919,9 @@ the wind" unless こんな or どんな comes before it. Clause + という風�
 is "in such a way that, like this": 毎日少しずつ、という風に進める."""
 related = ["you-da"]
 examples = [
-  { tatoeba = "71566_234191", ja = "あなたがそんな{風に}考えるのは残念です。", en = "I'm sorry that you should think that way." },
-  { source = "yomeru", id = "y1", ja = "日本{風}の部屋に泊まりました。", en = "I stayed in a Japanese-style room." },
-  { source = "yomeru", id = "y2", ja = "こんな{風に}書いてください。", en = "Please write it like this." },
+  { tatoeba = "71566_234191", ja = "あなたがそんな{風に}考えるのは残念です。", say = "あなたがそんなふうに考えるのは残念です。", en = "I'm sorry that you should think that way." },
+  { source = "yomeru", id = "y1", ja = "日本{風}の部屋に泊まりました。", say = "にほんふうの部屋に泊まりました。", en = "I stayed in a Japanese-style room." },
+  { source = "yomeru", id = "y2", ja = "こんな{風に}書いてください。", say = "こんなふうに書いてください。", en = "Please write it like this." },
   { source = "yomeru", id = "y3", ja = "洋{風}の家に住みたいです。", en = "I want to live in a Western-style house." },
   { source = "yomeru", id = "y4", ja = "彼はいつもあんな{ふうに}話すの？", en = "Does he always talk like that?" },
 ]
@@ -8094,7 +8097,7 @@ notes = """
 related = ["sunawachi"]
 examples = [
   { tatoeba = "305431_98271", ja = "彼らは３日後、{つまり}６月１０日に出発します。", en = "They are leaving in three days, that is to say June 10th." },
-  { tatoeba = "18618_179759", ja = "金と私とは他人同士だ。{つまり}、貧しいのだ。", en = "Money and I are strangers; in other words, I am poor." },
+  { tatoeba = "18618_179759", ja = "金と私とは他人同士だ。{つまり}、貧しいのだ。", say = "かねと私とは他人同士だ。つまり、貧しいのだ。", en = "Money and I are strangers; in other words, I am poor." },
   { tatoeba = "39759_202527", ja = "{つまり}彼女は下手な踊り子だ。", en = "That is, she is a poor dancer." },
   { tatoeba = "39765_202533", ja = "{つまり}君が責任を取るべきだったのだ。", en = "In brief, you should have accepted the responsibility." },
   { source = "yomeru", id = "y1", ja = "「明日は雨だって。」「{つまり}、試合は中止？」", en = "\"They say it'll rain tomorrow.\" \"In other words, the game is off?\"" },
@@ -8442,9 +8445,9 @@ Casual. The tone rises. Don't confuse it with sentence-initial だって, \
 わかる). Search only: だって appears in many words and uses."""
 related = ["n-datte", "tte"]
 examples = [
-  { tatoeba = "28001_190841", ja = "医者は何{だって}？", en = "What'd the doctor say?" },
+  { tatoeba = "28001_190841", ja = "医者は何{だって}？", say = "医者はなんだって？", en = "What'd the doctor say?" },
   { source = "yomeru", id = "y1", ja = "試験は明日{だって}？聞いてないよ。", en = "The exam is tomorrow, you say? Nobody told me." },
-  { source = "yomeru", id = "y2", ja = "何{だって}？もう一度言って。", en = "What did you say? Say it again." },
+  { source = "yomeru", id = "y2", ja = "何{だって}？もう一度言って。", say = "なんだって？もう一度いって。", en = "What did you say? Say it again." },
   { source = "yomeru", id = "y3", ja = "十万円{だって}？高すぎるよ。", en = "A hundred thousand yen, you say? That's way too expensive." },
   { source = "yomeru", id = "y4", ja = "あの人が先生{だって}？若いね。", en = "That person is a teacher, you say? So young!" },
 ]
@@ -8474,9 +8477,9 @@ answer should be known, often to the speaker. A present verb takes \
 form)."""
 related = ["kana", "ka-particle"]
 examples = [
-  { tatoeba = "264279_150277", ja = "次の時間は何だ{っけ}？", en = "What is the next class?" },
-  { tatoeba = "24835_187697", ja = "何の話をしていた{っけ}？", en = "What were we talking about?" },
-  { tatoeba = "33361_196185", ja = "ホテルの名前は何でした{っけ}。思い出せないんです。", en = "What was the name of the hotel? I can't recall it." },
+  { tatoeba = "264279_150277", ja = "次の時間は何だ{っけ}？", say = "次の時間はなんだっけ？", en = "What is the next class?" },
+  { tatoeba = "24835_187697", ja = "何の話をしていた{っけ}？", say = "なんの話をしていたっけ？", en = "What were we talking about?" },
+  { tatoeba = "33361_196185", ja = "ホテルの名前は何でした{っけ}。思い出せないんです。", say = "ホテルの名前はなんでしたっけ。思い出せないんです。", en = "What was the name of the hotel? I can't recall it." },
   { tatoeba = "251248_163264", ja = "私の新しいムスタングを見せてなかった{っけ}？", en = "Didn't I show you my new Mustang?" },
   { source = "yomeru", id = "y1", ja = "彼女の誕生日、いつだ{っけ}？", en = "When was her birthday again?" },
 ]
@@ -8533,7 +8536,7 @@ It can also be literal, "I can't think (about it)": 疲れて何も考えられ\
 related = ["to-wa-omowanakatta", "potential-form"]
 examples = [
   { tatoeba = "17581_178728", ja = "君なしの生活なんて{考えられない}。", en = "I can't think of life without you." },
-  { tatoeba = "274645_138590", ja = "他の人は{考えられない}よ。", en = "I can't think of anybody else." },
+  { tatoeba = "274645_138590", ja = "他の人は{考えられない}よ。", say = "ほかの人は考えられないよ。", en = "I can't think of anybody else." },
   { source = "yomeru", id = "y1", ja = "彼がうそをつく{とは考えられない}。", en = "I can't imagine him telling a lie." },
   { tatoeba = "52820_215518", ja = "ジョンが時間どおりに来るなんて{考えられない}。", en = "I can't imagine John coming on time." },
   { source = "yomeru", id = "y2", ja = "疲れて、もう何も{考えられない}。", en = "I'm so tired I can't think about anything anymore." },
@@ -9506,7 +9509,7 @@ lightly."""
 related = ["nante", "koto-ni-emotion"]
 examples = [
   { tatoeba = "60067_222737", ja = "この花はなんときれいな{ことか}。", en = "How pretty is this flower!" },
-  { tatoeba = "24882_187743", ja = "何と素晴らしい時を過ごした{ことか}。", en = "How wonderful a time we have had!" },
+  { tatoeba = "24882_187743", ja = "何と素晴らしい時を過ごした{ことか}。", say = "なんと素晴らしい時を過ごしたことか。", en = "How wonderful a time we have had!" },
   { source = "yomeru", id = "y1", ja = "何度言った{ことか}。", en = "How many times have I told you!" },
   { source = "yomeru", id = "y2", ja = "試験に合格して、どんなにうれしかった{ことか}。", en = "How happy I was to pass the exam!" },
   { source = "yomeru", id = "y3", ja = "一人で外国に住むのは、どんなに寂しい{ことでしょう}。", en = "How lonely it must be to live abroad alone!" },
@@ -11408,7 +11411,7 @@ related = ["te-bakari", "ta-bakari", "bakari-da", "dake"]
 examples = [
   { tatoeba = "289194_114477", ja = "彼はいつも同じ間違い{ばかり}している。", en = "He keeps making the same mistake." },
   { source = "yomeru", id = "y1", ja = "弟は肉{ばかり}食べる。", en = "My little brother eats nothing but meat." },
-  { source = "yomeru", id = "y2", ja = "毎日雨{ばかりで}、どこにも行けない。", en = "It's rain every day, so I can't go anywhere." },
+  { source = "yomeru", id = "y2", ja = "毎日雨{ばかりで}、どこにも行けない。", say = "毎日あめばかりで、どこにも行けない。", en = "It's rain every day, so I can't go anywhere." },
   { source = "yomeru", id = "y3", ja = "この店は高いもの{ばかり}だ。", en = "This shop has nothing but expensive things." },
   { source = "yomeru", id = "y4", ja = "クラスは女の子{ばかり}だった。", en = "The class was all girls." },
 ]
@@ -11489,7 +11492,7 @@ examples = [
   { tatoeba = "10536829_171386", ja = "今年の夏は{全く}食欲がない。", en = "I have no appetite at all this summer." },
   { tatoeba = "285960_117704", ja = "彼の計画は僕は{まったく}知らない。", en = "I am quite ignorant of his plan." },
   { tatoeba = "70919_233547", ja = "あなたのご意見に{全く}賛成です。", en = "I am in full accord with your view." },
-  { tatoeba = "42369_205127", ja = "それは私の考えと{まったく}同じです。", en = "That is exactly the same idea as I have." },
+  { tatoeba = "42369_205127", ja = "それは私の考えと{まったく}同じです。", say = "それは私のかんがえとまったく同じです。", en = "That is exactly the same idea as I have." },
   { source = "yomeru", id = "y1", ja = "彼の言うことは{全く}わからなかった。", en = "I didn't understand what he said at all." },
 ]
 
@@ -11755,7 +11758,7 @@ has nothing to do with this use."""
 related = ["ka-mo-question-words"]
 examples = [
   { tatoeba = "27508_190373", ja = "{一体}、どうしたの。", en = "What on earth is the matter?" },
-  { tatoeba = "27515_190357", ja = "{一体}君は何を言おうとしているんだい。", en = "What in the world are you getting at?" },
+  { tatoeba = "27515_190357", ja = "{一体}君は何を言おうとしているんだい。", say = "一体きみは何を言おうとしているんだい。", en = "What in the world are you getting at?" },
   { source = "yomeru", id = "y1", ja = "{いったい}誰がこれを壊したの？", en = "Who on earth broke this?" },
   { tatoeba = "27521_190363", ja = "{一体}どうやってそんな事をしたのだ。", en = "How in the world did you do such a thing?" },
   { source = "yomeru", id = "y2", ja = "{いったい}どこに行っていたの？", en = "Where on earth have you been?" },
@@ -12156,7 +12159,7 @@ notes = """
 noun too: それぞれが, "each of them"."""
 related = ["zutsu"]
 examples = [
-  { tatoeba = "305879_97825", ja = "彼らは{それぞれの}道を行った。", en = "They went their separate ways." },
+  { tatoeba = "305879_97825", ja = "彼らは{それぞれの}道を行った。", say = "彼らはそれぞれの道をいった。", en = "They went their separate ways." },
   { tatoeba = "239167_175299", ja = "犬は{それぞれ}異なった性格をもっている。", en = "Each individual dog has a different character." },
   { tatoeba = "305878_97826", ja = "彼らは{それぞれの}歌を歌った。", en = "Each of them sang a song." },
   { source = "yomeru", id = "y1", ja = "学生たちは{それぞれ}自分の意見を言った。", en = "The students each gave their own opinion." },
@@ -12377,7 +12380,7 @@ homographs = ["sa-noun"]
 examples = [
   { source = "yomeru", id = "y1", ja = "大丈夫{さ}。きっとうまくいくよ。", en = "It's fine. I'm sure it'll go well." },
   { source = "yomeru", id = "y2", ja = "あの{さ}、明日ひま？", en = "Hey, are you free tomorrow?" },
-  { source = "yomeru", id = "y3", ja = "何とかなる{さ}。", en = "It'll work out somehow, you know." },
+  { source = "yomeru", id = "y3", ja = "何とかなる{さ}。", say = "なんとかなるさ。", en = "It'll work out somehow, you know." },
   { source = "yomeru", id = "y4", ja = "そんなこと、誰でも知ってる{さ}。", en = "Everyone knows that, sure." },
   { source = "yomeru", id = "y5", ja = "それで{さ}、昨日先生に会ったんだ。", en = "So, you know, I ran into my teacher yesterday." },
 ]
@@ -12523,7 +12526,7 @@ its noun 知り合い, "acquaintance"; 間に合う, "be in time". On its own, \
 related = ["komu"]
 examples = [
   { tatoeba = "43607_206359", ja = "その問題を話し{合いましょう}。", en = "Let's talk over the matter." },
-  { tatoeba = "293818_109871", ja = "彼は一箱のお菓子を友達全員と分け{合った}。", en = "He shared his box of biscuits with all his friends." },
+  { tatoeba = "293818_109871", ja = "彼は一箱のお菓子を友達全員と分け{合った}。", say = "彼はひと箱のお菓子を友達全員と分け合った。", en = "He shared his box of biscuits with all his friends." },
   { source = "yomeru", id = "y1", ja = "家族で助け{合って}生きている。", en = "We live helping each other as a family." },
   { source = "yomeru", id = "y2", ja = "子どもたちが雪を投げ{合って}遊んでいる。", en = "The children are playing, throwing snow at each other." },
   { source = "yomeru", id = "y3", ja = "二人は顔を見て笑い{合った}。", en = "The two of them looked at each other and laughed together." },
@@ -12784,7 +12787,7 @@ related = ["ppoi", "yasui", "gimi"]
 examples = [
   { tatoeba = "301509_102184", ja = "彼は遅刻し{がちだ}。", en = "He is apt to be late." },
   { tatoeba = "251389_163123", ja = "うちの息子は病気{がちだ}。", en = "My son is subject to ill health." },
-  { tatoeba = "275853_137383", ja = "大都会に住んでいる人は運動不足になり{がちだ}。", en = "People living in a big city tend to lack exercise." },
+  { tatoeba = "275853_137383", ja = "大都会に住んでいる人は運動不足になり{がちだ}。", say = "大都会に住んでいる人はうんどうぶそくになりがちだ。", en = "People living in a big city tend to lack exercise." },
   { tatoeba = "248547_165957", ja = "私たちは間違いをし{がちです}。", en = "We are apt to make mistakes." },
   { source = "yomeru", id = "y1", ja = "この季節は曇り{がちな}日が多い。", en = "This season has a lot of days that tend to be cloudy." },
 ]
@@ -15607,7 +15610,7 @@ none": 事故がないに越したことはない."""
 related = ["ni-kagiru", "ta-hou-ga-ii", "beki-da"]
 examples = [
   { tatoeba = "329093_74626", ja = "警戒する{に越したことはない}。", en = "You can't be too vigilant." },
-  { source = "yomeru", id = "y1", ja = "旅行の荷物は軽い{に越したことはない}。", en = "For a trip, the lighter your bags, the better." },
+  { source = "yomeru", id = "y1", ja = "旅行の荷物は軽い{に越したことはない}。", say = "旅行の荷物はかるいに越したことはない。", en = "For a trip, the lighter your bags, the better." },
   { source = "yomeru", id = "y2", ja = "健康のためには、早く寝る{に越したことはない}。", en = "For your health, it's best to go to bed early." },
   { source = "yomeru", id = "y3", ja = "駅に近い{に越したことはない}が、家賃が高い。", en = "Being close to the station is best, of course, but the rent is high." },
   { source = "yomeru", id = "y4", ja = "薬は飲まない{に越したことはない}。", en = "It's best not to take medicine if you can avoid it." },
@@ -15663,8 +15666,8 @@ examples = [
   { source = "yomeru", id = "y1", ja = "年を取れば上手になる{というものではない}。", en = "Getting older doesn't mean you get better at it." },
   { source = "yomeru", id = "y2", ja = "高い服なら似合う{というものではない}。", en = "Expensive clothes don't necessarily suit you." },
   { source = "yomeru", id = "y3", ja = "毎日練習すれば勝てる{というものでもない}。", en = "Practising every day doesn't necessarily mean you'll win." },
-  { source = "yomeru", id = "y4", ja = "若ければ何でもできる{ってもんじゃない}よ。", en = "Being young doesn't mean you can do anything." },
-  { source = "yomeru", id = "y5", ja = "便利なら何でもいい{というものではない}。", en = "Just because something is convenient doesn't make it good." },
+  { source = "yomeru", id = "y4", ja = "若ければ何でもできる{ってもんじゃない}よ。", say = "若ければなんでもできるってもんじゃないよ。", en = "Being young doesn't mean you can do anything." },
+  { source = "yomeru", id = "y5", ja = "便利なら何でもいい{というものではない}。", say = "便利ならなんでもいいというものではない。", en = "Just because something is convenient doesn't make it good." },
 ]
 
 [[point]]
@@ -16225,7 +16228,7 @@ noun means "none other than, of all people": ほかならぬ先生の頼みだ�
 "since it's my teacher asking". Opposite in tone to にすぎない, "merely"."""
 related = ["ni-suginai", "de-shika-nai", "koso"]
 examples = [
-  { tatoeba = "41657_204417", ja = "そんなことするなんて、彼は泥棒{に他ならない}。", en = "He is nothing less than a thief to do such a thing." },
+  { tatoeba = "41657_204417", ja = "そんなことするなんて、彼は泥棒{に他ならない}。", say = "そんなことするなんて、彼は泥棒にほかならない。", en = "He is nothing less than a thief to do such a thing." },
   { tatoeba = "255582_158944", ja = "私は{ほかならぬ}大統領に会った。", en = "I met the president himself." },
   { source = "yomeru", id = "y1", ja = "合格できたのは、毎日の努力{にほかならない}。", en = "Passing was nothing other than the result of daily effort." },
   { source = "yomeru", id = "y2", ja = "彼が怒ったのは、君を心配しているから{にほかならない}。", en = "He got angry precisely because he worries about you." },
@@ -16624,7 +16627,7 @@ makes a comparison the speaker knows is not true. With nouns: \
 related = ["marude", "you-da", "mitai"]
 examples = [
   { tatoeba = "32314_195140", ja = "まるで夢を見ている{かのような}気分だった。", en = "I felt as if I were dreaming." },
-  { tatoeba = "62491_225156", ja = "ケンはまるで何でも知っている{かのように}話す。", en = "Ken talks as if he knew everything." },
+  { tatoeba = "62491_225156", ja = "ケンはまるで何でも知っている{かのように}話す。", say = "ケンはまるでなんでも知っているかのように話す。", en = "Ken talks as if he knew everything." },
   { tatoeba = "292980_99274", ja = "彼は幽霊でも見た{かのような}顔をしていた。", en = "He looked as if he had seen a ghost." },
   { source = "yomeru", id = "y1", ja = "彼女は何もなかった{かのように}笑った。", en = "She smiled as if nothing had happened." },
   { source = "yomeru", id = "y2", ja = "彼はまるで社長である{かのように}命令する。", en = "He gives orders as if he were the company president." },
@@ -16706,7 +16709,7 @@ that was…": ローマは一日で造られたものではない."""
 related = ["mono-da", "kko-nai"]
 examples = [
   { tatoeba = "264168_150386", ja = "次に何が起こるかわかっ{たものではない}。", en = "There is no telling what will happen next." },
-  { source = "yomeru", id = "y1", ja = "この料理は辛すぎて、食べられ{たもんじゃない}。", en = "This dish is too spicy to eat at all." },
+  { source = "yomeru", id = "y1", ja = "この料理は辛すぎて、食べられ{たもんじゃない}。", say = "この料理はからすぎて、食べられたもんじゃない。", en = "This dish is too spicy to eat at all." },
   { source = "yomeru", id = "y2", ja = "あの人の話は信じられ{たものではない}。", en = "There's no way you can believe what that man says." },
   { source = "yomeru", id = "y3", ja = "こんな汚い部屋には住め{たもんじゃない}。", en = "You can't possibly live in a room this dirty." },
   { source = "yomeru", id = "y4", ja = "彼の歌はひどくて、聞け{たものじゃない}。", en = "His singing is so awful it's impossible to listen to." },
@@ -17117,7 +17120,7 @@ activities like 食べる or 読む. つつ alone is a different point: \
 related = ["te-iru", "te-kuru", "tsutsu", "ippou-da"]
 examples = [
   { tatoeba = "31599_124388", ja = "冬が近づき{つつある}。", en = "Winter is drawing on." },
-  { tatoeba = "64020_226676", ja = "お米の質は下がり{つつある}。", en = "The quality of rice is going down." },
+  { tatoeba = "64020_226676", ja = "お米の質は下がり{つつある}。", say = "おこめの質は下がりつつある。", en = "The quality of rice is going down." },
   { tatoeba = "250602_163908", ja = "私の咳はひどくなり{つつあります}。", en = "My cough is getting worse." },
   { tatoeba = "286575_117091", ja = "彼の車が我々に追いつき{つつある}。", en = "His car is gaining on us." },
   { source = "yomeru", id = "y1", ja = "この町は少しずつ変わり{つつある}。", en = "This town is gradually changing." },
@@ -17281,7 +17284,7 @@ something extra on the way."""
 related = ["gake-ni", "tsuide-ni"]
 examples = [
   { tatoeba = "256496_158034", ja = "私は家に帰る{途中で}嵐にあった。", en = "I got caught in a storm on my way home." },
-  { tatoeba = "257755_156779", ja = "私は昨日家に帰る{途中に}トニー君に出会った。", en = "I met Tony on my way home yesterday." },
+  { tatoeba = "257755_156779", ja = "私は昨日家に帰る{途中に}トニー君に出会った。", say = "私は昨日いえに帰る途中にトニー君に出会った。", en = "I met Tony on my way home yesterday." },
   { source = "yomeru", id = "y1", ja = "映画の{途中で}寝てしまった。", en = "I fell asleep in the middle of the film." },
   { tatoeba = "265548_149009", ja = "車はそこへ行く{途中で}故障してしまった。", en = "Our car broke down on our way there." },
   { source = "yomeru", id = "y2", ja = "マラソンを{途中で}やめた。", en = "I gave up partway through the marathon." },
@@ -17686,7 +17689,7 @@ depends on"; に応じて is "adjusting in step with". に応えて is about \
 meeting hopes. 応じる alone is "to accept, to answer": 招待に応じる."""
 related = ["shidai-depending", "ni-yotte", "ni-kotaete"]
 examples = [
-  { tatoeba = "18021_179165", ja = "君がする仕事の量{に応じて}金を払おう。", en = "We will pay you according to the amount of work you do." },
+  { tatoeba = "18021_179165", ja = "君がする仕事の量{に応じて}金を払おう。", say = "君がする仕事の量に応じてかねを払おう。", en = "We will pay you according to the amount of work you do." },
   { tatoeba = "294567_109123", ja = "彼は我々の求め{に応じて}歌った。", en = "He sang at our request." },
   { tatoeba = "264775_149783", ja = "自分の能力{に応じて}働かなければならない。", en = "You must work according to your ability." },
   { source = "yomeru", id = "y1", ja = "季節{に応じて}メニューが変わる。", en = "The menu changes depending on the season." },
@@ -17875,7 +17878,7 @@ related = ["te-morau"]
 examples = [
   { tatoeba = "17495_178643", ja = "君{にまかせる}よ。", en = "I'm leaving it to you." },
   { tatoeba = "22966_170519", ja = "最終決定は彼{に任せた}。", en = "We left the final decision to him." },
-  { source = "yomeru", id = "y1", ja = "怒り{に任せて}、彼は皿を投げた。", en = "Letting his anger take over, he threw a plate." },
+  { source = "yomeru", id = "y1", ja = "怒り{に任せて}、彼は皿を投げた。", say = "いかりに任せて、彼は皿を投げた。", en = "Letting his anger take over, he threw a plate." },
   { tatoeba = "47211_209948", ja = "その事件を警察{に任せる}。", en = "Put the case in the hands of the police." },
   { tatoeba = "48335_211061", ja = "その件は成り行き{に任せる}しかないな。", en = "You can only let the matter take its own course." },
 ]
@@ -17930,7 +17933,7 @@ related = ["ue-ni", "omake-ni", "shikamo"]
 examples = [
   { tatoeba = "267097_147463", ja = "暑かった。{その上}湿度が高かった。", en = "It was hot, and in addition, it was humid." },
   { tatoeba = "292146_111537", ja = "彼はとても頭が良い。{そのうえ}よく勉強する。", en = "He is very bright, and what is more, he studies hard." },
-  { tatoeba = "46240_208980", ja = "{その上}雨が降り出している。", en = "Besides, it's starting to rain." },
+  { tatoeba = "46240_208980", ja = "{その上}雨が降り出している。", say = "その上あめが降り出している。", en = "Besides, it's starting to rain." },
   { tatoeba = "293612_110077", ja = "彼は医者であった。{そのうえ}、詩人でもあった。", en = "He was a doctor; moreover, a poet." },
   { source = "yomeru", id = "y1", ja = "この部屋は広い。{そのうえ}家賃も安い。", en = "This room is big. On top of that, the rent is cheap." },
 ]
@@ -18113,7 +18116,7 @@ related = ["ijou-wa"]
 examples = [
   { tatoeba = "324701_79015", ja = "予想{以上に}ひどい天気だ。", en = "This bad weather is more than I bargained for." },
   { tatoeba = "52626_215326", ja = "ジョンは期待{以上に}よくやった。", en = "John did even better than was expected." },
-  { tatoeba = "249459_165047", ja = "私たちは予想{以上に}たくさんの金を使った。", en = "We spent more money than was expected." },
+  { tatoeba = "249459_165047", ja = "私たちは予想{以上に}たくさんの金を使った。", say = "私たちは予想以上にたくさんのかねを使った。", en = "We spent more money than was expected." },
   { source = "yomeru", id = "y1", ja = "思った{以上に}試験は難しかった。", en = "The exam was harder than I'd thought." },
   { source = "yomeru", id = "y2", ja = "期待{以上の}結果が出た。", en = "We got better results than we'd hoped for." },
 ]
@@ -18142,7 +18145,7 @@ related = ["ya-particle", "toka", "nani-yara"]
 examples = [
   { source = "yomeru", id = "y1", ja = "宿題{やらバイトやら}で、毎日忙しい。", en = "What with homework and my part-time job, I'm busy every day." },
   { source = "yomeru", id = "y2", ja = "みんなの前でほめられて、うれしい{やら恥ずかしいやら}。", en = "I was praised in front of everyone: happy and embarrassed at once." },
-  { source = "yomeru", id = "y3", ja = "引っ越し{やら仕事やら}で、休む暇がない。", en = "What with moving house and work, I have no time to rest." },
+  { source = "yomeru", id = "y3", ja = "引っ越し{やら仕事やら}で、休む暇がない。", say = "引っ越しやら仕事やらで、休むひまがない。", en = "What with moving house and work, I have no time to rest." },
   { source = "yomeru", id = "y4", ja = "冷蔵庫にはビール{やらジュースやら}が入っている。", en = "There's beer, juice and so on in the fridge." },
   { source = "yomeru", id = "y5", ja = "子どもが泣く{やら騒ぐやら}で大変だった。", en = "What with the kids crying and making noise, it was rough." },
 ]
@@ -18877,7 +18880,7 @@ examples = [
   { tatoeba = "322577_81138", ja = "{万一}遅れたら、私ぬきで夕食を始めなさい。", en = "If I should be late, start dinner without me." },
   { tatoeba = "23512_81152", ja = "{万一}失敗したらどうなるだろうか。", en = "What if we should fail?" },
   { source = "yomeru", id = "y1", ja = "{万が一}火事になったら、ここから逃げてください。", en = "If by any chance there's a fire, get out this way." },
-  { source = "yomeru", id = "y2", ja = "{万が一}雨なら、試合は中止です。", en = "In the unlikely event of rain, the match is off." },
+  { source = "yomeru", id = "y2", ja = "{万が一}雨なら、試合は中止です。", say = "万が一あめなら、試合は中止です。", en = "In the unlikely event of rain, the match is off." },
 ]
 
 [[point]]
@@ -19039,7 +19042,7 @@ examples = [
   { tatoeba = "292462_111222", ja = "彼はハンドルを{逆に}切った。", en = "He turned the steering wheel the other way about." },
   { source = "yomeru", id = "y1", ja = "薬を飲んだら、{逆に}悪くなった。", en = "I took the medicine, and it got worse instead." },
   { source = "yomeru", id = "y2", ja = "先生に聞いたら、{逆に}質問された。", en = "I asked the teacher, and got a question back instead." },
-  { source = "yomeru", id = "y3", ja = "姉は朝型だが、{逆に}私は夜型だ。", en = "My sister is a morning person; I, conversely, am a night owl." },
+  { source = "yomeru", id = "y3", ja = "姉は朝型だが、{逆に}私は夜型だ。", say = "姉はあさがただが、逆に私は夜型だ。", en = "My sister is a morning person; I, conversely, am a night owl." },
 ]
 
 [[point]]
@@ -19144,11 +19147,11 @@ say": 彼が何と言っても信じるな, "don't believe him, whatever he says
 would share."""
 related = ["nani-yori", "nanishiro"]
 examples = [
-  { source = "yomeru", id = "y1", ja = "日本の夏は{何といっても}花火だ。", en = "In a Japanese summer, fireworks are the best, no question." },
-  { source = "yomeru", id = "y2", ja = "{何といっても}彼には経験がある。", en = "After all, he has experience." },
-  { source = "yomeru", id = "y3", ja = "京都の魅力は{何といっても}お寺だ。", en = "Kyoto's charm is, above all, its temples." },
+  { source = "yomeru", id = "y1", ja = "日本の夏は{何といっても}花火だ。", say = "日本の夏はなんといっても花火だ。", en = "In a Japanese summer, fireworks are the best, no question." },
+  { source = "yomeru", id = "y2", ja = "{何といっても}彼には経験がある。", say = "なんといっても彼には経験がある。", en = "After all, he has experience." },
+  { source = "yomeru", id = "y3", ja = "京都の魅力は{何といっても}お寺だ。", say = "京都の魅力はなんといってもお寺だ。", en = "Kyoto's charm is, above all, its temples." },
   { source = "yomeru", id = "y4", ja = "{なんといっても}母の料理が一番だ。", en = "When all's said and done, Mom's cooking is the best." },
-  { source = "yomeru", id = "y5", ja = "{何と言っても}、彼はまだ子どもだからね。", en = "After all, he's still just a kid." },
+  { source = "yomeru", id = "y5", ja = "{何と言っても}、彼はまだ子どもだからね。", say = "なんと言っても、彼はまだ子どもだからね。", en = "After all, he's still just a kid." },
 ]
 
 [[point]]
@@ -19494,7 +19497,7 @@ Xは抜きにして is a common way to propose skipping something: 堅い話は\
 related = ["nashi", "nuku"]
 examples = [
   { tatoeba = "277820_126172", ja = "朝食{抜きで}働くのは苦痛であった。", en = "It was hard to work without breakfast." },
-  { tatoeba = "239055_175410", ja = "堅苦しい礼儀は一切{抜きにしましょう}。", en = "Let's do away with all formalities." },
+  { tatoeba = "239055_175410", ja = "堅苦しい礼儀は一切{抜きにしましょう}。", say = "堅苦しい礼儀はいっさい抜きにしましょう。", en = "Let's do away with all formalities." },
   { source = "yomeru", id = "y1", ja = "彼{抜きでは}この仕事はできない。", en = "We can't do this job without him." },
   { tatoeba = "322577_81138", ja = "万一遅れたら、私{ぬきで}夕食を始めなさい。", en = "If I should be late, start dinner without me." },
   { source = "yomeru", id = "y2", ja = "わさび{抜きの}お寿司をください。", en = "Sushi without wasabi, please." },
@@ -19523,7 +19526,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "あの人はすぐ偉{ぶる}。", en = "That person is quick to act self-important." },
   { source = "yomeru", id = "y2", ja = "彼女はいつも上品{ぶって}いる。", en = "She always puts on refined airs." },
   { tatoeba = "301456_102238", ja = "彼は知識人{ぶる}のが好きだ。", en = "He likes to posture as an intellectual." },
-  { source = "yomeru", id = "y3", ja = "先輩{ぶって}、何でも教えたがる。", en = "He acts like my senior and wants to teach me everything." },
+  { source = "yomeru", id = "y3", ja = "先輩{ぶって}、何でも教えたがる。", say = "先輩ぶって、なんでも教えたがる。", en = "He acts like my senior and wants to teach me everything." },
   { source = "yomeru", id = "y4", ja = "いい子{ぶる}のはやめなさい。", en = "Stop acting like such a good kid." },
 ]
 
@@ -19743,7 +19746,7 @@ close but often criticizes the effort as too much (そこまでして); \
 related = ["te-made", "temo", "doushitemo"]
 examples = [
   { tatoeba = "36618_199417", ja = "どんな手を使っ{てでも}勝ちとってみせる。", en = "I'll win no matter what it takes." },
-  { tatoeba = "248248_166034", ja = "何とし{てでも}彼を説得しなくてはならない。", en = "We have to use every means to persuade him." },
+  { tatoeba = "248248_166034", ja = "何とし{てでも}彼を説得しなくてはならない。", say = "なんとしてでも彼を説得しなくてはならない。", en = "We have to use every means to persuade him." },
   { source = "yomeru", id = "y1", ja = "借金し{てでも}家を買いたい。", en = "I want to buy a house even if it means borrowing money." },
   { source = "yomeru", id = "y2", ja = "週末に働い{てでも}、この仕事を終わらせたい。", en = "I want to finish this job even if it means working on the weekend." },
   { source = "yomeru", id = "y3", ja = "会社を休ん{ででも}、その試合が見たい。", en = "I want to see that match even if I have to take a day off work." },
@@ -19768,7 +19771,7 @@ went, often critically: 徹夜してまでやることじゃない, "it's not wo
 staying up all night for"."""
 related = ["te-de-mo", "kara-made"]
 examples = [
-  { tatoeba = "280157_123838", ja = "頭を下げ{てまで}金を借りたくない。", en = "I wouldn't lower myself to borrow money." },
+  { tatoeba = "280157_123838", ja = "頭を下げ{てまで}金を借りたくない。", say = "頭を下げてまでかねを借りたくない。", en = "I wouldn't lower myself to borrow money." },
   { tatoeba = "261542_153003", ja = "私は父に反対し{てまで}彼女の味方になった。", en = "I supported her even against my father." },
   { tatoeba = "298475_105214", ja = "彼は自尊心を犠牲にし{てまで}それを得ようとした。", en = "He tried to get it at the expense of self-respect." },
   { tatoeba = "264659_149899", ja = "自分の家を売っ{てまで}フェラーリは欲しくないよ。", en = "I don't want a Ferrari bad enough to sell my house to get one." },
@@ -19994,7 +19997,7 @@ homographs = ["ato-quantity"]
 examples = [
   { tatoeba = "296989_106697", ja = "彼は三日{後}に帰ってきた。", en = "He came back three days later." },
   { tatoeba = "301267_102427", ja = "彼は大学卒業{後}カメラマンになった。", en = "He became a cameraman after he graduated from college." },
-  { tatoeba = "271059_143508", ja = "数日{後}、彼はやってきた。", en = "A few days later, he came." },
+  { tatoeba = "271059_143508", ja = "数日{後}、彼はやってきた。", say = "すうじつご、彼はやってきた。", en = "A few days later, he came." },
   { source = "yomeru", id = "y1", ja = "卒業{後}に先生になりました。", en = "After graduating, I became a teacher." },
   { source = "yomeru", id = "y2", ja = "一週間{後}にまた来ます。", en = "I'll come again in a week." },
 ]
@@ -20083,7 +20086,7 @@ related = ["zu-ni", "naide"]
 examples = [
   { tatoeba = "302655_101042", ja = "彼は彼女に気づく{ことなく}走り過ぎた。", en = "He ran past without noticing her." },
   { tatoeba = "291687_111991", ja = "彼はためらう{ことなく}妻に真実を語った。", en = "He didn't hesitate to tell his wife the truth." },
-  { tatoeba = "314025_89690", ja = "彼女は止める{ことなく}何時間も泣き続けた。", en = "She cried for hours without ceasing." },
+  { tatoeba = "314025_89690", ja = "彼女は止める{ことなく}何時間も泣き続けた。", say = "彼女はやめることなく何時間も泣き続けた。", en = "She cried for hours without ceasing." },
   { tatoeba = "256794_157737", ja = "私は気づかれる{ことなく}彼の後ろを通りすぎた。", en = "I passed behind him without being noticed." },
   { source = "yomeru", id = "y1", ja = "彼は一度も休む{こともなく}働き続けた。", en = "He kept working without taking a single break." },
 ]
@@ -21345,7 +21348,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "子供のため{とあれば}、どんな苦労もいとわない。", en = "If it's for my children, no hardship is too much." },
   { source = "yomeru", id = "y2", ja = "社長の命令{とあれば}、従うしかない。", en = "If it's the president's order, I have no choice but to obey." },
   { source = "yomeru", id = "y3", ja = "必要{とあれば}、いつでも駆けつけます。", en = "If need be, I'll come running at any time." },
-  { source = "yomeru", id = "y4", ja = "家族を守るため{とあらば}、何でもする。", en = "If it's to protect my family, I'll do anything." },
+  { source = "yomeru", id = "y4", ja = "家族を守るため{とあらば}、何でもする。", say = "家族を守るためとあらば、なんでもする。", en = "If it's to protect my family, I'll do anything." },
   { source = "yomeru", id = "y5", ja = "お客様の希望{とあれば}、メニューにない料理も作ります。", en = "If a customer wishes it, we'll even make dishes that aren't on the menu." },
 ]
 
@@ -21418,10 +21421,10 @@ The second half expresses surprise or disapproval. Talking about \
 oneself uses としたことが instead."""
 related = ["to-shita-koto-ga", "kuse-ni"]
 examples = [
-  { source = "yomeru", id = "y1", ja = "教師{ともあろう}者が、うそをつくなんて。", en = "A teacher, of all people, telling lies!" },
+  { source = "yomeru", id = "y1", ja = "教師{ともあろう}者が、うそをつくなんて。", say = "教師ともあろうものが、うそをつくなんて。", en = "A teacher, of all people, telling lies!" },
   { source = "yomeru", id = "y2", ja = "大企業{ともあろう}会社が、こんなミスをするとは。", en = "Who'd think a major company would make a mistake like this?" },
   { source = "yomeru", id = "y3", ja = "医者{ともあろう}人が、たばこを吸うなんて。", en = "A doctor, of all people, smoking!" },
-  { source = "yomeru", id = "y4", ja = "警察官{ともあろう}者が、法律を破るとは。", en = "To think that a police officer, of all people, would break the law." },
+  { source = "yomeru", id = "y4", ja = "警察官{ともあろう}者が、法律を破るとは。", say = "警察官ともあろうものが、法律を破るとは。", en = "To think that a police officer, of all people, would break the law." },
   { source = "yomeru", id = "y5", ja = "あなた{ともあろう}人が、なぜそんな失敗をしたの。", en = "How could someone like you make such a mistake?" },
 ]
 
@@ -22187,10 +22190,10 @@ The feeling use is very formal and the nouns are few: 感謝, 喜び, 悲\
 would hurt."""
 related = ["ni-taeru", "ni-shinobinai", "wo-kinji-enai"]
 examples = [
-  { tatoeba = "259707_154832", ja = "動物がいじめられているのは見る{に堪えない}。", en = "I can't stand to see animals be teased." },
+  { tatoeba = "259707_154832", ja = "動物がいじめられているのは見る{に堪えない}。", say = "動物がいじめられているのは見るにたえない。", en = "I can't stand to see animals be teased." },
   { source = "yomeru", id = "y1", ja = "皆様のご支援には感謝{に堪えません}。", en = "We are deeply grateful for everyone's support." },
-  { tatoeba = "48057_210787", ja = "その光景は見る{に堪えなかった}。", en = "I could not bear to see the scene." },
-  { source = "yomeru", id = "y2", ja = "彼の歌は下手すぎて、聞く{に堪えない}。", en = "His singing is so bad it's unbearable to listen to." },
+  { tatoeba = "48057_210787", ja = "その光景は見る{に堪えなかった}。", say = "その光景は見るにたえなかった。", en = "I could not bear to see the scene." },
+  { source = "yomeru", id = "y2", ja = "彼の歌は下手すぎて、聞く{に堪えない}。", say = "彼の歌は下手すぎて、聞くにたえない。", en = "His singing is so bad it's unbearable to listen to." },
   { source = "yomeru", id = "y3", ja = "突然の訃報に、悲しみ{に堪えません}。", en = "I am overcome with grief at the sudden news of his death." },
 ]
 
@@ -22515,7 +22518,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "夜中に何度も起こされ{ちゃかなわない}よ。", en = "Being woken up again and again at night is too much." },
   { source = "yomeru", id = "y3", ja = "休みの日まで呼び出され{てはかなわない}。", en = "I can't take being called in even on my days off." },
   { source = "yomeru", id = "y4", ja = "こんなに物価が高く{てはかなわない}。", en = "I can't cope with prices this high." },
-  { source = "yomeru", id = "y5", ja = "毎日雨{ではかなわない}。", en = "I can't stand rain every single day." },
+  { source = "yomeru", id = "y5", ja = "毎日雨{ではかなわない}。", say = "毎日あめではかなわない。", en = "I can't stand rain every single day." },
 ]
 
 [[point]]
@@ -22540,7 +22543,7 @@ Close to てはかなわない, which sounds more annoyed; やりきれない \
 carries weariness and sadness. Spoken; ちゃ is casual."""
 related = ["te-wa-kanawanai", "te-tamaranai"]
 examples = [
-  { source = "yomeru", id = "y1", ja = "毎日雨{ではやりきれない}。", en = "Rain every single day really gets me down." },
+  { source = "yomeru", id = "y1", ja = "毎日雨{ではやりきれない}。", say = "毎日あめではやりきれない。", en = "Rain every single day really gets me down." },
   { source = "yomeru", id = "y2", ja = "こんなに安い給料{じゃやりきれない}よ。", en = "A salary this low is more than I can stand." },
   { source = "yomeru", id = "y3", ja = "毎日こう暑く{ちゃやりきれない}。", en = "If it stays this hot every day, I can't take it." },
   { source = "yomeru", id = "y4", ja = "毎晩隣がうるさく{てはやりきれない}。", en = "The neighbours being this noisy every night is unbearable." },
@@ -22949,7 +22952,7 @@ mean "dislike"."""
 related = ["keikou-ga-aru", "gachi"]
 examples = [
   { tatoeba = "327044_76676", ja = "ジムくんは行き過ぎの{嫌いがある}。", en = "Jim tends to go too far." },
-  { source = "yomeru", id = "y1", ja = "若い人は、何でもスマホで済ませる{きらいがある}。", en = "Young people tend to handle everything on their phones." },
+  { source = "yomeru", id = "y1", ja = "若い人は、何でもスマホで済ませる{きらいがある}。", say = "若い人は、なんでもスマホで済ませるきらいがある。", en = "Young people tend to handle everything on their phones." },
   { source = "yomeru", id = "y2", ja = "部長は人の話を最後まで聞かない{きらいがある}。", en = "The department head tends not to hear people out." },
   { source = "yomeru", id = "y3", ja = "この会社は前例にこだわる{きらいがある}。", en = "This company is inclined to cling to precedent." },
   { source = "yomeru", id = "y4", ja = "彼女は悩みを一人で抱え込む{きらいがある}。", en = "She tends to keep her worries to herself." },
@@ -23053,7 +23056,7 @@ related = ["you-ga-nai", "hoka-nai"]
 examples = [
   { source = "yomeru", id = "y4", ja = "助けを呼ぶ{術もなく}、ただ待つしかなかった。", en = "With no means of calling for help, all we could do was wait." },
   { tatoeba = "241706_172768", ja = "今となっては事の真相を知る{すべもない}。", en = "At this distance we cannot hope to know the truth." },
-  { source = "yomeru", id = "y1", ja = "洪水を前に、村人たちはなす{術もなかった}。", en = "Faced with the flood, the villagers were powerless to do anything." },
+  { source = "yomeru", id = "y1", ja = "洪水を前に、村人たちはなす{術もなかった}。", say = "洪水を前に、村人たちはなすすべもなかった。", en = "Faced with the flood, the villagers were powerless to do anything." },
   { source = "yomeru", id = "y2", ja = "今では彼の居場所を知る{術がない}。", en = "There's no way now of knowing where he is." },
   { source = "yomeru", id = "y3", ja = "言葉が通じず、気持ちを伝える{すべがなかった}。", en = "With no common language, I had no way to convey my feelings." },
 ]
@@ -23245,7 +23248,7 @@ that this very fact is the cause. ゆえの + Noun names a result typical \
 of the cause. Search-only, because 故 also ends words like 事故."""
 related = ["kara-reason", "node", "dake-ni"]
 examples = [
-  { tatoeba = "454514_357576", ja = "我思う、{故に}我あり。", en = "I think, therefore I am." },
+  { tatoeba = "454514_357576", ja = "我思う、{故に}我あり。", say = "われ思う、故にわれあり。", en = "I think, therefore I am." },
   { tatoeba = "265795_148764", ja = "若さ{ゆえに}彼に対する告訴は取り下げられた。", en = "The charges against him were dropped because of his youth." },
   { source = "yomeru", id = "y1", ja = "子供を愛する{がゆえに}、厳しくするのだ。", en = "I'm strict precisely because I love my children." },
   { source = "yomeru", id = "y2", ja = "貧しさ{ゆえに}、彼は学校に行けなかった。", en = "Because of poverty, he couldn't go to school." },
@@ -23351,7 +23354,7 @@ also appears in written adjectives (確固たる, 堂々たる): a different, \
 old ending. Search-only for that reason."""
 related = ["beki-da", "majiki", "to-shite"]
 examples = [
-  { tatoeba = "28074_190914", ja = "医者{たる者}は最新の医学の発達についていくべきだ。", en = "Doctors should keep abreast with all the latest developments in medicine." },
+  { tatoeba = "28074_190914", ja = "医者{たる者}は最新の医学の発達についていくべきだ。", say = "医者たるものは最新の医学の発達についていくべきだ。", en = "Doctors should keep abreast with all the latest developments in medicine." },
   { source = "yomeru", id = "y1", ja = "親{たるもの}、子供の話を聞くべきだ。", en = "A parent should listen to their child." },
   { source = "yomeru", id = "y2", ja = "教師{たるもの}、生徒に公平でなければならない。", en = "Anyone who is a teacher must be fair to their students." },
   { source = "yomeru", id = "y3", ja = "リーダー{たる者}、責任から逃げてはいけない。", en = "Anyone who is a leader must not run from responsibility." },
@@ -23455,7 +23458,7 @@ notes = """
 plan"."""
 related = ["ni-koshita-koto-wa-nai"]
 examples = [
-  { source = "yomeru", id = "y1", ja = "何事も用心する{に如くはない}。", en = "In everything, nothing beats being careful." },
+  { source = "yomeru", id = "y1", ja = "何事も用心する{に如くはない}。", say = "何事も用心するにしくはない。", en = "In everything, nothing beats being careful." },
   { source = "yomeru", id = "y2", ja = "迷ったら、専門家に聞く{に如くはない}。", en = "When in doubt, it's best to ask an expert." },
   { source = "yomeru", id = "y3", ja = "健康には、早寝早起き{に如くはない}。", en = "For your health, nothing beats early to bed and early to rise." },
   { source = "yomeru", id = "y4", ja = "外国語を学ぶには、その国に住む{に如くはない}。", en = "To learn a foreign language, nothing beats living in the country." },
@@ -23487,7 +23490,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "初めての{こととて}、失礼があればお許しください。", en = "It being my first time, please forgive any rudeness." },
   { source = "yomeru", id = "y2", ja = "子供の{こととて}、どうか許してやってください。", en = "He's only a child, so please forgive him." },
   { source = "yomeru", id = "y3", ja = "慣れぬ{こととて}、時間がかかってしまいました。", en = "Since I'm not used to it, it took me a long time." },
-  { source = "yomeru", id = "y4", ja = "急な{こととて}、何の準備もできておりません。", en = "Since it's so sudden, we have nothing prepared." },
+  { source = "yomeru", id = "y4", ja = "急な{こととて}、何の準備もできておりません。", say = "急なこととて、なんの準備もできておりません。", en = "Since it's so sudden, we have nothing prepared." },
   { source = "yomeru", id = "y5", ja = "知らぬ{こととて}、大変失礼いたしました。", en = "Since I didn't know, I was very rude. My apologies." },
 ]
 
@@ -23539,7 +23542,7 @@ examples = [
   { tatoeba = "285404_118260", ja = "彼のふしだらな行為は気付かれ{ずにはすまなかった}。", en = "His immoral actions did not go unnoticed." },
   { source = "yomeru", id = "y1", ja = "大事な物を壊したのだから、弁償せ{ずにはすまない}。", en = "I broke something precious, so I'll have to pay for it." },
   { source = "yomeru", id = "y2", ja = "友達の車を傷つけたら、修理代を払わ{ずにはすまない}。", en = "If you damage a friend's car, you can't get away without paying for repairs." },
-  { source = "yomeru", id = "y3", ja = "会社の金を使った以上、責任を問われ{ずにはすまない}。", en = "Having used company money, he can't escape being held responsible." },
+  { source = "yomeru", id = "y3", ja = "会社の金を使った以上、責任を問われ{ずにはすまない}。", say = "会社のかねを使った以上、責任を問われずにはすまない。", en = "Having used company money, he can't escape being held responsible." },
   { source = "yomeru", id = "y4", ja = "約束した以上、行か{ないではすまない}。", en = "Since I promised, I can't get away without going." },
 ]
 
@@ -23768,7 +23771,7 @@ examples = [
   { tatoeba = "271223_143343", ja = "世論のため彼は引退{を余儀なくされた}。", en = "Public opinion obliged him to retire." },
   { tatoeba = "295918_107734", ja = "彼は健康上の理由で辞任{を余儀なくされた}。", en = "He was compelled to resign on account of ill health." },
   { source = "yomeru", id = "y1", ja = "台風で、試合は中止{を余儀なくされた}。", en = "Because of the typhoon, the match had to be called off." },
-  { source = "yomeru", id = "y2", ja = "資金不足で、計画の変更{を余儀なくされた}。", en = "Due to a lack of funds, we were forced to change the plan." },
+  { source = "yomeru", id = "y2", ja = "資金不足で、計画の変更{を余儀なくされた}。", say = "しきんぶそくで、計画の変更を余儀なくされた。", en = "Due to a lack of funds, we were forced to change the plan." },
   { source = "yomeru", id = "y3", ja = "不況が会社に工場の閉鎖{を余儀なくさせた}。", en = "The recession forced the company to close its factory." },
 ]
 
@@ -24483,7 +24486,7 @@ confuse with the verb 会う / 遭う (雨にあって, 事故にあって): rea
 the context."""
 related = ["ni-oite", "ni-shite", "to-atte"]
 examples = [
-  { source = "yomeru", id = "y5", ja = "戦時下{にあって}、人々は助け合って暮らした。", en = "Under wartime conditions, people lived by helping one another." },
+  { source = "yomeru", id = "y5", ja = "戦時下{にあって}、人々は助け合って暮らした。", say = "せんじかにあって、人々は助け合って暮らした。", en = "Under wartime conditions, people lived by helping one another." },
   { source = "yomeru", id = "y1", ja = "苦しい状況{にあっても}、彼女は笑顔を忘れない。", en = "Even in hard times, she never loses her smile." },
   { source = "yomeru", id = "y2", ja = "不況の中{にあって}、この会社は売上を伸ばした。", en = "In the midst of a recession, this company grew its sales." },
   { source = "yomeru", id = "y3", ja = "指導者の立場{にあっては}、発言に注意すべきだ。", en = "In a position of leadership, one should be careful what one says." },
@@ -24735,7 +24738,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "間に合った{からよかったものの}、遅刻するところだった。", en = "I made it in time, but I nearly ended up late." },
   { source = "yomeru", id = "y3", ja = "犬が無事だった{からいいようなものの}、ドアは閉めて。", en = "The dog was safe, so it's all right, but keep the door shut." },
   { source = "yomeru", id = "y4", ja = "雨がやんだ{からよかったものの}、傘を忘れるなんて。", en = "It's lucky the rain stopped, but how could you forget your umbrella?" },
-  { source = "yomeru", id = "y5", ja = "保険があった{からいいものの}、大損するところだった。", en = "It was fine because I had insurance, but I nearly lost a fortune." },
+  { source = "yomeru", id = "y5", ja = "保険があった{からいいものの}、大損するところだった。", say = "保険があったからいいものの、おおぞんするところだった。", en = "It was fine because I had insurance, but I nearly lost a fortune." },
 ]
 
 [[point]]
@@ -25626,7 +25629,7 @@ gentler, more common written form."""
 related = ["mono-ka", "nai-kana", "dou-ni-ka"]
 examples = [
   { tatoeba = "283236_120772", ja = "彼がどのように行動するか予想する手は{ないものか}。", en = "Isn't there any way to predict how he'll act?" },
-  { source = "yomeru", id = "y1", ja = "何とかもっと安く旅行でき{ないものか}。", en = "Isn't there some way to travel more cheaply?" },
+  { source = "yomeru", id = "y1", ja = "何とかもっと安く旅行でき{ないものか}。", say = "なんとかもっと安く旅行できないものか。", en = "Isn't there some way to travel more cheaply?" },
   { source = "yomeru", id = "y2", ja = "この渋滞、どうにかなら{ないものだろうか}。", en = "Isn't there anything that can be done about this traffic?" },
   { source = "yomeru", id = "y3", ja = "いつか戦争のない世界が来{ないものか}。", en = "If only a world without war would come someday." },
   { source = "yomeru", id = "y4", ja = "病気を治す方法は{ないものか}と、医者を探し回った。", en = "Wondering if there was some way to cure the illness, I searched everywhere for a doctor." },
@@ -26624,11 +26627,11 @@ Written and formal (news, reports, speeches); in speech, かどうか (N4). \
 ［な］Adjectives take no だ before か."""
 related = ["ka-dou-ka", "shidai-depending"]
 examples = [
-  { tatoeba = "273840_137523", ja = "大事なのは全力を尽くす{か否か}だ。", en = "What matters is whether you do your best or not." },
-  { tatoeba = "249825_164682", ja = "私にはそれが真実{か否か}が分からない。", en = "I don't know whether it is true or not." },
+  { tatoeba = "273840_137523", ja = "大事なのは全力を尽くす{か否か}だ。", say = "大事なのは全力を尽くすかいなかだ。", en = "What matters is whether you do your best or not." },
+  { tatoeba = "249825_164682", ja = "私にはそれが真実{か否か}が分からない。", say = "私にはそれが真実かいなかが分からない。", en = "I don't know whether it is true or not." },
   { tatoeba = "283908_119896", ja = "彼が成功する{かいなか}は、彼の健康次第です。", en = "Whether he will succeed or not depends upon his health." },
-  { tatoeba = "308291_95414", ja = "彼女が罪を認める{か否か}は問題ではない。", en = "It doesn't matter whether she admits her guilt or not." },
-  { source = "yomeru", id = "y1", ja = "会議に参加する{か否か}を明日までに決めてください。", en = "Please decide by tomorrow whether or not you'll attend the meeting." },
+  { tatoeba = "308291_95414", ja = "彼女が罪を認める{か否か}は問題ではない。", say = "彼女が罪を認めるかいなかは問題ではない。", en = "It doesn't matter whether she admits her guilt or not." },
+  { source = "yomeru", id = "y1", ja = "会議に参加する{か否か}を明日までに決めてください。", say = "会議に参加するかいなかを明日までに決めてください。", en = "Please decide by tomorrow whether or not you'll attend the meeting." },
 ]
 
 [[point]]

@@ -6,6 +6,8 @@ use clap::{Parser, Subcommand};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod grammar_audio;
+
 // Upstream URLs + decompressed filenames live in one file so the
 // server Dockerfile can pre-fetch the inputs in its own cacheable
 // layer (it sources the same file as a shell env file).
@@ -97,6 +99,29 @@ enum Cmd {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Speak every grammar example with a running VOICEVOX engine into
+    /// Opus files, named as grammar.bin names them; makes only the missing
+    /// files. The server serves <data dir>/audio/grammar at /api/grammar-audio.
+    GrammarAudio {
+        /// Output directory (default: audio/grammar)
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+        #[arg(long, default_value = "http://127.0.0.1:50021")]
+        engine: String,
+        /// Make at most this many files, to try it out; skips the pruning.
+        #[arg(long)]
+        limit: Option<usize>,
+        /// Make nothing: list the examples the engine may misread, in
+        /// audio/grammar-check.txt. Fix one with `say = "…"` in grammar.toml.
+        #[arg(long)]
+        check: bool,
+        /// JMdict index for --check (default: extension/data/jmdict.bin)
+        #[arg(long)]
+        jmdict: Option<PathBuf>,
+        /// Tanaka corpus for --check (default: ./examples.utf)
+        #[arg(long)]
+        examples: Option<PathBuf>,
+    },
     /// Build everything: WASM modules + dict index.
     BuildAll {
         /// Path to JMdict_e (uncompressed XML).
@@ -154,6 +179,35 @@ fn main() -> Result<()> {
         Cmd::BuildGrammar { output } => {
             let output = output.unwrap_or_else(|| root.join("extension/data/grammar.bin"));
             build_grammar(&root, &output)?;
+        }
+
+        Cmd::GrammarAudio {
+            output,
+            engine,
+            limit,
+            check,
+            jmdict,
+            examples,
+        } => {
+            let output = output.unwrap_or_else(|| root.join("audio/grammar"));
+            let jmdict = jmdict.unwrap_or_else(|| root.join("extension/data/jmdict.bin"));
+            let examples = examples.unwrap_or_else(|| root.join("examples.utf"));
+            let report = root.join("audio/grammar-check.txt");
+            let cache = root.join("audio/voicevox-readings.tsv");
+            let mode = if check {
+                grammar_audio::Mode::Check(grammar_audio::check::Paths {
+                    jmdict: &jmdict,
+                    examples: &examples,
+                    report: &report,
+                    cache: &cache,
+                })
+            } else {
+                grammar_audio::Mode::Make {
+                    out_dir: &output,
+                    limit,
+                }
+            };
+            grammar_audio::run(&root, &engine, mode)?;
         }
 
         Cmd::DownloadDict { output_dir } => {

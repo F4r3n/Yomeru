@@ -9,6 +9,7 @@ use std::collections::HashMap;
 
 use dioxus::prelude::*;
 
+use crate::audio::example_audio_url;
 use crate::dict::{grammar_by_seq, grammar_check, sentence_words};
 use crate::drill_log;
 use crate::example_words::TappableExample;
@@ -938,6 +939,7 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
                             .collect::<Vec<_>>(),
                         classes: reference_runs.iter().map(|(_, (class, _))| *class).collect::<Vec<_>>(),
                         en: example.en.clone(),
+                        audio: example_audio_url(&example.audio),
                     }
                 }
             }

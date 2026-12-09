@@ -114,6 +114,7 @@ struct RawExample {
     id: Option<String>,
     #[serde(default)]
     also: Vec<String>,
+    say: Option<String>,
 }
 
 /// An example's `also`: plain sentences, each written once and none the
@@ -268,13 +269,25 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             if !keys.insert(key.clone()) {
                 bail!("{}: two examples are keyed {key}", p.id);
             }
-            let also = check_also(&p.id, &crate::types::plain(&ja), ex.also)?;
+            let plain = crate::types::plain(&ja);
+            let also = check_also(&p.id, &plain, ex.also)?;
+            let say = match ex.say {
+                Some(s) if s.trim().is_empty() || s.contains(['{', '}']) => {
+                    bail!("{}: `say` is the plain text to speak: {}", p.id, ex.ja)
+                }
+                Some(s) => s,
+                None => String::new(),
+            };
+            let spoken = if say.is_empty() { &plain } else { &say };
+            let audio = crate::audio::file_name(crate::audio::voice(examples.len()), spoken);
             examples.push(Example {
                 ja,
                 en: ex.en,
                 tatoeba,
                 key,
                 also,
+                say,
+                audio,
             });
         }
         let check = match p.check {

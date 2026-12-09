@@ -31,6 +31,11 @@ JMDICT_BIN=path/to/jmdict.bin cargo test --release -p jmdict-core --test real_di
 # build-all, build-dicts and build); `cargo test -p grammar-core` compiles it too
 cargo xtask build-grammar
 
+# Speak the grammar examples into audio/grammar/*.opus with a running VOICEVOX
+# engine (podman run -p 127.0.0.1:50021:50021 docker.io/voicevox/voicevox_engine:cpu-latest);
+# only missing files are made, names come from grammar_core::audio
+cargo xtask grammar-audio
+
 # Run all benchmarks (deinflect + japanese-utils)
 cargo bench -p deinflect -p japanese-utils
 

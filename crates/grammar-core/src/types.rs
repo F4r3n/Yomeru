@@ -246,6 +246,13 @@ pub struct Example {
     /// reviews compare an answer with the closest of `ja` and these.
     #[serde(default)]
     pub also: Vec<String>,
+    /// What the audio speaks instead of `ja`, to fix a misreading (kana:
+    /// "いちにち"); empty speaks `ja`.
+    #[serde(default)]
+    pub say: String,
+    /// The audio file of `say`, or else of `ja` ([`crate::audio::file_name`]).
+    #[serde(default)]
+    pub audio: String,
 }
 
 /// Text with the pattern marked: a run of spans.
@@ -330,9 +337,18 @@ mod tests {
 
     #[test]
     fn bare_formation_drops_the_example_only() {
-        assert_eq!(bare_formation("Noun + に行く   (買い物に行く)"), "Noun + に行く");
+        assert_eq!(
+            bare_formation("Noun + に行く   (買い物に行く)"),
+            "Noun + に行く"
+        );
         assert_eq!(bare_formation("Verb［stem］ + たい"), "Verb［stem］ + たい");
-        assert_eq!(bare_formation("Verb［て］ + (next phrase)"), "Verb［て］ + (next phrase)");
-        assert_eq!(bare_formation("Noun A + や + Noun B (+ など)"), "Noun A + や + Noun B (+ など)");
+        assert_eq!(
+            bare_formation("Verb［て］ + (next phrase)"),
+            "Verb［て］ + (next phrase)"
+        );
+        assert_eq!(
+            bare_formation("Noun A + や + Noun B (+ など)"),
+            "Noun A + や + Noun B (+ など)"
+        );
     }
 }

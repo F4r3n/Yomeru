@@ -11,6 +11,10 @@ pub struct Config {
     pub bind: String,
     pub db_path: String,
     pub data_dir: String,
+    /// The grammar example audio (`cargo xtask grammar-audio`), served at
+    /// `/api/grammar-audio`. `YOMERU_AUDIO_DIR`, default
+    /// `<data_dir>/audio/grammar`.
+    pub audio_dir: String,
     /// Which peers may set the client address via forwarding headers.
     /// `YOMERU_TRUST_PROXY` = `none` | `private` (default) | `all`.
     pub trust_proxy: TrustProxy,
@@ -110,6 +114,8 @@ impl Config {
             }
         });
 
+        let data_dir =
+            resolve(&args, "--data-dir", "YOMERU_DATA_DIR").unwrap_or_else(|| "./data".into());
         Ok(Self {
             bind,
             port: resolve(&args, "--port", "YOMERU_PORT")
@@ -117,8 +123,9 @@ impl Config {
                 .unwrap_or(8080),
             db_path: resolve(&args, "--db", "YOMERU_DB_PATH")
                 .unwrap_or_else(|| "./yomeru.db".into()),
-            data_dir: resolve(&args, "--data-dir", "YOMERU_DATA_DIR")
-                .unwrap_or_else(|| "./data".into()),
+            audio_dir: resolve(&args, "--audio-dir", "YOMERU_AUDIO_DIR")
+                .unwrap_or_else(|| format!("{data_dir}/audio/grammar")),
+            data_dir,
             trust_proxy,
             proxy_hops,
             smtp_host: smtp_host.unwrap_or_default(),

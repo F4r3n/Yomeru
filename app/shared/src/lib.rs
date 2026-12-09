@@ -8,6 +8,7 @@
 pub use yomeru_core::{grammar, idb, platform, romaji, srs, types};
 
 pub mod api;
+pub mod audio;
 pub mod cards_io;
 pub mod dict;
 pub mod drill_log;

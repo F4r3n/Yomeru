@@ -3,6 +3,7 @@
 //! like JMdict, then loaded and looked up in text here.
 
 mod answer;
+pub mod audio;
 #[cfg(feature = "build")]
 mod compile;
 mod dict;

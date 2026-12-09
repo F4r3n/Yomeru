@@ -30,9 +30,12 @@ use shared::{
 
 use axum::{
     Router,
+    http::{HeaderValue, Response, header::CACHE_CONTROL},
     routing::{get, post},
 };
-use tower_http::{cors::CorsLayer, trace::TraceLayer};
+use tower_http::{
+    cors::CorsLayer, services::ServeDir, set_header::SetResponseHeader, trace::TraceLayer,
+};
 
 use crate::AppState;
 
@@ -40,6 +43,7 @@ use crate::AppState;
 /// drive the same wiring the binary serves — a router assembled separately in
 /// a test proves nothing about the one that ships.
 pub fn router(state: AppState) -> Router {
+    let audio_dir = state.cfg.audio_dir.clone();
     Router::new()
         .route("/api/auth/request", post(auth_request_handler))
         .route("/api/auth/verify", post(auth_verify_handler))
@@ -68,7 +72,20 @@ pub fn router(state: AppState) -> Router {
         .route("/api/grammar-check", post(grammar_check_handler))
         .route("/api/sentence-words", post(sentence_words_handler))
         .route("/api/sentence-breakdown", post(sentence_breakdown_handler))
+        .nest_service(
+            "/api/grammar-audio",
+            SetResponseHeader::overriding(ServeDir::new(audio_dir), CACHE_CONTROL, cache_if_found),
+        )
         .layer(TraceLayer::new_for_http())
         .layer(CorsLayer::permissive())
         .with_state(state)
+}
+
+/// `Cache-Control` for the grammar example audio (`cargo xtask
+/// grammar-audio`): a file's name is a hash of its sound, so it is cached
+/// forever; a miss isn't, since the file may be made later.
+fn cache_if_found<B>(res: &Response<B>) -> Option<HeaderValue> {
+    res.status()
+        .is_success()
+        .then(|| HeaderValue::from_static("public, max-age=31536000, immutable"))
 }

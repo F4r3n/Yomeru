@@ -15,6 +15,11 @@
 #     read-only. SQLite + any other server-owned state lives in the
 #     independent `yomeru-data` volume, so dict refreshes never touch
 #     it.
+#
+# The grammar example audio is made off the server (`cargo xtask
+# grammar-audio`) and synced into ./grammar-audio, mounted read-only:
+#     rsync -az --delete audio/grammar/ host:<checkout>/server/grammar-audio/
+# Create the folder before the first `up`, even empty.
 
 services:
   yomeru-dicts:
@@ -41,11 +46,14 @@ services:
         condition: service_completed_successfully
     env_file:
       - .env
+    environment:
+      YOMERU_AUDIO_DIR: /usr/share/yomeru-server/grammar-audio
     ports:
       - "${YOMERU_PORT:-8080}:8080"
     volumes:
       - yomeru-data:/data
       - yomeru-dicts:/usr/share/yomeru-server/dicts:ro
+      - ./grammar-audio:/usr/share/yomeru-server/grammar-audio:ro,Z
 
 volumes:
   yomeru-data:

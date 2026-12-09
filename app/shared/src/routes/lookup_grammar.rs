@@ -7,6 +7,7 @@
 
 use dioxus::prelude::*;
 
+use crate::audio::example_audio_url;
 use crate::example_words::TappableExample;
 use crate::grammar::{Example, GrammarEntry, PointId, Span};
 use crate::icons::{Icon, IconName};
@@ -359,6 +360,7 @@ pub(crate) fn ExampleList(
                             .collect::<Vec<_>>(),
                         en: ex.en.clone(),
                         on_search,
+                        audio: example_audio_url(&ex.audio),
                     }
                 }
             }

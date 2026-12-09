@@ -1135,6 +1135,13 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .grammar-example + .grammar-example { border-top: 1px solid color-mix(in srgb, var(--border) 60%, transparent); }
 .grammar-example .jp { font-size: 15px; line-height: 1.6; }
 .grammar-example .en { color: var(--subtext); font-size: 13px; margin-top: 2px; }
+.audio-btn {
+    display: inline-flex; align-items: center; vertical-align: -3px;
+    margin-left: 6px; padding: 2px 4px;
+    background: transparent; border: none; border-radius: 4px;
+    color: var(--subtext); cursor: pointer;
+}
+.audio-btn:hover, .audio-btn.playing { color: var(--accent); }
 .grammar-example mark {
     background: color-mix(in srgb, var(--yellow) 60%, transparent);
     color: var(--text); padding: 0 3px; border-radius: 3px;
