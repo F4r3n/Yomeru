@@ -83,8 +83,12 @@ jobs:
           name: dict-data
           path: extension/data
 
+      # The server URL is the fallback for the grammar example audio when the
+      # user hasn't set a sync server (app/shared/src/audio.rs).
       - name: Build
         run: cargo xtask build-extension
+        env:
+          YOMERU_SERVER_URL: ${{ secrets.YOMERU_SERVER_URL }}
 
       - name: Package
         run: cargo xtask package
