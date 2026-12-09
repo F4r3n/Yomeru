@@ -3,7 +3,7 @@
 //! [`crate::platform::DictClient::grammar_search`]: the server, the
 //! Android app's bundled copy, or the extension's background.
 
-pub use grammar_core::types::plain;
+pub use grammar_core::types::{bare_formation, plain};
 pub use grammar_core::{AnswerCheck, Example, GrammarEntry, PointId, Related, Rich, Span, Verdict};
 
 mod compare;

@@ -276,6 +276,15 @@ pub fn plain(rich: &[Span]) -> String {
     rich.iter().map(Span::text).collect()
 }
 
+/// A formation line without its trailing example: "Noun + に行く   (買い物に行く)"
+/// gives "Noun + に行く". Brackets that are part of the structure stay.
+pub fn bare_formation(line: &str) -> &str {
+    match line.split_once("   (") {
+        Some((head, _)) if line.ends_with(')') => head,
+        _ => line,
+    }
+}
+
 /// Splits `ja` at its `{…}` mark: "この本を借り{てもいい}ですか。".
 /// `None` unless there is exactly one well-formed mark.
 pub fn parse_marked(ja: &str) -> Option<Rich> {
@@ -312,5 +321,18 @@ impl GrammarEntry {
     /// Every spelling the entry is found by: the pattern, then its forms.
     pub fn keys(&self) -> impl Iterator<Item = &str> {
         std::iter::once(self.pattern.as_str()).chain(self.forms.iter().map(String::as_str))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::bare_formation;
+
+    #[test]
+    fn bare_formation_drops_the_example_only() {
+        assert_eq!(bare_formation("Noun + に行く   (買い物に行く)"), "Noun + に行く");
+        assert_eq!(bare_formation("Verb［stem］ + たい"), "Verb［stem］ + たい");
+        assert_eq!(bare_formation("Verb［て］ + (next phrase)"), "Verb［て］ + (next phrase)");
+        assert_eq!(bare_formation("Noun A + や + Noun B (+ など)"), "Noun A + や + Noun B (+ など)");
     }
 }

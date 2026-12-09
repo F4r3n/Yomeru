@@ -1,9 +1,9 @@
 //! The Grammar tab of the Review page: the grammar points added from the
-//! Lookup page, two cards each. Recognition shows the pattern and asks its
-//! meaning; production shows an example's English and the meaning line, and
-//! the user writes the Japanese (the phase-4 doc). A session takes either
-//! kind, or both mixed ([`GrammarMode`]). Scheduling is the same FSRS path
-//! words use.
+//! Lookup page, two cards each. Recognition shows how the pattern attaches
+//! and an example using it, and asks its meaning; production shows an
+//! example's English and the meaning line, and the user writes the Japanese
+//! (the phase-4 doc). A session takes either kind, or both mixed
+//! ([`GrammarMode`]). Scheduling is the same FSRS path words use.
 
 use std::collections::HashMap;
 
@@ -12,8 +12,8 @@ use dioxus::prelude::*;
 use crate::dict::{grammar_by_seq, grammar_check, sentence_words};
 use crate::drill_log;
 use crate::grammar::{
-    AnswerCheck, Diff, Example, GrammarEntry, Register, Span, Verdict, WordHint, closest_also,
-    hint_words, plain, register, sentence_diff, topic_is_optional,
+    AnswerCheck, Diff, Example, GrammarEntry, Register, Span, Verdict, WordHint, bare_formation,
+    closest_also, hint_words, plain, register, sentence_diff, topic_is_optional,
 };
 use crate::icons::{Icon, IconName};
 use crate::idb::{
@@ -96,8 +96,8 @@ fn load_mode() -> GrammarMode {
         .unwrap_or(GrammarMode::Mix)
 }
 
-/// The example a production card prompts with, picked anew each session so
-/// the sentence can't be learned by heart.
+/// The example a card shows, picked anew each session so the sentence
+/// can't be learned by heart.
 fn pick_example(count: usize, seed: u64, position: usize) -> usize {
     if count == 0 {
         return 0;
@@ -113,7 +113,7 @@ pub(crate) fn GrammarReview() -> Element {
     let mut mode = use_signal(load_mode);
     let mut in_head = use_signal(|| crate::rt::kv_get::<bool>(IN_HEAD_KEY).unwrap_or(false));
     let mut due = use_signal(Vec::<SrsCard>::new);
-    // The example each production card of `due` prompts with, by position.
+    // The example each card of `due` shows, by position.
     let mut prompts = use_signal(Vec::<usize>::new);
     // Cards due in each mode, in `GrammarMode::ALL` order.
     let mut counts = use_signal(|| [0usize; 3]);
@@ -632,16 +632,47 @@ pub(crate) fn GrammarReview() -> Element {
         };
     }
 
+    // The front's example, picked anew each session; the back shows it first.
+    let shown = prompts.read().get(i).copied().unwrap_or(0);
+    let front_example = point.examples.get(shown).cloned();
+    let back_examples: Vec<Example> = front_example
+        .iter()
+        .cloned()
+        .chain(
+            point
+                .examples
+                .iter()
+                .enumerate()
+                .filter(|&(k, _)| k != shown)
+                .map(|(_, e)| e.clone()),
+        )
+        .take(BACK_EXAMPLES)
+        .collect();
+
     rsx! {
         div { class: "review-card",
             {header}
             div { class: "face",
-                div { class: "word grammar-face", lang: "ja", "{point.pattern}" }
+                div { class: "grammar-formation", lang: "ja",
+                    for (k, line) in point.formation.iter().enumerate() {
+                        div { key: "{k}", {bare_formation(line)} }
+                    }
+                }
                 if !point.reading.is_empty() {
                     div { class: "reading", lang: "ja", "{point.reading}" }
                 }
                 if !point.covers.is_empty() {
                     div { class: "pattern-covers", lang: "ja", {point.covers.join("・")} }
+                }
+                if let Some(ex) = front_example {
+                    div { class: "grammar-front-example", lang: "ja",
+                        for (k, span) in ex.ja.iter().enumerate() {
+                            match span {
+                                Span::Highlight { text } => rsx! { mark { key: "{k}", "{text}" } },
+                                Span::Text { text } => rsx! { span { key: "{k}", "{text}" } },
+                            }
+                        }
+                    }
                 }
             }
             if show_back_v {
@@ -649,17 +680,8 @@ pub(crate) fn GrammarReview() -> Element {
                     div { class: "gloss grammar-back-meaning", "{point.meaning}" }
                     if full_open {
                         GrammarExplanation { entry: point.clone() }
-                    } else {
-                        ul { class: "grammar-patterns", lang: "ja",
-                            for (k, line) in point.formation.iter().enumerate() {
-                                li { key: "{k}", "{line}" }
-                            }
-                        }
-                        if !point.examples.is_empty() {
-                            ExampleList {
-                                examples: point.examples.iter().take(BACK_EXAMPLES).cloned().collect::<Vec<_>>(),
-                            }
-                        }
+                    } else if !back_examples.is_empty() {
+                        ExampleList { examples: back_examples }
                     }
                     button {
                         class: "link",

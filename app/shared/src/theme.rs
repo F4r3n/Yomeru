@@ -942,7 +942,8 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 }
 .review-card .face .word { font-size: 36px; font-weight: 600; letter-spacing: 1px; }
 .review-card .face .kanji-face { font-size: 72px; font-weight: 500; line-height: 1.1; }
-.review-card .face .grammar-face { font-size: 32px; }
+.review-card .face .grammar-formation { font-size: 22px; font-weight: 600; line-height: 1.5; }
+.grammar-front-example { margin-top: 14px; font-size: 18px; line-height: 1.5; }
 .grammar-back { margin-top: 12px; }
 .grammar-back-meaning { font-size: 17px; margin-bottom: 8px; }
 .grammar-back .link { margin-top: 12px; font-size: 13px; }
