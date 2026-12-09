@@ -2,9 +2,7 @@
 
 <img src="extension/icons/icon.svg" width="64" height="64" alt="Yomeru icon">
 
-> **Experimental project.** This is a work in progress and not production-ready. A significant portion of the code was written with AI assistance (Claude). Use at your own risk and expect rough edges.
-
-Yomeru is an on-hover Japanese dictionary with spaced-repetition (SRS) vocabulary and kanji review. It comes in three forms:
+Yomeru is an on-hover Japanese dictionary with spaced-repetition (SRS) review of vocabulary, kanji and grammar. It comes in three forms:
 
 - **Firefox extension.** Hover over Japanese text on any page to see the reading, part of speech, and English definitions, then add the word to your deck.
 - **Web app.** The same review, word list and lookup screens as a website, backed by `yomeru-server`.
@@ -12,7 +10,7 @@ Yomeru is an on-hover Japanese dictionary with spaced-repetition (SRS) vocabular
 
 An optional account (email + one-time code) syncs your deck between all three.
 
-Built with as much Rust as possible. Dictionary lookup, deinflection and scheduling are Rust crates, compiled to WebAssembly for the extension. The extension's options page and the web/Android apps are written in [Dioxus](https://dioxuslabs.com/). The hover popup is a small Svelte component, and the rest of the JavaScript is a thin WebExtensions bridge.
+Built with as much Rust as possible. Dictionary lookup, deinflection, sentence analysis and scheduling are Rust crates, compiled to WebAssembly for the extension. The extension's options page and the web/Android apps are written in [Dioxus](https://dioxuslabs.com/). The hover popup is a small Svelte component, and the rest of the JavaScript is a thin WebExtensions bridge.
 
 ## Features
 
@@ -23,18 +21,25 @@ Built with as much Rust as possible. Dictionary lookup, deinflection and schedul
 - A highlight shows exactly which characters were matched
 - Kanji tab: on/kun readings, stroke count, JLPT level, meanings, and the kanji's parts (from KanjiVG) with a mnemonic phrase
 - Examples tab: example sentences, simplest first
+- Grammar tab: the grammar points the hovered text starts with (〜ている, 〜なければならない…), addable to your deck
+- Words already in your deck are underlined on the page
 - Select Japanese text → exact dictionary lookup
 - Lookup screen with romaji input, homophones and search history
+- Grammar lookup: each point with its meaning, how it attaches, explanation, notes, examples and related points
+- Sentence breakdown: paste a sentence to see its words (dictionary form and conjugation) and the grammar points it uses
+- Kanji finder: pick the parts you see to find a kanji you can't type
 
 **Review**
 - [FSRS](https://github.com/open-spaced-repetition/fsrs-rs) scheduling, with word → meaning and meaning → word cards
 - Kanji review tab, plus drills for words and kanji you keep failing
+- Grammar review: recognition cards (pattern + example → meaning) and production cards (English → write the Japanese)
 - Session recaps, a stats page with an upcoming-reviews forecast, keyboard shortcuts for answering
 - New Words staging with priorities, and a searchable word list
 - JSON export/import of your deck
 
 **Sync**
 - Email + OTP login, delta sync between the extension, web app and Android app
+- Without an account, the extension and Android app keep your deck on your device only
 
 ## Screenshots
 
@@ -93,14 +98,15 @@ From the [Releases page](https://github.com/F4r3n/Yomeru/releases):
 
 | Path | What's there |
 |---|---|
-| `crates/` | Core Rust crates: `japanese-utils`, `deinflect`, `jmdict-*`, `kanjidic-*`, `examples-*`, `srs-*`. Each `-core` crate holds the logic, its `-wasm` crate exposes it to JavaScript, and `-build` crates turn the source data into binary indexes |
+| `crates/` | Core Rust crates: `japanese-utils`, `deinflect`, `jmdict-*`, `kanjidic-*`, `examples-*`, `grammar-*`, `sentence-core`, `srs-*`. Each `-core` crate holds the logic, its `-wasm` crate exposes it to JavaScript, and `-build` crates turn the source data into binary indexes |
 | `extension/` | Firefox extension: manifest, TypeScript background script and Svelte/TypeScript content script (hover popup) |
+| `app/core/` | `yomeru-core`: the app logic without UI (card store, SRS, sync, settings, offline dictionary) |
 | `app/shared/` | Dioxus UI, storage, sync and dictionary glue shared by every client |
 | `app/extension/` | Extension toolbar popup / options page (Dioxus) |
 | `app/web/` | Web app entry point (`yomeru-web`) |
 | `app/android/` | Android app entry point (`yomeru-android`) |
 | `server/` | `yomeru-server`: Axum + SQLite service for login, sync and dictionary lookup over HTTP |
-| `data/` | Hand-written kanji mnemonic phrases and plain part names, laid over KANJIDIC |
+| `data/` | Hand-written grammar dictionary (`grammar.toml`), kanji mnemonic phrases and plain part names laid over KANJIDIC |
 | `xtask/` | Build tasks (`cargo xtask …`) |
 
 More detail: [`app/README.md`](app/README.md), [`server/README.md`](server/README.md), [`DEPLOY.md`](DEPLOY.md).
@@ -124,11 +130,14 @@ cargo xtask build-all
 # Rebuild WASM only (fast iteration)
 cargo xtask build --profile dev
 
-# Build only the three dictionary indexes (jmdict.bin, kanjidic.bin, examples.bin)
+# Build only the dictionary indexes (jmdict.bin, kanjidic.bin, examples.bin, grammar.bin)
 cargo xtask build-dicts
 
 # Rebuild one index from an existing source file
 cargo xtask build-dict --input JMdict_e
+
+# Compile data/grammar.toml into grammar.bin
+cargo xtask build-grammar
 
 # Package the extension into release/
 cargo xtask package
@@ -156,13 +165,13 @@ A temporary add-on shares the installed Yomeru's storage and sync login. To test
 
 Word entries come from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), kanji details from [KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic_doc.html), and example sentences from the EDRDG examples file (Tatoeba), all from the Electronic Dictionary Research and Development Group. Kanji parts come from [KanjiVG](https://kanjivg.tagaini.net/). Each source is compiled into a compact binary index: an FST for fast key lookup plus postcard-encoded entries.
 
-**Data flow (extension):** `mousemove` (debounced 60 ms) → `extract_japanese_run(text, offset)` → `Dictionary.lookup_at(run)` (longest-match + deinflection via FST) → shadow DOM popup + CSS highlight → "+ Add to SRS" → background script → IndexedDB → sync to `yomeru-server` when signed in.
+**Data flow (extension):** `mousemove` (debounced 60 ms) → `extract_japanese_run(text, offset)` → `Dictionary.lookup_at(run)` (longest-match + deinflection via FST) → shadow DOM popup + CSS highlight, with grammar points matched by the background script (`grammar-wasm`) for the Grammar tab → "+ Add to SRS" → background script → IndexedDB → sync to `yomeru-server` when signed in.
 
 ## License
 
 Yomeru's code is licensed under the [Apache License 2.0](LICENSE). If you redistribute it or build on it, keep the [NOTICE](NOTICE) file with your copy, as the license asks.
 
-The kanji mnemonics and part names (`data/kanji-mnemonics.tsv`, `data/part-names.tsv`) are © F4r3n, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+The kanji mnemonics and part names (`data/kanji-mnemonics.tsv`, `data/part-names.tsv`) and the grammar dictionary (`data/grammar.toml` and the `grammar.bin` built from it) are © F4r3n, licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Grammar examples carrying a `tatoeba` id are from [Tatoeba](https://tatoeba.org/), under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/).
 
 The dictionary files the build produces are adapted from third-party data and keep that data's licenses:
 
@@ -171,3 +180,7 @@ The dictionary files the build produces are adapted from third-party data and ke
 | [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), [KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic_doc.html) (EDRDG) | Words, kanji | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), used in conformance with the [EDRDG licence](https://www.edrdg.org/edrdg/licence.html) |
 | [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel | Kanji parts | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [Tatoeba](https://tatoeba.org/), via the EDRDG examples file | Example sentences | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) |
+
+## Development
+
+A significant portion of the code was written with AI assistance (Claude).
