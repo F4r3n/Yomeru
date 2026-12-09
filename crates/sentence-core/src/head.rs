@@ -37,7 +37,7 @@ pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> H
             .iter()
             .rev()
             .find(|c| !c.is_whitespace())
-            .is_some_and(|c| c.is_ascii_alphanumeric() || ('Ａ'..='ｚ').contains(c))
+            .is_some_and(|&c| c.is_ascii_alphanumeric() || matches!(c, 'Ａ'..='Ｚ' | 'ａ'..='ｚ'))
     };
     let Some(w) = words.iter().rfind(|w| w.start < at) else {
         return if gap_digits(0) {
