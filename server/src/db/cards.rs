@@ -35,6 +35,10 @@ pub struct Card {
     pub due_ms: f64,
     pub stability: f64,
     pub difficulty: f64,
+    /// FSRS-7's fast stability trace; absent from cards an app before FSRS-7
+    /// last wrote, which the clients read as equal to `stability`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub stability_fast: Option<f64>,
     pub reps: i64,
     pub lapses: i64,
     pub state: String,
@@ -160,8 +164,8 @@ pub async fn upsert_cards_tx(
         let mut q = QueryBuilder::<Sqlite>::new(
             "INSERT INTO cards
                  (email, id, kind, item, direction, due_ms, stability, difficulty,
-                  reps, lapses, state, last_review_ms, added_ms, status, priority,
-                  again_count, updated_ms, rev) ",
+                  stability_fast, reps, lapses, state, last_review_ms, added_ms,
+                  status, priority, again_count, updated_ms, rev) ",
         );
         q.push_values(chunk, |mut b, c| {
             b.push_bind(email)
@@ -172,6 +176,7 @@ pub async fn upsert_cards_tx(
                 .push_bind(c.due_ms)
                 .push_bind(c.stability)
                 .push_bind(c.difficulty)
+                .push_bind(c.stability_fast)
                 .push_bind(c.reps)
                 .push_bind(c.lapses)
                 .push_bind(&c.state)
@@ -191,6 +196,7 @@ pub async fn upsert_cards_tx(
                  due_ms = excluded.due_ms,
                  stability = excluded.stability,
                  difficulty = excluded.difficulty,
+                 stability_fast = excluded.stability_fast,
                  reps = excluded.reps,
                  lapses = excluded.lapses,
                  state = excluded.state,
@@ -225,12 +231,12 @@ pub async fn upsert_cards_tx(
     Ok(())
 }
 
-/// Rows per multi-row upsert: 18 binds each keeps a statement well under
+/// Rows per multi-row upsert: 19 binds each keeps a statement well under
 /// SQLite's 32766-parameter limit.
 const UPSERT_CHUNK: usize = 500;
 
 const CARD_COLUMNS: &str = "id, kind, item, direction, due_ms, stability, difficulty,
-     reps, lapses, state, last_review_ms, added_ms, status, priority,
+     stability_fast, reps, lapses, state, last_review_ms, added_ms, status, priority,
      again_count, updated_ms";
 
 fn card_from_row(r: &sqlx::sqlite::SqliteRow) -> Card {
@@ -242,6 +248,7 @@ fn card_from_row(r: &sqlx::sqlite::SqliteRow) -> Card {
         due_ms: r.get("due_ms"),
         stability: r.get("stability"),
         difficulty: r.get("difficulty"),
+        stability_fast: r.get("stability_fast"),
         reps: r.get("reps"),
         lapses: r.get("lapses"),
         state: r.get("state"),
@@ -315,6 +322,24 @@ mod tests {
         let stored = get_all_cards(&db, ALICE).await.unwrap();
         assert_eq!(stored.len(), 1);
         assert_eq!(stored[0].id, "a::recognition");
+    }
+
+    #[tokio::test]
+    async fn the_fast_trace_round_trips_and_an_older_app_clears_it() {
+        let db = fresh_db().await;
+        let mut c = card("a::recognition", Some(100.0));
+        c.stability_fast = Some(3.5);
+        upsert_cards(&db, ALICE, &[c.clone()], NOW).await.unwrap();
+        let stored = get_all_cards(&db, ALICE).await.unwrap();
+        assert_eq!(stored[0].stability_fast, Some(3.5));
+        // An app from before FSRS-7 reviews the card and sends no trace: the
+        // stale one must not survive next to its new stability.
+        let mut old = card("a::recognition", Some(200.0));
+        old.stability_fast = None;
+        upsert_cards(&db, ALICE, &[old], NOW).await.unwrap();
+        let stored = get_all_cards(&db, ALICE).await.unwrap();
+        assert_eq!(stored[0].stability_fast, None);
+        assert!(!serde_json::to_string(&stored[0]).unwrap().contains("stability_fast"));
     }
 
     #[tokio::test]

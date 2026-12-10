@@ -99,9 +99,12 @@ where
         interval_scale: r.get("interval_scale"),
         max_session_cards: r.get("max_session_cards"),
         request_retention: r.get("request_retention"),
+        // A set of another length (FSRS-5's 19, saved before FSRS-7) reads
+        // as none: the clients would ignore it anyway.
         fsrs_params: Some(
             r.get::<Option<String>, _>("fsrs_params")
-                .and_then(|j| serde_json::from_str(&j).ok()),
+                .and_then(|j| serde_json::from_str::<Vec<f64>>(&j).ok())
+                .filter(|w| w.len() == crate::optimize::WEIGHT_COUNT),
         ),
         updated_ms: r.get("updated_ms"),
     }))

@@ -64,6 +64,7 @@ pub fn card(id: &str, last_review_ms: Option<f64>) -> Card {
         due_ms: 0.0,
         stability: 0.0,
         difficulty: 0.0,
+        stability_fast: None,
         reps: 0,
         lapses: 0,
         state: "new".to_string(),

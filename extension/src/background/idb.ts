@@ -393,6 +393,7 @@ export async function resetCard(key: CardKey, nowMs: number): Promise<void> {
         due_ms: nowMs,
         stability: 0,
         difficulty: 0,
+        stability_fast: null,
         reps: 0,
         lapses: 0,
         again_count: 0,

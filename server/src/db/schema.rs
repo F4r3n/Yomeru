@@ -33,6 +33,7 @@ const CARDS_DDL: &str = "CREATE TABLE IF NOT EXISTS cards (
              due_ms          REAL NOT NULL,
              stability       REAL NOT NULL,
              difficulty      REAL NOT NULL,
+             stability_fast  REAL,
              reps            INTEGER NOT NULL,
              lapses          INTEGER NOT NULL,
              state           TEXT NOT NULL,
@@ -143,6 +144,7 @@ pub(super) async fn init_schema(pool: &SqlitePool) -> anyhow::Result<()> {
     }
     add_otp_attempts_column(pool).await?;
     add_cards_again_count_column(pool).await?;
+    add_cards_stability_fast_column(pool).await?;
     add_settings_fsrs_params_column(pool).await?;
     for table in ["cards", "deletions", "reviews"] {
         add_rev_column(pool, table).await?;
@@ -269,6 +271,23 @@ async fn add_cards_again_count_column(pool: &SqlitePool) -> anyhow::Result<()> {
         .execute(pool)
         .await
         .context("add cards.again_count column")?;
+    Ok(())
+}
+
+/// Adds `cards.stability_fast` (FSRS-7's fast trace, NULL for cards last
+/// reviewed before it) in place, like `again_count`. No-op once present.
+async fn add_cards_stability_fast_column(pool: &SqlitePool) -> anyhow::Result<()> {
+    if columns(pool, "cards")
+        .await?
+        .iter()
+        .any(|c| c == "stability_fast")
+    {
+        return Ok(());
+    }
+    sqlx::query("ALTER TABLE cards ADD COLUMN stability_fast REAL")
+        .execute(pool)
+        .await
+        .context("add cards.stability_fast column")?;
     Ok(())
 }
 
@@ -791,6 +810,41 @@ mod tests {
         let cards = get_all_cards(&pool, ALICE).await.unwrap();
         assert_eq!(cards.len(), 1, "existing row must survive the upgrade");
         assert_eq!(cards[0].again_count, 0);
+    }
+
+    #[tokio::test]
+    async fn adds_stability_fast_to_an_existing_cards_table_without_dropping_rows() {
+        // A card stored before FSRS-7 keeps its row and reads back without a
+        // fast trace, which the clients take as equal to its stability.
+        let opts = SqliteConnectOptions::from_str(":memory:").unwrap();
+        let pool = SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect_with(opts)
+            .await
+            .unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(CARDS_DDL.replace("stability_fast  REAL,", "")))
+            .execute(&pool)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO cards
+                 (email, id, kind, item, direction, due_ms, stability, difficulty,
+                  reps, lapses, state, added_ms, status, updated_ms)
+             VALUES (?1, 'word:1467640:recognition', 'word', '1467640', 'recognition',
+                     0, 12, 5, 4, 0, 'review', 0, 'active', 5)",
+        )
+        .bind(ALICE)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+        init_schema(&pool).await.unwrap();
+        init_schema(&pool).await.unwrap();
+
+        let cards = get_all_cards(&pool, ALICE).await.unwrap();
+        assert_eq!(cards.len(), 1, "existing row must survive the upgrade");
+        assert_eq!(cards[0].stability, 12.0);
+        assert_eq!(cards[0].stability_fast, None);
     }
 
     #[tokio::test]

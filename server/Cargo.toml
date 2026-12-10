@@ -35,9 +35,10 @@ examples-core  = { path = "../crates/examples-core" }
 grammar-core   = { path = "../crates/grammar-core", features = ["jmdict"] }
 sentence-core  = { path = "../crates/sentence-core" }
 sha2 = "0.11.3"
-# FSRS optimizer. 2.x is the FSRS-5 line: 19 weights, matching the
-# clients' rs-fsrs scheduler. Don't bump past it without moving them too.
-fsrs = "2.0.4"
+# FSRS-7 optimizer; the clients schedule with the same model through
+# srs-core, whose WEIGHT_COUNT the fitted weights must match.
+fsrs = "7"
+srs-core = { path = "../crates/srs-core" }
 subtle = "2.6.1"
 
 [dev-dependencies]

@@ -7,6 +7,7 @@ export type SrsSchedFields = Pick<
   | "due_ms"
   | "stability"
   | "difficulty"
+  | "stability_fast"
   | "reps"
   | "lapses"
   | "state"
@@ -24,6 +25,7 @@ export function mergeReview(original: SrsCard, reviewed: SrsSchedFields): SrsCar
     due_ms: reviewed.due_ms,
     stability: reviewed.stability,
     difficulty: reviewed.difficulty,
+    stability_fast: reviewed.stability_fast,
     reps: reviewed.reps,
     lapses: reviewed.lapses,
     state: reviewed.state,

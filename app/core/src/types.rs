@@ -193,6 +193,9 @@ pub struct SrsCard {
     pub due_ms: f64,
     pub stability: f64,
     pub difficulty: f64,
+    /// FSRS-7's fast stability trace; `None` until the card's first review
+    /// under FSRS-7. See `srs_core::SrsCard::stability_fast`.
+    pub stability_fast: Option<f64>,
     pub reps: u32,
     pub lapses: u32,
     pub state: CardState,
@@ -269,6 +272,9 @@ struct WireCard {
     due_ms: f64,
     stability: f64,
     difficulty: f64,
+    /// Absent from cards an app before FSRS-7 wrote.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    stability_fast: Option<f64>,
     reps: u32,
     lapses: u32,
     state: CardState,
@@ -333,6 +339,7 @@ impl TryFrom<WireCard> for SrsCard {
             due_ms: w.due_ms,
             stability: w.stability,
             difficulty: w.difficulty,
+            stability_fast: w.stability_fast,
             reps: w.reps,
             lapses: w.lapses,
             state: w.state,
@@ -356,6 +363,7 @@ impl From<SrsCard> for WireCard {
             due_ms: c.due_ms,
             stability: c.stability,
             difficulty: c.difficulty,
+            stability_fast: c.stability_fast,
             reps: c.reps,
             lapses: c.lapses,
             state: c.state,
@@ -427,6 +435,7 @@ impl SrsCardV2 {
             due_ms: self.due_ms,
             stability: self.stability,
             difficulty: self.difficulty,
+            stability_fast: None,
             reps: self.reps,
             lapses: self.lapses,
             state: self.state,
@@ -472,6 +481,7 @@ impl SrsCardV1 {
             due_ms: self.due_ms,
             stability: self.stability,
             difficulty: self.difficulty,
+            stability_fast: None,
             reps: self.reps,
             lapses: self.lapses,
             state: self.state,
@@ -499,6 +509,7 @@ impl SrsCard {
             due_ms: now_ms,
             stability: 0.0,
             difficulty: 0.0,
+            stability_fast: None,
             reps: 0,
             lapses: 0,
             state: CardState::New,
@@ -582,6 +593,7 @@ impl SrsCard {
             due_ms: self.due_ms,
             stability: self.stability,
             difficulty: self.difficulty,
+            stability_fast: self.stability_fast,
             reps: self.reps,
             lapses: self.lapses,
             state: self.state,
@@ -593,6 +605,7 @@ impl SrsCard {
         self.due_ms = s.due_ms;
         self.stability = s.stability;
         self.difficulty = s.difficulty;
+        self.stability_fast = s.stability_fast;
         self.reps = s.reps;
         self.lapses = s.lapses;
         self.state = s.state;
@@ -607,6 +620,7 @@ impl SrsCard {
         self.due_ms = now_ms;
         self.stability = 0.0;
         self.difficulty = 0.0;
+        self.stability_fast = None;
         self.reps = 0;
         self.lapses = 0;
         self.again_count = 0;

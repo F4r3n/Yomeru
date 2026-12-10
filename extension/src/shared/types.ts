@@ -141,6 +141,10 @@ export interface SrsCard {
   stability: number;
   /** FSRS difficulty (1..10). */
   difficulty: number;
+  /** FSRS-7's fast stability trace (days). Absent until the card's first
+   * review under FSRS-7; the scheduler then takes it as `stability`. Mirrors
+   * `SrsCard::stability_fast` in `app/core/src/types.rs`. */
+  stability_fast?: number | null;
   /** Total review count. */
   reps: number;
   /** Number of times the card has been forgotten (Again on a Review-state card). */

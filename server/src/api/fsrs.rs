@@ -20,9 +20,9 @@ use crate::optimize::{CardHistory, MIN_ITEMS, build_items, optimize};
 
 #[derive(Serialize)]
 pub struct OptimizeResponse {
-    /// The 19 FSRS-5 weights.
+    /// The FSRS-7 weights (`optimize::WEIGHT_COUNT`).
     pub params: Vec<f64>,
-    /// Reviews the fit used: those made a day or more after the previous one.
+    /// Reviews the fit used: every scheduled review after a card's first.
     pub reviews: usize,
 }
 
@@ -49,26 +49,26 @@ pub async fn optimize_handler(
     let cards = db::get_all_cards(&state.db, &user.email)
         .await
         .map_err(|e| db_err("get_all_cards", e))?;
-    let items = build_items(cards.into_iter().filter_map(|c| {
+    let set = build_items(cards.into_iter().filter_map(|c| {
         Some(CardHistory {
             answers: answers.remove(&c.id)?,
             reps: usize::try_from(c.reps).unwrap_or(0),
         })
     }));
-    if items.len() < MIN_ITEMS {
+    if set.items.len() < MIN_ITEMS {
         return Err(ApiError::BadRequest(format!(
             "not enough review history yet: {} usable reviews, {MIN_ITEMS} needed",
-            items.len()
+            set.items.len()
         )));
     }
-    let reviews = items.len();
+    let reviews = set.items.len();
     let permit = TRAINING
         .try_acquire()
         .map_err(|_| ApiError::TooManyRequests)?;
     // Moved in, so a dropped request still holds it until training ends.
     let params = run_blocking("fsrs optimize", move || {
         let _permit = permit;
-        optimize(items)
+        optimize(set)
     })
     .await?;
     Ok(Json(OptimizeResponse { params, reviews }))

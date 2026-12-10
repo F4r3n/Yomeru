@@ -277,6 +277,7 @@ fn card(id: &str, added_ms: f64, updated_ms: f64) -> db::Card {
         due_ms: 0.0,
         stability: 0.0,
         difficulty: 0.0,
+        stability_fast: None,
         reps: 0,
         lapses: 0,
         state: "new".to_string(),
