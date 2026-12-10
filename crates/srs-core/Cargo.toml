@@ -1,6 +1,6 @@
 [package]
 name = "srs-core"
-version = "0.29.1"
+version = "0.30.0"
 license.workspace = true
 edition = "2021"
 
