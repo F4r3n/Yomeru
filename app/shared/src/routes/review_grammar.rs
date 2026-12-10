@@ -548,7 +548,7 @@ pub(crate) fn GrammarReview() -> Element {
         div { class: "row", style: "justify-content: space-between;",
             span { class: "muted",
                 "Card {i + 1} of {total}"
-                if production { " · Production" }
+                if production { " · Writing" }
             }
             span { class: "row",
                 if can_undo {

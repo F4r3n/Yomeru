@@ -93,7 +93,7 @@ impl GrammarMode {
         match self {
             Self::Mix => "Mix",
             Self::Recognition => "Recognition",
-            Self::Production => "Production",
+            Self::Production => "Writing",
         }
     }
 }
