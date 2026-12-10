@@ -789,6 +789,16 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 }
 .sentence-grammar-row .grammar-chevron { flex: none; color: var(--subtext); transition: transform 0.15s; }
 .sentence-grammar-row .grammar-chevron.open { transform: rotate(180deg); }
+/* The Grammar list's header: folds the points the sentence doesn't show. */
+.sentence-grammar-fold {
+    display: flex; align-items: center; gap: 6px;
+    padding: 0; border: none; background: transparent; cursor: pointer;
+    margin-bottom: 8px;
+}
+.sentence-grammar-fold .section-title { margin-bottom: 0; }
+.sentence-grammar-fold .grammar-chevron { margin-left: 0; transition: transform 0.15s; }
+.sentence-grammar-fold .grammar-chevron.open { transform: rotate(180deg); }
+.sentence-grammar-fold:hover .section-title, .sentence-grammar-fold:hover .grammar-chevron { color: var(--accent); }
 /* The word being built: one box per kanji. */
 .finder-word {
     display: flex;

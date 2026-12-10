@@ -329,6 +329,7 @@ pub fn SentenceBreakdownPage() -> Element {
                     }
                     GrammarList {
                         chars,
+                        words: b.words,
                         grammar: b.grammar,
                         selected: sel,
                         on_select: EventHandler::new(move |g: usize| {
@@ -412,25 +413,15 @@ fn Words(
     // text before it.
     let mut parts: Vec<Part> = Vec::new();
     let mut at = 0;
-    let mut i = 0;
-    while let Some(w) = words.get(i) {
-        if w.start > at {
+    for block in blocks(&chars, &words, &grammar) {
+        if block.start > at {
             parts.push(Part::Text {
                 start: at,
-                len: w.start - at,
+                len: block.start - at,
             });
         }
-        let n = block_at(&chars, &words, &grammar, i);
-        let len = words
-            .get(i + n - 1)
-            .map_or(w.len, |last| last.start + last.len - w.start);
-        parts.push(Part::Block(Block {
-            word: i,
-            start: w.start,
-            len,
-        }));
-        at = w.start + len;
-        i += n;
+        parts.push(Part::Block(block));
+        at = block.start + block.len;
     }
     if at < chars.len() {
         parts.push(Part::Text {
@@ -512,6 +503,30 @@ struct Block {
 enum Part {
     Block(Block),
     Text { start: usize, len: usize },
+}
+
+/// The blocks the sentence shows, in order: each word, or block of words a
+/// point covers whole ([`block_at`]).
+fn blocks<'a>(
+    chars: &'a [char],
+    words: &'a [BreakdownWord],
+    grammar: &'a [BreakdownGrammar],
+) -> impl Iterator<Item = Block> + 'a {
+    let mut i = 0;
+    std::iter::from_fn(move || {
+        let w = words.get(i)?;
+        let n = block_at(chars, words, grammar, i);
+        let len = words
+            .get(i + n - 1)
+            .map_or(w.len, |last| last.start + last.len - w.start);
+        let block = Block {
+            word: i,
+            start: w.start,
+            len,
+        };
+        i += n;
+        Some(block)
+    })
 }
 
 /// How many words, from `i`, show as one block: a grammar point that
@@ -601,19 +616,37 @@ fn PhraseList(
 
 /// The grammar points found, in sentence order, one row each: the text it
 /// covers and each point's pattern, level and meaning. Only the selected
-/// row shows its cards.
+/// row shows its cards. A point the sentence shows as a block of its own (a
+/// particle, ような) is left out, opened from the sentence, and the list
+/// starts folded; the selected point shows either way.
 #[component]
 fn GrammarList(
     chars: Vec<char>,
+    words: Vec<BreakdownWord>,
     grammar: Vec<BreakdownGrammar>,
     selected: Option<usize>,
     on_select: EventHandler<usize>,
 ) -> Element {
     let nav = use_navigator();
+    let mut unfolded = use_signal(|| false);
     if grammar.is_empty() {
         return rsx! {
             div { class: "muted", style: "font-size: 13px;", "No grammar point found in this sentence." }
         };
+    }
+    let on_sentence: Vec<(usize, usize)> = blocks(&chars, &words, &grammar)
+        .map(|b| (b.start, b.len))
+        .collect();
+    let listed = |m: &BreakdownGrammar| !on_sentence.contains(&(m.start, m.len));
+    let count = grammar.iter().filter(|m| listed(m)).count();
+    let unfolded_now = *unfolded.read();
+    let shown: Vec<bool> = grammar
+        .iter()
+        .enumerate()
+        .map(|(g, m)| selected == Some(g) || (unfolded_now && listed(m)))
+        .collect();
+    if count == 0 && selected.is_none() {
+        return rsx! {};
     }
     let on_search = EventHandler::new(move |term: String| {
         search_on_open(term);
@@ -621,8 +654,20 @@ fn GrammarList(
     });
     rsx! {
         div { class: "grammar-results",
-            div { class: "section-title", "Grammar" }
-            for (g, m) in grammar.into_iter().enumerate() {
+            if count > 0 {
+                button {
+                    class: "sentence-grammar-fold",
+                    title: if unfolded_now { "Hide" } else { "Show" },
+                    onclick: move |_| unfolded.toggle(),
+                    span { class: "section-title", "Grammar ({count})" }
+                    span { class: if unfolded_now { "grammar-chevron open" } else { "grammar-chevron" },
+                        Icon { name: IconName::ChevronDown, size: 16 }
+                    }
+                }
+            } else {
+                div { class: "section-title", "Grammar" }
+            }
+            for (g, m) in grammar.into_iter().enumerate().filter(|&(g, _)| shown.get(g).copied().unwrap_or(false)) {
                 {
                     let text = m
                         .pieces
