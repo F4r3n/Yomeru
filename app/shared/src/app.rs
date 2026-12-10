@@ -6,9 +6,10 @@ use crate::routes::{
     about, kanji_finder, lookup, new_words, privacy, review, sentence, settings, stats, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
-use crate::theme::global_css;
+use crate::theme::{Mode, Palette, global_css};
 
 const THEME_KEY: &str = "yomeru.theme";
+const PALETTE_KEY: &str = "yomeru.palette";
 
 /// Sets the document title and injects the global stylesheet directly into
 /// `<head>`, idempotently. Used instead of Dioxus' `document::*` components,
@@ -167,8 +168,20 @@ fn Routes() -> Element {
     rsx! { Router::<Route> {} }
 }
 
-fn load_theme() -> String {
-    crate::rt::kv_get::<String>(THEME_KEY).unwrap_or_else(|| "dark".to_string())
+fn load_mode() -> Mode {
+    Mode::from_id(&crate::rt::kv_get::<String>(THEME_KEY).unwrap_or_default())
+}
+
+fn load_palette() -> &'static Palette {
+    Palette::by_id(&crate::rt::kv_get::<String>(PALETTE_KEY).unwrap_or_default())
+}
+
+/// The light/dark mode and colour theme, shared by the topbar switch and
+/// Settings › Appearance. Provided by `Shell`, which applies and saves them.
+#[derive(Clone, Copy)]
+pub struct Appearance {
+    pub mode: Signal<Mode>,
+    pub palette: Signal<&'static Palette>,
 }
 
 /// What `install_head` and the first `apply_theme_to_dom` do, as HTML for the
@@ -182,58 +195,81 @@ fn load_theme() -> String {
 /// skips the stylesheet it finds already there, the second sets the same
 /// theme again.
 pub fn startup_head() -> String {
-    let theme = serde_json::to_string(&load_theme()).unwrap_or_else(|_| "\"dark\"".into());
     format!(
         "<style id=\"yomeru-global-css\">{}</style>\
-         <script>document.documentElement.setAttribute('data-theme', {theme});</script>",
-        global_css()
+         <script>{}</script>",
+        global_css(),
+        theme_attrs_js(load_mode(), load_palette())
+    )
+}
+
+/// JS setting `data-theme` and `data-palette` on `<html>`. The ids are
+/// fixed identifiers, so they go in as plain string literals.
+fn theme_attrs_js(mode: Mode, palette: &Palette) -> String {
+    format!(
+        "document.documentElement.setAttribute('data-theme', '{}');\
+         document.documentElement.setAttribute('data-palette', '{}');",
+        mode.id(),
+        palette.id
     )
 }
 
 #[cfg(target_arch = "wasm32")]
-fn apply_theme_to_dom(theme: &str) {
+fn apply_theme_to_dom(mode: Mode, palette: &Palette) {
     if let Some(doc) = web_sys::window().and_then(|w| w.document())
         && let Some(root) = doc.document_element()
     {
-        let _ = root.set_attribute("data-theme", theme);
+        let _ = root.set_attribute("data-theme", mode.id());
+        let _ = root.set_attribute("data-palette", palette.id);
     }
 }
 
 #[cfg(not(target_arch = "wasm32"))]
-fn apply_theme_to_dom(theme: &str) {
+fn apply_theme_to_dom(mode: Mode, palette: &Palette) {
     // On Android, the activity paints behind the WebView in the page's
     // background colour (`YomeruShell`, see app/android/MainActivity.kt), so
     // the strip the keyboard uncovers while the page resizes isn't white.
-    if let Ok(theme) = serde_json::to_string(theme) {
-        document::eval(&format!(
-            "document.documentElement.setAttribute('data-theme', {theme});
-             if (window.YomeruShell) {{
-               YomeruShell.setBackground(
-                 getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
-             }}"
-        ));
-    }
+    document::eval(&format!(
+        "{}
+         if (window.YomeruShell) {{
+           YomeruShell.setBackground(
+             getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
+         }}",
+        theme_attrs_js(mode, palette)
+    ));
 }
 
 #[component]
 fn Shell() -> Element {
-    let mut theme = use_signal(load_theme);
+    let mut mode = use_signal(load_mode);
+    let palette = use_signal(load_palette);
+    use_context_provider(|| Appearance { mode, palette });
+    let platform = use_context::<Platform>();
 
     use_effect(move || {
-        apply_theme_to_dom(&theme.read());
-        let _ = crate::rt::kv_set(THEME_KEY, &*theme.read());
+        let (mode, palette) = (*mode.read(), *palette.read());
+        apply_theme_to_dom(mode, palette);
+        let _ = crate::rt::kv_set(THEME_KEY, &mode.id());
+        let _ = crate::rt::kv_set(PALETTE_KEY, &palette.id);
+        // The extension's popup on web pages takes the same colours.
+        let platform = platform.clone();
+        let vars = palette.colors(mode).css_vars();
+        spawn(async move {
+            if let Err(e) = platform.settings.set_popup_colors(&vars).await {
+                log::warn!("[yomeru] write popup colours failed: {e}");
+            }
+        });
     });
 
     let toggle_theme = move |_| {
-        let next = if *theme.read() == "light" {
-            "dark"
-        } else {
-            "light"
+        let next = match *mode.read() {
+            Mode::Light => Mode::Dark,
+            Mode::Dark => Mode::Light,
         };
-        theme.set(next.to_string());
+        mode.set(next);
     };
 
-    let is_light = *theme.read() == "light";
+    let is_light = *mode.read() == Mode::Light;
     let toggle_label = if is_light {
         "Switch to dark theme"
     } else {

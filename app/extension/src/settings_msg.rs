@@ -270,4 +270,11 @@ impl SettingsStore for ExtensionSettings {
             .map_err(|e| format!("{e:?}"))?;
         Ok(())
     }
+
+    async fn set_popup_colors(&self, css_vars: &str) -> Result<(), String> {
+        JsFuture::from(bridge::storage_set_popup_colors(css_vars))
+            .await
+            .map_err(|e| format!("{e:?}"))?;
+        Ok(())
+    }
 }

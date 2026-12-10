@@ -1,12 +1,14 @@
 use dioxus::prelude::*;
 
 use crate::api;
-use crate::app::Route;
+use crate::app::{Appearance, Route};
 use crate::cards_io::{format_import_result, import_cards_json, trigger_download};
 use crate::idb::get_all_cards;
 use crate::platform::Platform;
+use crate::routes::review_common::TabButton;
 use crate::settings::{load, save};
 use crate::sync::{SyncHealth, bump_sync_generation, clear_sync_health, sync_now};
+use crate::theme::{Mode, PALETTES, Palette};
 
 /// localStorage key holding the email a pending OTP was sent to. Survives a
 /// popup close (extension popups are destroyed on blur), so reopening returns
@@ -14,8 +16,118 @@ use crate::sync::{SyncHealth, bump_sync_generation, clear_sync_health, sync_now}
 /// trip the server's resend rate limit.
 const OTP_PENDING_KEY: &str = "yomeru.otp_pending";
 
+#[derive(Clone, Copy, PartialEq)]
+enum SettingsSection {
+    General,
+    Appearance,
+}
+
 #[component]
 pub fn SettingsTab() -> Element {
+    let mut section = use_signal(|| SettingsSection::General);
+    let current = *section.read();
+    rsx! {
+        div {
+            div { class: "subtabs", style: "margin-bottom: 14px;",
+                TabButton {
+                    active: current == SettingsSection::General,
+                    onclick: move |_| section.set(SettingsSection::General),
+                    label: "General",
+                }
+                TabButton {
+                    active: current == SettingsSection::Appearance,
+                    onclick: move |_| section.set(SettingsSection::Appearance),
+                    label: "Appearance",
+                }
+            }
+            match current {
+                SettingsSection::General => rsx! { GeneralSettings {} },
+                SettingsSection::Appearance => rsx! { AppearanceSettings {} },
+            }
+        }
+    }
+}
+
+/// Light or dark, and the colour theme. Each choice applies at once; `Shell`
+/// saves it for this device.
+#[component]
+fn AppearanceSettings() -> Element {
+    let Appearance {
+        mut mode,
+        mut palette,
+    } = use_context::<Appearance>();
+    let cur_mode = *mode.read();
+    let cur_palette = palette.read().id;
+    rsx! {
+        div { class: "card",
+            div { class: "section-title", "Appearance" }
+            div { class: "form-row",
+                label { "Mode" }
+                div { class: "seg-tabs",
+                    for m in [Mode::Dark, Mode::Light] {
+                        button {
+                            class: if m == cur_mode { "active" } else { "" },
+                            "aria-pressed": m == cur_mode,
+                            onclick: move |_| mode.set(m),
+                            match m {
+                                Mode::Dark => "Dark",
+                                Mode::Light => "Light",
+                            }
+                        }
+                    }
+                }
+            }
+            div { class: "form-row",
+                label { "Colour theme" }
+                div { class: "palette-grid",
+                    for p in PALETTES {
+                        PaletteOption {
+                            palette: p,
+                            mode: cur_mode,
+                            active: p.id == cur_palette,
+                            onclick: move |_| palette.set(p),
+                        }
+                    }
+                }
+                span { class: "hint", "Also used by the popup on web pages." }
+            }
+        }
+    }
+}
+
+/// One theme to pick: a small card drawn in its own colours, then its name.
+#[component]
+fn PaletteOption(
+    palette: &'static Palette,
+    mode: Mode,
+    active: bool,
+    onclick: EventHandler<MouseEvent>,
+) -> Element {
+    let c = palette.colors(mode);
+    rsx! {
+        button {
+            class: if active { "palette-option active" } else { "palette-option" },
+            "aria-pressed": active,
+            onclick: move |e| onclick.call(e),
+            div { class: "palette-preview", style: "background: {c.bg};",
+                div { class: "palette-card", style: "background: {c.card}; border-color: {c.border};",
+                    span { class: "palette-kanji", style: "color: {c.text};", "読" }
+                    span { class: "palette-reading", style: "color: {c.subtext};", "よむ" }
+                }
+                div { class: "palette-dots",
+                    span { class: "palette-pill", style: "background: {c.accent}; color: {c.on_accent};", "Aa" }
+                    for dot in [c.red, c.yellow, c.green, c.blue] {
+                        span { class: "palette-dot", style: "background: {dot};" }
+                    }
+                }
+            }
+            span { class: "palette-name", "{palette.name}" }
+        }
+    }
+}
+
+#[component]
+fn GeneralSettings() -> Element {
     let mut settings = use_signal(load);
     let mut saved = use_signal(|| false);
     // Restore the "awaiting code" step if a code was sent before the popup

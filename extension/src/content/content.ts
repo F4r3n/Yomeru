@@ -119,6 +119,22 @@ const styleEl = document.createElement("style");
 styleEl.textContent = POPUP_CSS;
 shadowRoot.appendChild(styleEl);
 
+// The app's colour theme (Settings › Appearance) as CSS declarations, put
+// after POPUP_CSS so they win over its defaults.
+const themeEl = document.createElement("style");
+shadowRoot.appendChild(themeEl);
+function applyPopupColors(css: unknown): void {
+  themeEl.textContent = typeof css === "string" ? `.jp-popup{${css}}` : "";
+}
+browser.storage.local.get("popup_colors").then((res) => {
+  applyPopupColors((res as { popup_colors?: string }).popup_colors);
+});
+browser.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && "popup_colors" in changes) {
+    applyPopupColors(changes.popup_colors.newValue);
+  }
+});
+
 mount(Popup, { target: shadowRoot });
 
 // Keep pointer-events in sync with popup visibility.

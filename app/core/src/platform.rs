@@ -184,6 +184,13 @@ pub trait SettingsStore: Send + Sync {
     async fn set_lookups_enabled(&self, _enabled: bool) -> Result<(), String> {
         Ok(())
     }
+
+    /// Hands the app's current colours to the popup the extension shows on
+    /// web pages, as CSS declarations (`--bg:#…;--text:#…;…`). A no-op where
+    /// there is no such popup.
+    async fn set_popup_colors(&self, _css_vars: &str) -> Result<(), String> {
+        Ok(())
+    }
 }
 
 /// The host services a UI hands to core. Cheap to clone — both fields
