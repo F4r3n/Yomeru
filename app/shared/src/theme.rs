@@ -961,8 +961,6 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .grammar-modes { justify-content: center; margin: 12px 0 6px; }
 .grammar-modes button { font-size: 13px; padding: 6px 12px; }
 .grammar-modes button:disabled { opacity: 0.5; }
-.grammar-in-head { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; cursor: pointer; }
-.grammar-in-head input { width: auto; }
 /* Production: English prompt, typed answer, the check's banner. */
 .review-card .face.grammar-prompt { padding: 28px 12px; }
 .grammar-prompt-en { font-size: 22px; line-height: 1.4; }

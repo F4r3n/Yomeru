@@ -41,9 +41,6 @@ const BACK_EXAMPLES: usize = 2;
 
 /// The session mode last picked, kept on this device.
 const MODE_KEY: &str = "yomeru.grammar_mode";
-/// "Answer in my head": production cards without typing, kept on this
-/// device (typing suits a keyboard, the head a phone).
-const IN_HEAD_KEY: &str = "yomeru.grammar_in_head";
 
 /// One answered grammar card, kept for the end-of-session recap.
 #[derive(Clone, PartialEq)]
@@ -84,12 +81,23 @@ impl Attempt {
             (false, _) => 1,
         }
     }
+
+    /// The highest rating once the answer shows. Nothing typed is an
+    /// answer given in the head: no check, the user rates it, but a hint
+    /// still caps it at Hard.
+    fn cap(&self) -> u8 {
+        match (self.answer.trim().is_empty(), self.hinted) {
+            (false, _) => self.max_rating(),
+            (true, true) => 2,
+            (true, false) => 4,
+        }
+    }
 }
 
-/// Whether the production card of `point` is answered by typing: not in
-/// "answer in my head", and not for a point the check can't find.
-fn typed(point: &GrammarEntry, in_head: bool) -> bool {
-    !in_head && point.check != AnswerCheck::SelfGraded
+/// Whether the production card of `point` has an answer field: not for a
+/// point the check can't find.
+fn checkable(point: &GrammarEntry) -> bool {
+    point.check != AnswerCheck::SelfGraded
 }
 
 fn load_mode() -> GrammarMode {
@@ -114,7 +122,6 @@ fn pick_example(count: usize, seed: u64, position: usize) -> usize {
 #[component]
 pub(crate) fn GrammarReview() -> Element {
     let mut mode = use_signal(load_mode);
-    let mut in_head = use_signal(|| crate::rt::kv_get::<bool>(IN_HEAD_KEY).unwrap_or(false));
     let mut due = use_signal(Vec::<SrsCard>::new);
     // The example each card of `due` shows, by position.
     let mut prompts = use_signal(Vec::<usize>::new);
@@ -323,7 +330,7 @@ pub(crate) fn GrammarReview() -> Element {
             .grammar_seq()
             .and_then(|s| points.peek().get(&s).cloned());
         match point {
-            Some(p) if typed(&p, *in_head.peek()) => attempt.peek().max_rating(),
+            Some(p) if checkable(&p) => attempt.peek().cap(),
             _ => 4,
         }
     };
@@ -457,20 +464,6 @@ pub(crate) fn GrammarReview() -> Element {
                         }
                     }
                     div { class: "helper", "{helper}" }
-                    if current != GrammarMode::Recognition {
-                        label { class: "helper grammar-in-head",
-                            input {
-                                r#type: "checkbox",
-                                checked: *in_head.read(),
-                                onchange: move |e| {
-                                    let on = e.checked();
-                                    in_head.set(on);
-                                    let _ = crate::rt::kv_set(IN_HEAD_KEY, &on);
-                                },
-                            }
-                            "Answer in my head (no typing, on this device)"
-                        }
-                    }
                     button { class: "primary", disabled: total == 0,
                         onclick: move |_| started.set(true),
                         "Start Review"
@@ -567,9 +560,9 @@ pub(crate) fn GrammarReview() -> Element {
             .get(i)
             .and_then(|&k| point.examples.get(k).cloned())
             .unwrap_or_default();
-        let typing = typed(&point, *in_head.read());
+        let typing = checkable(&point);
         let a = attempt.read().clone();
-        let cap = if typing { a.max_rating() } else { 4 };
+        let cap = if typing { a.cap() } else { 4 };
         return rsx! {
             div { class: "review-card",
                 {header}
@@ -718,6 +711,7 @@ fn ProductionInput(
     on_reveal: EventHandler<()>,
 ) -> Element {
     let a = attempt.read().clone();
+    let empty = a.answer.trim().is_empty();
     let banner = a.verdict.as_ref().and_then(|v| match v {
         Verdict::Close { related } => Some((
             "close",
@@ -745,7 +739,7 @@ fn ProductionInput(
                 r#type: "text",
                 lang: "ja",
                 class: "grammar-answer-input",
-                placeholder: "Write it in Japanese",
+                placeholder: "Write it, or Enter to answer in your head",
                 autocomplete: "off",
                 autofocus: true,
                 "aria-label": "Your answer in Japanese",
@@ -759,7 +753,12 @@ fn ProductionInput(
                     // submit.
                     if e.key() == Key::Enter && !e.is_composing() {
                         e.prevent_default();
-                        on_check.call(());
+                        // Nothing typed: answered in the head.
+                        if attempt.peek().answer.trim().is_empty() {
+                            on_reveal.call(());
+                        } else {
+                            on_check.call(());
+                        }
                     }
                 },
             }
@@ -776,12 +775,22 @@ fn ProductionInput(
                         if a.words_loading { "Words…" } else { "Words" }
                     }
                 }
-                button { class: "link", onclick: move |_| on_reveal.call(()), "Show answer" }
-                button { class: "primary",
-                    disabled: a.checking || a.answer.trim().is_empty(),
-                    onclick: move |_| on_check.call(()),
-                    if a.checking { "Checking…" } else { "Check" }
-                    kbd { "aria-hidden": "true", "Enter" }
+                // Nothing typed: the main button shows the answer (answered
+                // in the head), as Enter does. Typed: it checks, and the
+                // link gives up.
+                if empty {
+                    button { class: "primary", onclick: move |_| on_reveal.call(()),
+                        "Show answer"
+                        kbd { "aria-hidden": "true", "Enter" }
+                    }
+                } else {
+                    button { class: "link", onclick: move |_| on_reveal.call(()), "Show answer" }
+                    button { class: "primary",
+                        disabled: a.checking,
+                        onclick: move |_| on_check.call(()),
+                        if a.checking { "Checking…" } else { "Check" }
+                        kbd { "aria-hidden": "true", "Enter" }
+                    }
                 }
             }
         }
@@ -1017,6 +1026,19 @@ mod tests {
         assert_eq!(a(true, true).max_rating(), 2);
         assert_eq!(a(false, false).max_rating(), 1);
         assert_eq!(a(false, true).max_rating(), 1);
+    }
+
+    #[test]
+    fn nothing_typed_is_rated_by_the_user() {
+        let a = |answer: &str, hinted| Attempt {
+            answer: answer.into(),
+            hinted,
+            ..Attempt::default()
+        };
+        assert_eq!(a("", false).cap(), 4);
+        assert_eq!(a("  ", true).cap(), 2);
+        // Typed, then shown without the check finding the point: Again.
+        assert_eq!(a("行った", false).cap(), 1);
     }
 
     #[test]
