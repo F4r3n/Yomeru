@@ -5,7 +5,7 @@ use async_trait::async_trait;
 use examples_types::ExampleEntry;
 use jmdict_types::WordEntry;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
-use yomeru_shared::grammar::{GrammarEntry, Verdict};
+use yomeru_shared::grammar::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 use yomeru_shared::platform::{DictClient, SentenceWord};
 pub struct ExtensionDict;
 
@@ -94,6 +94,16 @@ struct GrammarBySeqResp {
 }
 
 #[derive(Serialize)]
+struct GrammarLevelPayload {
+    level: Jlpt,
+}
+
+#[derive(Deserialize)]
+struct GrammarLevelResp {
+    points: Vec<GrammarSummary>,
+}
+
+#[derive(Serialize)]
 struct GrammarCheckPayload<'a> {
     id: &'a str,
     answer: &'a str,
@@ -176,6 +186,12 @@ impl DictClient for ExtensionDict {
             crate::send_bg_message("GRAMMAR_BY_SEQUENCE", LookupBySequencePayload { sequences })
                 .await?;
         Ok(r.results)
+    }
+
+    async fn grammar_level(&self, level: Jlpt) -> Result<Vec<GrammarSummary>, String> {
+        let r: GrammarLevelResp =
+            crate::send_bg_message("GRAMMAR_LEVEL", GrammarLevelPayload { level }).await?;
+        Ok(r.points)
     }
 
     async fn grammar_check(&self, id: &str, answer: &str) -> Result<Verdict, String> {

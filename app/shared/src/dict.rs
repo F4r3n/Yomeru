@@ -11,7 +11,7 @@ use dioxus::prelude::consume_context;
 use examples_types::ExampleEntry;
 use jmdict_types::WordEntry;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
-use yomeru_core::grammar::{GrammarEntry, Verdict};
+use yomeru_core::grammar::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 
 pub use yomeru_core::dict::*;
 
@@ -73,6 +73,14 @@ pub async fn grammar_search(text: &str, max: u8) -> Result<Vec<GrammarEntry>, St
     consume_context::<Platform>()
         .dict
         .grammar_search(text, max)
+        .await
+}
+
+/// The points of `level` in study order, for the Grammar page.
+pub async fn grammar_level(level: Jlpt) -> Result<Vec<GrammarSummary>, String> {
+    consume_context::<Platform>()
+        .dict
+        .grammar_level(level)
         .await
 }
 

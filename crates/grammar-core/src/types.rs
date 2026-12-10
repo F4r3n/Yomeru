@@ -34,6 +34,34 @@ impl std::fmt::Display for Jlpt {
     }
 }
 
+/// A point as the Grammar page's list of a level shows it: what picks it,
+/// not what teaches it (no explanation or examples).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GrammarSummary {
+    pub id: PointId,
+    /// What its review cards key on.
+    pub seq: u32,
+    pub pattern: String,
+    /// The pattern in kana; empty when it has no kanji.
+    pub reading: String,
+    pub meaning: String,
+    /// The place in the level's study order ([`GrammarEntry::rank`]).
+    pub rank: u32,
+}
+
+impl From<&GrammarEntry> for GrammarSummary {
+    fn from(e: &GrammarEntry) -> Self {
+        Self {
+            id: e.id,
+            seq: e.seq,
+            pattern: e.pattern.clone(),
+            reading: e.reading.clone(),
+            meaning: e.meaning.clone(),
+            rank: e.rank,
+        }
+    }
+}
+
 /// One grammar point.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct GrammarEntry {
@@ -54,6 +82,9 @@ pub struct GrammarEntry {
     pub forms: Vec<String>,
     /// Bunpro's level for the point.
     pub jlpt: Jlpt,
+    /// The point's place in its level's study order (Bunpro's), smallest
+    /// first; points of one rank go by `seq`.
+    pub rank: u32,
     /// One line, for the popup and the card's back.
     pub meaning: String,
     /// How it attaches, one line per construction, e.g. "Verb［て］ + もいい".
@@ -187,16 +218,23 @@ pub enum Inflection {
     CausativePassive,
     Volitional,
     Imperative,
+    /// The plain past (食べた); the breakdown shows it on plain verbs only.
+    Past,
+    /// The plain negative (食べない); on plain verbs only, and not in the
+    /// negative past, which is the past's.
+    Negative,
 }
 
 impl Inflection {
-    pub const ALL: [Inflection; 6] = [
+    pub const ALL: [Inflection; 8] = [
         Self::Passive,
         Self::Potential,
         Self::Causative,
         Self::CausativePassive,
         Self::Volitional,
         Self::Imperative,
+        Self::Past,
+        Self::Negative,
     ];
 
     /// The deinflection reasons a verb in this form carries, all of them.
@@ -209,6 +247,8 @@ impl Inflection {
             Self::CausativePassive => Reasons::of(&[Reason::Causative, Reason::Passive]),
             Self::Volitional => Reasons::of(&[Reason::Volitional]),
             Self::Imperative => Reasons::of(&[Reason::Imperative]),
+            Self::Past => Reasons::of(&[Reason::Past]),
+            Self::Negative => Reasons::of(&[Reason::Negative]),
         }
     }
 
@@ -221,6 +261,8 @@ impl Inflection {
             Self::CausativePassive => "causative-passive",
             Self::Volitional => "volitional",
             Self::Imperative => "imperative",
+            Self::Past => "past",
+            Self::Negative => "negative",
         }
     }
 }

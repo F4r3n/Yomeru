@@ -37,6 +37,8 @@ struct Point {
     #[serde(default)]
     forms: Vec<String>,
     jlpt: Jlpt,
+    /// Place in the level's study order.
+    rank: u32,
     meaning: String,
     formation: Vec<String>,
     explanation: String,
@@ -49,6 +51,7 @@ struct Point {
     examples: Vec<RawExample>,
     #[serde(default = "yes")]
     hover: bool,
+
     check: Option<RawCheck>,
     /// Deinflection reasons a word showing the point carries (`adverbial`),
     /// for the sentence breakdown.
@@ -360,6 +363,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             covers: p.covers,
             forms: p.forms,
             jlpt: p.jlpt,
+            rank: p.rank,
             meaning: p.meaning,
             formation: p.formation,
             explanation: p.explanation.trim().to_owned(),

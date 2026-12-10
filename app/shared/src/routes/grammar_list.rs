@@ -1,0 +1,304 @@
+//! The grammar of a JLPT level, in study order (Bunpro's), to pick from:
+//! a row per point with its place in the deck, the point's full card on a
+//! tap, and "Add next 3" for the first points not in the deck yet.
+
+use std::collections::{HashMap, HashSet};
+
+use dioxus::prelude::*;
+
+use crate::app::Route;
+use crate::dict::{grammar_by_seq, grammar_level};
+use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt};
+use crate::idb::{get_all_cards, put_cards};
+use crate::romaji::PreparedQuery;
+use crate::routes::kanji_finder::{LookupMode, LookupModeTabs};
+use crate::routes::lookup::search_on_open;
+use crate::routes::lookup_grammar::GrammarEntryCard;
+use crate::srs::now_ms;
+use crate::sync::{schedule_sync, use_reload_on_sync};
+use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
+
+const LEVELS: [Jlpt; 5] = [Jlpt::N5, Jlpt::N4, Jlpt::N3, Jlpt::N2, Jlpt::N1];
+/// Points "Add next" stages at once.
+const ADD_NEXT: usize = 3;
+
+/// The level shown, kept for a trip to the word search and back.
+static LEVEL: GlobalSignal<Jlpt> = Signal::global(|| Jlpt::N5);
+
+/// The state of every grammar point in the deck, by `seq`: its recognition
+/// card's, which the production card's follows.
+async fn deck_states() -> Result<HashMap<u32, CardStatus>, String> {
+    Ok(get_all_cards()
+        .await?
+        .into_iter()
+        .filter(|c| c.direction == CardDirection::Recognition)
+        .filter_map(|c| match c.item {
+            CardItem::Grammar(seq) => Some((seq, c.status)),
+            _ => None,
+        })
+        .collect())
+}
+
+/// Whether `p` matches the filter `q`: its pattern or reading, also typed
+/// in romaji ("desu" finds です), or its English meaning.
+fn matches(p: &GrammarSummary, q: &PreparedQuery<'_>) -> bool {
+    // A kana pattern has no reading of its own: it is its reading.
+    let reading = if p.reading.is_empty() {
+        &p.pattern
+    } else {
+        &p.reading
+    };
+    q.is_empty() || q.matches(&p.pattern, reading) || q.matches(&p.meaning.to_lowercase(), "")
+}
+
+/// A row of the list.
+struct Row {
+    level: Jlpt,
+    /// The point's place in its level's study order, from 1.
+    n: usize,
+    point: GrammarSummary,
+    status: Option<CardStatus>,
+}
+
+#[component]
+pub fn GrammarListPage() -> Element {
+    let level = *LEVEL.read();
+    // Every level's points, loaded once: a search looks in all of them.
+    let mut points = use_signal(HashMap::<Jlpt, Vec<GrammarSummary>>::new);
+    let mut deck = use_signal(HashMap::<u32, CardStatus>::new);
+    let mut loading = use_signal(|| true);
+    let mut err = use_signal(|| Option::<String>::None);
+    let mut filter = use_signal(String::new);
+    let mut hide_in_deck = use_signal(|| false);
+    let mut adding = use_signal(|| false);
+    // Rows open, and the full entries they show, by `seq`.
+    let mut open = use_signal(HashSet::<u32>::new);
+    let mut full = use_signal(HashMap::<u32, GrammarEntry>::new);
+
+    let reload_deck = move || async move {
+        match deck_states().await {
+            Ok(d) => deck.set(d),
+            Err(e) => warn!("grammar list: reading the deck failed: {e}"),
+        }
+    };
+    use_reload_on_sync(move || {
+        spawn(reload_deck());
+    });
+
+    use_hook(move || {
+        spawn(async move {
+            let mut all = HashMap::new();
+            for l in LEVELS {
+                match grammar_level(l).await {
+                    Ok(p) => {
+                        all.insert(l, p);
+                    }
+                    Err(e) => {
+                        err.set(Some(e));
+                        break;
+                    }
+                }
+            }
+            points.set(all);
+            reload_deck().await;
+            loading.set(false);
+        });
+    });
+
+    let mut toggle = move |seq: u32| {
+        let was_open = open.read().contains(&seq);
+        if was_open {
+            open.write().remove(&seq);
+            return;
+        }
+        open.write().insert(seq);
+        if full.read().contains_key(&seq) {
+            return;
+        }
+        spawn(async move {
+            match grammar_by_seq(&[seq]).await {
+                Ok(found) => {
+                    if let Some(Some(e)) = found.into_iter().next() {
+                        full.write().insert(seq, e);
+                    }
+                }
+                Err(e) => warn!("grammar list: loading point {seq} failed: {e}"),
+            }
+        });
+    };
+
+    let next: Vec<u32> = {
+        let d = deck.read();
+        points
+            .read()
+            .get(&level)
+            .into_iter()
+            .flatten()
+            .filter(|p| !d.contains_key(&p.seq))
+            .take(ADD_NEXT)
+            .map(|p| p.seq)
+            .collect()
+    };
+    let on_add_next = {
+        let next = next.clone();
+        move |_| {
+            if *adding.peek() || next.is_empty() {
+                return;
+            }
+            adding.set(true);
+            let next = next.clone();
+            spawn(async move {
+                let now = now_ms();
+                let cards: Vec<SrsCard> = next
+                    .iter()
+                    .flat_map(|&seq| SrsCard::new_cards(CardItem::Grammar(seq), now))
+                    .collect();
+                match put_cards(&cards).await {
+                    Ok(()) => schedule_sync(),
+                    Err(e) => warn!("grammar list: adding the next points failed: {e}"),
+                }
+                reload_deck().await;
+                adding.set(false);
+            });
+        }
+    };
+
+    let nav = use_navigator();
+    let on_search = EventHandler::new(move |term: String| {
+        search_on_open(term);
+        nav.push(Route::Lookup {});
+    });
+    let on_deck_change = EventHandler::new(move |()| {
+        spawn(reload_deck());
+    });
+
+    let q = filter.read().trim().to_lowercase();
+    let query = PreparedQuery::new(&q);
+    let hide = *hide_in_deck.read();
+    // A search looks in every level; otherwise the level picked is listed.
+    let searching = !query.is_empty();
+    let all = points.read();
+    let d = deck.read();
+    let this_level = all.get(&level).map(Vec::as_slice).unwrap_or_default();
+    let total = this_level.len();
+    let in_deck = this_level.iter().filter(|p| d.contains_key(&p.seq)).count();
+    let shown: Vec<Row> = LEVELS
+        .iter()
+        .filter(|&&l| searching || l == level)
+        .flat_map(|l| {
+            all.get(l)
+                .into_iter()
+                .flatten()
+                .enumerate()
+                .map(move |(i, p)| (*l, i + 1, p))
+        })
+        .filter(|(_, _, p)| matches(p, &query))
+        .map(|(l, n, p)| Row {
+            level: l,
+            n,
+            point: p.clone(),
+            status: d.get(&p.seq).copied(),
+        })
+        .filter(|r| !(hide && r.status.is_some()))
+        .collect();
+    drop(all);
+    drop(d);
+    let opened = open.read();
+    let entries = full.read();
+
+    rsx! {
+        div {
+            LookupModeTabs { mode: LookupMode::Grammar }
+            div { class: "grammar-list-head",
+                div { class: "seg-tabs",
+                    for l in LEVELS {
+                        button {
+                            key: "{l}",
+                            class: if l == level { "active" } else { "" },
+                            onclick: move |_| {
+                                *LEVEL.write() = l;
+                                open.write().clear();
+                            },
+                            "{l}"
+                        }
+                    }
+                }
+                if searching {
+                    span { class: "muted grammar-list-progress", "Searching every level" }
+                } else if !*loading.read() && total > 0 {
+                    span { class: "muted grammar-list-progress", "{in_deck}/{total} in your deck" }
+                }
+            }
+            div { class: "toolbar",
+                input {
+                    r#type: "search",
+                    placeholder: "Filter by pattern, romaji or meaning…",
+                    // No `value`: echoing it back breaks Japanese IME
+                    // composition on Android (see the lookup search box).
+                    oninput: move |e| filter.set(e.value()),
+                }
+                label { class: "grammar-list-hide",
+                    input {
+                        r#type: "checkbox",
+                        checked: hide,
+                        onchange: move |e| hide_in_deck.set(e.checked()),
+                    }
+                    "Hide those in my deck"
+                }
+                if !searching {
+                button {
+                    class: "primary",
+                    disabled: next.is_empty() || *adding.read(),
+                    title: "Stage the first points of this level that aren't in your deck yet",
+                    onclick: on_add_next,
+                    if next.is_empty() { "All in your deck" } else { "+ Add next {next.len()}" }
+                }
+                }
+            }
+            if *loading.read() {
+                div { class: "loading", "Loading…" }
+            } else if let Some(e) = err.read().clone() {
+                div { class: "card error", "Couldn't load the grammar list: {e}" }
+            } else if shown.is_empty() {
+                div { class: "empty-state",
+                    div { class: "helper",
+                        if searching || total > 0 { "Nothing matches." } else { "No grammar points at this level yet." }
+                    }
+                }
+            } else {
+                div { class: "grammar-list",
+                    for Row { level: l, n, point: p, status } in shown {
+                        div { key: "{p.seq}", class: "grammar-list-item",
+                            div {
+                                class: "word-row grammar-list-row clickable",
+                                onclick: move |_| toggle(p.seq),
+                                span { class: "n", "{n}" }
+                                if searching {
+                                    span { class: "freq-badge", "{l}" }
+                                }
+                                span { class: "w", lang: "ja", "{p.pattern}" }
+                                if !p.reading.is_empty() {
+                                    span { class: "r", lang: "ja", "{p.reading}" }
+                                }
+                                span { class: "g", "{p.meaning}" }
+                                match status {
+                                    Some(CardStatus::Staging) => rsx! { span { class: "badge staging", "Staged" } },
+                                    Some(CardStatus::Graduated) => rsx! { span { class: "badge active", "Graduated" } },
+                                    Some(_) => rsx! { span { class: "badge active", "In deck" } },
+                                    None => rsx! {},
+                                }
+                            }
+                            if opened.contains(&p.seq) {
+                                if let Some(entry) = entries.get(&p.seq).cloned() {
+                                    GrammarEntryCard { entry, on_search: Some(on_search), on_deck_change: Some(on_deck_change) }
+                                } else {
+                                    div { class: "loading", "Loading…" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

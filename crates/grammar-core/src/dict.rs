@@ -7,7 +7,7 @@ use fst::{IntoStreamer, Streamer};
 
 use crate::PointId;
 use crate::format;
-use crate::types::GrammarEntry;
+use crate::types::{GrammarEntry, GrammarSummary, Jlpt};
 
 /// The longest pattern a lookup inside text tries, in chars.
 pub(crate) const MAX_PATTERN_CHARS: usize = 24;
@@ -127,6 +127,18 @@ impl GrammarDict {
     /// index once, not for a lookup.
     pub fn entries(&self) -> impl Iterator<Item = Arc<GrammarEntry>> + '_ {
         self.ids.iter().filter_map(|r| self.entry(r.offset))
+    }
+
+    /// The points of `level` in study order (`rank`, then `seq`), for the
+    /// Grammar page's list of a level.
+    pub fn level(&self, level: Jlpt) -> Vec<GrammarSummary> {
+        let mut out: Vec<GrammarSummary> = self
+            .entries()
+            .filter(|e| e.jlpt == level)
+            .map(|e| GrammarSummary::from(&*e))
+            .collect();
+        out.sort_by_key(|s| (s.rank, s.seq));
+        out
     }
 
     /// The entry numbered `seq`, which a grammar card reviews. `None` once

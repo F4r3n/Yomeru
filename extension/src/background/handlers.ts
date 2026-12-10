@@ -261,6 +261,13 @@ export async function handleGrammarBySequence({ sequences }: { sequences: number
   return { results: (dict.by_seq(Uint32Array.from(sequences)) as unknown[]) ?? [] };
 }
 
+/** A level's points in study order, for the app's Grammar page. */
+export async function handleGrammarLevel({ level }: { level: string }) {
+  const dict = await getGrammar();
+  if (!dict) return { points: [] };
+  return { points: (dict.level(level) as unknown[]) ?? [] };
+}
+
 export async function handleLookupPrefix({ text, max }: { text: string; max: number }) {
   const jmdict = await getJmdict();
   const results = (jmdict.lookup_prefix(text, max) as WordEntry[]) ?? [];

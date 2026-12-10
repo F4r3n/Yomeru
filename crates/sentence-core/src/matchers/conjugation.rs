@@ -214,7 +214,20 @@ impl Analyzer<'_> {
             if reasons.is_empty() {
                 continue;
             }
-            let fits = |f: Inflection| reasons.contains_all(f.reasons());
+            // The plain past and negative are a plain verb's: not an
+            // adjective's (楽しかった) or the copula's (だった), whose points
+            // are their own, nor a polite one's (ました, ません: ます), nor
+            // inside another form (見られた, 食べていた, 食べたかった).
+            let plain = w.class == Class::Verb
+                && reasons
+                    .iter()
+                    .all(|r| matches!(r, Reason::Past | Reason::Negative));
+            let fits = |f: Inflection| match f {
+                Inflection::Past | Inflection::Negative if !plain => false,
+                // The negative past is the past's: なかった is one of its forms.
+                Inflection::Negative if reasons.contains(Reason::Past) => false,
+                _ => reasons.contains_all(f.reasons()),
+            };
             let mut entries: Vec<Arc<GrammarEntry>> = Vec::new();
             for (f, e) in &self.inflections {
                 let covered = Inflection::ALL

@@ -20,8 +20,9 @@ pub use auth::{auth_request_handler, auth_verify_handler};
 pub use fsrs::optimize_handler;
 pub use lookup::{
     examples_handler, grammar_by_sequence_handler, grammar_check_handler, grammar_handler,
-    kanji_by_parts_handler, kanji_handler, kanji_parts_handler, lookup_by_sequence_handler,
-    lookup_handler, lookup_prefix_handler, sentence_breakdown_handler, sentence_words_handler,
+    grammar_level_handler, kanji_by_parts_handler, kanji_handler, kanji_parts_handler,
+    lookup_by_sequence_handler, lookup_handler, lookup_prefix_handler, sentence_breakdown_handler,
+    sentence_words_handler,
 };
 pub use stats::activity_handler;
 pub use sync::sync_handler;
@@ -73,6 +74,7 @@ pub fn router(state: AppState) -> Router {
             post(grammar_by_sequence_handler),
         )
         .route("/api/grammar-check", post(grammar_check_handler))
+        .route("/api/grammar-level", post(grammar_level_handler))
         .route("/api/sentence-words", post(sentence_words_handler))
         .route("/api/sentence-breakdown", post(sentence_breakdown_handler))
         .nest_service(

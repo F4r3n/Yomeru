@@ -230,6 +230,13 @@ a Read first, and the file is thousands of lines. Instead:
   a bee row can carry the card of another use of the word (the に row's card
   is frequency に, N4; the くらい row's is extent, N3), and that tag doesn't
   move the basic entry.
+- **rank**: the point's place in its level's study order, which the app's
+  Grammar page lists by (then by `seq`). Bunpro's number for the earliest
+  Bunpro point the entry covers: `python3 -I bunpro.py <pattern>` (or
+  `--level N4`) prints `level  order  title` from bunpro.jp's public list.
+  Check it's the same use (Bunpro has several か, と, の, で). A point
+  Bunpro lacks takes the rank of the point it builds on, or one past the
+  level's last Bunpro number to come last (see the header of grammar.toml).
 - **meaning**: one line, at most ~60 chars, English glosses separated by
   commas; a parenthesis for the use when it helps ("(permission)").
 - **formation**: one line per construction, in Bunpro's notation: word

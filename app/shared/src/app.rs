@@ -3,7 +3,8 @@ use dioxus::prelude::*;
 use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
-    about, kanji_finder, lookup, new_words, privacy, review, sentence, settings, stats, word_list,
+    about, grammar_list, kanji_finder, lookup, new_words, privacy, review, sentence, settings,
+    stats, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, global_css};
@@ -93,6 +94,8 @@ mod route {
             KanjiFinder {},
             #[route("/sentence")]
             Sentence {},
+            #[route("/grammar")]
+            GrammarList {},
             #[route("/settings")]
             Settings {},
             #[route("/about")]
@@ -468,12 +471,16 @@ fn nav_active(to: &Route, current: &Route) -> bool {
     if std::mem::discriminant(to) == std::mem::discriminant(current) {
         return true;
     }
-    // The Lookup tab stays highlighted on a word's card and in the finder.
+    // The Lookup tab stays highlighted on a word's card, in the finder,
+    // the sentence breakdown and the grammar list.
     matches!(
         (to, current),
         (
             Route::Lookup {},
-            Route::LookupDetail { .. } | Route::KanjiFinder {} | Route::Sentence {}
+            Route::LookupDetail { .. }
+                | Route::KanjiFinder {}
+                | Route::Sentence {}
+                | Route::GrammarList {}
         )
     )
 }
@@ -513,6 +520,10 @@ fn KanjiFinder() -> Element {
 #[component]
 fn Sentence() -> Element {
     rsx! { sentence::SentenceBreakdownPage {} }
+}
+#[component]
+fn GrammarList() -> Element {
+    rsx! { grammar_list::GrammarListPage {} }
 }
 #[component]
 fn Settings() -> Element {

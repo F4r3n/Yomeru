@@ -271,14 +271,15 @@ impl<'a> Analyzer<'a> {
                         .any(|e| m.entries.iter().any(|x| x.id == e.id))
             })
         });
-        // A point spelled as written holds its command, volitional or
-        // potential form: the しろ of 雨にしろ, the ろう of てやろう, the
-        // いけない of てはいけない aren't points of their own. But てくれ
+        // A point spelled as written holds its command, volitional,
+        // potential, past or negative form: the しろ of 雨にしろ, the ろう
+        // of てやろう, the いけない of てはいけない, the た of たことがある,
+        // the ない of ないでください aren't points of their own. But てくれ
         // is てくれる as a command: its くれ shows (話してくれ).
         conjugations.retain(|c| {
             let fixed = c.entries.iter().all(|e| {
                 matches!(&e.check, AnswerCheck::Inflection { forms }
-                    if forms.iter().all(|f| matches!(f, Inflection::Imperative | Inflection::Volitional | Inflection::Potential)))
+                    if forms.iter().all(|f| matches!(f, Inflection::Imperative | Inflection::Volitional | Inflection::Potential | Inflection::Past | Inflection::Negative)))
             });
             !fixed || !grammar.iter().any(|m| {
                 m.start <= c.start
@@ -292,6 +293,19 @@ impl<'a> Analyzer<'a> {
                             .any(|e| m.entries.iter().any(|x| x.id == e.id))
                     }
             })
+        });
+        // The plain past and negative give way to any point their ending
+        // overlaps, even one starting inside it: the た of 行ったことがある
+        // and 降ったら is たことがある's and たら's.
+        conjugations.retain(|c| {
+            let plain = c.entries.iter().all(|e| {
+                matches!(&e.check, AnswerCheck::Inflection { forms }
+                    if forms.iter().all(|f| matches!(f, Inflection::Past | Inflection::Negative)))
+            });
+            !plain
+                || !grammar
+                    .iter()
+                    .any(|m| c.start < m.start + m.len && m.start < c.start + c.len)
         });
         grammar.extend(conjugations);
         // A point read off a word's form is found that way only: its

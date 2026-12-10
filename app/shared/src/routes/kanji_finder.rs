@@ -36,6 +36,7 @@ pub fn LookupModeTabs(mode: LookupMode) -> Element {
             if sentences {
                 Link { to: Route::Sentence {}, class: active(LookupMode::Sentence), "Sentence" }
             }
+            Link { to: Route::GrammarList {}, class: active(LookupMode::Grammar), "Grammar" }
         }
     }
 }
@@ -46,6 +47,7 @@ pub enum LookupMode {
     Words,
     Kanji,
     Sentence,
+    Grammar,
 }
 
 fn stroke_label(n: u8) -> String {

@@ -265,6 +265,7 @@ id = "{id}"
 seq = {seq}
 pattern = "{pattern}"
 {reading}jlpt = "N4"
+rank = 1
 meaning = "meaning of {id}"
 formation = ["Verb + {pattern}"]
 explanation = "What {id} does."

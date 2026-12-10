@@ -142,6 +142,16 @@ pub struct GrammarResponse {
     pub entries: Vec<std::sync::Arc<grammar_core::GrammarEntry>>,
 }
 
+#[derive(Deserialize)]
+pub struct GrammarLevelBody {
+    pub level: grammar_core::Jlpt,
+}
+
+#[derive(Serialize)]
+pub struct GrammarLevelResponse {
+    pub points: Vec<grammar_core::GrammarSummary>,
+}
+
 #[derive(Serialize)]
 pub struct GrammarBySeqResponse {
     pub results: Vec<Option<std::sync::Arc<grammar_core::GrammarEntry>>>,
@@ -383,6 +393,23 @@ pub async fn grammar_by_sequence_handler(
     })
     .await?;
     Ok(Json(GrammarBySeqResponse { results }))
+}
+
+/// The points of a level in study order, for the Grammar page.
+pub async fn grammar_level_handler(
+    State(state): State<AppState>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Json(body): Json<GrammarLevelBody>,
+) -> Result<impl IntoResponse, ApiError> {
+    rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
+    let points = run_blocking("grammar_level", move || {
+        Ok(crate::dicts::grammar()
+            .map(|d| d.level(body.level))
+            .unwrap_or_default())
+    })
+    .await?;
+    Ok(Json(GrammarLevelResponse { points }))
 }
 
 /// Whether a typed production answer uses the point `id`. Only the web app

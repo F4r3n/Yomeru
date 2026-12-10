@@ -26,7 +26,7 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
-REQUIRED = ["id", "seq", "pattern", "forms", "jlpt", "meaning", "formation",
+REQUIRED = ["id", "seq", "pattern", "forms", "jlpt", "rank", "meaning", "formation",
             "explanation", "related", "examples"]
 LEVELS = {"N5", "N4", "N3", "N2", "N1"}
 # The limits SKILL.md sets: chars of meaning, words of explanation and
@@ -50,7 +50,7 @@ def load_bee():
 
 # The verb forms `check = { inflection = [...] }` can ask for (grammar-core's
 # `Inflection`).
-INFLECTIONS = {"passive", "potential", "causative", "causative-passive", "volitional", "imperative"}
+INFLECTIONS = {"passive", "potential", "causative", "causative-passive", "volitional", "imperative", "past", "negative"}
 
 # The kinds of word `after = [...]` can name (grammar-core's `After`).
 AFTER = {"verb-plain", "clause-start", "masu-stem", "suru-noun", "amount", "noun-or-demonstrative",
@@ -163,6 +163,8 @@ def validate(points):
             errors.append(f"{name}: reads is a list of {sorted(READS)}")
         if p.get("jlpt") not in LEVELS:
             errors.append(f"{name}: jlpt must be one of N5…N1")
+        if not isinstance(p.get("rank"), int) or p.get("rank") < 1:
+            errors.append(f"{name}: rank must be a positive number (Bunpro's order)")
         examples = p.get("examples", [])
         if not 2 <= len(examples) <= 5:
             errors.append(f"{name}: wants 5 examples (2–3 until extended), has {len(examples)}")

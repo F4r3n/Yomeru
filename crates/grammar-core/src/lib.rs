@@ -22,7 +22,10 @@ pub use compile::{Compiled, compile};
 pub use dict::{GrammarDict, HOVER_MIN_CHARS};
 pub use format::FORMAT_VERSION;
 pub use id::{PointId, UnknownPoint};
-pub use types::{After, AnswerCheck, Example, GrammarEntry, Inflection, Jlpt, Related, Rich, Span};
+pub use types::{
+    After, AnswerCheck, Example, GrammarEntry, GrammarSummary, Inflection, Jlpt, Related, Rich,
+    Span,
+};
 
 /// The points the breakdown often reads wrong on text it has never seen:
 /// right less than 70% of the time, and wrong at least twice, on first

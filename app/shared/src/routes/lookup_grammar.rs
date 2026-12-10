@@ -51,6 +51,8 @@ pub fn GrammarEntryCard(
     /// The add-to-deck button; a review's card is in the deck already.
     #[props(default = true)]
     deck_button: bool,
+    /// Told when the add-to-deck button changes the point's cards.
+    on_deck_change: Option<EventHandler<()>>,
 ) -> Element {
     let mut open = use_signal(|| false);
     let is_open = *open.read();
@@ -92,7 +94,7 @@ pub fn GrammarEntryCard(
                 }
                 div { class: "gloss grammar-meaning", "{entry.meaning}" }
                 if deck_button {
-                    GrammarDeckButton { id: entry.id, seq: entry.seq }
+                    GrammarDeckButton { id: entry.id, seq: entry.seq, on_change: on_deck_change }
                 }
                 if !is_open {
                     if let Some(first) = entry.formation.first() {
@@ -193,7 +195,7 @@ fn recognition(cards: Vec<SrsCard>) -> Option<SrsCard> {
 }
 
 #[component]
-fn GrammarDeckButton(id: PointId, seq: u32) -> Element {
+fn GrammarDeckButton(id: PointId, seq: u32, on_change: Option<EventHandler<()>>) -> Element {
     let item = CardItem::Grammar(seq);
     let mut card = use_signal(|| None::<SrsCard>);
     let mut busy = use_signal(|| false);
@@ -209,6 +211,9 @@ fn GrammarDeckButton(id: PointId, seq: u32) -> Element {
     let refresh = move || async move {
         let cards = get_cards_of(item).await.unwrap_or_default();
         card.set(recognition(cards));
+        if let Some(f) = on_change {
+            f.call(());
+        }
     };
     let on_add = move |e: MouseEvent| {
         e.stop_propagation();

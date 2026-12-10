@@ -10,7 +10,7 @@
 //! a blocking thread; every later call finds the cores ready.
 
 use examples_types::ExampleEntry;
-use grammar_core::{GrammarDict, GrammarEntry, JmdictVocabulary, Verdict};
+use grammar_core::{GrammarDict, GrammarEntry, GrammarSummary, Jlpt, JmdictVocabulary, Verdict};
 use jmdict_types::{ArchivedWordEntry, WordEntry};
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
 use std::sync::{Arc, OnceLock};
@@ -315,6 +315,14 @@ impl DictClient for LocalDict {
             .iter()
             .map(|&s| dict.and_then(|d| d.by_seq(s)).map(Arc::unwrap_or_clone))
             .collect())
+    }
+
+    async fn grammar_level(&self, level: Jlpt) -> Result<Vec<GrammarSummary>, String> {
+        self.ensure(Part::Grammar).await?;
+        Ok(GRAMMAR_DICT
+            .get()
+            .map(|d| d.level(level))
+            .unwrap_or_default())
     }
 
     async fn grammar_check(&self, id: &str, answer: &str) -> Result<Verdict, String> {

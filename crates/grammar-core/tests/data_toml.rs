@@ -3,7 +3,7 @@
 
 #![allow(clippy::unwrap_used, clippy::print_stderr)]
 
-use grammar_core::{GrammarDict, PointId, compile};
+use grammar_core::{GrammarDict, Jlpt, PointId, compile};
 
 #[test]
 fn the_checked_in_dictionary_compiles_and_answers() {
@@ -40,4 +40,28 @@ fn the_checked_in_dictionary_compiles_and_answers() {
         dict.key_count(),
         compiled.bytes.len() / 1024
     );
+}
+
+#[test]
+fn each_level_lists_its_points_in_study_order() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/grammar.toml");
+    let compiled = compile(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let dict = GrammarDict::from_bytes(&compiled.bytes).unwrap();
+    let mut total = 0;
+    for level in [Jlpt::N5, Jlpt::N4, Jlpt::N3, Jlpt::N2, Jlpt::N1] {
+        let points = dict.level(level);
+        assert!(!points.is_empty(), "{level}");
+        assert!(
+            points
+                .windows(2)
+                .all(|w| (w[0].rank, w[0].seq) < (w[1].rank, w[1].seq)),
+            "{level} out of order"
+        );
+        total += points.len();
+    }
+    assert_eq!(total, dict.len());
+    // Bunpro's first points come first.
+    let n5 = dict.level(Jlpt::N5);
+    assert_eq!(n5[0].pattern, "です");
+    assert!(n5.iter().position(|p| p.id == PointId::WaParticle) < Some(5));
 }

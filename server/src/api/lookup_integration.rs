@@ -37,6 +37,7 @@ seq = 1
 pattern = "てもいい"
 forms = ["でもいい"]
 jlpt = "N5"
+rank = 1
 meaning = "may, it's okay to"
 formation = ["Verb［て］ + もいい"]
 explanation = "Permission."

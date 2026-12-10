@@ -10,7 +10,7 @@
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use examples_types::ExampleEntry;
-use grammar_core::{GrammarEntry, Verdict};
+use grammar_core::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 use jmdict_types::WordEntry;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
 use serde::{Deserialize, Serialize};
@@ -54,6 +54,9 @@ pub trait DictClient: Send + Sync {
     /// `sequences`; `None` for a point that left the dictionary (see
     /// `grammar_core::GrammarDict::by_seq`).
     async fn grammar_by_seq(&self, sequences: &[u32]) -> Result<Vec<Option<GrammarEntry>>, String>;
+    /// The points of `level` in study order, for the Grammar page (see
+    /// `grammar_core::GrammarDict::level`).
+    async fn grammar_level(&self, level: Jlpt) -> Result<Vec<GrammarSummary>, String>;
     /// Whether a typed production `answer` uses the point `id` (see
     /// `grammar_core::GrammarDict::check_answer`). Only a help for the
     /// user's own rating, so nothing checks it again.
@@ -291,6 +294,14 @@ struct GrammarBySeqResponse {
     results: Vec<Option<GrammarEntry>>,
 }
 #[derive(Serialize)]
+struct GrammarLevelBody {
+    level: Jlpt,
+}
+#[derive(Deserialize)]
+struct GrammarLevelResponse {
+    points: Vec<GrammarSummary>,
+}
+#[derive(Serialize)]
 struct GrammarCheckBody<'a> {
     id: &'a str,
     answer: &'a str,
@@ -391,6 +402,12 @@ impl DictClient for HttpDict {
         )
         .await?;
         Ok(parsed.results)
+    }
+
+    async fn grammar_level(&self, level: Jlpt) -> Result<Vec<GrammarSummary>, String> {
+        let parsed: GrammarLevelResponse =
+            post_json("/api/grammar-level", &GrammarLevelBody { level }).await?;
+        Ok(parsed.points)
     }
 
     async fn grammar_check(&self, id: &str, answer: &str) -> Result<Verdict, String> {

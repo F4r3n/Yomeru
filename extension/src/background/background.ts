@@ -15,6 +15,7 @@ import {
   handleAddWord,
   handleAddGrammar,
   handleGrammarBySequence,
+  handleGrammarLevel,
   handleGrammarCheck,
   handleSentenceWords,
   handleDeleteCard,
@@ -121,6 +122,8 @@ function dispatch(msg: { type: string; payload?: unknown }): Promise<unknown> {
       return handleLookupBySequence(msg.payload as { sequences: number[] });
     case "GRAMMAR_BY_SEQUENCE":
       return handleGrammarBySequence(msg.payload as { sequences: number[] });
+    case "GRAMMAR_LEVEL":
+      return handleGrammarLevel(msg.payload as { level: string });
     case "SENTENCE_WORDS":
       return handleSentenceWords(msg.payload as { text: string });
     case "GRAMMAR_CHECK":

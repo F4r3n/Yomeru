@@ -1470,6 +1470,22 @@ button.palette-option.active .palette-name { color: var(--accent); }
     background: color-mix(in srgb, var(--green) 12%, transparent);
 }
 .grammar-head.clickable { cursor: pointer; }
+/* Grammar page: a level's points in study order. */
+.grammar-list-head {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.grammar-list-progress { font-size: 13px; margin-left: auto; }
+.grammar-list-hide {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 13px; color: var(--subtext); white-space: nowrap; cursor: pointer;
+}
+.grammar-list-hide input { width: auto; margin: 0; }
+.grammar-list-row { cursor: pointer; }
+.grammar-list-row:hover .w { color: var(--green); }
+.grammar-list-row .n { min-width: 2.2em; text-align: right; }
+.grammar-list-row .freq-badge { flex-shrink: 0; }
+.grammar-list-item + .grammar-list-item .grammar-list-row { border-top: 1px solid var(--border); }
+.grammar-list-item .grammar-card { margin-top: 4px; }
 .grammar-title { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .grammar-chevron {
     margin-left: auto; align-self: center; color: var(--subtext);

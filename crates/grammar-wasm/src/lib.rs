@@ -183,6 +183,20 @@ impl GrammarDictionary {
         to_js(&self.inner.check_answer(id, answer, &vocab))
     }
 
+    /// The points of `level` ("N5"…"N1") in study order, for the Grammar
+    /// page (`GrammarDict::level`); empty for an unknown level.
+    pub fn level(&self, level: &str) -> Result<JsValue, JsError> {
+        let level = match level {
+            "N5" => grammar_core::Jlpt::N5,
+            "N4" => grammar_core::Jlpt::N4,
+            "N3" => grammar_core::Jlpt::N3,
+            "N2" => grammar_core::Jlpt::N2,
+            "N1" => grammar_core::Jlpt::N1,
+            _ => return to_js(&[] as &[grammar_core::GrammarSummary]),
+        };
+        to_js(&self.inner.level(level))
+    }
+
     /// What the Lookup page's search shows for `text` (`GrammarDict::search`).
     pub fn search(&self, text: &str, max: usize) -> Result<JsValue, JsError> {
         to_js(&self.inner.search(text, max))

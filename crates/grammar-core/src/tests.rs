@@ -50,6 +50,7 @@ seq = @
 pattern = "{pattern}"
 {reading}forms = [{forms}]
 jlpt = "N4"
+rank = 1
 meaning = "meaning of {id}"
 formation = ["Verb［る］ + {pattern}"]
 explanation = """

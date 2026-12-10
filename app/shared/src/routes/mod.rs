@@ -1,4 +1,5 @@
 pub mod about;
+pub mod grammar_list;
 pub mod kanji_finder;
 pub mod lookup;
 pub(crate) mod lookup_grammar;
