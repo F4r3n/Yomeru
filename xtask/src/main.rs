@@ -162,6 +162,11 @@ enum Cmd {
 }
 
 fn main() -> Result<()> {
+    // Every ureq agent (downloads, VOICEVOX) uses rustls' process default:
+    // ring, as the app does, so no aws-lc C build. ring has no post-quantum
+    // key exchange, hence rustls' deprecation; downloads don't need it.
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
     let args = Args::parse();
     let root = project_root()?;
 

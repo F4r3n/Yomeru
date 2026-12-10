@@ -5,7 +5,7 @@
 //!
 //! * wasm32 (website, extension): `js_sys`, `localStorage`, `gloo-*`.
 //! * native (Android, host tests): `SystemTime`, a JSON file in
-//!   [`data_dir`], tokio, reqwest. Dioxus mobile runs Rust natively behind a
+//!   [`data_dir`], tokio, ureq. Dioxus mobile runs Rust natively behind a
 //!   WebView, where every `web_sys` call would panic.
 
 use serde::Serialize;
@@ -246,26 +246,35 @@ mod imp {
     /// With timeouts: without them, a request on a connection the network
     /// dropped under (a phone going offline) waits until TCP gives up, many
     /// minutes, and holds the sync "in flight" all that time, so no later
-    /// change gets synced. Connecting gets 10 s; a read waiting 30 s for any
-    /// byte fails; a whole request is cut at 2 min, which leaves a first
-    /// sync uploading the whole deck on a slow link the time it needs.
-    fn client() -> &'static reqwest::Client {
+    /// change gets synced. Connecting gets 10 s; the server gets 30 s to
+    /// start answering once the request is sent; a whole request is cut at
+    /// 2 min, which leaves a first sync uploading the whole deck on a slow
+    /// link the time it needs. Error statuses are answers, not errors: the
+    /// caller reads them from [`HttpResponse`].
+    fn agent() -> &'static ureq::Agent {
+        use std::sync::Arc;
         use std::time::Duration;
-        static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
-        CLIENT.get_or_init(|| {
-            // Mozilla's roots compiled in, as reqwest 0.12's webpki-roots
-            // feature did: the OS verifier reqwest 0.13 defaults to must be
-            // set up through JNI on Android first.
-            let roots = webpki_root_certs::TLS_SERVER_ROOT_CERTS
-                .iter()
-                .filter_map(|der| reqwest::Certificate::from_der(der).ok());
-            reqwest::Client::builder()
-                .tls_certs_only(roots)
-                .connect_timeout(Duration::from_secs(10))
-                .read_timeout(Duration::from_secs(30))
-                .timeout(Duration::from_secs(120))
+        use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
+        static AGENT: OnceLock<ureq::Agent> = OnceLock::new();
+        AGENT.get_or_init(|| {
+            // ring has no post-quantum key exchange, hence rustls'
+            // deprecation; a flashcard sync doesn't need it, and ring keeps
+            // the Android build free of aws-lc's C library.
+            #[allow(deprecated)]
+            let ring = rustls::crypto::ring::default_provider();
+            let tls = TlsConfig::builder()
+                .provider(TlsProvider::Rustls)
+                .root_certs(RootCerts::WebPki)
+                .unversioned_rustls_crypto_provider(Arc::new(ring))
+                .build();
+            ureq::Agent::config_builder()
+                .tls_config(tls)
+                .http_status_as_error(false)
+                .timeout_connect(Some(Duration::from_secs(10)))
+                .timeout_recv_response(Some(Duration::from_secs(30)))
+                .timeout_global(Some(Duration::from_secs(120)))
                 .build()
-                .unwrap_or_default()
+                .into()
         })
     }
 
@@ -274,16 +283,28 @@ mod imp {
         json: String,
         bearer: Option<&str>,
     ) -> Result<HttpResponse, String> {
-        let mut req = client()
-            .post(url)
-            .header(reqwest::header::CONTENT_TYPE, "application/json")
-            .body(json);
-        if let Some(token) = bearer {
-            req = req.bearer_auth(token);
-        }
-        let res = req.send().await.map_err(|e| e.to_string())?;
-        let status = res.status().as_u16();
-        let body = res.text().await.map_err(|e| e.to_string())?;
-        Ok(HttpResponse { status, body })
+        use std::io::Read;
+        let url = url.to_owned();
+        let auth = bearer.map(|token| format!("Bearer {token}"));
+        tokio::task::spawn_blocking(move || {
+            let mut req = agent()
+                .post(&url)
+                .header("Content-Type", "application/json");
+            if let Some(auth) = &auth {
+                req = req.header("Authorization", auth);
+            }
+            let res = req.send(json).map_err(|e| e.to_string())?;
+            let status = res.status().as_u16();
+            // The reader has no size cap, unlike read_to_string's 10 MB: a
+            // first sync downloads the whole deck.
+            let mut body = String::new();
+            res.into_body()
+                .into_reader()
+                .read_to_string(&mut body)
+                .map_err(|e| e.to_string())?;
+            Ok(HttpResponse { status, body })
+        })
+        .await
+        .map_err(|e| e.to_string())?
     }
 }
