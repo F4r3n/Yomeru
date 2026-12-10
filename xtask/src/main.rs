@@ -397,10 +397,14 @@ fn fetch_with_retry(urls: &[&str]) -> Result<Vec<u8>> {
     use std::io::Read;
     use std::time::Duration;
 
-    let agent = ureq::AgentBuilder::new()
-        .timeout_connect(Duration::from_secs(20))
-        .timeout_read(Duration::from_secs(120))
-        .build();
+    // ureq 3's body timeout is a total budget, not a per-read one as in
+    // ureq 2: give the whole download room for a slow mirror.
+    let agent: ureq::Agent = ureq::Agent::config_builder()
+        .timeout_connect(Some(Duration::from_secs(20)))
+        .timeout_recv_response(Some(Duration::from_secs(120)))
+        .timeout_recv_body(Some(Duration::from_secs(15 * 60)))
+        .build()
+        .into();
     let get = |url: &str| -> Result<Vec<u8>> {
         let response = agent
             .get(url)
@@ -408,6 +412,7 @@ fn fetch_with_retry(urls: &[&str]) -> Result<Vec<u8>> {
             .with_context(|| format!("Failed to GET {url}"))?;
         let mut body = Vec::new();
         response
+            .into_body()
             .into_reader()
             .read_to_end(&mut body)
             .with_context(|| format!("Failed to read response body from {url}"))?;

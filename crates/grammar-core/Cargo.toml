@@ -19,12 +19,12 @@ postcard   = { version = "1", features = ["alloc"] }
 serde      = { version = "1", features = ["derive", "rc"] }
 # Pure-Rust deflate only: the lookups run in WASM too, so no zlib.
 flate2     = { version = "1", default-features = false, features = ["rust_backend"] }
-toml       = { version = "0.8", optional = true }
+toml       = { version = "1.2", optional = true }
 jmdict-core = { path = "../jmdict-core", optional = true }
 
 [build-dependencies]
 # Reads data/grammar.toml's ids for `PointId`.
-toml       = "0.8"
+toml       = "1.2"
 
 [dev-dependencies]
 grammar-core = { path = ".", features = ["build", "jmdict"] }

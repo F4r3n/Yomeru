@@ -259,9 +259,9 @@ pub async fn get_all_cards<'e, E>(ex: E, email: &str) -> anyhow::Result<Vec<Card
 where
     E: sqlx::Executor<'e, Database = sqlx::Sqlite>,
 {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {CARD_COLUMNS} FROM cards WHERE email = ?1"
-    ))
+    )))
     .bind(email)
     .fetch_all(ex)
     .await
@@ -286,11 +286,11 @@ pub async fn get_cards_since<'e, E>(
 where
     E: sqlx::Executor<'e, Database = sqlx::Sqlite>,
 {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT {CARD_COLUMNS} FROM cards
          WHERE email = ?1
            AND (rev > ?2 OR id IN (SELECT value FROM json_each(?3)))"
-    ))
+    )))
     .bind(email)
     .bind(since)
     .bind(serde_json::to_string(echo).context("encode echo ids")?)

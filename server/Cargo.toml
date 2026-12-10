@@ -11,17 +11,17 @@ path = "src/main.rs"
 [dependencies]
 axum = "0.8"
 tokio = { version = "1", features = ["full"] }
-tower-http = { version = "0.6", features = ["cors", "trace", "fs", "set-header"] }
+tower-http = { version = "0.7", features = ["cors", "trace", "fs", "set-header"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite"] }
 # Force the bundled libsqlite3-sys so users don't need a system SQLite to build.
-libsqlite3-sys = { version = "0.30", features = ["bundled"] }
+libsqlite3-sys = { version = "0.40", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "smtp-transport", "builder"] }
-rand = "0.8"
-governor = { version = "0.6", features = ["dashmap"] }
+rand = "0.10"
+governor = { version = "0.10", features = ["dashmap"] }
 anyhow = "1"
 dotenvy = "0.15"
 
@@ -34,7 +34,7 @@ kanjidic-core  = { path = "../crates/kanjidic-core" }
 examples-core  = { path = "../crates/examples-core" }
 grammar-core   = { path = "../crates/grammar-core", features = ["jmdict"] }
 sentence-core  = { path = "../crates/sentence-core" }
-sha2 = "0.11.1"
+sha2 = "0.11.3"
 # FSRS optimizer. 2.x is the FSRS-5 line: 19 weights, matching the
 # clients' rs-fsrs scheduler. Don't bump past it without moving them too.
 fsrs = "2.0.4"

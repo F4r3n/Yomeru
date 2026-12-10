@@ -226,7 +226,7 @@ async fn migrate_card_keys(pool: &SqlitePool) -> anyhow::Result<()> {
         "DELETE FROM deletions".to_string(),
         "UPDATE sync_meta SET epoch = lower(hex(randomblob(8)))".to_string(),
     ] {
-        sqlx::query(&sql)
+        sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
             .execute(&mut *tx)
             .await
             .with_context(|| format!("card key migration: {sql}"))?;
@@ -244,9 +244,9 @@ async fn add_rev_column(pool: &SqlitePool, table: &str) -> anyhow::Result<()> {
     if columns(pool, table).await?.iter().any(|c| c == "rev") {
         return Ok(());
     }
-    sqlx::query(&format!(
+    sqlx::query(sqlx::AssertSqlSafe(format!(
         "ALTER TABLE {table} ADD COLUMN rev INTEGER NOT NULL DEFAULT 0"
-    ))
+    )))
     .execute(pool)
     .await
     .with_context(|| format!("add {table}.rev column"))?;
@@ -345,9 +345,9 @@ async fn backfill_users(pool: &SqlitePool) -> anyhow::Result<()> {
         if columns(pool, table).await?.is_empty() {
             continue;
         }
-        sqlx::query(&format!(
+        sqlx::query(sqlx::AssertSqlSafe(format!(
             "INSERT OR IGNORE INTO users (email) SELECT DISTINCT email FROM {table}"
-        ))
+        )))
         .execute(pool)
         .await
         .with_context(|| format!("backfill users from {table}"))?;

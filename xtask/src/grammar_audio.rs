@@ -38,7 +38,8 @@ pub fn run(root: &Path, engine: &str, mode: Mode<'_>) -> Result<()> {
                  -p 127.0.0.1:50021:50021 docker.io/voicevox/voicevox_engine:cpu-latest"
             )
         })?
-        .into_string()?;
+        .into_body()
+        .read_to_string()?;
     eprintln!("VOICEVOX {} at {engine}", version.trim().trim_matches('"'));
 
     let src = root.join("data/grammar.toml");
@@ -107,13 +108,15 @@ fn synthesize(engine: &str, clip: &Clip) -> Result<Vec<u8>> {
     let query = ureq::post(&format!("{engine}/audio_query"))
         .query("text", &clip.text)
         .query("speaker", &voice)
-        .call()?
-        .into_string()?;
+        .send_empty()?
+        .into_body()
+        .read_to_string()?;
     let mut wav = Vec::new();
     ureq::post(&format!("{engine}/synthesis"))
         .query("speaker", &voice)
-        .set("Content-Type", "application/json")
-        .send_string(&query)?
+        .header("Content-Type", "application/json")
+        .send(&query)?
+        .into_body()
         .into_reader()
         .read_to_end(&mut wav)?;
     Ok(wav)

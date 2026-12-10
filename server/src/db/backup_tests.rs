@@ -45,9 +45,9 @@ async fn fixture_db() -> Db {
 /// Every row of `table`, each as its columns `quote()`d and joined, sorted:
 /// compares whole tables without a struct per table.
 async fn rows(pool: &Db, table: &str) -> Vec<String> {
-    let cols: Vec<String> = sqlx::query_scalar(&format!(
+    let cols: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT name FROM pragma_table_info('{table}') ORDER BY cid"
-    ))
+    )))
     .fetch_all(pool)
     .await
     .unwrap();
@@ -56,10 +56,11 @@ async fn rows(pool: &Db, table: &str) -> Vec<String> {
         .map(|c| format!("{c} || '=' || quote({c})"))
         .collect::<Vec<_>>()
         .join(" || ' ' || ");
-    let mut out: Vec<String> = sqlx::query_scalar(&format!("SELECT {row} FROM {table}"))
-        .fetch_all(pool)
-        .await
-        .unwrap();
+    let mut out: Vec<String> =
+        sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT {row} FROM {table}")))
+            .fetch_all(pool)
+            .await
+            .unwrap();
     out.sort();
     out
 }

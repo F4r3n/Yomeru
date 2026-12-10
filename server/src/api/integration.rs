@@ -575,13 +575,21 @@ async fn rows_for(db: &db::Db, email: &str, user_id: Option<i64>) -> i64 {
     let mut n = 0;
     for table in ["cards", "settings", "deletions", "otps", "users"] {
         let q = format!("SELECT COUNT(*) FROM {table} WHERE email = ?1");
-        let (c,): (i64,) = sqlx::query_as(&q).bind(email).fetch_one(db).await.unwrap();
+        let (c,): (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(q.as_str()))
+            .bind(email)
+            .fetch_one(db)
+            .await
+            .unwrap();
         n += c;
     }
     if let Some(id) = user_id {
         for table in ["reviews", "sessions"] {
             let q = format!("SELECT COUNT(*) FROM {table} WHERE user_id = ?1");
-            let (c,): (i64,) = sqlx::query_as(&q).bind(id).fetch_one(db).await.unwrap();
+            let (c,): (i64,) = sqlx::query_as(sqlx::AssertSqlSafe(q.as_str()))
+                .bind(id)
+                .fetch_one(db)
+                .await
+                .unwrap();
             n += c;
         }
     }
@@ -1465,9 +1473,7 @@ async fn activity_returns_synced_reviews_per_slot_without_drills() {
     // Recent, since the server only looks about a year back.
     let slot = db::ACTIVITY_SLOT_MS as f64;
     let at = (super::now_ms() as f64 / slot).floor() * slot - 2.0 * DAY;
-    let answer = |id: &str, kind: &str, ms: f64| {
-        json!({ "card_id": id, "rating": 3, "kind": kind, "reviewed_ms": ms })
-    };
+    let answer = |id: &str, kind: &str, ms: f64| json!({ "card_id": id, "rating": 3, "kind": kind, "reviewed_ms": ms });
     let reviews = [
         answer("word:1:recall", "review", at + 1.0),
         answer("kanji:漢:meaning", "review", at + 2.0),

@@ -80,8 +80,7 @@ pub(super) async fn seed(pool: &SqlitePool) -> anyhow::Result<()> {
 }
 
 fn new_epoch() -> String {
-    use rand::Rng;
-    let bytes: [u8; 8] = rand::thread_rng().r#gen();
+    let bytes: [u8; 8] = rand::random();
     super::hex(&bytes)
 }
 

@@ -253,7 +253,14 @@ mod imp {
         use std::time::Duration;
         static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
         CLIENT.get_or_init(|| {
+            // Mozilla's roots compiled in, as reqwest 0.12's webpki-roots
+            // feature did: the OS verifier reqwest 0.13 defaults to must be
+            // set up through JNI on Android first.
+            let roots = webpki_root_certs::TLS_SERVER_ROOT_CERTS
+                .iter()
+                .filter_map(|der| reqwest::Certificate::from_der(der).ok());
             reqwest::Client::builder()
+                .tls_certs_only(roots)
                 .connect_timeout(Duration::from_secs(10))
                 .read_timeout(Duration::from_secs(30))
                 .timeout(Duration::from_secs(120))

@@ -8,7 +8,6 @@ use axum::Json;
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 use governor::DefaultKeyedRateLimiter;
-use rand::Rng;
 use tracing::error;
 
 use crate::AppState;
@@ -63,11 +62,11 @@ pub(super) fn now_ms() -> i64 {
 }
 
 pub(super) fn gen_code() -> String {
-    format!("{:06}", rand::thread_rng().gen_range(0u32..1_000_000))
+    format!("{:06}", rand::random_range(0u32..1_000_000))
 }
 
 pub(super) fn gen_token() -> String {
-    let bytes: [u8; 32] = rand::thread_rng().r#gen();
+    let bytes: [u8; 32] = rand::random();
     crate::db::hex(&bytes)
 }
 

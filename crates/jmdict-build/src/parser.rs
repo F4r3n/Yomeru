@@ -14,10 +14,13 @@ pub fn parse_jmdict_bytes(raw: &[u8]) -> Result<Vec<WordEntry>> {
     let preprocessed = strip_custom_entities(raw);
 
     let mut reader = Reader::from_reader(Cursor::new(preprocessed));
-    reader.config_mut().trim_text(true);
+    // No trim_text: quick-xml splits text at every `&amp;`-style reference
+    // (a `GeneralRef` event), and trimming the pieces would drop the spaces
+    // around it. Text is gathered whole in `text` and trimmed at the next tag.
 
     let mut entries = Vec::new();
     let mut buf = Vec::new();
+    let mut text = String::new();
     let mut b: EntryBuilder = EntryBuilder::default();
     let mut in_entry = false;
 
@@ -49,29 +52,163 @@ pub fn parse_jmdict_bytes(raw: &[u8]) -> Result<Vec<WordEntry>> {
     let mut ctx = Ctx::Root;
 
     loop {
-        match reader.read_event_into(&mut buf)? {
+        let event = reader.read_event_into(&mut buf)?;
+        match &event {
+            Event::Text(e) => {
+                text.push_str(&e.xml10_content());
+                buf.clear();
+                continue;
+            }
+            Event::GeneralRef(r) => {
+                push_reference(&mut text, r)?;
+                buf.clear();
+                continue;
+            }
+            _ => {}
+        }
+        if in_entry && !text.trim().is_empty() {
+            let text = strip_entity_markers(text.trim());
+            match ctx {
+                Ctx::EntSeq => b.sequence = text.parse().unwrap_or(0),
+
+                Ctx::KeB => {
+                    b.current_kanji = Some(KanjiElement::from_text(text));
+                }
+                Ctx::KeInf => {
+                    if let Some(k) = &mut b.current_kanji {
+                        use jmdict_types::KanjiInf;
+                        if let Some(inf) = KanjiInf::from_tag(text) {
+                            k.info.push(inf);
+                        }
+                    }
+                }
+                Ctx::KePri => {
+                    if let Some(k) = &mut b.current_kanji {
+                        use jmdict_types::Freq;
+                        if let Some(feq) = Freq::from_tag(text) {
+                            k.priorities.push(feq);
+                        }
+                    }
+                }
+                Ctx::ReB => {
+                    b.current_reading = Some(ReadingElement::from_reading(text));
+                }
+                Ctx::ReRestr =>
+                {
+                    #[cfg(feature = "full")]
+                    if let Some(r) = &mut b.current_reading {
+                        r.restricted_to.push(text.into());
+                    }
+                }
+                #[cfg(feature = "full")]
+                Ctx::ReInf => {
+                    if let Some(r) = &mut b.current_reading {
+                        r.info.push(text.into());
+                    }
+                }
+                Ctx::RePri => {
+                    if let Some(r) = &mut b.current_reading {
+                        use jmdict_types::Freq;
+                        if let Some(feq) = Freq::from_tag(text) {
+                            r.priorities.push(feq);
+                        }
+                    }
+                }
+
+                Ctx::Pos => {
+                    let first_pos = !b.current_sense_has_explicit_pos;
+                    if let Some(sense) = b.senses.last_mut() {
+                        if first_pos {
+                            sense.pos.clear();
+                        }
+                        let pos = PartOfSpeech::from_entity(text);
+                        if pos != PartOfSpeech::Unknown {
+                            sense.pos.push(pos);
+                        }
+                    }
+                    b.current_sense_has_explicit_pos = true;
+                }
+                Ctx::Gloss => {
+                    if let Some(sense) = b.senses.last_mut()
+                        && b.pending_lang == "eng"
+                    {
+                        sense.glosses.push(Gloss::new(
+                            text,
+                            cfg_select! {
+                            feature = "full" => b.pending_gtype.clone(),
+                            _=> None
+                            },
+                        ));
+                    }
+                }
+                #[cfg(feature = "full")]
+                Ctx::Xref => {
+                    if let Some(s) = b.senses.last_mut() {
+                        s.xrefs.push(text.into());
+                    }
+                }
+                #[cfg(feature = "full")]
+                Ctx::Ant => {
+                    if let Some(s) = b.senses.last_mut() {
+                        s.antonyms.push(text.into());
+                    }
+                }
+                Ctx::Field => {
+                    if let Some(s) = b.senses.last_mut() {
+                        use jmdict_types::Field;
+                        if let Some(field) = Field::from_tag(text) {
+                            s.fields.push(field);
+                        }
+                    }
+                }
+                Ctx::Misc => {
+                    if let Some(s) = b.senses.last_mut() {
+                        use jmdict_types::Misc;
+                        if let Some(misc) = Misc::from_tag(text) {
+                            s.misc.push(misc);
+                        }
+                    }
+                }
+                #[cfg(feature = "full")]
+                Ctx::SInf => {
+                    if let Some(s) = b.senses.last_mut() {
+                        s.info.push(text.into());
+                    }
+                }
+                #[cfg(feature = "full")]
+                Ctx::Dial => {
+                    if let Some(s) = b.senses.last_mut() {
+                        s.dialects.push(text.into());
+                    }
+                }
+                _ => {}
+            }
+        }
+        text.clear();
+
+        match event {
             Event::Start(e) => match e.name().as_ref() {
-                b"entry" => {
+                "entry" => {
                     b = EntryBuilder::default();
                     in_entry = true;
                 }
-                b"k_ele" if in_entry => ctx = Ctx::KanjiElement,
-                b"keb" if in_entry => ctx = Ctx::KeB,
-                b"ke_inf" if in_entry => ctx = Ctx::KeInf,
-                b"ke_pri" if in_entry => ctx = Ctx::KePri,
-                b"r_ele" if in_entry => ctx = Ctx::ReadingElement,
-                b"reb" if in_entry => ctx = Ctx::ReB,
-                b"re_nokanji" if in_entry => {
+                "k_ele" if in_entry => ctx = Ctx::KanjiElement,
+                "keb" if in_entry => ctx = Ctx::KeB,
+                "ke_inf" if in_entry => ctx = Ctx::KeInf,
+                "ke_pri" if in_entry => ctx = Ctx::KePri,
+                "r_ele" if in_entry => ctx = Ctx::ReadingElement,
+                "reb" if in_entry => ctx = Ctx::ReB,
+                "re_nokanji" if in_entry => {
                     #[cfg(feature = "full")]
                     if let Some(r) = b.current_reading.as_mut() {
                         r.no_kanji = true;
                     }
                     ctx = Ctx::ReNokanji;
                 }
-                b"re_restr" if in_entry => ctx = Ctx::ReRestr,
-                b"re_inf" if in_entry => ctx = Ctx::ReInf,
-                b"re_pri" if in_entry => ctx = Ctx::RePri,
-                b"sense" if in_entry => {
+                "re_restr" if in_entry => ctx = Ctx::ReRestr,
+                "re_inf" if in_entry => ctx = Ctx::ReInf,
+                "re_pri" if in_entry => ctx = Ctx::RePri,
+                "sense" if in_entry => {
                     let inherited_pos = b
                         .senses
                         .last()
@@ -84,39 +221,39 @@ pub fn parse_jmdict_bytes(raw: &[u8]) -> Result<Vec<WordEntry>> {
                     });
                     ctx = Ctx::Sense;
                 }
-                b"pos" if in_entry => ctx = Ctx::Pos,
-                b"gloss" if in_entry => {
+                "pos" if in_entry => ctx = Ctx::Pos,
+                "gloss" if in_entry => {
                     b.pending_lang = e
                         .attributes()
                         .filter_map(|a| a.ok())
                         .find(|a| {
                             let k = a.key.as_ref();
-                            k == b"xml:lang" || k.ends_with(b":lang")
+                            k == "xml:lang" || k.ends_with(":lang")
                         })
-                        .and_then(|a| String::from_utf8(a.value.to_vec()).ok())
+                        .map(|a| a.value.to_string())
                         .unwrap_or_else(|| "eng".to_string());
                     #[cfg(feature = "full")]
                     {
                         b.pending_gtype = e
                             .attributes()
                             .filter_map(|a| a.ok())
-                            .find(|a| a.key.as_ref() == b"g_type")
-                            .and_then(|a| String::from_utf8(a.value.to_vec()).ok());
+                            .find(|a| a.key.as_ref() == "g_type")
+                            .map(|a| a.value.into_owned());
                     }
                     ctx = Ctx::Gloss;
                 }
-                b"xref" if in_entry => ctx = Ctx::Xref,
-                b"ant" if in_entry => ctx = Ctx::Ant,
-                b"field" if in_entry => ctx = Ctx::Field,
-                b"misc" if in_entry => ctx = Ctx::Misc,
-                b"s_inf" if in_entry => ctx = Ctx::SInf,
-                b"dial" if in_entry => ctx = Ctx::Dial,
-                b"ent_seq" if in_entry => ctx = Ctx::EntSeq,
+                "xref" if in_entry => ctx = Ctx::Xref,
+                "ant" if in_entry => ctx = Ctx::Ant,
+                "field" if in_entry => ctx = Ctx::Field,
+                "misc" if in_entry => ctx = Ctx::Misc,
+                "s_inf" if in_entry => ctx = Ctx::SInf,
+                "dial" if in_entry => ctx = Ctx::Dial,
+                "ent_seq" if in_entry => ctx = Ctx::EntSeq,
                 _ => {}
             },
 
             Event::End(e) => match e.name().as_ref() {
-                b"entry" => {
+                "entry" => {
                     in_entry = false;
                     ctx = Ctx::Root;
                     if !b.senses.is_empty() {
@@ -129,161 +266,38 @@ pub fn parse_jmdict_bytes(raw: &[u8]) -> Result<Vec<WordEntry>> {
                         });
                     }
                 }
-                b"k_ele" => {
+                "k_ele" => {
                     if let Some(k) = b.current_kanji.take() {
                         b.kanji_forms.push(k);
                     }
                     ctx = Ctx::Root;
                 }
-                b"r_ele" => {
+                "r_ele" => {
                     if let Some(r) = b.current_reading.take() {
                         b.reading_forms.push(r);
                     }
                     ctx = Ctx::Root;
                 }
-                b"sense" => {
+                "sense" => {
                     ctx = Ctx::Root;
                 }
-                b"keb" | b"ke_inf" | b"ke_pri" => {
+                "keb" | "ke_inf" | "ke_pri" => {
                     ctx = Ctx::KanjiElement;
                 }
-                b"reb" | b"re_nokanji" | b"re_restr" | b"re_inf" | b"re_pri" => {
+                "reb" | "re_nokanji" | "re_restr" | "re_inf" | "re_pri" => {
                     ctx = Ctx::ReadingElement;
                 }
-                b"pos" | b"gloss" | b"xref" | b"ant" | b"field" | b"misc" | b"s_inf" | b"dial" => {
+                "pos" | "gloss" | "xref" | "ant" | "field" | "misc" | "s_inf" | "dial" => {
                     ctx = Ctx::Sense;
                 }
-                b"ent_seq" => {
+                "ent_seq" => {
                     ctx = Ctx::Root;
                 }
                 _ => {}
             },
 
-            Event::Text(e) => {
-                if !in_entry {
-                    continue;
-                }
-                let raw = e.unescape()?.into_owned();
-                let text = strip_entity_markers(&raw);
-
-                match ctx {
-                    Ctx::EntSeq => b.sequence = text.parse().unwrap_or(0),
-
-                    Ctx::KeB => {
-                        b.current_kanji = Some(KanjiElement::from_text(text));
-                    }
-                    Ctx::KeInf => {
-                        if let Some(k) = &mut b.current_kanji {
-                            use jmdict_types::KanjiInf;
-                            if let Some(inf) = KanjiInf::from_tag(text) {
-                                k.info.push(inf);
-                            }
-                        }
-                    }
-                    Ctx::KePri => {
-                        if let Some(k) = &mut b.current_kanji {
-                            use jmdict_types::Freq;
-                            if let Some(feq) = Freq::from_tag(text) {
-                                k.priorities.push(feq);
-                            }
-                        }
-                    }
-                    Ctx::ReB => {
-                        b.current_reading = Some(ReadingElement::from_reading(text));
-                    }
-                    Ctx::ReRestr => {
-                        #[cfg(feature = "full")]
-                        if let Some(r) = &mut b.current_reading {
-                            r.restricted_to.push(text.into());
-                        }
-                    }
-                    #[cfg(feature = "full")]
-                    Ctx::ReInf => {
-                        if let Some(r) = &mut b.current_reading {
-                            r.info.push(text.into());
-                        }
-                    }
-                    Ctx::RePri => {
-                        if let Some(r) = &mut b.current_reading {
-                            use jmdict_types::Freq;
-                            if let Some(feq) = Freq::from_tag(text) {
-                                r.priorities.push(feq);
-                            }
-                        }
-                    }
-
-                    Ctx::Pos => {
-                        let first_pos = !b.current_sense_has_explicit_pos;
-                        if let Some(sense) = b.senses.last_mut() {
-                            if first_pos {
-                                sense.pos.clear();
-                            }
-                            let pos = PartOfSpeech::from_entity(text);
-                            if pos != PartOfSpeech::Unknown {
-                                sense.pos.push(pos);
-                            }
-                        }
-                        b.current_sense_has_explicit_pos = true;
-                    }
-                    Ctx::Gloss => {
-                        if let Some(sense) = b.senses.last_mut()
-                            && b.pending_lang == "eng"
-                        {
-                            sense.glosses.push(Gloss::new(
-                                text,
-                                cfg_select! {
-                                feature = "full" => b.pending_gtype.clone(),
-                                _=> None
-                                },
-                            ));
-                        }
-                    }
-                    #[cfg(feature = "full")]
-                    Ctx::Xref => {
-                        if let Some(s) = b.senses.last_mut() {
-                            s.xrefs.push(text.into());
-                        }
-                    }
-                    #[cfg(feature = "full")]
-                    Ctx::Ant => {
-                        if let Some(s) = b.senses.last_mut() {
-                            s.antonyms.push(text.into());
-                        }
-                    }
-                    Ctx::Field => {
-                        if let Some(s) = b.senses.last_mut() {
-                            use jmdict_types::Field;
-                            if let Some(field) = Field::from_tag(text) {
-                                s.fields.push(field);
-                            }
-                        }
-                    }
-                    Ctx::Misc => {
-                        if let Some(s) = b.senses.last_mut() {
-                            use jmdict_types::Misc;
-                            if let Some(misc) = Misc::from_tag(text) {
-                                s.misc.push(misc);
-                            }
-                        }
-                    }
-                    #[cfg(feature = "full")]
-                    Ctx::SInf => {
-                        if let Some(s) = b.senses.last_mut() {
-                            s.info.push(text.into());
-                        }
-                    }
-                    #[cfg(feature = "full")]
-                    Ctx::Dial => {
-                        if let Some(s) = b.senses.last_mut() {
-                            s.dialects.push(text.into());
-                        }
-                    }
-                    _ => {}
-                }
-            }
-
             // Flush pending elements on End events
-            Event::Empty(e) if in_entry && e.name().as_ref() == b"re_nokanji" => {
+            Event::Empty(e) if in_entry && e.name().as_ref() == "re_nokanji" => {
                 #[cfg(feature = "full")]
                 if let Some(r) = b.current_reading.as_mut() {
                     r.no_kanji = true;
@@ -298,6 +312,21 @@ pub fn parse_jmdict_bytes(raw: &[u8]) -> Result<Vec<WordEntry>> {
     }
 
     Ok(entries)
+}
+
+/// Appends what a `&...;` reference stands for: a character reference or
+/// one of XML's five predefined entities (the custom ones are already gone,
+/// see [`strip_custom_entities`]).
+fn push_reference(out: &mut String, r: &quick_xml::events::BytesRef<'_>) -> Result<()> {
+    if let Some(c) = r.resolve_char_ref()? {
+        out.push(c);
+    } else {
+        let name: &str = r;
+        let s = quick_xml::escape::resolve_predefined_entity(name)
+            .with_context(|| format!("unknown entity &{name};"))?;
+        out.push_str(s);
+    }
+    Ok(())
 }
 
 fn strip_entity_markers(s: &str) -> &str {

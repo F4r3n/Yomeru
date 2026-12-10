@@ -16,7 +16,7 @@ full = ["jmdict-types/full"]
 
 [dependencies]
 jmdict-types = { path = "../jmdict-types" }
-quick-xml    = { version = "0.37", features = ["encoding"] }
+quick-xml    = { version = "0.42", features = ["encoding"] }
 serde        = { version = "1", features = ["derive"] }
 postcard     = { version = "1", features = ["alloc"] }
 # Entries are serialized in rkyv's zero-copy archived layout; the FST, lookup

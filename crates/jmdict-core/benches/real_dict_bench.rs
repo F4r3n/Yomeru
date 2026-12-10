@@ -16,8 +16,9 @@
     clippy::print_stderr
 )]
 
-use criterion::{Criterion, Throughput, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use std::collections::HashSet;
+use std::hint::black_box;
 use std::sync::OnceLock;
 
 const DEFAULT_BIN_PATH: &str = concat!(

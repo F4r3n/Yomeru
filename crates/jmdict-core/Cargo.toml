@@ -30,7 +30,7 @@ once_cell      = "1"
 anyhow         = "1"
 
 [dev-dependencies]
-criterion    = { version = "0.5", features = ["html_reports"] }
+criterion    = { version = "0.8", features = ["html_reports"] }
 # Tests construct WordEntry literals that include the optional fields.
 jmdict-types = { path = "../jmdict-types", features = ["full"] }
 # real_dict_bench's batch_to_json variant measures the server/extension edge.

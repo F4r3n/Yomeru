@@ -11,10 +11,14 @@ pub fn parse_kanjidic(path: &Path) -> Result<Vec<KanjiEntry>> {
 
 pub fn parse_kanjidic_bytes(raw: &[u8]) -> Result<Vec<KanjiEntry>> {
     let mut reader = Reader::from_reader(raw);
-    reader.config_mut().trim_text(true);
+    // No trim_text: quick-xml splits text at every `&amp;`-style reference
+    // (a `GeneralRef` event), and trimming the pieces would drop the spaces
+    // around it ("left & right"). Text is gathered whole in `text` and
+    // trimmed at the next tag.
 
     let mut entries = Vec::new();
     let mut buf = Vec::new();
+    let mut text = String::new();
     let mut b = CharBuilder::default();
 
     #[derive(Debug, Clone, Copy, PartialEq)]
@@ -37,32 +41,84 @@ pub fn parse_kanjidic_bytes(raw: &[u8]) -> Result<Vec<KanjiEntry>> {
     let mut pending_is_english = false;
 
     loop {
-        match reader.read_event_into(&mut buf)? {
+        let event = reader.read_event_into(&mut buf)?;
+        match &event {
+            Event::Text(e) => {
+                text.push_str(&e.xml10_content());
+                buf.clear();
+                continue;
+            }
+            Event::GeneralRef(r) => {
+                push_reference(&mut text, r)?;
+                buf.clear();
+                continue;
+            }
+            _ => {}
+        }
+        if !text.trim().is_empty() {
+            let text = text.trim().to_owned();
+            match ctx {
+                Ctx::Literal => {
+                    b.literal = text.chars().next();
+                }
+                Ctx::Grade => {
+                    b.grade = text.parse().ok();
+                }
+                // Only take the first stroke_count (some entries have variants).
+                Ctx::StrokeCount if b.stroke_count == 0 => {
+                    b.stroke_count = text.parse().unwrap_or_else(|_| {
+                        eprintln!(
+                            "kanjidic-build: invalid stroke_count {:?} for literal {:?}; defaulting to 0",
+                            text, b.literal,
+                        );
+                        0
+                    });
+                }
+                Ctx::Freq => {
+                    b.freq = text.parse().ok();
+                }
+                Ctx::Jlpt => {
+                    b.jlpt = text.parse().ok();
+                }
+                Ctx::Reading => match pending_r_type.as_str() {
+                    "ja_on" => b.on_readings.push(text),
+                    "ja_kun" => b.kun_readings.push(text),
+                    _ => {}
+                },
+                Ctx::Meaning if pending_is_english => {
+                    b.meanings.push(text);
+                }
+                _ => {}
+            }
+        }
+        text.clear();
+
+        match event {
             Event::Start(e) => match e.name().as_ref() {
-                b"character" => {
+                "character" => {
                     b = CharBuilder::default();
                     ctx = Ctx::Character;
                 }
-                b"literal" if ctx == Ctx::Character => ctx = Ctx::Literal,
-                b"misc" if ctx == Ctx::Character => ctx = Ctx::Misc,
-                b"grade" if ctx == Ctx::Misc => ctx = Ctx::Grade,
-                b"stroke_count" if ctx == Ctx::Misc => ctx = Ctx::StrokeCount,
-                b"freq" if ctx == Ctx::Misc => ctx = Ctx::Freq,
-                b"jlpt" if ctx == Ctx::Misc => ctx = Ctx::Jlpt,
-                b"rmgroup" => ctx = Ctx::Rmgroup,
-                b"reading" if ctx == Ctx::Rmgroup => {
+                "literal" if ctx == Ctx::Character => ctx = Ctx::Literal,
+                "misc" if ctx == Ctx::Character => ctx = Ctx::Misc,
+                "grade" if ctx == Ctx::Misc => ctx = Ctx::Grade,
+                "stroke_count" if ctx == Ctx::Misc => ctx = Ctx::StrokeCount,
+                "freq" if ctx == Ctx::Misc => ctx = Ctx::Freq,
+                "jlpt" if ctx == Ctx::Misc => ctx = Ctx::Jlpt,
+                "rmgroup" => ctx = Ctx::Rmgroup,
+                "reading" if ctx == Ctx::Rmgroup => {
                     pending_r_type.clear();
                     for attr in e.attributes().flatten() {
-                        if attr.key.as_ref() == b"r_type" {
-                            pending_r_type = String::from_utf8_lossy(&attr.value).into_owned();
+                        if attr.key.as_ref() == "r_type" {
+                            pending_r_type = attr.value.into_owned();
                         }
                     }
                     ctx = Ctx::Reading;
                 }
-                b"meaning" if ctx == Ctx::Rmgroup => {
+                "meaning" if ctx == Ctx::Rmgroup => {
                     pending_is_english = true;
                     for attr in e.attributes().flatten() {
-                        if attr.key.as_ref() == b"m_lang" {
+                        if attr.key.as_ref() == "m_lang" {
                             // Non-English language tag — skip this meaning.
                             pending_is_english = false;
                         }
@@ -73,57 +129,20 @@ pub fn parse_kanjidic_bytes(raw: &[u8]) -> Result<Vec<KanjiEntry>> {
             },
 
             Event::End(e) => match e.name().as_ref() {
-                b"character" => {
+                "character" => {
                     if let Some(entry) = b.build() {
                         entries.push(entry);
                     }
                     ctx = Ctx::Root;
                 }
-                b"literal" => ctx = Ctx::Character,
-                b"misc" => ctx = Ctx::Character,
-                b"grade" | b"stroke_count" | b"freq" | b"jlpt" => ctx = Ctx::Misc,
-                b"rmgroup" => ctx = Ctx::Character,
-                b"reading" => ctx = Ctx::Rmgroup,
-                b"meaning" => ctx = Ctx::Rmgroup,
+                "literal" => ctx = Ctx::Character,
+                "misc" => ctx = Ctx::Character,
+                "grade" | "stroke_count" | "freq" | "jlpt" => ctx = Ctx::Misc,
+                "rmgroup" => ctx = Ctx::Character,
+                "reading" => ctx = Ctx::Rmgroup,
+                "meaning" => ctx = Ctx::Rmgroup,
                 _ => {}
             },
-
-            Event::Text(e) => {
-                let text = e.unescape()?.into_owned();
-                match ctx {
-                    Ctx::Literal => {
-                        b.literal = text.chars().next();
-                    }
-                    Ctx::Grade => {
-                        b.grade = text.parse().ok();
-                    }
-                    // Only take the first stroke_count (some entries have variants).
-                    Ctx::StrokeCount if b.stroke_count == 0 => {
-                        b.stroke_count = text.parse().unwrap_or_else(|_| {
-                            eprintln!(
-                                "kanjidic-build: invalid stroke_count {:?} for literal {:?}; defaulting to 0",
-                                text, b.literal,
-                            );
-                            0
-                        });
-                    }
-                    Ctx::Freq => {
-                        b.freq = text.parse().ok();
-                    }
-                    Ctx::Jlpt => {
-                        b.jlpt = text.parse().ok();
-                    }
-                    Ctx::Reading => match pending_r_type.as_str() {
-                        "ja_on" => b.on_readings.push(text),
-                        "ja_kun" => b.kun_readings.push(text),
-                        _ => {}
-                    },
-                    Ctx::Meaning if pending_is_english => {
-                        b.meanings.push(text);
-                    }
-                    _ => {}
-                }
-            }
 
             Event::Eof => break,
             _ => {}
@@ -132,6 +151,20 @@ pub fn parse_kanjidic_bytes(raw: &[u8]) -> Result<Vec<KanjiEntry>> {
     }
 
     Ok(entries)
+}
+
+/// Appends what a `&...;` reference stands for: a character reference or
+/// one of XML's five predefined entities.
+fn push_reference(out: &mut String, r: &quick_xml::events::BytesRef<'_>) -> Result<()> {
+    if let Some(c) = r.resolve_char_ref()? {
+        out.push(c);
+    } else {
+        let name: &str = r;
+        let s = quick_xml::escape::resolve_predefined_entity(name)
+            .with_context(|| format!("unknown entity &{name};"))?;
+        out.push_str(s);
+    }
+    Ok(())
 }
 
 #[derive(Default)]

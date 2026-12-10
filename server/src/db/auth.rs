@@ -396,10 +396,12 @@ mod tests {
         let count = |table: &'static str| {
             let db = db.clone();
             async move {
-                sqlx::query_scalar::<_, i64>(&format!("SELECT COUNT(*) FROM {table}"))
-                    .fetch_one(&db)
-                    .await
-                    .unwrap()
+                sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+                    "SELECT COUNT(*) FROM {table}"
+                )))
+                .fetch_one(&db)
+                .await
+                .unwrap()
             }
         };
         assert_eq!(count("sessions").await, 1, "expired session should be gone");

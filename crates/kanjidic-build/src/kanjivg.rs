@@ -58,12 +58,12 @@ pub fn parse_kanjivg_bytes(raw: &[u8]) -> Result<HashMap<char, Vec<KanjiPart>>> 
 
     loop {
         match reader.read_event_into(&mut buf)? {
-            Event::Start(e) if e.name().as_ref() == b"kanji" => {
-                literal = attr(&e, b"id").and_then(|id| kanji_from_id(&id));
+            Event::Start(e) if e.name().as_ref() == "kanji" => {
+                literal = attr(&e, "id").and_then(|id| kanji_from_id(&id));
                 parts.clear();
                 groups.clear();
             }
-            Event::End(e) if e.name().as_ref() == b"kanji" => {
+            Event::End(e) if e.name().as_ref() == "kanji" => {
                 // A lone part is only some of the strokes (言 lists just 口,
                 // its other strokes being ungrouped), so it isn't a split.
                 if let Some(k) = literal.take() {
@@ -72,14 +72,14 @@ pub fn parse_kanjivg_bytes(raw: &[u8]) -> Result<HashMap<char, Vec<KanjiPart>>> 
                     }
                 }
             }
-            Event::Start(e) if e.name().as_ref() == b"g" => {
+            Event::Start(e) if e.name().as_ref() == "g" => {
                 let inside = visit_group(&e, literal.is_some(), &groups, &mut parts);
                 groups.push(inside);
             }
-            Event::Empty(e) if e.name().as_ref() == b"g" => {
+            Event::Empty(e) if e.name().as_ref() == "g" => {
                 visit_group(&e, literal.is_some(), &groups, &mut parts);
             }
-            Event::End(e) if e.name().as_ref() == b"g" => {
+            Event::End(e) if e.name().as_ref() == "g" => {
                 groups.pop();
             }
             Event::Eof => break,
@@ -105,17 +105,17 @@ fn visit_group(
     if groups.last().copied().unwrap_or(false) {
         return true;
     }
-    let Some(element) = attr(g, b"kvg:element").and_then(|s| component(&s)) else {
+    let Some(element) = attr(g, "kvg:element").and_then(|s| component(&s)) else {
         return false;
     };
-    let split = attr(g, b"kvg:part").is_some();
+    let split = attr(g, "kvg:part").is_some();
     if !(split && parts.iter().any(|p| p.element == element)) {
-        let radical = attr(g, b"kvg:radical");
+        let radical = attr(g, "kvg:radical");
         parts.push(KanjiPart {
             element,
-            original: attr(g, b"kvg:original").and_then(|s| s.chars().next()),
+            original: attr(g, "kvg:original").and_then(|s| s.chars().next()),
             radical: matches!(radical.as_deref(), Some("general" | "tradit")),
-            phonetic: attr(g, b"kvg:phon").is_some(),
+            phonetic: attr(g, "kvg:phon").is_some(),
         });
     }
     true
@@ -127,11 +127,11 @@ fn kanji_from_id(id: &str) -> Option<char> {
     char::from_u32(u32::from_str_radix(hex, 16).ok()?)
 }
 
-fn attr(e: &BytesStart<'_>, name: &[u8]) -> Option<String> {
+fn attr(e: &BytesStart<'_>, name: &str) -> Option<String> {
     e.attributes()
         .flatten()
         .find(|a| a.key.as_ref() == name)
-        .map(|a| String::from_utf8_lossy(&a.value).into_owned())
+        .map(|a| a.value.to_string())
 }
 
 #[cfg(test)]

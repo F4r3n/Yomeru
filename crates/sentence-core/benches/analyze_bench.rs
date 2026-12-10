@@ -14,10 +14,11 @@
     clippy::print_stderr
 )]
 
-use criterion::{Criterion, Throughput, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use grammar_core::{GrammarDict, compile};
 use jmdict_core::segment;
 use sentence_core::Analyzer;
+use std::hint::black_box;
 use std::sync::OnceLock;
 
 /// Sentences benched: every `STEP`th of the corpus, `COUNT` of them.

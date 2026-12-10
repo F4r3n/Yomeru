@@ -1,5 +1,6 @@
-use criterion::{Criterion, black_box, criterion_group, criterion_main};
+use criterion::{Criterion, criterion_group, criterion_main};
 use japanese_utils::extract_japanese_run;
+use std::hint::black_box;
 
 fn bench_extract(c: &mut Criterion) {
     let mut g = c.benchmark_group("extract_japanese_run");

@@ -149,8 +149,9 @@ fn engine_reading(engine: &str, text: &str) -> Result<String> {
     let query: serde_json::Value = ureq::post(&format!("{engine}/audio_query"))
         .query("text", text)
         .query("speaker", &grammar_core::audio::HIMARI.to_string())
-        .call()?
-        .into_json()?;
+        .send_empty()?
+        .into_body()
+        .read_json()?;
     Ok(query
         .get("kana")
         .and_then(serde_json::Value::as_str)
