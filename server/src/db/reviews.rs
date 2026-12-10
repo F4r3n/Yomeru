@@ -229,7 +229,9 @@ where
                 ..ActivitySlot::default()
             });
         }
-        let Some(slot) = slots.last_mut() else { continue };
+        let Some(slot) = slots.last_mut() else {
+            continue;
+        };
         match r.get::<&str, _>("card_kind") {
             "word" => slot.word += n,
             "kanji" => slot.kanji += n,

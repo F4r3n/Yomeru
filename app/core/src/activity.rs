@@ -135,9 +135,7 @@ impl Heatmap {
         let prefix = kind.as_str();
         let pending = outbox.iter().filter(|r| {
             r.kind == ReviewKind::Review
-                && r.card_id
-                    .split_once(':')
-                    .is_some_and(|(k, _)| k == prefix)
+                && r.card_id.split_once(':').is_some_and(|(k, _)| k == prefix)
         });
         let answers = slots
             .iter()
@@ -154,7 +152,9 @@ impl Heatmap {
 
     pub fn today(&self) -> NaiveDate {
         let days = self.counts.len().saturating_sub(1) as u64;
-        self.first.checked_add_days(Days::new(days)).unwrap_or(self.first)
+        self.first
+            .checked_add_days(Days::new(days))
+            .unwrap_or(self.first)
     }
 
     /// The day at column `week`, row `weekday` (0 = Monday), with its count;

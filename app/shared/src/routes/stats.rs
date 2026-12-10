@@ -381,7 +381,11 @@ fn month_label(map: &Heatmap, week: usize) -> Option<&'static str> {
     let sunday = monday + chrono::Days::new(6);
     let starts_here = monday.day() == 1 || sunday.month() != monday.month();
     // The month the 1st in this column belongs to.
-    let month = if monday.day() == 1 { monday.month() } else { sunday.month() };
+    let month = if monday.day() == 1 {
+        monday.month()
+    } else {
+        sunday.month()
+    };
     (starts_here && (week > 0 || monday.day() == 1))
         .then(|| MONTHS.get(month as usize - 1).copied())
         .flatten()
