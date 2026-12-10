@@ -1,9 +1,11 @@
+use chrono::{Datelike, NaiveDate};
 use dioxus::prelude::*;
 
-use crate::idb::get_all_cards;
+use crate::activity::{self, ActivitySlot, Heatmap, WEEKS};
+use crate::idb::{get_all_cards, get_outbox};
 use crate::srs::now_ms;
 use crate::sync::use_reload_on_sync;
-use crate::types::{CardKind, CardStatus, SrsCard};
+use crate::types::{CardKind, CardStatus, ReviewLog, SrsCard};
 
 use super::review_common::TabButton;
 
@@ -218,8 +220,177 @@ pub fn StatsTab() -> Element {
                     }
                 }
             }
+
+            ReviewHeatmap { kind: shown }
         }
     }
+}
+
+/// Where the heatmap's history comes from.
+#[derive(Clone, PartialEq)]
+enum History {
+    Loading,
+    /// The server's log; the outbox holds only what it hasn't got yet.
+    Synced(Vec<ActivitySlot>),
+    /// Not signed in: the outbox is never emptied, so it is the whole history.
+    Local,
+    /// Signed in but the server couldn't be read: the outbox alone.
+    Failed(String),
+}
+
+/// Reviews per day over the last year, GitHub-style: one column a week,
+/// Monday on top, today's week on the right.
+#[component]
+fn ReviewHeatmap(kind: CardKind) -> Element {
+    let mut history = use_signal(|| History::Loading);
+    let mut outbox = use_signal(Vec::<ReviewLog>::new);
+    // The tapped day, since a phone has no hover to show a cell's count.
+    let mut picked = use_signal(|| None::<NaiveDate>);
+
+    use_reload_on_sync(move || {
+        spawn(async move {
+            match get_outbox().await {
+                Ok(rows) => outbox.set(rows),
+                Err(e) => warn!("get_outbox in ReviewHeatmap failed: {e}"),
+            }
+            let s = crate::settings::load();
+            let (url, token) = (s.server_url.trim(), s.server_token.as_str());
+            if url.is_empty() || token.is_empty() {
+                history.set(History::Local);
+                return;
+            }
+            let today = activity::local_date(now_ms());
+            let since = activity::local_day_start_ms(Heatmap::first_day(today));
+            history.set(match activity::fetch_activity(url, token, since).await {
+                Ok(slots) => History::Synced(slots),
+                Err(e) => History::Failed(e),
+            });
+        });
+    });
+
+    let h = history.read();
+    if *h == History::Loading {
+        return rsx! {};
+    }
+    let slots: &[ActivitySlot] = match &*h {
+        History::Synced(slots) => slots,
+        _ => &[],
+    };
+    let today = activity::local_date(now_ms());
+    let map = Heatmap::build(today, slots, &outbox.read(), kind);
+    let max = map.max();
+    let streaks = map.streaks();
+    let total = map.total();
+    let active_days = map.active_days();
+    let picked_day = (*picked.read()).and_then(|d| {
+        let i = usize::try_from((d - map.first).num_days()).ok()?;
+        Some((d, *map.counts.get(i)?))
+    });
+
+    rsx! {
+        div { class: "heatmap",
+            div { class: "forecast-head",
+                div { class: "section-title", "Review history" }
+            }
+            div { class: "heatmap-streaks",
+                div { class: "heatmap-streak",
+                    span { class: "heatmap-streak-value", "{streaks.current}" }
+                    " day streak"
+                }
+                div { class: "heatmap-streak",
+                    span { class: "heatmap-streak-value", "{streaks.longest}" }
+                    " longest"
+                }
+                div { class: "heatmap-streak",
+                    span { class: "heatmap-streak-value", "{active_days}" }
+                    " days reviewed"
+                }
+            }
+            // Right to left, so a narrow screen starts scrolled to today.
+            div { class: "heatmap-scroll",
+                div { class: "heatmap-grid",
+                    for week in 0..WEEKS {
+                        if let Some(label) = month_label(&map, week) {
+                            div {
+                                class: "heatmap-month",
+                                style: "grid-column: {week + 2}; grid-row: 1;",
+                                "{label}"
+                            }
+                        }
+                    }
+                    for (row, name) in [(0, "Mon"), (2, "Wed"), (4, "Fri")] {
+                        div {
+                            class: "heatmap-weekday",
+                            style: "grid-column: 1; grid-row: {row + 2};",
+                            "{name}"
+                        }
+                    }
+                    for week in 0..WEEKS {
+                        for weekday in 0..7 {
+                            if let Some((date, n)) = map.cell(week, weekday) {
+                                div {
+                                    key: "{date}",
+                                    class: if picked_day.is_some_and(|(d, _)| d == date) {
+                                        "heatmap-cell picked"
+                                    } else {
+                                        "heatmap-cell"
+                                    },
+                                    "data-level": "{activity::level(n, max)}",
+                                    style: "grid-column: {week + 2}; grid-row: {weekday + 2};",
+                                    title: "{day_line(date, n)}",
+                                    onclick: move |_| picked.set(Some(date)),
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            div { class: "heatmap-foot",
+                div { class: "forecast-total",
+                    match picked_day {
+                        Some((d, n)) => rsx! { "{day_line(d, n)}" },
+                        None => rsx! {
+                            strong { "{total}" }
+                            " review(s) in the last year"
+                        },
+                    }
+                }
+                div { class: "heatmap-legend",
+                    "Less"
+                    for level in 0..=4 {
+                        div { class: "heatmap-cell", "data-level": "{level}" }
+                    }
+                    "More"
+                }
+            }
+            if let History::Failed(e) = &*h {
+                div { class: "heatmap-note", "Showing this device's unsynced reviews only: {e}" }
+            }
+        }
+    }
+}
+
+/// The month to write above column `week`: the one its Monday is in, when
+/// that month starts in this column. The first column is skipped unless it
+/// holds the 1st, since its month mostly lies before the grid.
+fn month_label(map: &Heatmap, week: usize) -> Option<&'static str> {
+    const MONTHS: [&str; 12] = [
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+    ];
+    let monday = map.first + chrono::Days::new(7 * week as u64);
+    let sunday = monday + chrono::Days::new(6);
+    let starts_here = monday.day() == 1 || sunday.month() != monday.month();
+    // The month the 1st in this column belongs to.
+    let month = if monday.day() == 1 { monday.month() } else { sunday.month() };
+    (starts_here && (week > 0 || monday.day() == 1))
+        .then(|| MONTHS.get(month as usize - 1).copied())
+        .flatten()
+}
+
+/// "Tue 9 Dec 2025 · 48 reviews"
+fn day_line(date: NaiveDate, n: u32) -> String {
+    let noun = if n == 1 { "review" } else { "reviews" };
+    format!("{} · {n} {noun}", date.format("%a %-d %b %Y"))
 }
 
 #[component]

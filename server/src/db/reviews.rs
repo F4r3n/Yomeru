@@ -176,6 +176,70 @@ where
     Ok(by_card)
 }
 
+/// Width of one [`ActivitySlot`]. A quarter hour, because every time zone's
+/// offset from UTC is a whole number of them: the client can file each slot
+/// under the right local day, daylight saving time included, without the
+/// server knowing the zone.
+pub const ACTIVITY_SLOT_MS: i64 = 15 * 60_000;
+
+/// Scheduled-review answers in one quarter hour, by card kind.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+pub struct ActivitySlot {
+    /// UTC ms the slot starts at, a multiple of [`ACTIVITY_SLOT_MS`].
+    pub start_ms: i64,
+    pub word: u32,
+    pub kanji: u32,
+    pub grammar: u32,
+}
+
+/// The user's scheduled-review answers from `since_ms` on, counted per
+/// quarter hour and card kind, oldest first. Slots with none are left out, and
+/// so are drills: they don't count as reviewing.
+pub async fn get_review_activity<'e, E>(
+    ex: E,
+    user_id: i64,
+    since_ms: i64,
+) -> anyhow::Result<Vec<ActivitySlot>>
+where
+    E: sqlx::Executor<'e, Database = sqlx::Sqlite>,
+{
+    let rows = sqlx::query(
+        "SELECT reviewed_ms / ?3 AS slot,
+                substr(card_id, 1, instr(card_id, ':') - 1) AS card_kind,
+                COUNT(*) AS n
+         FROM reviews
+         WHERE user_id = ?1 AND kind = ?2 AND reviewed_ms >= ?4
+         GROUP BY slot, card_kind
+         ORDER BY slot",
+    )
+    .bind(user_id)
+    .bind(REVIEW)
+    .bind(ACTIVITY_SLOT_MS)
+    .bind(since_ms)
+    .fetch_all(ex)
+    .await
+    .context("count review activity")?;
+    let mut slots: Vec<ActivitySlot> = Vec::new();
+    for r in &rows {
+        let start_ms = r.get::<i64, _>("slot") * ACTIVITY_SLOT_MS;
+        let n = u32::try_from(r.get::<i64, _>("n")).unwrap_or(u32::MAX);
+        if slots.last().is_none_or(|s| s.start_ms != start_ms) {
+            slots.push(ActivitySlot {
+                start_ms,
+                ..ActivitySlot::default()
+            });
+        }
+        let Some(slot) = slots.last_mut() else { continue };
+        match r.get::<&str, _>("card_kind") {
+            "word" => slot.word += n,
+            "kanji" => slot.kanji += n,
+            "grammar" => slot.grammar += n,
+            _ => {}
+        }
+    }
+    Ok(slots)
+}
+
 /// Number of drill answers logged per card id. Cards never drilled are absent.
 pub async fn get_drill_counts<'e, E>(ex: E, user_id: i64) -> anyhow::Result<HashMap<String, u32>>
 where
@@ -275,6 +339,53 @@ mod tests {
             undoes_ms: Some(target),
             ..row(card_id, "undo", 3, at)
         }
+    }
+
+    #[tokio::test]
+    async fn activity_counts_reviews_per_quarter_hour_and_kind() {
+        let db = fresh_db().await;
+        let alice = user(&db, ALICE).await;
+        let bob = user(&db, "bob@example.com").await;
+        let q = ACTIVITY_SLOT_MS as f64;
+        insert_reviews(
+            &db,
+            alice,
+            &[
+                row("word:1:recall", "review", 3, 0.5 * q),
+                row("word:2:recall", "review", 1, 0.9 * q),
+                row("kanji:漢:meaning", "review", 3, 0.7 * q),
+                row("grammar:4:recognition", "review", 3, 3.0 * q),
+                // Drills, old answers and other users' are left out.
+                row("word:1:recall", "drill", 3, 0.6 * q),
+                row("word:3:recall", "review", 3, 10.0),
+                // An undone review isn't counted.
+                row("word:5:recall", "review", 3, 3.5 * q),
+                undo("word:5:recall", 3.5 * q, 3.6 * q),
+            ],
+        )
+        .await
+        .unwrap();
+        insert_reviews(&db, bob, &[row("word:1:recall", "review", 3, 0.5 * q)])
+            .await
+            .unwrap();
+        let since = ACTIVITY_SLOT_MS / 4;
+        assert_eq!(
+            get_review_activity(&db, alice, since).await.unwrap(),
+            vec![
+                ActivitySlot {
+                    start_ms: 0,
+                    word: 2,
+                    kanji: 1,
+                    grammar: 0
+                },
+                ActivitySlot {
+                    start_ms: 3 * ACTIVITY_SLOT_MS,
+                    word: 0,
+                    kanji: 0,
+                    grammar: 1
+                },
+            ]
+        );
     }
 
     #[tokio::test]

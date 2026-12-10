@@ -612,7 +612,7 @@ pub async fn privacy_info(server_url: &str) -> Result<PrivacyInfo, String> {
     res.json()
 }
 
-fn join_url(base: &str, path: &str) -> String {
+pub(crate) fn join_url(base: &str, path: &str) -> String {
     let trimmed = base.trim_end_matches('/');
     format!("{trimmed}{path}")
 }

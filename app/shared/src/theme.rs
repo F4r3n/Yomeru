@@ -664,6 +664,71 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .forecast-total { margin-top: 12px; font-size: 13px; color: var(--subtext); }
 .forecast-total strong { color: var(--text); }
 
+/* ── Review heatmap ──────────────────────────────────────────────── */
+.heatmap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+.heatmap-streaks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: var(--subtext);
+}
+.heatmap-streak-value { font-size: 18px; font-weight: 700; color: var(--text); }
+/* rtl so a narrow screen opens scrolled to the right end: today. */
+.heatmap-scroll { overflow-x: auto; direction: rtl; padding-bottom: 4px; }
+.heatmap-grid {
+    direction: ltr;
+    display: inline-grid;
+    grid-template-columns: auto repeat(53, 11px);
+    grid-template-rows: auto repeat(7, 11px);
+    gap: 3px;
+}
+.heatmap-month, .heatmap-weekday {
+    font-size: 10px;
+    line-height: 1;
+    color: var(--subtext);
+    white-space: nowrap;
+}
+.heatmap-month { padding-bottom: 3px; }
+.heatmap-weekday { padding-right: 4px; align-self: center; }
+.heatmap-cell {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--border) 55%, var(--card));
+    cursor: pointer;
+}
+.heatmap-cell[data-level="1"] { background: color-mix(in srgb, var(--accent) 30%, var(--card)); }
+.heatmap-cell[data-level="2"] { background: color-mix(in srgb, var(--accent) 55%, var(--card)); }
+.heatmap-cell[data-level="3"] { background: color-mix(in srgb, var(--accent) 80%, var(--card)); }
+.heatmap-cell[data-level="4"] { background: var(--accent); }
+.heatmap-cell:hover, .heatmap-cell.picked { outline: 1px solid var(--text); outline-offset: 1px; }
+.heatmap-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+.heatmap-legend {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 12px;
+    font-size: 10px;
+    color: var(--subtext);
+}
+.heatmap-legend .heatmap-cell { cursor: default; }
+.heatmap-legend .heatmap-cell:hover { outline: none; }
+.heatmap-note { margin-top: 8px; font-size: 12px; color: var(--yellow); }
+
 .chip {
     display: inline-flex;
     align-items: center;

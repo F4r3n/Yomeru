@@ -12,6 +12,7 @@ mod lookup;
 #[cfg(test)]
 mod lookup_integration;
 mod shared;
+mod stats;
 mod sync;
 
 pub use account::{delete_account_handler, delete_account_request_handler, privacy_handler};
@@ -22,6 +23,7 @@ pub use lookup::{
     kanji_by_parts_handler, kanji_handler, kanji_parts_handler, lookup_by_sequence_handler,
     lookup_handler, lookup_prefix_handler, sentence_breakdown_handler, sentence_words_handler,
 };
+pub use stats::activity_handler;
 pub use sync::sync_handler;
 
 use shared::{
@@ -49,6 +51,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/auth/verify", post(auth_verify_handler))
         .route("/api/sync", post(sync_handler))
         .route("/api/fsrs/optimize", post(optimize_handler))
+        .route("/api/stats/activity", post(activity_handler))
         .route(
             "/api/account/delete/request",
             post(delete_account_request_handler),

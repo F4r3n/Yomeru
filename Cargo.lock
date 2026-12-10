@@ -10165,6 +10165,7 @@ version = "0.29.1"
 dependencies = [
  "anyhow",
  "async-trait",
+ "chrono",
  "examples-core",
  "examples-types",
  "fastrand",
@@ -10217,6 +10218,7 @@ dependencies = [
 name = "yomeru-shared"
 version = "0.29.1"
 dependencies = [
+ "chrono",
  "deinflect",
  "dioxus",
  "examples-types",

@@ -24,6 +24,9 @@ async-trait   = "0.1.92"
 # The same crate Dioxus re-exports as `dioxus::logger::tracing`, so the
 # app's logger picks these events up unchanged.
 tracing       = "0.1"
+# Local calendar days for the review heatmap (`activity`). `wasmbind` reads
+# the zone from the browser; natively it's the system's.
+chrono        = { version = "0.4", default-features = false, features = ["clock", "std", "wasmbind"] }
 
 
 # Browser glue: the website and the extension (wasm32).

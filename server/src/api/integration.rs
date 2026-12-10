@@ -1456,6 +1456,47 @@ async fn optimize_fits_weights_to_the_synced_review_log() {
 }
 
 #[tokio::test]
+async fn activity_returns_synced_reviews_per_slot_without_drills() {
+    let h = Harness::new().await;
+    let body = json!({ "since_ms": 0 });
+    let (status, _) = h.post("/api/stats/activity", None, &body).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
+
+    // Recent, since the server only looks about a year back.
+    let slot = db::ACTIVITY_SLOT_MS as f64;
+    let at = (super::now_ms() as f64 / slot).floor() * slot - 2.0 * DAY;
+    let answer = |id: &str, kind: &str, ms: f64| {
+        json!({ "card_id": id, "rating": 3, "kind": kind, "reviewed_ms": ms })
+    };
+    let reviews = [
+        answer("word:1:recall", "review", at + 1.0),
+        answer("kanji:漢:meaning", "review", at + 2.0),
+        answer("word:1:recall", "drill", at + 3.0),
+        answer("word:2:recall", "review", at + slot),
+        // Older than the clamp: left out even though since_ms is 0.
+        answer("word:3:recall", "review", T0),
+    ];
+    let (status, out) = h
+        .post(
+            "/api/sync",
+            Some(&h.token),
+            &json!({ "cards": [], "reviews": reviews }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{out}");
+    let (status, out) = h.post("/api/stats/activity", Some(&h.token), &body).await;
+    assert_eq!(status, StatusCode::OK, "{out}");
+    assert_eq!(out["slot_ms"], db::ACTIVITY_SLOT_MS);
+    assert_eq!(
+        out["slots"],
+        json!([
+            { "start_ms": at as i64, "word": 1, "kanji": 1, "grammar": 0 },
+            { "start_ms": (at + slot) as i64, "word": 1, "kanji": 0, "grammar": 0 },
+        ])
+    );
+}
+
+#[tokio::test]
 async fn optimized_weights_sync_and_invalid_ones_are_dropped() {
     let h = Harness::new().await;
     let settings = |w: Value, at: f64| {

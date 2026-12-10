@@ -7,6 +7,7 @@
 //! task spawner ([`rt::set_spawner`], native only) and the sync status sink
 //! ([`sync::set_observer`]).
 
+pub mod activity;
 pub mod cards_io;
 pub mod dict;
 pub mod drill_log;
