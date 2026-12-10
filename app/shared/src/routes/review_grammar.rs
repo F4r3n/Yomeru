@@ -100,6 +100,15 @@ fn checkable(point: &GrammarEntry) -> bool {
     point.check != AnswerCheck::SelfGraded
 }
 
+/// What a session in mode `m` asks, under its button.
+fn mode_helper(m: GrammarMode) -> &'static str {
+    match m {
+        GrammarMode::Mix => "Both kinds of card, one per point",
+        GrammarMode::Recognition => "See the pattern, recall what it means",
+        GrammarMode::Production => "Read the English, write the Japanese",
+    }
+}
+
 fn load_mode() -> GrammarMode {
     crate::rt::kv_get::<String>(MODE_KEY)
         .as_deref()
@@ -134,6 +143,8 @@ pub(crate) fn GrammarReview() -> Element {
     let mut show_back = use_signal(|| false);
     let mut attempt = use_signal(Attempt::default);
     let mut started = use_signal(|| false);
+    // Start the session as soon as the mode picked has loaded.
+    let mut autostart = use_signal(|| false);
     let mut loaded = use_signal(|| false);
     let mut has_deck = use_signal(|| false);
     let mut next_due = use_signal(|| Option::<String>::None);
@@ -202,7 +213,9 @@ pub(crate) fn GrammarReview() -> Element {
             idx.set(0);
             show_back.set(false);
             attempt.set(Attempt::default());
-            started.set(false);
+            let go = *autostart.peek() && !due.peek().is_empty();
+            autostart.set(false);
+            started.set(go);
             results.set(vec![]);
             last_answer.set(None);
             counts.set(count_due_grammar(now_ms()).await.unwrap_or_default());
@@ -221,12 +234,19 @@ pub(crate) fn GrammarReview() -> Element {
         }
     });
 
-    let mut pick_mode = move |m: GrammarMode| {
+    // Starts a session in mode `m`, loading its cards first unless they
+    // are the ones on hand.
+    let mut start_mode = move |m: GrammarMode| {
         if *mode.peek() == m {
+            if !due.peek().is_empty() {
+                started.set(true);
+            }
             return;
         }
         mode.set(m);
         let _ = crate::rt::kv_set(MODE_KEY, &m.as_str().to_string());
+        autostart.set(true);
+        loaded.set(false);
         load_session();
     };
 
@@ -434,39 +454,26 @@ pub(crate) fn GrammarReview() -> Element {
         let current = *mode.read();
         let counts_v = *counts.read();
         let any_due = counts_v.iter().any(|&n| n > 0);
-        let label = if total == 1 {
-            "1 grammar card ready".to_string()
-        } else {
-            format!("{total} grammar cards ready")
-        };
-        let helper = match current {
-            GrammarMode::Mix => "Both kinds of card, one per point.",
-            GrammarMode::Recognition => "See the pattern, recall what it means.",
-            GrammarMode::Production => "Read the English, write the Japanese.",
-        };
         return rsx! {
             if any_due {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Play, size: 44 } }
-                    div { class: "headline",
-                        if total > 0 { "{label}" } else { "Nothing due in {current.label()}" }
-                    }
-                    div { class: "seg-tabs grammar-modes",
+                    div { class: "headline", "Review grammar" }
+                    div { class: "grammar-modes",
                         for (m, n) in GrammarMode::ALL.into_iter().zip(counts_v) {
                             button {
                                 key: "{m.as_str()}",
-                                class: if m == current { "active" } else { "" },
-                                "aria-pressed": m == current,
-                                disabled: n == 0 && m != current,
-                                onclick: move |_| pick_mode(m),
-                                "{m.label()} · {n}"
+                                class: if m == current { "grammar-mode last" } else { "grammar-mode" },
+                                title: if m == current { "Last used" } else { "" },
+                                disabled: n == 0,
+                                onclick: move |_| start_mode(m),
+                                span { class: "grammar-mode-text",
+                                    span { class: "grammar-mode-name", "{m.label()}" }
+                                    span { class: "grammar-mode-helper", {mode_helper(m)} }
+                                }
+                                span { class: "grammar-mode-count", "{n}" }
                             }
                         }
-                    }
-                    div { class: "helper", "{helper}" }
-                    button { class: "primary", disabled: total == 0,
-                        onclick: move |_| started.set(true),
-                        "Start Review"
                     }
                 }
             } else if !*has_deck.read() {

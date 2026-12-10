@@ -957,10 +957,25 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .grammar-back { margin-top: 12px; }
 .grammar-back-meaning { font-size: 17px; margin-bottom: 8px; }
 .grammar-back .link { margin-top: 12px; font-size: 13px; }
-/* Grammar session modes on the start screen. */
-.grammar-modes { justify-content: center; margin: 12px 0 6px; }
-.grammar-modes button { font-size: 13px; padding: 6px 12px; }
-.grammar-modes button:disabled { opacity: 0.5; }
+/* Grammar review start: one button per mode, each starts a session. */
+.grammar-modes {
+    display: flex; flex-direction: column; gap: 8px;
+    max-width: 420px; margin: 16px auto 0;
+}
+.grammar-mode {
+    display: flex; align-items: center; gap: 12px;
+    width: 100%; text-align: left; padding: 12px 16px;
+    border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); cursor: pointer;
+}
+.grammar-mode.last { border-color: var(--accent); }
+.grammar-mode:hover:not(:disabled) { border-color: var(--accent); background: var(--surface); }
+.grammar-mode:disabled { opacity: 0.5; cursor: default; }
+.grammar-mode-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.grammar-mode-name { font-size: 15px; font-weight: 600; }
+.grammar-mode-helper { font-size: 13px; color: var(--subtext); }
+.grammar-mode-count { font-size: 18px; font-weight: 600; color: var(--accent); }
+.grammar-mode:disabled .grammar-mode-count { color: var(--subtext); }
 /* Production: English prompt, typed answer, the check's banner. */
 .review-card .face.grammar-prompt { padding: 28px 12px; }
 .grammar-prompt-en { font-size: 22px; line-height: 1.4; }
