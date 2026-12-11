@@ -14,8 +14,8 @@ use crate::dict::{grammar_by_seq, grammar_check, sentence_words};
 use crate::drill_log;
 use crate::example_words::TappableExample;
 use crate::grammar::{
-    AnswerCheck, Diff, Example, GrammarEntry, Register, Span, Verdict, WordHint, bare_formation,
-    closest_also, hint_words, plain, register, sentence_diff, topic_is_optional,
+    AnswerCheck, Diff, Example, GrammarEntry, Jlpt, Register, Span, Verdict, WordHint,
+    bare_formation, closest_also, hint_words, plain, register, sentence_diff, topic_is_optional,
 };
 use crate::icons::{Icon, IconName};
 use crate::idb::{
@@ -481,7 +481,14 @@ pub(crate) fn GrammarReview() -> Element {
                     div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
                     div { class: "headline", "No grammar yet" }
                     div { class: "helper",
-                        "Add grammar points from the Lookup tab, then accept them in New Words."
+                        "Pick points from the Grammar page, N5 being the easiest, then accept them in New Words."
+                    }
+                    button { class: "primary",
+                        onclick: move |_| {
+                            *crate::routes::grammar_list::LEVEL.write() = Jlpt::N5;
+                            navigator().push(crate::app::Route::GrammarList {});
+                        },
+                        "Start with N5 grammar"
                     }
                 }
             } else {

@@ -33,3 +33,4 @@ pub mod srs;
 mod store_common;
 pub mod sync;
 pub mod types;
+pub mod word_groups;

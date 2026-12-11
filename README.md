@@ -35,6 +35,7 @@ An optional account (email + one-time code) syncs your deck between all three.
 
 **Study**
 - Words: New Words staging with priorities, and a searchable word list
+- Word coverage: the JLPT vocabulary in bands of the most used words, or by JLPT level, marked mature, young, learning or not started, with "Add next 10"
 - Kanji List: every kanji card with filters and sorting, the words using it, and a reset
 - Kanji coverage: the 2,500 most frequent kanji, or kanji by school grade, marked mature, young, learning or not started
 
@@ -113,7 +114,7 @@ Built with as much Rust as possible. Dictionary lookup, deinflection, sentence a
 | `app/web/` | Web app entry point (`yomeru-web`) |
 | `app/android/` | Android app entry point (`yomeru-android`) |
 | `server/` | `yomeru-server`: Axum + SQLite service for login, sync and dictionary lookup over HTTP |
-| `data/` | Hand-written grammar dictionary (`grammar.toml`), kanji mnemonic phrases and plain part names laid over KANJIDIC, kanji frequency data and the generated `kanji-groups.tsv` (school grade + frequency rank) |
+| `data/` | Hand-written grammar dictionary (`grammar.toml`), kanji mnemonic phrases and plain part names laid over KANJIDIC, kanji frequency data, the generated `kanji-groups.tsv` (school grade + frequency rank) and `jlpt-words.tsv` (JLPT vocabulary, most used first) |
 | `xtask/` | Build tasks (`cargo xtask …`) |
 
 More detail: [`app/README.md`](app/README.md), [`server/README.md`](server/README.md), [`DEPLOY.md`](DEPLOY.md).
@@ -145,6 +146,9 @@ cargo xtask build-dict --input JMdict_e
 
 # Rebuild kanjidic.bin and data/kanji-groups.tsv
 cargo xtask build-kanjidic
+
+# Regenerate data/jlpt-words.tsv (JLPT vocabulary, ordered by use in Tatoeba)
+cargo xtask build-jlpt
 
 # Compile data/grammar.toml into grammar.bin
 cargo xtask build-grammar
@@ -191,6 +195,7 @@ The dictionary files the build produces are adapted from third-party data and ke
 | [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel | Kanji parts | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [Tatoeba](https://tatoeba.org/), via the EDRDG examples file | Example sentences | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) |
 | [kanji-frequency](https://github.com/scriptin/kanji-frequency) © scriptin | Kanji frequency order (Wikipedia) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| [JLPT word lists](http://www.tanos.co.uk/jlpt/) © Jonathan Waller, matched to JMdict by [stephenmk/yomitan-jlpt-vocab](https://github.com/stephenmk/yomitan-jlpt-vocab) | Word coverage (`data/jlpt-words.tsv`) | [CC BY](https://creativecommons.org/licenses/by/4.0/); the JMdict matching [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 
 ## Development
 

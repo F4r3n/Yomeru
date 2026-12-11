@@ -20,8 +20,9 @@ use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
 /// Points "Add next" stages at once.
 const ADD_NEXT: usize = 3;
 
-/// The level shown, kept for a trip to the word search and back.
-static LEVEL: GlobalSignal<Jlpt> = Signal::global(|| Jlpt::N5);
+/// The level shown, kept for a trip to the word search and back. The Grammar
+/// review's empty state sets it to N5 before coming here.
+pub(crate) static LEVEL: GlobalSignal<Jlpt> = Signal::global(|| Jlpt::N5);
 
 /// The state of every grammar point in the deck, by `seq`: its recognition
 /// card's, which the production card's follows.

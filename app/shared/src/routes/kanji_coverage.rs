@@ -4,6 +4,7 @@
 //! frequency.
 
 use std::collections::HashMap;
+use std::hash::Hash;
 
 use dioxus::prelude::*;
 use kanjidic_types::KanjiEntry;
@@ -96,8 +97,9 @@ static GROUP: GlobalSignal<Group> = Signal::global(|| Group::Band(0));
 /// FSRS stability, in days, from which a kanji counts as mature.
 const MATURE_DAYS: f64 = 60.0;
 
-/// Where a kanji card stands. No card means not started.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+/// Where a kanji or word card stands, least known first. No card means not
+/// started.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub enum Progress {
     /// New, or in its learning steps.
     Learning,
@@ -118,7 +120,7 @@ impl Progress {
         }
     }
 
-    fn name(self) -> &'static str {
+    pub(crate) fn name(self) -> &'static str {
         match self {
             Progress::Learning => "learning",
             Progress::Young => "young",
@@ -127,16 +129,16 @@ impl Progress {
     }
 }
 
-/// How many of `level`'s kanji are at each stage.
-#[derive(Default)]
-struct Counts {
-    learning: usize,
-    young: usize,
-    mature: usize,
-    total: usize,
+/// How many of a group's kanji or words are at each stage.
+#[derive(Default, Clone, Copy, PartialEq)]
+pub(crate) struct Counts {
+    pub learning: usize,
+    pub young: usize,
+    pub mature: usize,
+    pub total: usize,
 }
 
-fn counts(all: &[char], progress: &HashMap<char, Progress>) -> Counts {
+pub(crate) fn counts<K: Eq + Hash>(all: &[K], progress: &HashMap<K, Progress>) -> Counts {
     let mut c = Counts {
         total: all.len(),
         ..Counts::default()
@@ -177,8 +179,6 @@ pub fn KanjiCoverage(
     });
 
     let c = counts(&kanji, &progress);
-    let pct = |n: usize| n as f64 * 100.0 / c.total.max(1) as f64;
-    let not_started = c.total - c.learning - c.young - c.mature;
     let sel = *selected.read();
 
     rsx! {
@@ -216,20 +216,7 @@ pub fn KanjiCoverage(
                 }
             }
 
-            div { class: "coverage-summary",
-                div { class: "coverage-title", "{group.label()}" }
-                div { class: "coverage-bar",
-                    div { class: "mature", style: "width: {pct(c.mature)}%;" }
-                    div { class: "young", style: "width: {pct(c.young)}%;" }
-                    div { class: "learning", style: "width: {pct(c.learning)}%;" }
-                }
-                div { class: "coverage-legend muted",
-                    span { i { class: "dot mature" } "{c.mature} mature" }
-                    span { i { class: "dot young" } "{c.young} young" }
-                    span { i { class: "dot learning" } "{c.learning} learning" }
-                    span { i { class: "dot" } "{not_started} not started" }
-                }
-            }
+            CoverageSummary { title: group.label(), counts: c }
 
             if let Some(k) = sel {
                 div { class: "card coverage-detail",
@@ -281,6 +268,30 @@ pub fn KanjiCoverage(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/// A group's title, a bar of its stages and their counts.
+#[component]
+pub(crate) fn CoverageSummary(title: String, counts: Counts) -> Element {
+    let c = counts;
+    let pct = |n: usize| n as f64 * 100.0 / c.total.max(1) as f64;
+    let not_started = c.total - c.learning - c.young - c.mature;
+    rsx! {
+        div { class: "coverage-summary",
+            div { class: "coverage-title", "{title}" }
+            div { class: "coverage-bar",
+                div { class: "mature", style: "width: {pct(c.mature)}%;" }
+                div { class: "young", style: "width: {pct(c.young)}%;" }
+                div { class: "learning", style: "width: {pct(c.learning)}%;" }
+            }
+            div { class: "coverage-legend muted",
+                span { i { class: "dot mature" } "{c.mature} mature" }
+                span { i { class: "dot young" } "{c.young} young" }
+                span { i { class: "dot learning" } "{c.learning} learning" }
+                span { i { class: "dot" } "{not_started} not started" }
             }
         }
     }

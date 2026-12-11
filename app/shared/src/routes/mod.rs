@@ -14,4 +14,5 @@ pub(crate) mod review_kanji;
 pub mod sentence;
 pub mod settings;
 pub mod stats;
+pub mod word_coverage;
 pub mod word_list;

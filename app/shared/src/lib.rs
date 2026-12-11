@@ -5,7 +5,9 @@
 //! functions that need the [`Platform`] with versions that read it from
 //! Dioxus context.
 
-pub use yomeru_core::{activity, grammar, idb, kanji_groups, platform, romaji, srs, types};
+pub use yomeru_core::{
+    activity, grammar, idb, kanji_groups, platform, romaji, srs, types, word_groups,
+};
 
 pub mod api;
 pub mod audio;

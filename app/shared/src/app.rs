@@ -4,7 +4,7 @@ use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
     about, grammar_list, kanji_finder, kanji_list, lookup, new_words, privacy, review, sentence,
-    settings, stats, word_list,
+    settings, stats, word_coverage, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, global_css};
@@ -80,6 +80,8 @@ mod route {
             New {},
             #[route("/words")]
             Words {},
+            #[route("/word-coverage")]
+            WordCoverage {},
             #[route("/stats")]
             Stats {},
             #[route("/kanji")]
@@ -486,8 +488,11 @@ fn nav_active(to: &Route, current: &Route) -> bool {
     if std::mem::discriminant(to) == std::mem::discriminant(current) {
         return true;
     }
-    // Words covers both of its tabs.
-    if matches!((to, current), (Route::New {}, Route::Words {})) {
+    // Words covers all of its tabs.
+    if matches!(
+        (to, current),
+        (Route::New {}, Route::Words {} | Route::WordCoverage {})
+    ) {
         return true;
     }
     // The Lookup tab stays highlighted on a word's card, in the finder and
@@ -505,28 +510,45 @@ fn nav_active(to: &Route, current: &Route) -> bool {
 fn Review() -> Element {
     rsx! { review::ReviewTab {} }
 }
-/// New Words / Word List switch, the two tabs of the Words entry.
+/// New Words / Word List / Coverage switch, the tabs of the Words entry.
 #[component]
-fn WordsTabs(list: bool) -> Element {
+fn WordsTabs(current: Route) -> Element {
+    let tabs = [
+        (Route::New {}, "New Words"),
+        (Route::Words {}, "Word List"),
+        (Route::WordCoverage {}, "Coverage"),
+    ];
     rsx! {
         div { class: "page-tabs",
-            Link { to: Route::New {}, class: if !list { "active" } else { "" }, "New Words" }
-            Link { to: Route::Words {}, class: if list { "active" } else { "" }, "Word List" }
+            for (to, label) in tabs {
+                Link {
+                    class: if to == current { "active" } else { "" },
+                    to: to.clone(),
+                    "{label}"
+                }
+            }
         }
     }
 }
 #[component]
 fn New() -> Element {
     rsx! {
-        WordsTabs { list: false }
+        WordsTabs { current: Route::New {} }
         new_words::NewWordsTab {}
     }
 }
 #[component]
 fn Words() -> Element {
     rsx! {
-        WordsTabs { list: true }
+        WordsTabs { current: Route::Words {} }
         word_list::WordListTab {}
+    }
+}
+#[component]
+fn WordCoverage() -> Element {
+    rsx! {
+        WordsTabs { current: Route::WordCoverage {} }
+        word_coverage::WordCoverage {}
     }
 }
 #[component]

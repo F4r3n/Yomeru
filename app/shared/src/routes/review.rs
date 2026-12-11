@@ -12,6 +12,7 @@ use crate::dict::{
 };
 use crate::drill_log;
 use crate::example_words::TappableExample;
+use crate::grammar::Jlpt;
 use crate::icons::{Icon, IconName};
 use crate::idb::{get_due_cards, get_staging_cards, put_card_logged};
 use crate::settings::load as load_settings;
@@ -214,6 +215,8 @@ fn WordReview() -> Element {
     let mut show_back = use_signal(|| false);
     let mut started = use_signal(|| false);
     let mut staging_count = use_signal(|| 0usize);
+    // Whether the deck has any word, staged or not: a new user's has none.
+    let mut has_words = use_signal(|| true);
     let mut next_due = use_signal(|| Option::<String>::None);
     let mut graduated_msg = use_signal(|| Option::<String>::None);
     let mut back_tab = use_signal(|| BackTab::Word);
@@ -271,9 +274,21 @@ fn WordReview() -> Element {
                     .collect(),
             );
             let staging = get_staging_cards().await.unwrap_or_default();
+            // A failed read keeps the usual screens rather than the new user's.
+            let (all, any_word) = match get_all_cards().await {
+                Ok(all) => {
+                    let any = all.iter().any(SrsCard::is_word);
+                    (all, any)
+                }
+                Err(e) => {
+                    warn!("get_all_cards for the review page failed: {e}");
+                    (Vec::new(), true)
+                }
+            };
             if !current() {
                 return;
             }
+            has_words.set(any_word);
             // Unique by word — recognition and recall siblings count once.
             let mut seen = std::collections::HashSet::new();
             let n = staging
@@ -312,7 +327,6 @@ fn WordReview() -> Element {
             entries_ready.set(true);
 
             // The trouble list under the start screen, which shows words too.
-            let all = get_all_cards().await.unwrap_or_default();
             let words = trouble_words(&all, TROUBLE_MIN_FAILS, TROUBLE_EXIT_INTERVAL_DAYS);
             let counts = drill_log::load().await;
             let seqs: Vec<u32> = words.iter().filter_map(|w| w.item.word_seq()).collect();
@@ -595,6 +609,29 @@ fn WordReview() -> Element {
                         div { class: "headline", "{new_label}" }
                         div { class: "helper", "Pick which ones to start learning." }
                         button { class: "primary", onclick: move |_| { navigator().push(Route::New {}); }, "Go to New Words" }
+                    }
+                } else if !*has_words.read() {
+                    div { class: "empty-state",
+                        div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
+                        div { class: "headline", "No words yet" }
+                        div { class: "helper",
+                            "Pick your first words from the JLPT lists, N5 being the easiest, or add any word from Lookup."
+                        }
+                        div { class: "row", style: "justify-content: center;",
+                            button { class: "primary",
+                                onclick: move |_| {
+                                    use crate::routes::word_coverage::{GROUP, Group, MODE, Mode};
+                                    *MODE.write() = Mode::Level;
+                                    *GROUP.write() = Group::Level(Jlpt::N5);
+                                    navigator().push(Route::WordCoverage {});
+                                },
+                                "Start with N5 words"
+                            }
+                            button {
+                                onclick: move |_| { navigator().push(Route::Lookup {}); },
+                                "Look up a word"
+                            }
+                        }
                     }
                 } else {
                     div { class: "empty-state",

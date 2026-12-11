@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 mod grammar_audio;
+mod jlpt;
 
 // Upstream URLs + decompressed filenames live in one file so the
 // server Dockerfile can pre-fetch the inputs in its own cacheable
@@ -99,6 +100,14 @@ enum Cmd {
         #[arg(short, long)]
         output: Option<PathBuf>,
     },
+    /// Write data/jlpt-words.tsv, the JLPT word list the app embeds, from
+    /// Waller's lists, ordered by use in Tatoeba (examples.utf, downloaded
+    /// if missing) and the JMdict index's frequency tags.
+    BuildJlpt {
+        /// JMdict index (default: extension/data/jmdict.bin)
+        #[arg(long)]
+        jmdict: Option<PathBuf>,
+    },
     /// Speak every grammar example with a running VOICEVOX engine into
     /// Opus files, named as grammar.bin names them; makes only the missing
     /// files. The server serves <data dir>/audio/grammar at /api/grammar-audio.
@@ -184,6 +193,12 @@ fn main() -> Result<()> {
         Cmd::BuildGrammar { output } => {
             let output = output.unwrap_or_else(|| root.join("extension/data/grammar.bin"));
             build_grammar(&root, &output)?;
+        }
+
+        Cmd::BuildJlpt { jmdict } => {
+            let jmdict = jmdict.unwrap_or_else(|| root.join("extension/data/jmdict.bin"));
+            let examples = download_examples(&root)?;
+            jlpt::build(&jmdict, &examples, &root.join("data/jlpt-words.tsv"))?;
         }
 
         Cmd::GrammarAudio {

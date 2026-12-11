@@ -8196,6 +8196,7 @@ dependencies = [
  "flate2",
  "grammar-core",
  "jmdict-core",
+ "jmdict-types",
  "rustls",
  "serde_json",
  "ureq",

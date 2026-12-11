@@ -19,4 +19,6 @@ zip     = "9"
 grammar-core = { path = "../crates/grammar-core", features = ["build"] }
 # grammar-audio --check: the JMdict readings of a sentence's words.
 jmdict-core  = { path = "../crates/jmdict-core" }
+# build-jlpt: the frequency tags of archived entries.
+jmdict-types = { path = "../crates/jmdict-types" }
 serde_json   = "1"
