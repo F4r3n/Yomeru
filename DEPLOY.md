@@ -81,9 +81,10 @@ The compose file defines two services that share named volumes:
 
 - `yomeru-dicts` — one-shot builder. Runs `cargo xtask build-all`
   inside its image, writes `jmdict.bin` / `kanjidic.bin` /
-  `examples.bin` / `grammar.bin` to the `yomeru-dicts` named volume,
-  then exits 0. `grammar.bin` is compiled from the image's
-  `data/grammar.toml` on every run.
+  `examples.bin` to the `yomeru-dicts` named volume, then exits 0.
+  `grammar.bin` and the kanji overlays aren't on the volume: the server
+  image builds them from its `data/` and reads them from
+  `YOMERU_BUNDLED_DIR`, so they always match the binary.
   Skips itself on subsequent runs if the volume is already
   populated.
 - `yomeru-server` — long-running. `depends_on` `yomeru-dicts` with

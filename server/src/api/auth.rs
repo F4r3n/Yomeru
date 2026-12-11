@@ -205,6 +205,7 @@ mod tests {
             bind: "127.0.0.1".into(),
             db_path: String::new(),
             data_dir: String::new(),
+            bundled_dir: String::new(),
             audio_dir: String::new(),
             trust_proxy: crate::client_ip::TrustProxy::Private,
             proxy_hops: 1,

@@ -87,6 +87,7 @@ impl Harness {
             bind: "127.0.0.1".to_string(),
             db_path: ":memory:".to_string(),
             data_dir: String::new(),
+            bundled_dir: String::new(),
             audio_dir,
             trust_proxy: TrustProxy::Private,
             proxy_hops: 1,

@@ -2,9 +2,8 @@
 # Entrypoint for the yomeru-dicts builder image. See xtask/Dockerfile.
 #
 # Behaviour:
-#   - Compile data/grammar.toml into /dicts/grammar.bin (always: it comes
-#     with the image).
-#   - If /dicts already holds the three other .bin files, in the format
+#   - grammar.bin and the kanji overlays ship in the server image, not here.
+#   - If /dicts already holds the three .bin files, in the format
 #     versions this image's readers take, and FORCE != 1, exit
 #     immediately. Lets `depends_on` keep `docker compose up` cheap
 #     after the first run.
@@ -14,19 +13,7 @@
 set -eu
 
 mkdir -p /dicts /build/extension/data
-
-# The overlay files (mnemonics, part names) ship in the image, not the dict
-# build, so a new image updates them even when the dictionaries are kept.
-for f in kanji-mnemonics.tsv part-names.tsv; do
-    if [ -f "/build/data/$f" ]; then
-        cp "/build/data/$f" "/dicts/$f"
-    fi
-done
-
-# Same for the grammar dictionary: compiled from the image's
-# data/grammar.toml on every start, in about a second.
 cd /build
-cargo run --release -p xtask -- build-grammar --output /dicts/grammar.bin
 
 # The format version a reader takes, from its `if version != N {` line,
 # and the one a .bin holds (the byte after its 4-byte magic). A new image

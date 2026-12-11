@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# deploy-remote.sh — build the website bundle, the yomeru-server image and the
-# dict files on this machine and send them, with the grammar audio in
+# deploy-remote.sh — build the website bundle, the yomeru-server image (with
+# grammar.bin) and, with FORCE_DICTS=1, the dict files on this machine and send
+# them, with the grammar audio in
 # audio/grammar/, to the server. Then finish there
 # with `PREBUILT=1 ./scripts/deploy.sh` and `sudo ./scripts/deploy-web.sh`.
 # The server only needs its checkout (compose file, .env, scripts) and Podman.
@@ -84,12 +85,8 @@ echo "==> [3/5] building the yomeru-server image"
 podman build -f server/Dockerfile -t yomeru-server:latest .
 
 echo "==> [4/5] building the dict files"
-# What the dict builder's entrypoint writes on every start; the big three
-# only with FORCE_DICTS=1, as in deploy.sh.
-cargo run --release -p xtask -- build-grammar --output "$STAGE/dicts/grammar.bin"
-for f in kanji-mnemonics.tsv part-names.tsv; do
-    if [[ -f "data/$f" ]]; then cp "data/$f" "$STAGE/dicts/$f"; fi
-done
+# Only the downloaded dictionaries, with FORCE_DICTS=1 as in deploy.sh:
+# grammar.bin and the kanji overlays ship in the server image.
 if [[ "${FORCE_DICTS:-0}" == "1" ]]; then
     cargo run --release -p xtask -- build-dicts
     cp extension/data/{jmdict,kanjidic,examples}.bin "$STAGE/dicts/"

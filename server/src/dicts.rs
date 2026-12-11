@@ -11,17 +11,23 @@ use grammar_core::GrammarDict;
 
 use anyhow::{Context, Result};
 
-pub fn init_all(data_dir: &str) -> Result<()> {
+/// The downloaded dictionaries come from `data_dir`; the files built from the
+/// repo's `data/` from `bundled_dir`, so they always match this binary.
+pub fn init_all(data_dir: &str, bundled_dir: &str) -> Result<()> {
     let dir = PathBuf::from(data_dir);
+    let bundled = PathBuf::from(bundled_dir);
     init_jmdict(&dir.join("jmdict.bin"))?;
     init_kanjidic(&dir.join("kanjidic.bin"))?;
     init_overlay(
-        &dir.join("kanji-mnemonics.tsv"),
+        &bundled.join("kanji-mnemonics.tsv"),
         kanjidic_core::init_mnemonics,
     )?;
-    init_overlay(&dir.join("part-names.tsv"), kanjidic_core::init_part_names)?;
+    init_overlay(
+        &bundled.join("part-names.tsv"),
+        kanjidic_core::init_part_names,
+    )?;
     init_examples(&dir.join("examples.bin"))?;
-    init_grammar(&dir.join("grammar.bin"))?;
+    init_grammar(&bundled.join("grammar.bin"))?;
     Ok(())
 }
 

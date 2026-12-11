@@ -11,6 +11,9 @@ pub struct Config {
     pub bind: String,
     pub db_path: String,
     pub data_dir: String,
+    /// `grammar.bin` and the kanji overlays (built from the repo's `data/`).
+    /// `YOMERU_BUNDLED_DIR`, default `data_dir`; the image sets its own copy.
+    pub bundled_dir: String,
     /// The grammar example audio (`cargo xtask grammar-audio`), served at
     /// `/api/grammar-audio`. `YOMERU_AUDIO_DIR`, default
     /// `<data_dir>/audio/grammar`.
@@ -125,6 +128,8 @@ impl Config {
                 .unwrap_or_else(|| "./yomeru.db".into()),
             audio_dir: resolve(&args, "--audio-dir", "YOMERU_AUDIO_DIR")
                 .unwrap_or_else(|| format!("{data_dir}/audio/grammar")),
+            bundled_dir: resolve(&args, "--bundled-dir", "YOMERU_BUNDLED_DIR")
+                .unwrap_or_else(|| data_dir.clone()),
             data_dir,
             trust_proxy,
             proxy_hops,

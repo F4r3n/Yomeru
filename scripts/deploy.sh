@@ -23,7 +23,8 @@
 #
 # PREBUILT=1 is the server half of scripts/deploy-remote.sh, which builds on
 # another machine and has already sent web-dist/, the yomeru-server image and
-# the dict files (in server/dicts-upload/). The dict builder isn't run.
+# any rebuilt dict files (in server/dicts-upload/). podman-compose may still
+# start the dict builder; it no longer writes grammar.bin, which ships in the image.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -163,7 +164,7 @@ echo "==> [4/4] launching yomeru-server via podman compose"
 # volume already holds the bins, so without FORCE_DICTS=1 the new server
 # starts on the old ones.
 if [[ "$PREBUILT" == "1" ]]; then
-    # --no-deps: the old dict builder image would overwrite the sent grammar.bin.
+    # --no-deps: no point running the dict builder (podman-compose may anyway).
     "${COMPOSE[@]}" up -d --no-build --no-deps --force-recreate yomeru-server
 else
     # Builds both images.

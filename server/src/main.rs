@@ -138,9 +138,13 @@ async fn main() -> anyhow::Result<()> {
         }
     });
 
-    dicts::init_all(&cfg.data_dir)
-        .with_context(|| format!("load dict data from {}", cfg.data_dir))?;
-    info!(data_dir = %cfg.data_dir, "dict data loaded");
+    dicts::init_all(&cfg.data_dir, &cfg.bundled_dir).with_context(|| {
+        format!(
+            "load dict data from {} and {}",
+            cfg.data_dir, cfg.bundled_dir
+        )
+    })?;
+    info!(data_dir = %cfg.data_dir, bundled_dir = %cfg.bundled_dir, "dict data loaded");
 
     let state = AppState {
         db,

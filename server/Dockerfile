@@ -1,9 +1,11 @@
 # syntax=docker/dockerfile:1.7
 #
-# Multi-stage build for the yomeru-server binary. The dict bins live
-# on a separate named volume populated by the `yomeru-dicts` builder
-# service (see xtask/Dockerfile + docker-compose.yml) so refreshing
-# the dictionaries doesn't require rebuilding this image.
+# Multi-stage build for the yomeru-server binary. The downloaded dict
+# bins live on a separate named volume populated by the `yomeru-dicts`
+# builder service (see xtask/Dockerfile + docker-compose.yml) so
+# refreshing them doesn't require rebuilding this image. grammar.bin and
+# the kanji overlays come from this repo, so they ship in the image and
+# always match the binary.
 #
 # Build context: the workspace root (this file lives in `server/`).
 #   podman build -f server/Dockerfile -t yomeru-server .
@@ -30,11 +32,16 @@ COPY app ./app
 COPY data/grammar.toml ./data/grammar.toml
 # yomeru-core embeds the kanji coverage groups.
 COPY data/kanji-groups.tsv ./data/kanji-groups.tsv
+COPY data/kanji-mnemonics.tsv data/part-names.tsv ./data/
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \
     cargo build --release -p server --bin yomeru-server \
- && cp /build/target/release/yomeru-server /usr/local/bin/yomeru-server
+ && cargo build --release -p xtask \
+ && cp /build/target/release/yomeru-server /usr/local/bin/yomeru-server \
+ && mkdir -p /bundled \
+ && /build/target/release/xtask build-grammar --output /bundled/grammar.bin \
+ && cp data/kanji-mnemonics.tsv data/part-names.tsv /bundled/
 
 # ---------- Runtime stage ----------
 FROM debian:trixie-slim AS runtime
@@ -47,6 +54,7 @@ RUN apt-get update \
  && chown yomeru:yomeru /data /usr/share/yomeru-server/dicts
 
 COPY --from=builder /usr/local/bin/yomeru-server /usr/local/bin/yomeru-server
+COPY --from=builder /bundled /usr/share/yomeru-server/bundled
 
 USER yomeru
 WORKDIR /home/yomeru
@@ -56,7 +64,8 @@ WORKDIR /home/yomeru
 # builder service.
 ENV YOMERU_PORT=8080 \
     YOMERU_DB_PATH=/data/yomeru.db \
-    YOMERU_DATA_DIR=/usr/share/yomeru-server/dicts
+    YOMERU_DATA_DIR=/usr/share/yomeru-server/dicts \
+    YOMERU_BUNDLED_DIR=/usr/share/yomeru-server/bundled
 
 EXPOSE 8080
 VOLUME ["/data"]
