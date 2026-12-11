@@ -90,8 +90,8 @@ impl Group {
 }
 
 /// The grouping and the group shown, kept across visits.
-static MODE: GlobalSignal<Mode> = Signal::global(|| Mode::Grade);
-static GROUP: GlobalSignal<Group> = Signal::global(|| Group::Grade(Grade::G1));
+static MODE: GlobalSignal<Mode> = Signal::global(|| Mode::Frequency);
+static GROUP: GlobalSignal<Group> = Signal::global(|| Group::Band(0));
 
 /// FSRS stability, in days, from which a kanji counts as mature.
 const MATURE_DAYS: f64 = 60.0;
@@ -162,7 +162,7 @@ pub fn KanjiCoverage(
     let group = Some(*GROUP.read())
         .filter(|g| groups.contains(g))
         .or(groups.first().copied())
-        .unwrap_or(Group::Grade(Grade::G1));
+        .unwrap_or(Group::Band(0));
     let kanji = group.kanji(&progress);
     let mut selected = use_signal(|| None::<char>);
     let nav = use_navigator();
@@ -184,7 +184,7 @@ pub fn KanjiCoverage(
     rsx! {
         div { class: "coverage",
             div { class: "seg-tabs coverage-modes",
-                for (m, label) in [(Mode::Grade, "By school grade"), (Mode::Frequency, "By frequency")] {
+                for (m, label) in [(Mode::Frequency, "By frequency"), (Mode::Grade, "By school grade")] {
                     button {
                         class: if m == mode { "active" } else { "" },
                         onclick: move |_| {
