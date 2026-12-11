@@ -1,7 +1,7 @@
 use std::{net::IpAddr, net::SocketAddr, num::NonZeroU32, sync::Arc, time::Duration};
 
 use anyhow::Context;
-use axum::http::HeaderMap;
+use axum::{http::HeaderMap, serve::ListenerExt};
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
 use tracing::{info, warn};
 use tracing_subscriber::{EnvFilter, fmt, prelude::*};
@@ -159,7 +159,13 @@ async fn main() -> anyhow::Result<()> {
 
     let listener = tokio::net::TcpListener::bind(&addr)
         .await
-        .with_context(|| format!("bind {addr}"))?;
+        .with_context(|| format!("bind {addr}"))?
+        // Without it, Nagle holds a split response until the client's delayed ACK: ~40 ms.
+        .tap_io(|tcp| {
+            if let Err(e) = tcp.set_nodelay(true) {
+                warn!(error = %e, "set TCP_NODELAY");
+            }
+        });
     axum::serve(
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
