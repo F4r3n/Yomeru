@@ -23,20 +23,28 @@ An optional account (email + one-time code) syncs your deck between all three.
 - Select Japanese text → exact dictionary lookup
 - Lookup screen with romaji input, homophones and search history
 - Grammar lookup: each point with its meaning, how it attaches, explanation, notes, examples and related points
-- Sentence breakdown: paste a sentence to see its words (dictionary form and conjugation) and the grammar points it uses
+- Grammar page: each JLPT level's points in study order (Bunpro's), with their place in your deck and "Add next 3"
+- Sentence breakdown: paste a sentence to see its words (dictionary form and conjugation) and the grammar points it uses, folded under a Grammar header
 - Kanji finder: pick the parts you see to find a kanji you can't type
 
 **Review**
-- [FSRS](https://github.com/open-spaced-repetition/fsrs-rs) scheduling, with word → meaning and meaning → word cards
+- [FSRS-7](https://github.com/open-spaced-repetition/fsrs-rs) scheduling with short learning steps, word → meaning and meaning → word cards, and a server-side optimizer that fits the weights to your answers
 - Kanji review tab, plus drills for words and kanji you keep failing
-- Grammar review: recognition cards (pattern + example → meaning) and production cards (English → write the Japanese)
-- Session recaps, a stats page with an upcoming-reviews forecast, keyboard shortcuts for answering
-- New Words staging with priorities, and a searchable word list
-- JSON export/import of your deck
+- Grammar review: recognition cards (pattern + example → meaning) and writing cards (English → write the Japanese, or leave it empty to answer in your head)
+- Session recaps, a stats page with an upcoming-reviews forecast and a year-long review heatmap with streaks, keyboard shortcuts for answering
+
+**Study**
+- Words: New Words staging with priorities, and a searchable word list
+- Kanji List: every kanji card with filters and sorting, the words using it, and a reset
+- Kanji coverage: the 2,500 most frequent kanji, or kanji by school grade, marked mature, young, learning or not started
+
+**Appearance**
+- Light or dark, in four colour themes (Catppuccin, Sumi, Zinc, Graphite), shared with the hover popup
 
 **Sync**
 - Email + OTP login, delta sync between the extension, web app and Android app
 - Without an account, the extension and Android app keep your deck on your device only
+- JSON export/import of your deck
 
 ## Screenshots
 
@@ -105,7 +113,7 @@ Built with as much Rust as possible. Dictionary lookup, deinflection, sentence a
 | `app/web/` | Web app entry point (`yomeru-web`) |
 | `app/android/` | Android app entry point (`yomeru-android`) |
 | `server/` | `yomeru-server`: Axum + SQLite service for login, sync and dictionary lookup over HTTP |
-| `data/` | Hand-written grammar dictionary (`grammar.toml`), kanji mnemonic phrases and plain part names laid over KANJIDIC |
+| `data/` | Hand-written grammar dictionary (`grammar.toml`), kanji mnemonic phrases and plain part names laid over KANJIDIC, kanji frequency data and the generated `kanji-groups.tsv` (school grade + frequency rank) |
 | `xtask/` | Build tasks (`cargo xtask …`) |
 
 More detail: [`app/README.md`](app/README.md), [`server/README.md`](server/README.md), [`DEPLOY.md`](DEPLOY.md).
@@ -134,6 +142,9 @@ cargo xtask build-dicts
 
 # Rebuild one index from an existing source file
 cargo xtask build-dict --input JMdict_e
+
+# Rebuild kanjidic.bin and data/kanji-groups.tsv
+cargo xtask build-kanjidic
 
 # Compile data/grammar.toml into grammar.bin
 cargo xtask build-grammar
@@ -179,6 +190,7 @@ The dictionary files the build produces are adapted from third-party data and ke
 | [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), [KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic_doc.html) (EDRDG) | Words, kanji | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), used in conformance with the [EDRDG licence](https://www.edrdg.org/edrdg/licence.html) |
 | [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel | Kanji parts | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [Tatoeba](https://tatoeba.org/), via the EDRDG examples file | Example sentences | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) |
+| [kanji-frequency](https://github.com/scriptin/kanji-frequency) © scriptin | Kanji frequency order (Wikipedia) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 
 ## Development
 

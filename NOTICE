@@ -38,3 +38,10 @@ under their licenses, not the Apache License:
 - Example sentences from the Tatoeba project, https://tatoeba.org,
   distributed through the EDRDG examples file.
   Licensed under CC BY 2.0 FR: https://creativecommons.org/licenses/by/2.0/fr/
+
+Kanji frequency
+---------------
+data/kanji-frequency-wikipedia.csv, and the frequency ranks in
+data/kanji-groups.tsv built from it, are from kanji-frequency by scriptin,
+https://github.com/scriptin/kanji-frequency
+Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
