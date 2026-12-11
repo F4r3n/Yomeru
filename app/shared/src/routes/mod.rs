@@ -1,5 +1,6 @@
 pub mod about;
 pub mod grammar_list;
+pub mod kanji_coverage;
 pub mod kanji_finder;
 pub mod kanji_list;
 pub mod lookup;

@@ -562,7 +562,7 @@ fn kanji_facts(k: &KanjiEntry) -> String {
     if let Some(g) = k.grade {
         facts.push(format!("grade {g}"));
     }
-    if let Some(j) = k.jlpt {
+    if let Some(j) = crate::kanji_levels::level_of(k.literal) {
         facts.push(format!("JLPT {j}"));
     }
     facts.join(" · ")

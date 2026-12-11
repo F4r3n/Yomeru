@@ -15,8 +15,18 @@ use crate::srs::now_ms;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardStatus, SrsCard};
 
+use super::kanji_coverage::{KanjiCoverage, Progress};
 use super::review_kanji::{KanjiBack, kanji_entries};
 use super::word_list::format_due;
+
+/// List or coverage, kept across visits.
+#[derive(Clone, Copy, PartialEq)]
+enum View {
+    List,
+    Coverage,
+}
+
+static VIEW: GlobalSignal<View> = Signal::global(|| View::List);
 
 #[derive(Clone, Copy, PartialEq)]
 enum Filter {
@@ -197,9 +207,38 @@ pub fn KanjiListTab() -> Element {
     let visible = shown.len();
     let open_k = *open.read();
     let used_in = words.read();
+    let view = *VIEW.read();
+    let view_tabs = rsx! {
+        div { class: "page-tabs",
+            for (v, label) in [(View::List, "List"), (View::Coverage, "Coverage")] {
+                button {
+                    class: if view == v { "active" } else { "" },
+                    onclick: move |_| *VIEW.write() = v,
+                    "{label}"
+                }
+            }
+        }
+    };
+
+    if view == View::Coverage {
+        let progress: HashMap<char, Progress> = all
+            .iter()
+            .filter_map(|c| Some((c.kanji_char()?, Progress::of(c))))
+            .collect();
+        return rsx! {
+            div {
+                {view_tabs}
+                if let Some(e) = load_error.read().as_ref() {
+                    div { class: "muted", "Couldn't load the kanji deck: {e}" }
+                }
+                KanjiCoverage { progress, used_in: used_in.clone() }
+            }
+        };
+    }
 
     rsx! {
         div {
+            {view_tabs}
             div { class: "page-header",
                 div { class: "actions",
                     span { class: "pill", "{active_count} active" }
@@ -257,7 +296,7 @@ pub fn KanjiListTab() -> Element {
             } else if total == 0 {
                 div { class: "empty-state",
                     div { class: "glyph",
-                        Icon { name: IconName::Kanji, size: 44 }
+                        span { class: "glyph-kanji", "字" }
                     }
                     div { class: "headline", "No kanji yet" }
                     div { class: "helper", "Kanji join this list from the words you review." }

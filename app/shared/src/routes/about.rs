@@ -47,6 +47,15 @@ pub fn AboutTab() -> Element {
                     hr { class: "divider" }
                     div { class: "row", style: "justify-content: space-between; align-items: baseline;",
                         div {
+                            div { style: "font-weight: 600;", "JLPT kanji lists" }
+                            div { class: "muted", style: "font-size: 13px;", "Kanji by level, by Jonathan Waller" }
+                        }
+                        a { href: "http://www.tanos.co.uk/jlpt/", target: "_blank",
+                            class: "link", "tanos.co.uk ↗" }
+                    }
+                    hr { class: "divider" }
+                    div { class: "row", style: "justify-content: space-between; align-items: baseline;",
+                        div {
                             div { style: "font-weight: 600;", "Tatoeba" }
                             div { class: "muted", style: "font-size: 13px;", "Example sentences" }
                         }
@@ -58,7 +67,7 @@ pub fn AboutTab() -> Element {
                     "EDRDG files are used in conformance with the "
                     a { href: "https://www.edrdg.org/edrdg/licence.html", target: "_blank",
                         class: "link", "EDRDG licence" }
-                    " and licensed under CC BY-SA 4.0. KanjiVG is © Ulrich Apel, licensed under CC BY-SA 3.0. Tatoeba sentences are licensed under CC BY 2.0 FR."
+                    " and licensed under CC BY-SA 4.0. KanjiVG is © Ulrich Apel, licensed under CC BY-SA 3.0. Tatoeba sentences are licensed under CC BY 2.0 FR. The JLPT kanji lists are licensed under CC BY."
                 }
             }
 

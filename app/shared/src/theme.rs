@@ -412,6 +412,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
 }
 .sidebar .nav-tab.active .nav-icon { opacity: 1; }
 .sidebar .nav-tab .nav-icon { width: 18px; display: inline-flex; justify-content: center; opacity: 0.85; }
+.sidebar .nav-glyph { font-size: 15px; line-height: 1; font-weight: 400; }
 .sidebar .nav-section {
     margin: 14px 12px 4px;
     font-size: 11px;
@@ -579,6 +580,38 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .ki-row .wi-state { font-size: 12px; }
 .ki-detail { padding: 4px 16px 14px; display: flex; flex-direction: column; gap: 12px; }
 .ki-actions { display: flex; justify-content: flex-end; }
+
+.empty-state .glyph-kanji { font-size: 40px; line-height: 1; }
+
+/* ── Kanji coverage: a level's kanji as a grid ────────────────────── */
+.coverage { display: flex; flex-direction: column; gap: 14px; }
+.coverage-levels .muted { font-size: 11px; }
+.coverage-levels button.active .muted { color: inherit; opacity: 0.8; }
+.coverage-summary { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.coverage-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }
+.coverage-bar .known { background: var(--green); }
+.coverage-bar .learning { background: var(--yellow); }
+.coverage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
+.cov-tile {
+    aspect-ratio: 1;
+    font-size: 22px;
+    font-weight: 400;
+    padding: 0;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--subtext);
+    opacity: 0.55;
+    cursor: pointer;
+}
+.cov-tile:hover { opacity: 1; color: var(--text); }
+.cov-tile.learning { opacity: 1; color: var(--text); border-color: var(--yellow); }
+.cov-tile.known { opacity: 1; color: var(--text); border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.cov-tile.selected { outline: 2px solid var(--accent); outline-offset: 1px; opacity: 1; }
+.coverage-detail { display: flex; flex-direction: column; gap: 10px; }
+.coverage-detail-head { display: flex; align-items: center; gap: 12px; }
+.coverage-detail-head button { margin-left: auto; }
+.badge.known { background: var(--green); color: var(--on-accent); }
 
 /* Phone: word on top, directions below; Reset/Delete only for the row
    that was tapped, so a stray tap can't hit Delete. */
@@ -1008,19 +1041,22 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .chip:hover { border-color: var(--accent); color: var(--accent); }
 .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
 
-/* ── Lookup modes + kanji finder ─────────────────────────────────── */
-.lookup-modes { margin-bottom: 12px; }
-.lookup-modes a {
+/* ── Page tabs (Lookup modes, Words, Kanji views) + kanji finder ─── */
+.page-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.lookup-modes, .page-tabs { margin-bottom: 12px; }
+.lookup-modes a, .page-tabs a, .page-tabs button {
     font-size: 13px;
     font-weight: 500;
     padding: 5px 12px;
     border-radius: 8px;
     border: 1px solid var(--border);
+    background: transparent;
     color: var(--subtext);
     text-decoration: none;
+    cursor: pointer;
 }
-.lookup-modes a:hover { color: var(--text); }
-.lookup-modes a.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.lookup-modes a:hover, .page-tabs a:hover, .page-tabs button:hover { color: var(--text); }
+.lookup-modes a.active, .page-tabs a.active, .page-tabs button.active { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 /* ── Sentence tab ────────────────────────────────────────────────── */
 .sentence-input {
     width: 100%;

@@ -20,6 +20,7 @@ pub mod idb;
 #[path = "native/store.rs"]
 pub mod idb;
 pub mod kanji_deck;
+pub mod kanji_levels;
 /// Offline dictionary for native builds that bundle the data.
 #[cfg(not(target_arch = "wasm32"))]
 #[path = "native/dict.rs"]

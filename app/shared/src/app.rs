@@ -310,15 +310,11 @@ fn Shell() -> Element {
             nav { class: "sidebar",
                 NavTab { to: Route::Review {},      icon: IconName::Play, label: "Review" }
                 NavTab { to: Route::Stats {},       icon: IconName::Chart, label: "Stats" }
-                div { class: "nav-section", "Words" }
-                NavTab { to: Route::New {},         icon: IconName::Sparkles, label: "New Words" }
-                NavTab { to: Route::Words {},       icon: IconName::List, label: "Word List" }
-                div { class: "nav-section", "Kanji" }
-                NavTab { to: Route::KanjiList {},   icon: IconName::Kanji, label: "Kanji List" }
-                div { class: "nav-section", "Grammar" }
-                NavTab { to: Route::GrammarList {}, icon: IconName::Book, label: "Grammar Points" }
-                div { class: "nav-section" }
                 NavTab { to: Route::Lookup {},      icon: IconName::Search, label: "Lookup" }
+                div { class: "nav-section", "Study" }
+                NavTab { to: Route::New {},         glyph: "語", label: "Words" }
+                NavTab { to: Route::KanjiList {},   glyph: "字", label: "Kanji" }
+                NavTab { to: Route::GrammarList {}, glyph: "文", label: "Grammar" }
                 div { class: "nav-section" }
                 NavTab { to: Route::Settings {},    icon: IconName::Settings, label: "Settings" }
                 NavTab { to: Route::About {},       icon: IconName::Info, label: "About" }
@@ -464,13 +460,23 @@ fn LookupToggle() -> Element {
 }
 
 #[component]
-fn NavTab(to: Route, icon: IconName, label: &'static str) -> Element {
+/// A sidebar entry, with an SVG `icon` or a kanji `glyph` in front.
+fn NavTab(
+    to: Route,
+    icon: Option<IconName>,
+    glyph: Option<&'static str>,
+    label: &'static str,
+) -> Element {
     let current = use_route::<Route>();
     let active = nav_active(&to, &current);
     let class = if active { "nav-tab active" } else { "nav-tab" };
     rsx! {
         Link { class: "{class}", to: to,
-            span { class: "nav-icon", Icon { name: icon } }
+            if let Some(name) = icon {
+                span { class: "nav-icon", Icon { name } }
+            } else if let Some(g) = glyph {
+                span { class: "nav-icon nav-glyph", "{g}" }
+            }
             span { "{label}" }
         }
     }
@@ -478,6 +484,10 @@ fn NavTab(to: Route, icon: IconName, label: &'static str) -> Element {
 
 fn nav_active(to: &Route, current: &Route) -> bool {
     if std::mem::discriminant(to) == std::mem::discriminant(current) {
+        return true;
+    }
+    // Words covers both of its tabs.
+    if matches!((to, current), (Route::New {}, Route::Words {})) {
         return true;
     }
     // The Lookup tab stays highlighted on a word's card, in the finder and
@@ -495,13 +505,29 @@ fn nav_active(to: &Route, current: &Route) -> bool {
 fn Review() -> Element {
     rsx! { review::ReviewTab {} }
 }
+/// New Words / Word List switch, the two tabs of the Words entry.
+#[component]
+fn WordsTabs(list: bool) -> Element {
+    rsx! {
+        div { class: "page-tabs",
+            Link { to: Route::New {}, class: if !list { "active" } else { "" }, "New Words" }
+            Link { to: Route::Words {}, class: if list { "active" } else { "" }, "Word List" }
+        }
+    }
+}
 #[component]
 fn New() -> Element {
-    rsx! { new_words::NewWordsTab {} }
+    rsx! {
+        WordsTabs { list: false }
+        new_words::NewWordsTab {}
+    }
 }
 #[component]
 fn Words() -> Element {
-    rsx! { word_list::WordListTab {} }
+    rsx! {
+        WordsTabs { list: true }
+        word_list::WordListTab {}
+    }
 }
 #[component]
 fn Stats() -> Element {
