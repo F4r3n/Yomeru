@@ -3,6 +3,7 @@ use std::{net::IpAddr, net::SocketAddr, num::NonZeroU32, sync::Arc, time::Durati
 use anyhow::Context;
 use axum::{http::HeaderMap, serve::ListenerExt};
 use governor::{DefaultKeyedRateLimiter, Quota, RateLimiter};
+use tokio::signal::unix::{SignalKind, signal};
 use tracing::{info, warn};
 use tracing_subscriber::{EnvFilter, fmt, prelude::*};
 
@@ -146,6 +147,8 @@ async fn main() -> anyhow::Result<()> {
     })?;
     info!(data_dir = %cfg.data_dir, bundled_dir = %cfg.bundled_dir, "dict data loaded");
 
+    // Kept to close the pools after the server stops.
+    let pools = (db.clone(), sync_db.clone());
     let state = AppState {
         db,
         sync_db,
@@ -174,7 +177,39 @@ async fn main() -> anyhow::Result<()> {
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
+    .with_graceful_shutdown(shutdown_signal())
     .await
     .context("axum::serve")?;
+
+    // Closing the last connection checkpoints the WAL into the database file.
+    pools.0.close().await;
+    pools.1.close().await;
+    info!("stopped");
     Ok(())
+}
+
+/// Ctrl-C or SIGTERM (`podman stop`): stop accepting, finish in-flight requests.
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        if let Err(e) = tokio::signal::ctrl_c().await {
+            warn!(error = %e, "can't listen for Ctrl-C");
+            std::future::pending::<()>().await;
+        }
+    };
+    let terminate = async {
+        match signal(SignalKind::terminate()) {
+            Ok(mut term) => {
+                term.recv().await;
+            }
+            Err(e) => {
+                warn!(error = %e, "can't listen for SIGTERM");
+                std::future::pending::<()>().await;
+            }
+        }
+    };
+    tokio::select! {
+        () = ctrl_c => {}
+        () = terminate => {}
+    }
+    info!("shutting down");
 }
