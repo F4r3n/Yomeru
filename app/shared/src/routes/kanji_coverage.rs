@@ -1,5 +1,5 @@
 //! The Kanji List's coverage view: each JLPT level's kanji as a grid, marked
-//! known, learning or not started from the kanji deck.
+//! mature, young, learning or not started from the kanji deck.
 
 use std::collections::HashMap;
 
@@ -19,35 +19,63 @@ use super::review_kanji::KanjiBack;
 /// The level shown, kept across visits like the grammar page's.
 static LEVEL: GlobalSignal<Jlpt> = Signal::global(|| Jlpt::N5);
 
+/// FSRS stability, in days, from which a kanji counts as mature.
+const MATURE_DAYS: f64 = 60.0;
+
 /// Where a kanji card stands. No card means not started.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Progress {
+    /// New, or in its learning steps.
     Learning,
-    /// Past its learning steps, or graduated.
-    Known,
+    /// In review, not yet stable.
+    Young,
+    /// Remembered for [`MATURE_DAYS`] or more, or graduated.
+    Mature,
 }
 
 impl Progress {
     pub fn of(c: &SrsCard) -> Self {
-        if matches!(c.status, CardStatus::Graduated) || c.state == CardState::Review {
-            Progress::Known
+        if matches!(c.status, CardStatus::Graduated) || c.stability >= MATURE_DAYS {
+            Progress::Mature
+        } else if c.state == CardState::Review {
+            Progress::Young
         } else {
             Progress::Learning
         }
     }
+
+    fn name(self) -> &'static str {
+        match self {
+            Progress::Learning => "learning",
+            Progress::Young => "young",
+            Progress::Mature => "mature",
+        }
+    }
 }
 
-fn counts(level: Jlpt, progress: &HashMap<char, Progress>) -> (usize, usize, usize) {
+/// How many of `level`'s kanji are at each stage.
+#[derive(Default)]
+struct Counts {
+    learning: usize,
+    young: usize,
+    mature: usize,
+    total: usize,
+}
+
+fn counts(level: Jlpt, progress: &HashMap<char, Progress>) -> Counts {
     let all = kanji_at(level);
-    let known = all
-        .iter()
-        .filter(|k| progress.get(k) == Some(&Progress::Known))
-        .count();
-    let learning = all
-        .iter()
-        .filter(|k| progress.get(k) == Some(&Progress::Learning))
-        .count();
-    (known, learning, all.len())
+    let mut c = Counts {
+        total: all.len(),
+        ..Counts::default()
+    };
+    for p in all.iter().filter_map(|k| progress.get(k)) {
+        match p {
+            Progress::Learning => c.learning += 1,
+            Progress::Young => c.young += 1,
+            Progress::Mature => c.mature += 1,
+        }
+    }
+    c
 }
 
 #[component]
@@ -68,8 +96,9 @@ pub fn KanjiCoverage(
             .find(|e: &KanjiEntry| e.literal == k)
     });
 
-    let (known, learning, total) = counts(level, &progress);
-    let pct = |n: usize| n as f64 * 100.0 / total.max(1) as f64;
+    let c = counts(level, &progress);
+    let pct = |n: usize| n as f64 * 100.0 / c.total.max(1) as f64;
+    let not_started = c.total - c.learning - c.young - c.mature;
     let sel = *selected.read();
 
     rsx! {
@@ -77,17 +106,18 @@ pub fn KanjiCoverage(
             div { class: "seg-tabs coverage-levels",
                 for l in LEVELS {
                     {
-                        let (k, _, t) = counts(l, &progress);
+                        let lc = counts(l, &progress);
                         rsx! {
                             button {
                                 key: "{l}",
                                 class: if l == level { "active" } else { "" },
+                                title: "Mature kanji out of the level's",
                                 onclick: move |_| {
                                     *LEVEL.write() = l;
                                     selected.set(None);
                                 },
                                 "{l} "
-                                span { class: "muted", "{k}/{t}" }
+                                span { class: "muted", "{lc.mature}/{lc.total}" }
                             }
                         }
                     }
@@ -96,11 +126,15 @@ pub fn KanjiCoverage(
 
             div { class: "coverage-summary",
                 div { class: "coverage-bar",
-                    div { class: "known", style: "width: {pct(known)}%;" }
-                    div { class: "learning", style: "width: {pct(learning)}%;" }
+                    div { class: "mature", style: "width: {pct(c.mature)}%;" }
+                    div { class: "young", style: "width: {pct(c.young)}%;" }
+                    div { class: "learning", style: "width: {pct(c.learning)}%;" }
                 }
-                div { class: "muted",
-                    "{known} known · {learning} learning · {total - known - learning} not started"
+                div { class: "coverage-legend muted",
+                    span { i { class: "dot mature" } "{c.mature} mature" }
+                    span { i { class: "dot young" } "{c.young} young" }
+                    span { i { class: "dot learning" } "{c.learning} learning" }
+                    span { i { class: "dot" } "{not_started} not started" }
                 }
             }
 
@@ -109,8 +143,7 @@ pub fn KanjiCoverage(
                     div { class: "coverage-detail-head",
                         span { class: "ki-kanji", "{k}" }
                         match progress.get(&k) {
-                            Some(Progress::Known) => rsx! { span { class: "badge known", "known" } },
-                            Some(Progress::Learning) => rsx! { span { class: "badge", "learning" } },
+                            Some(p) => rsx! { span { class: "badge {p.name()}", "{p.name()}" } },
                             None => rsx! { span { class: "badge", "not started" } },
                         }
                         button {
@@ -139,11 +172,7 @@ pub fn KanjiCoverage(
             div { class: "coverage-grid",
                 for k in kanji_at(level).iter().copied() {
                     {
-                        let state = match progress.get(&k) {
-                            Some(Progress::Known) => "known",
-                            Some(Progress::Learning) => "learning",
-                            None => "missing",
-                        };
+                        let state = progress.get(&k).map_or("missing", |p| p.name());
                         let class = if sel == Some(k) {
                             format!("cov-tile {state} selected")
                         } else {

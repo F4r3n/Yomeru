@@ -589,8 +589,15 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .coverage-levels button.active .muted { color: inherit; opacity: 0.8; }
 .coverage-summary { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .coverage-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }
-.coverage-bar .known { background: var(--green); }
+.coverage-bar .mature { background: var(--green); }
+.coverage-bar .young { background: color-mix(in srgb, var(--green) 45%, transparent); }
 .coverage-bar .learning { background: var(--yellow); }
+.coverage-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.coverage-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.coverage-legend .dot { width: 9px; height: 9px; border-radius: 50%; border: 1px solid var(--border); }
+.coverage-legend .dot.mature { background: var(--green); border-color: var(--green); }
+.coverage-legend .dot.young { background: color-mix(in srgb, var(--green) 45%, transparent); border-color: var(--green); }
+.coverage-legend .dot.learning { background: var(--yellow); border-color: var(--yellow); }
 .coverage-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; }
 .cov-tile {
     aspect-ratio: 1;
@@ -606,12 +613,15 @@ button, a, input, select, textarea { touch-action: manipulation; }
 }
 .cov-tile:hover { opacity: 1; color: var(--text); }
 .cov-tile.learning { opacity: 1; color: var(--text); border-color: var(--yellow); }
-.cov-tile.known { opacity: 1; color: var(--text); border-color: var(--green); background: color-mix(in srgb, var(--green) 14%, transparent); }
+.cov-tile.young { opacity: 1; color: var(--text); border-color: var(--green); }
+.cov-tile.mature { opacity: 1; color: var(--text); border-color: var(--green); background: color-mix(in srgb, var(--green) 22%, transparent); }
 .cov-tile.selected { outline: 2px solid var(--accent); outline-offset: 1px; opacity: 1; }
 .coverage-detail { display: flex; flex-direction: column; gap: 10px; }
 .coverage-detail-head { display: flex; align-items: center; gap: 12px; }
 .coverage-detail-head button { margin-left: auto; }
-.badge.known { background: var(--green); color: var(--on-accent); }
+.badge.mature { background: var(--green); color: var(--on-accent); }
+.badge.young { background: color-mix(in srgb, var(--green) 35%, transparent); }
+.badge.learning { background: var(--yellow); color: var(--on-accent); }
 
 /* Phone: word on top, directions below; Reset/Delete only for the row
    that was tapped, so a stray tap can't hit Delete. */
