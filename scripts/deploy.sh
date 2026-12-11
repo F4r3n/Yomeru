@@ -19,6 +19,11 @@
 #   FORCE_DICTS=1 ./scripts/deploy.sh    # ... and rebuild the dict bins
 #   SKIP_DB_BACKUP=1 ./scripts/deploy.sh # deploy without a backup (not recommended)
 #   KEEP_BACKUPS=20 ./scripts/deploy.sh  # how many backups to keep (default 10)
+#   PREBUILT=1 ./scripts/deploy.sh       # build nothing: use what deploy-remote.sh sent
+#
+# PREBUILT=1 is the server half of scripts/deploy-remote.sh, which builds on
+# another machine and has already sent web-dist/, the yomeru-server image and
+# the dict files (in server/dicts-upload/). The dict builder isn't run.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -35,6 +40,8 @@ BACKUP_DIR="${BACKUP_DIR:-$REPO_ROOT/backups}"
 KEEP_BACKUPS="${KEEP_BACKUPS:-10}"
 CONTAINER=yomeru-server
 DB_PATH=/data/yomeru.db
+PREBUILT="${PREBUILT:-0}"
+DICTS_UPLOAD="$REPO_ROOT/server/dicts-upload"
 
 # Online backup of the live database through SQLite's backup API, run inside
 # the server container (its image ships sqlite3). Safe while the server is
@@ -83,26 +90,63 @@ backup_db() {
     fi
 }
 
-mkdir -p "$WEB_DIST_DIR"
+# Copies the dict files deploy-remote.sh sent into the server's dict volume,
+# as root in a throwaway container of the new image.
+install_uploaded_dicts() {
+    if [[ -z "$(ls -A "$DICTS_UPLOAD" 2>/dev/null)" ]]; then
+        echo "    no files in $DICTS_UPLOAD — keeping the dicts on the volume"
+        return
+    fi
+    local volume
+    volume="$(podman inspect -f \
+        '{{range .Mounts}}{{if eq .Destination "/usr/share/yomeru-server/dicts"}}{{.Name}}{{end}}{{end}}' \
+        "$CONTAINER")"
+    if [[ -z "$volume" ]]; then
+        echo "deploy.sh: can't find $CONTAINER's dict volume" >&2
+        exit 1
+    fi
+    podman run --rm --user 0 --entrypoint cp \
+        -v "$volume:/dicts" -v "$DICTS_UPLOAD:/in:ro,Z" \
+        yomeru-server:latest -r /in/. /dicts/
+    echo "    copied $(ls "$DICTS_UPLOAD" | tr '\n' ' ')into $volume"
+}
 
-echo "==> [1/4] building yomeru-web bundle via podman"
-TMP_BUNDLE="$(mktemp -d)"
-trap 'rm -rf "$TMP_BUNDLE"' EXIT
+if [[ "$PREBUILT" == "1" ]]; then
+    if ! podman container exists "$CONTAINER"; then
+        echo "deploy.sh: PREBUILT=1 needs an existing $CONTAINER; run a normal deploy once first" >&2
+        exit 1
+    fi
+    if [[ ! -f "$WEB_DIST_DIR/index.html" ]] || ! podman image exists yomeru-server:latest; then
+        echo "deploy.sh: PREBUILT=1 but web-dist/ or the yomeru-server image is missing" >&2
+        exit 1
+    fi
+    echo "==> [1-2/4] PREBUILT=1 — using the sent web-dist/ and yomeru-server image"
+else
+    mkdir -p "$WEB_DIST_DIR"
 
-podman build -f app/web/Dockerfile --target export \
-    --output "type=local,dest=$TMP_BUNDLE" .
+    echo "==> [1/4] building yomeru-web bundle via podman"
+    TMP_BUNDLE="$(mktemp -d)"
+    trap 'rm -rf "$TMP_BUNDLE"' EXIT
 
-echo "==> [2/4] syncing bundle to $WEB_DIST_DIR (pruning stale assets)"
-# Trailing slash copies the contents, not the folder; --delete drops old
-# hashed chunks.
-rsync -a --delete "$TMP_BUNDLE/" "$WEB_DIST_DIR/"
+    podman build -f app/web/Dockerfile --target export \
+        --output "type=local,dest=$TMP_BUNDLE" .
+
+    echo "==> [2/4] syncing bundle to $WEB_DIST_DIR (pruning stale assets)"
+    # Trailing slash copies the contents, not the folder; --delete drops old
+    # hashed chunks.
+    rsync -a --delete "$TMP_BUNDLE/" "$WEB_DIST_DIR/"
+fi
 
 echo "==> [3/4] backing up the database to $BACKUP_DIR"
 # Right before the swap, so the backup misses as few writes as possible.
 # The new server may migrate the schema on startup; this is the way back.
 backup_db
 
-if [[ "${FORCE_DICTS:-0}" == "1" ]]; then
+if [[ "$PREBUILT" == "1" ]]; then
+    # Before the swap, for the same reason as FORCE_DICTS below.
+    echo "==> installing the sent dict files"
+    install_uploaded_dicts
+elif [[ "${FORCE_DICTS:-0}" == "1" ]]; then
     # Before the server swap, with the new builder: when a dict format
     # changes, the new server can't read the old bins and would crash-loop.
     # The running server loaded its dicts at startup, so rewriting them
@@ -112,13 +156,19 @@ if [[ "${FORCE_DICTS:-0}" == "1" ]]; then
     "${COMPOSE[@]}" run --rm -e FORCE=1 yomeru-dicts
 fi
 
-echo "==> [4/4] building & launching yomeru-server via podman compose"
-# Builds both images. --force-recreate because podman-compose only
-# recreates a container when docker-compose.yml changed, not its image:
-# without it the old server keeps running. Volumes are kept. The dict
-# builder skips its work while the dict volume already holds the bins,
-# so without FORCE_DICTS=1 the new server starts on the old ones.
-"${COMPOSE[@]}" up -d --build --force-recreate
+echo "==> [4/4] launching yomeru-server via podman compose"
+# --force-recreate because podman-compose only recreates a container when
+# docker-compose.yml changed, not its image: without it the old server keeps
+# running. Volumes are kept. The dict builder skips its work while the dict
+# volume already holds the bins, so without FORCE_DICTS=1 the new server
+# starts on the old ones.
+if [[ "$PREBUILT" == "1" ]]; then
+    # --no-deps: the old dict builder image would overwrite the sent grammar.bin.
+    "${COMPOSE[@]}" up -d --no-build --no-deps --force-recreate yomeru-server
+else
+    # Builds both images.
+    "${COMPOSE[@]}" up -d --build --force-recreate
+fi
 
 # podman-compose can leave the server in "Created" without ever starting it:
 # it mishandles `depends_on: condition: service_completed_successfully` once

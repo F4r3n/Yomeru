@@ -358,6 +358,10 @@ unsynced data:
    --build --force-recreate`; add `FORCE_DICTS=1` to also rebuild the dicts in the right
    order) and then `sudo ./scripts/deploy-web.sh [web root]` (copies `web-dist/`
    to the web root, `/var/www/html/yomeru` by default).
+   To build on your own machine instead (so the server compiles nothing),
+   run `./scripts/deploy-remote.sh --host <ssh host> --path <checkout>` there:
+   it sends the bundle, the `yomeru-server` image and the dict files. Then run
+   `PREBUILT=1 ./scripts/deploy.sh` and `sudo ./scripts/deploy-web.sh` on the server.
 3. Open the site/extension on each device again — auto-sync (or Settings
    → Sync now) repopulates the fresh server table from local IndexedDB.
 4. Only if a device's local IndexedDB was itself lost: Settings → Import

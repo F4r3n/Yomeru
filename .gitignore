@@ -36,3 +36,4 @@ __pycache__/
 # Generated grammar example audio (cargo xtask grammar-audio).
 audio/
 server/grammar-audio/
+server/dicts-upload/

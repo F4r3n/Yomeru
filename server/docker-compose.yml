@@ -48,8 +48,10 @@ services:
       - .env
     environment:
       YOMERU_AUDIO_DIR: /usr/share/yomeru-server/grammar-audio
+      # Always 8080 in the container; set the host side with YOMERU_HOST_PORT.
+      YOMERU_PORT: "8080"
     ports:
-      - "${YOMERU_PORT:-8080}:8080"
+      - "${YOMERU_HOST_PORT:-8080}:8080"
     volumes:
       - yomeru-data:/data
       - yomeru-dicts:/usr/share/yomeru-server/dicts:ro

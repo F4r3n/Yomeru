@@ -23,7 +23,8 @@ cp .env.example .env
 
 | Variable           | Default            | Notes                                                    |
 |--------------------|--------------------|----------------------------------------------------------|
-| `YOMERU_PORT`      | `8080`             | HTTP port the server listens on.                         |
+| `YOMERU_PORT`      | `8080`             | HTTP port the server listens on. Fixed to 8080 in compose. |
+| `YOMERU_HOST_PORT` | `8080`             | Compose only: host port the container is published on.   |
 | `YOMERU_DB_PATH`   | `/data/yomeru.db`  | SQLite file path. `/data` is the mounted volume.         |
 | `YOMERU_DATA_DIR`  | `/usr/share/yomeru-server/dicts` (in Podman/Docker) / `./data` (host) | Dir holding `jmdict.bin` / `kanjidic.bin` / `examples.bin`. **Required at startup.** In compose this is the `yomeru-dicts` volume populated by the `yomeru-dicts` builder service; on the host, build with `cargo xtask build-all`. |
 | `YOMERU_SMTP_HOST` | —                  | **Required.** STARTTLS relay host.                       |
