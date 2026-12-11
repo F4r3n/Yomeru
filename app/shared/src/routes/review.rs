@@ -1,6 +1,9 @@
 use dioxus::prelude::*;
 use jmdict_types::WordEntry;
 
+use crate::activity::{self, Heatmap};
+use crate::idb::{get_all_cards, get_outbox};
+
 use crate::app::Route;
 use crate::components::{example_parts, pos_list};
 use crate::dict::{
@@ -10,14 +13,16 @@ use crate::dict::{
 use crate::drill_log;
 use crate::example_words::TappableExample;
 use crate::icons::{Icon, IconName};
-use crate::idb::{get_all_cards, get_due_cards, get_staging_cards, put_card_logged};
+use crate::idb::{get_due_cards, get_staging_cards, put_card_logged};
 use crate::settings::load as load_settings;
 use crate::srs::{
     DRILL_BATCH, ReviewOutcome, TROUBLE_EXIT_INTERVAL_DAYS, TROUBLE_MIN_FAILS, TroubleWord,
     apply_review, now_ms, pick_drill_batch, rating_from_u8, trouble_words,
 };
 use crate::sync::{schedule_sync, use_reload_on_sync};
-use crate::types::{CardDirection, CardItem, CardStatus, ReviewKind as LogKind, SrsCard};
+use crate::types::{
+    CardDirection, CardItem, CardKind, CardStatus, ReviewKind as LogKind, SrsCard,
+};
 
 use super::review_common::{
     Answered, RateButtons, ShowAnswerButton, TabButton, UndoButton, rating_label, undo_answer,
@@ -57,6 +62,30 @@ pub(crate) fn shuffle<T>(mut v: Vec<T>) -> Vec<T> {
 /// The JMdict `ent_seq` of a word card; 0 (no entry) for any other.
 fn word_seq(c: &SrsCard) -> u32 {
     c.word_seq().unwrap_or_default()
+}
+
+/// `kind`'s scheduled reviews today: the server's synced ones plus the outbox.
+async fn reviewed_today(kind: CardKind) -> u32 {
+    let outbox = get_outbox().await.unwrap_or_else(|e| {
+        warn!("get_outbox for today's reviews failed: {e}");
+        vec![]
+    });
+    let today = activity::local_date(now_ms());
+    let s = load_settings();
+    let (url, token) = (s.server_url.trim(), s.server_token.as_str());
+    // Not signed in: nothing is ever uploaded, so the outbox is everything.
+    let slots = if url.is_empty() || token.is_empty() {
+        vec![]
+    } else {
+        let since = activity::local_day_start_ms(today);
+        activity::fetch_activity(url, token, since)
+            .await
+            .unwrap_or_else(|e| {
+                warn!("fetch_activity for today's reviews failed: {e}");
+                vec![]
+            })
+    };
+    Heatmap::build(today, &slots, &outbox, kind).today_count()
 }
 
 /// Word cards with their entries, in the same order.
@@ -217,6 +246,8 @@ fn WordReview() -> Element {
     // The last answer, while it can still be taken back. Only one: undo
     // steps back a single card.
     let mut last_answer = use_signal(|| Option::<Answered>::None);
+    // Scheduled word reviews today, from the answer log.
+    let mut reviewed_count = use_signal(|| 0u32);
 
     let load_session = move || {
         let generation = *load_gen.peek() + 1;
@@ -224,6 +255,13 @@ fn WordReview() -> Element {
         let mut gen_signal = load_gen;
         gen_signal.set(generation);
         let current = move || *load_gen.peek() == generation;
+        // On its own task: it may wait on the server.
+        spawn(async move {
+            let n = reviewed_today(CardKind::Word).await;
+            if current() {
+                reviewed_count.set(n);
+            }
+        });
         spawn(async move {
             // Stage 1: the cards alone, enough for the start screen.
             let settings = load_settings();
@@ -434,6 +472,7 @@ fn WordReview() -> Element {
                 }
             }
             idx.with_mut(|i| *i += 1);
+
             show_back.set(false);
             // If session ended, compute next-due across all active cards. The
             // check is taken before the await: a read guard held across it
@@ -494,7 +533,7 @@ fn WordReview() -> Element {
     let entries_r = entries.read();
     let current_entry = entries_r.get(i).cloned();
     let due_count = cards.len();
-
+    let reviewed = *reviewed_count.read();
     if !*cards_loaded.read() {
         return rsx! { div { class: "loading", "Loading…" } };
     }
@@ -525,8 +564,8 @@ fn WordReview() -> Element {
                         div { class: "stat-label", "Staged" }
                     }
                     div { class: "stat-card",
-                        div { class: "stat-value", "{i.min(due_count)}" }
-                        div { class: "stat-label", "Reviewed this session" }
+                        div { class: "stat-value", "{reviewed}" }
+                        div { class: "stat-label", "Reviewed today" }
                     }
                 }
             }

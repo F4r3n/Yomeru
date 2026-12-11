@@ -166,6 +166,11 @@ impl Heatmap {
         Some((date, n))
     }
 
+    /// Reviews on the last day, today.
+    pub fn today_count(&self) -> u32 {
+        self.counts.last().copied().unwrap_or(0)
+    }
+
     pub fn total(&self) -> u32 {
         self.counts.iter().sum()
     }
@@ -271,6 +276,7 @@ mod tests {
         let h = Heatmap::build(today, &slots, &outbox, CardKind::Word);
         assert_eq!(h.counts[h.counts.len() - 2..], [6, 1]);
         assert_eq!(h.total(), 7);
+        assert_eq!(h.today_count(), 1);
         let k = Heatmap::build(today, &slots, &outbox, CardKind::Kanji);
         assert_eq!(k.counts[k.counts.len() - 2..], [2, 1]);
     }
