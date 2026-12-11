@@ -9,7 +9,7 @@ use kanjidic_types::KanjiEntry;
 use crate::app::Route;
 use crate::grammar::Jlpt;
 use crate::kanji_deck::StudiedWord;
-use crate::kanji_levels::{LEVELS, kanji_at};
+use crate::kanji_levels::kanji_at;
 use crate::routes::lookup::search_on_open;
 use crate::types::{CardStatus, SrsCard};
 use srs_core::CardState;
@@ -104,7 +104,7 @@ pub fn KanjiCoverage(
     rsx! {
         div { class: "coverage",
             div { class: "seg-tabs coverage-levels",
-                for l in LEVELS {
+                for l in Jlpt::ALL {
                     {
                         let lc = counts(l, &progress);
                         rsx! {

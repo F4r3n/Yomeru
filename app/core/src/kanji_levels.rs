@@ -8,11 +8,9 @@ use crate::grammar::Jlpt;
 
 const TSV: &str = include_str!("../../../data/kanji-jlpt.tsv");
 
-pub const LEVELS: [Jlpt; 5] = [Jlpt::N5, Jlpt::N4, Jlpt::N3, Jlpt::N2, Jlpt::N1];
-
 struct Levels {
-    /// Each level's kanji in the file's order (most frequent first).
-    kanji: HashMap<Jlpt, Vec<char>>,
+    /// Each level's kanji, indexed like [`Jlpt::ALL`], most frequent first.
+    kanji: [Vec<char>; Jlpt::ALL.len()],
     level: HashMap<char, Jlpt>,
 }
 
@@ -20,7 +18,7 @@ fn levels() -> &'static Levels {
     static LEVELS_CELL: OnceLock<Levels> = OnceLock::new();
     LEVELS_CELL.get_or_init(|| {
         let mut out = Levels {
-            kanji: HashMap::new(),
+            kanji: Default::default(),
             level: HashMap::new(),
         };
         for line in TSV.lines().filter(|l| !l.starts_with('#')) {
@@ -39,7 +37,9 @@ fn levels() -> &'static Levels {
                 "1" => Jlpt::N1,
                 _ => continue,
             };
-            out.kanji.entry(level).or_default().push(c);
+            if let Some(v) = out.kanji.get_mut(level as usize) {
+                v.push(c);
+            }
             out.level.insert(c, level);
         }
         out
@@ -48,7 +48,10 @@ fn levels() -> &'static Levels {
 
 /// The kanji of `level`, most frequent first.
 pub fn kanji_at(level: Jlpt) -> &'static [char] {
-    levels().kanji.get(&level).map_or(&[], Vec::as_slice)
+    levels()
+        .kanji
+        .get(level as usize)
+        .map_or(&[], Vec::as_slice)
 }
 
 /// The JLPT level that introduces `kanji`, if any.
@@ -62,7 +65,7 @@ mod tests {
 
     #[test]
     fn every_level_has_waller_counts() {
-        let counts: Vec<usize> = LEVELS.iter().map(|&l| kanji_at(l).len()).collect();
+        let counts: Vec<usize> = Jlpt::ALL.iter().map(|&l| kanji_at(l).len()).collect();
         assert_eq!(counts, [79, 166, 367, 367, 1232]);
     }
 

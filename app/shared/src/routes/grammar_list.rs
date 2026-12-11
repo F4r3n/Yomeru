@@ -17,7 +17,6 @@ use crate::srs::now_ms;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
 
-const LEVELS: [Jlpt; 5] = [Jlpt::N5, Jlpt::N4, Jlpt::N3, Jlpt::N2, Jlpt::N1];
 /// Points "Add next" stages at once.
 const ADD_NEXT: usize = 3;
 
@@ -87,7 +86,7 @@ pub fn GrammarListPage() -> Element {
     use_hook(move || {
         spawn(async move {
             let mut all = HashMap::new();
-            for l in LEVELS {
+            for l in Jlpt::ALL {
                 match grammar_level(l).await {
                     Ok(p) => {
                         all.insert(l, p);
@@ -181,7 +180,7 @@ pub fn GrammarListPage() -> Element {
     let this_level = all.get(&level).map(Vec::as_slice).unwrap_or_default();
     let total = this_level.len();
     let in_deck = this_level.iter().filter(|p| d.contains_key(&p.seq)).count();
-    let shown: Vec<Row> = LEVELS
+    let shown: Vec<Row> = Jlpt::ALL
         .iter()
         .filter(|&&l| searching || l == level)
         .flat_map(|l| {
@@ -209,7 +208,7 @@ pub fn GrammarListPage() -> Element {
         div {
             div { class: "grammar-list-head",
                 div { class: "seg-tabs",
-                    for l in LEVELS {
+                    for l in Jlpt::ALL {
                         button {
                             key: "{l}",
                             class: if l == level { "active" } else { "" },

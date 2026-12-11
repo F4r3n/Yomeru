@@ -16,6 +16,9 @@ pub enum Jlpt {
 }
 
 impl Jlpt {
+    /// Every level, easiest first; `level as usize` indexes it.
+    pub const ALL: [Jlpt; 5] = [Self::N5, Self::N4, Self::N3, Self::N2, Self::N1];
+
     /// The level as written: "N5"…"N1".
     pub const fn as_str(self) -> &'static str {
         match self {
