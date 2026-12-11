@@ -37,16 +37,18 @@ struct KanjiResult {
 
 /// Dictionary entries for `kanji`, keyed by literal. Missing ones are absent.
 pub(crate) async fn kanji_entries(kanji: impl Iterator<Item = char>) -> HashMap<char, KanjiEntry> {
-    let text: String = kanji.collect();
-    if text.is_empty() {
-        return HashMap::new();
+    // The server takes at most 256 chars per query.
+    const CHUNK: usize = 256;
+    let kanji: Vec<char> = kanji.collect();
+    let mut out = HashMap::new();
+    for chunk in kanji.chunks(CHUNK) {
+        let text: String = chunk.iter().collect();
+        match kanji_for(&text).await {
+            Ok(entries) => out.extend(entries.into_iter().map(|k| (k.literal, k))),
+            Err(e) => log::warn!("[yomeru] kanji lookup of {} chars failed: {e}", chunk.len()),
+        }
     }
-    kanji_for(&text)
-        .await
-        .unwrap_or_default()
-        .into_iter()
-        .map(|k| (k.literal, k))
-        .collect()
+    out
 }
 
 #[component]
