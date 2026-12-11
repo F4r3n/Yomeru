@@ -36,9 +36,9 @@ COPY data/kanji-mnemonics.tsv data/part-names.tsv ./data/
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \
-    cargo build --release -p server --bin yomeru-server \
+    cargo build --profile server -p server --bin yomeru-server \
  && cargo build --release -p xtask \
- && cp /build/target/release/yomeru-server /usr/local/bin/yomeru-server \
+ && cp /build/target/server/yomeru-server /usr/local/bin/yomeru-server \
  && mkdir -p /bundled \
  && /build/target/release/xtask build-grammar --output /bundled/grammar.bin \
  && cp data/kanji-mnemonics.tsv data/part-names.tsv /bundled/

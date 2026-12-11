@@ -38,10 +38,10 @@ for arg in "$@"; do
 done
 
 if [[ $START == 1 ]]; then
-    cargo build --release -p server
+    cargo build --profile server -p server
     TMP="$(mktemp -d)"
     PORT="${URL##*:}"
-    ./target/release/yomeru-server --dev-mode --no-rate-limit --port "$PORT" \
+    ./target/server/yomeru-server --dev-mode --no-rate-limit --port "$PORT" \
         --db "$TMP/bench.db" --data-dir "${DATA_DIR:-extension/data}" \
         >"$TMP/server.log" 2>&1 &
     SERVER_PID=$!

@@ -108,3 +108,9 @@ opt-level = 3
 [profile.bench]
 inherits = "release"
 opt-level = 3
+
+# yomeru-server runs on a weak CPU and its size doesn't matter: `release`'s
+# "s" suits the wasm, 3 is 8–18% faster on the heavier endpoints.
+[profile.server]
+inherits = "release"
+opt-level = 3

@@ -131,8 +131,8 @@ podman-compose restart yomeru-server              # server caches dicts in memor
 Build the binary on the deploy host:
 
 ```bash
-cargo build --release -p server
-sudo install -m 0755 target/release/yomeru-server /usr/local/bin/
+cargo build --profile server -p server
+sudo install -m 0755 target/server/yomeru-server /usr/local/bin/
 ```
 
 ```ini
