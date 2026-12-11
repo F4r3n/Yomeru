@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # deploy-remote.sh — build the website bundle, the yomeru-server image and the
-# dict files on this machine and send them to the server. Then finish there
+# dict files on this machine and send them, with the grammar audio in
+# audio/grammar/, to the server. Then finish there
 # with `PREBUILT=1 ./scripts/deploy.sh` and `sudo ./scripts/deploy-web.sh`.
 # The server only needs its checkout (compose file, .env, scripts) and Podman.
 #
@@ -23,7 +24,7 @@ HOST="${YOMERU_DEPLOY_HOST:-}"
 REMOTE_PATH="${YOMERU_DEPLOY_PATH:-}"
 PULL=1
 
-usage() { sed -n '2,17s/^# \{0,1\}//p' "$0"; }
+usage() { sed -n '2,18s/^# \{0,1\}//p' "$0"; }
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -56,12 +57,23 @@ if command -v jj >/dev/null && jj root >/dev/null 2>&1; then
 fi
 
 STAGE="$(mktemp -d)"
-trap 'rm -rf "$STAGE"' EXIT
 mkdir -p "$STAGE/web" "$STAGE/dicts"
+
+# One ssh connection shared by every ssh and rsync below, so the password is
+# asked once. Kept alive through the builds.
+SSH_CTL="$STAGE/ssh-ctl"
+SSH=(ssh -o ControlPath="$SSH_CTL" -o ServerAliveInterval=60)
+cleanup() {
+    "${SSH[@]}" -O exit "$HOST" 2>/dev/null || true
+    rm -rf "$STAGE"
+}
+trap cleanup EXIT
+"${SSH[@]}" -fNM "$HOST"
+RSYNC=(rsync -az --delete -e "ssh -o ControlPath=$SSH_CTL")
 
 if [[ "$PULL" == "1" ]]; then
     echo "==> [1/5] updating the checkout on $HOST"
-    ssh "$HOST" "cd $Q_PATH && git pull --ff-only"
+    "${SSH[@]}" "$HOST" "cd $Q_PATH && git pull --ff-only"
 fi
 
 echo "==> [2/5] building the yomeru-web bundle"
@@ -83,10 +95,17 @@ if [[ "${FORCE_DICTS:-0}" == "1" ]]; then
     cp extension/data/{jmdict,kanjidic,examples}.bin "$STAGE/dicts/"
 fi
 
-echo "==> [5/5] sending the bundle, dict files and image to $HOST"
-rsync -az --delete "$STAGE/web/" "$HOST:$REMOTE_PATH/web-dist/"
-rsync -az --delete "$STAGE/dicts/" "$HOST:$REMOTE_PATH/server/dicts-upload/"
-podman save yomeru-server:latest | gzip -1 | ssh "$HOST" 'gunzip | podman load'
+echo "==> [5/5] sending the bundle, dict files, grammar audio and image to $HOST"
+"${RSYNC[@]}" "$STAGE/web/" "$HOST:$REMOTE_PATH/web-dist/"
+"${RSYNC[@]}" "$STAGE/dicts/" "$HOST:$REMOTE_PATH/server/dicts-upload/"
+# Served straight from this folder, so it's live without a redeploy. Skipped
+# when there's none here, so --delete can't empty the server's.
+if [[ -n "$(ls -A audio/grammar 2>/dev/null)" ]]; then
+    "${RSYNC[@]}" audio/grammar/ "$HOST:$REMOTE_PATH/server/grammar-audio/"
+else
+    echo "    no audio/grammar/ here (cargo xtask grammar-audio) — leaving the server's audio as is"
+fi
+podman save yomeru-server:latest | gzip -1 | "${SSH[@]}" "$HOST" 'gunzip | podman load'
 
 echo
 echo "Sent. Finish on $HOST, in $REMOTE_PATH:"

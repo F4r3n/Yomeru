@@ -429,7 +429,11 @@ The examples' audio isn't built with the dicts: it needs a VOICEVOX engine
 only the changed sentences are made, and the sync sends only those.
 
 ```bash
-# Podman: compose mounts server/grammar-audio (create it before the first up)
+# Start the engine, then make the missing files into audio/grammar/
+podman run -p 127.0.0.1:50021:50021 docker.io/voicevox/voicevox_engine:cpu-latest
+cargo xtask grammar-audio
+# Podman: compose mounts server/grammar-audio (create it before the first up);
+# scripts/deploy-remote.sh runs this sync too
 rsync -az --delete audio/grammar/ yomeru.example.com:<checkout>/server/grammar-audio/
 # systemd
 rsync -az --delete audio/grammar/ yomeru.example.com:/srv/yomeru/dicts/audio/grammar/
