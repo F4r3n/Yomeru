@@ -10,7 +10,7 @@
 # The server must run with --dev-mode --no-rate-limit, or most requests are 429s;
 # `sync` and `stats-activity` also need dev mode to get a token without OTP.
 #
-# Needs: cargo install oha; jq.
+# Needs: cargo install oha.
 set -euo pipefail
 
 URL="${URL:-http://127.0.0.1:8080}"
@@ -19,7 +19,7 @@ CONNECTIONS="${CONNECTIONS:-50}"
 
 cd "$(dirname "$0")/.."
 
-for tool in oha jq curl; do
+for tool in oha curl; do
     if ! command -v "$tool" >/dev/null; then
         echo "Error: $tool not found." >&2
         exit 1
@@ -116,7 +116,7 @@ if wanted sync || wanted stats-activity; then
     resp="$(curl -fsS -X POST -H 'Content-Type: application/json' \
         -d '{"email":"bench@example.com"}' "$URL/api/auth/request")" \
         || { echo "Error: /api/auth/request failed" >&2; exit 1; }
-    TOKEN="$(jq -r '.token // empty' <<<"$resp")"
+    TOKEN="$(sed -n 's/.*"token":"\([^"]*\)".*/\1/p' <<<"$resp")"
     [[ -z $TOKEN ]] && echo "Warning: no token (server not in dev mode?); authed endpoints will 401." >&2
 fi
 
@@ -132,17 +132,20 @@ for entry in "${ENDPOINTS[@]}"; do
     needs_token "$name" && [[ -n $TOKEN ]] && args+=(-H "Authorization: Bearer $TOKEN")
 
     oha "${args[@]}" "$URL$path" >"$RESULTS"
-    jq -r --arg name "$name" '
-        def ms: if . == null then "-" else (. * 1000 * 100 | round / 100 | tostring) + "ms" end;
-        [ $name,
-          (.summary.requestsPerSec | round | tostring),
-          (.latencyPercentiles.p50 | ms),
-          (.latencyPercentiles.p90 | ms),
-          (.latencyPercentiles.p99 | ms),
-          (.summary.slowest | ms),
-          (.statusCodeDistribution | to_entries | map("\(.key)×\(.value)") | join(" "))
-        ] | @tsv' "$RESULTS" \
-        | awk -F'\t' '{ printf "%-20s %10s %9s %9s %9s %9s  %s\n", $1, $2, $3, $4, $5, $6, $7 }'
+    # oha pretty-prints its JSON one key per line: track the section, pick the keys.
+    awk -v name="$name" '
+        function ms(v) { return v == "null" ? "-" : sprintf("%.2fms", v * 1000) }
+        /^  "[^"]+": \{/ { split($0, q, "\""); sec = q[2]; next }
+        /^  \}/ { sec = ""; next }
+        {
+            line = $0; gsub(/[ ",]/, "", line); split(line, kv, ":")
+            if (sec == "summary" && kv[1] == "requestsPerSec") rps = sprintf("%.0f", kv[2])
+            if (sec == "summary" && kv[1] == "slowest") max = ms(kv[2])
+            if (sec == "latencyPercentiles" && kv[1] ~ /^p(50|90|99)$/) p[kv[1]] = ms(kv[2])
+            if (sec == "statusCodeDistribution") codes = codes (codes == "" ? "" : " ") kv[1] "×" kv[2]
+        }
+        END { printf "%-20s %10s %9s %9s %9s %9s  %s\n", name, rps, p["p50"], p["p90"], p["p99"], max, codes }
+    ' "$RESULTS"
 done
 rm -f "$RESULTS"
 if [[ -z $AUDIO_FILE ]] && wanted grammar-audio; then
