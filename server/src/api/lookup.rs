@@ -7,10 +7,12 @@
 //! [`super::run_blocking`] rather than holding the async worker.
 
 use std::net::SocketAddr;
+use std::sync::OnceLock;
 
 use axum::{
+    body::Bytes,
     extract::{ConnectInfo, Json, State},
-    http::HeaderMap,
+    http::{HeaderMap, HeaderValue, header::CONTENT_TYPE},
     response::IntoResponse,
 };
 use examples_types::ExampleEntry;
@@ -303,8 +305,38 @@ pub async fn kanji_parts_handler(
     headers: HeaderMap,
 ) -> Result<impl IntoResponse, ApiError> {
     rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
-    let parts = run_blocking("kanji_parts", || Ok(kanjidic_core::parts())).await?;
-    Ok(Json(KanjiPartsResponse { parts }))
+    static CACHE: OnceLock<Bytes> = OnceLock::new();
+    let json = match CACHE.get() {
+        Some(json) => json.clone(),
+        None => {
+            run_blocking("kanji_parts", || {
+                let parts = kanjidic_core::parts();
+                let loaded = !parts.is_empty();
+                let json = Bytes::from(serde_json::to_vec(&KanjiPartsResponse { parts })?);
+                Ok(keep_if(loaded, &CACHE, json))
+            })
+            .await?
+        }
+    };
+    Ok(json_bytes(json))
+}
+
+/// `json`, kept in `cache` for the next requests once the dictionary it came
+/// from is loaded: before that (some tests) it's empty and mustn't stick.
+fn keep_if(loaded: bool, cache: &'static OnceLock<Bytes>, json: Bytes) -> Bytes {
+    if loaded {
+        cache.get_or_init(|| json).clone()
+    } else {
+        json
+    }
+}
+
+/// A JSON body already serialized, as [`Json`] would send it.
+fn json_bytes(json: Bytes) -> impl IntoResponse {
+    (
+        [(CONTENT_TYPE, HeaderValue::from_static("application/json"))],
+        json,
+    )
 }
 
 pub async fn kanji_by_parts_handler(
@@ -403,13 +435,24 @@ pub async fn grammar_level_handler(
     Json(body): Json<GrammarLevelBody>,
 ) -> Result<impl IntoResponse, ApiError> {
     rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
-    let points = run_blocking("grammar_level", move || {
-        Ok(crate::dicts::grammar()
-            .map(|d| d.level(body.level))
-            .unwrap_or_default())
-    })
-    .await?;
-    Ok(Json(GrammarLevelResponse { points }))
+    // One answer per level, fixed for the life of the process.
+    static CACHE: [OnceLock<Bytes>; grammar_core::Jlpt::ALL.len()] =
+        [const { OnceLock::new() }; grammar_core::Jlpt::ALL.len()];
+    // One slot per level, so never None.
+    let cache = CACHE.get(body.level as usize).ok_or(ApiError::Internal)?;
+    let json = match cache.get() {
+        Some(json) => json.clone(),
+        None => {
+            run_blocking("grammar_level", move || {
+                let dict = crate::dicts::grammar();
+                let points = dict.map(|d| d.level(body.level)).unwrap_or_default();
+                let json = Bytes::from(serde_json::to_vec(&GrammarLevelResponse { points })?);
+                Ok(keep_if(dict.is_some(), cache, json))
+            })
+            .await?
+        }
+    };
+    Ok(json_bytes(json))
 }
 
 /// Whether a typed production answer uses the point `id`. Only the web app

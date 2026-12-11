@@ -227,6 +227,37 @@ async fn kanji_parts_lists_every_part_used_inside_a_kanji() {
 }
 
 #[tokio::test]
+async fn kanji_parts_answers_the_same_once_kept() {
+    let h = harness().await;
+    let (_, first) = h.post("/api/kanji-parts", None, &json!({})).await;
+    let (status, second) = h.post("/api/kanji-parts", None, &json!({})).await;
+    assert_eq!(status, StatusCode::OK, "{second}");
+    assert_eq!(first, second);
+}
+
+#[tokio::test]
+async fn grammar_level_lists_each_levels_points_and_keeps_each_apart() {
+    let h = harness().await;
+    for _ in 0..2 {
+        let (status, body) = h
+            .post("/api/grammar-level", None, &json!({ "level": "N5" }))
+            .await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let ids: Vec<&str> = body["points"]
+            .as_array()
+            .expect("points")
+            .iter()
+            .map(|p| p["id"].as_str().expect("an id"))
+            .collect();
+        assert_eq!(ids, ["te-mo-ii"]);
+    }
+    let (_, body) = h
+        .post("/api/grammar-level", None, &json!({ "level": "N1" }))
+        .await;
+    assert_eq!(body["points"], json!([]), "N1's own answer, not N5's");
+}
+
+#[tokio::test]
 async fn kanji_by_parts_finds_kanji_containing_the_part_at_any_depth() {
     let h = harness().await;
     let (status, body) = h
