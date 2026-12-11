@@ -63,6 +63,7 @@ COPY xtask ./xtask
 COPY data/grammar.toml ./data/grammar.toml
 # yomeru-core embeds the kanji coverage groups.
 COPY data/kanji-groups.tsv ./data/kanji-groups.tsv
+COPY data/jlpt-words.tsv ./data/jlpt-words.tsv
 
 # Cache the cargo registry + the workspace target dir across builds.
 # Copy the bundle out of the cache mount before it's discarded.
