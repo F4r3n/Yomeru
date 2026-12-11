@@ -201,14 +201,19 @@ pub async fn bump_priority(item: CardItem) -> Result<(), String> {
     put_cards(&to_put).await
 }
 
-/// Resets every active or graduated sibling of `item` back to a fresh
+/// Resets every active, graduated or known sibling of `item` back to a fresh
 /// "New" FSRS state in the active word list — the mechanism by which a
-/// graduated card can re-enter Review. Destructive.
+/// graduated or known card can re-enter Review. Destructive.
 pub async fn reset_card(item: CardItem, now_ms: f64) -> Result<(), String> {
     let siblings = get_cards_of(item).await?;
     let to_put: Vec<SrsCard> = siblings
         .into_iter()
-        .filter(|c| matches!(c.status, CardStatus::Active | CardStatus::Graduated))
+        .filter(|c| {
+            matches!(
+                c.status,
+                CardStatus::Active | CardStatus::Graduated | CardStatus::Known
+            )
+        })
         .map(|mut c| {
             c.reset_progression(now_ms);
             c.status = CardStatus::Active;
@@ -258,6 +263,12 @@ pub async fn promote_card(item: CardItem) -> Result<(), String> {
         })
         .collect();
     put_cards(&to_put).await
+}
+
+/// Marks `item` as already known, in place of any staged cards: it never
+/// comes up in Review. Undone by [`delete_card`].
+pub async fn mark_known(item: CardItem, now_ms: f64) -> Result<(), String> {
+    put_cards(&SrsCard::known_cards(item, now_ms)).await
 }
 
 /// Deletes every card of `item` (a word's two directions, a kanji's or a

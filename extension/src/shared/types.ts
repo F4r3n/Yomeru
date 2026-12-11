@@ -102,6 +102,24 @@ export function isWordCard(c: { kind: string }): boolean {
   return c.kind === "word";
 }
 
+/** The words of `cards` marked as already known: every card of theirs
+ * `"known"`. In the deck, but not underlined on pages. */
+export function knownWords(
+  cards: readonly { kind?: unknown; item?: unknown; status?: unknown }[],
+): Set<number> {
+  const known = new Set<number>();
+  const studied = new Set<number>();
+  for (const c of cards) {
+    if (c.kind !== "word" || typeof c.item !== "string") continue;
+    const seq = Number(c.item);
+    if (!Number.isInteger(seq)) continue;
+    if (c.status === "known") known.add(seq);
+    else studied.add(seq);
+  }
+  for (const seq of studied) known.delete(seq);
+  return known;
+}
+
 /** Whether `raw` (a stored or downloaded card, of any kind) has the shape
  * every card has: text `id`, `kind`, `item` and `direction`, none empty, the
  * id being `"<kind>:<item>:<direction>"`. One without it can't be stored
@@ -154,8 +172,9 @@ export interface SrsCard {
   added_ms: number;
   /** "graduated" = FSRS's computed next-review interval reached
    * `SrsSettings.graduationIntervalDays`. Kept (not deleted), excluded from
-   * Review, reversible — see `checkGraduation`. */
-  status: "staging" | "active" | "graduated";
+   * Review, reversible — see `checkGraduation`. "known" = marked as already
+   * known, never reviewed: out of Review and the page underline. */
+  status: "staging" | "active" | "graduated" | "known";
   /** Bumped when Lookup (in the app) or the hover popup re-clicks "+Priority"
    * on an already-staged word; pushes it up the New Words queue. */
   priority: number;
@@ -201,7 +220,7 @@ export const MAX_PRIORITY = 10;
 
 /**
  * Where an entry stands in the SRS, summarised over its two direction cards:
- * active outranks graduated outranks staging, and `priority` is the highest of
+ * active outranks graduated outranks known outranks staging, and `priority` is the highest of
  * the two. `"none"` = not in the deck at all.
  */
 export interface WordStatus {

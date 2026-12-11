@@ -378,7 +378,7 @@ export async function bumpPriority(key: CardKey): Promise<void> {
 }
 
 /**
- * Sends an entry's active or graduated cards back to a fresh "new" state in
+ * Sends an entry's active, graduated or known cards back to a fresh "new" state in
  * the active deck — how a graduated card re-enters Review. Destructive.
  * Mirrors `reset_card` / `SrsCard::reset_progression` in the app.
  */
@@ -386,7 +386,7 @@ export async function resetCard(key: CardKey, nowMs: number): Promise<void> {
   const siblings = await getCardsOf(key);
   await putCards(
     siblings
-      .filter((c) => c.status === "active" || c.status === "graduated")
+      .filter((c) => c.status === "active" || c.status === "graduated" || c.status === "known")
       .map((c) => ({
         ...c,
         status: "active",
@@ -411,9 +411,11 @@ export async function getWordStatus(key: CardKey): Promise<WordStatus> {
     ? "active"
     : has("graduated")
       ? "graduated"
-      : has("staging")
-        ? "staging"
-        : "none";
+      : has("known")
+        ? "known"
+        : has("staging")
+          ? "staging"
+          : "none";
   const priority = Math.max(0, ...siblings.map((c) => c.priority ?? 0));
   return { status, priority };
 }

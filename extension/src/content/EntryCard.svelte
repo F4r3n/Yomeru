@@ -102,6 +102,7 @@
         >
             {#if confirmingReset}Reset progress? Click again
             {:else if status.status === "graduated"}✓ Graduated · Reset
+            {:else if status.status === "known"}✓ Known · Reset
             {:else}✓ In SRS · Reset{/if}
         </button>
     {/if}

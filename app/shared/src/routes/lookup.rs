@@ -157,10 +157,12 @@ pub(crate) async fn add_or_bump(
         card_priority.with_mut(|m| {
             m.insert(sequence, 0);
         });
-    } else if !existing
-        .iter()
-        .any(|c| matches!(c.status, CardStatus::Active | CardStatus::Graduated))
-    {
+    } else if !existing.iter().any(|c| {
+        matches!(
+            c.status,
+            CardStatus::Active | CardStatus::Graduated | CardStatus::Known
+        )
+    }) {
         if let Err(e) = bump_priority(item).await {
             warn!("bump_priority(seq={sequence}) failed: {e}");
             return;
@@ -188,6 +190,8 @@ pub(crate) fn status_of(cards: &[SrsCard]) -> Option<CardStatus> {
         .any(|c| matches!(c.status, CardStatus::Graduated))
     {
         Some(CardStatus::Graduated)
+    } else if cards.iter().any(|c| matches!(c.status, CardStatus::Known)) {
+        Some(CardStatus::Known)
     } else if !cards.is_empty() {
         Some(CardStatus::Staging)
     } else {

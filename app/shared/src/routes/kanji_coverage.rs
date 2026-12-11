@@ -105,13 +105,15 @@ pub enum Progress {
     Learning,
     /// In review, not yet stable.
     Young,
-    /// Remembered for [`MATURE_DAYS`] or more, or graduated.
+    /// Remembered for [`MATURE_DAYS`] or more, graduated, or known.
     Mature,
 }
 
 impl Progress {
     pub fn of(c: &SrsCard) -> Self {
-        if matches!(c.status, CardStatus::Graduated) || c.stability >= MATURE_DAYS {
+        if matches!(c.status, CardStatus::Graduated | CardStatus::Known)
+            || c.stability >= MATURE_DAYS
+        {
             Progress::Mature
         } else if c.state == CardState::Review {
             Progress::Young

@@ -173,6 +173,9 @@ pub enum CardStatus {
     /// List, and reversible via [`crate::idb::reset_card`] or, keeping its
     /// scheduling, [`crate::idb::reactivate_graduated`].
     Graduated,
+    /// Marked as already known, never reviewed here: kept out of Review, the
+    /// kanji deck and the page underline. Undone by deleting its cards.
+    Known,
 }
 
 /// A card as persisted in the card stores and sent to the server. Wraps the
@@ -522,6 +525,17 @@ impl SrsCard {
         }
     }
 
+    /// `item`'s cards marked as already known, one per direction.
+    pub fn known_cards(item: CardItem, now_ms: f64) -> Vec<Self> {
+        item.directions()
+            .iter()
+            .map(|&d| Self {
+                status: CardStatus::Known,
+                ..Self::new(item, d, now_ms)
+            })
+            .collect()
+    }
+
     /// The new staging cards of `item`, one per direction it has.
     pub fn new_cards(item: CardItem, now_ms: f64) -> Vec<Self> {
         item.directions()
@@ -705,6 +719,20 @@ mod tests {
 
     fn grammar(seq: u32, d: CardDirection) -> SrsCard {
         SrsCard::new(CardItem::Grammar(seq), d, 5.0)
+    }
+
+    #[test]
+    fn a_known_word_has_a_known_card_per_direction() {
+        let cards = SrsCard::known_cards(CardItem::Word(1_311_110), 5.0);
+        let ids: Vec<&str> = cards.iter().map(|c| c.id.as_str()).collect();
+        assert_eq!(ids, ["word:1311110:recognition", "word:1311110:recall"]);
+        for c in &cards {
+            assert_eq!(c.status, CardStatus::Known);
+            let json = serde_json::to_value(c).unwrap();
+            assert_eq!(json["status"], "known");
+            let back: SrsCard = serde_json::from_value(json).unwrap();
+            assert_eq!(back.status, CardStatus::Known);
+        }
     }
 
     #[test]

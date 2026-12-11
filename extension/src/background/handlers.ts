@@ -37,7 +37,7 @@ import type {
   WordEntry,
   WordStatus,
 } from "../shared/types.ts";
-import { cardId, isWordCard, KIND_DIRECTIONS, MS_PER_DAY, wordKey } from "../shared/types.ts";
+import { cardId, isWordCard, KIND_DIRECTIONS, knownWords, MS_PER_DAY, wordKey } from "../shared/types.ts";
 import {
   mergeReview,
   applyIntervalScale,
@@ -182,11 +182,18 @@ export async function handleDeleteCard(key: CardKey) {
 
 // The highlighter matches page text by JMdict entry, so it only needs the
 // ent_seq of each word card — no surface strings. Kanji and grammar cards
-// are left out: they are no entry.
-export async function handleGetSrsSequences(): Promise<{ sequences: number[] }> {
+// are left out: they are no entry. `known` are the words marked as already
+// known, which it doesn't underline.
+export async function handleGetSrsSequences(): Promise<{
+  sequences: number[];
+  known: number[];
+}> {
   const cards = await getAllCards();
   const words = cards.filter(isWordCard);
-  return { sequences: [...new Set(words.map((c) => Number(c.item)))] };
+  return {
+    sequences: [...new Set(words.map((c) => Number(c.item)))],
+    known: [...knownWords(cards)],
+  };
 }
 
 export async function handleLogLookup({

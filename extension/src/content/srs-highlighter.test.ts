@@ -31,6 +31,16 @@ describe("applyCardsChange", () => {
     expect(hl.applyCardsChange([{ kind: "word", item: "1", reps: 2 }])).toBe(false);
   });
 
+  it("keeps a word marked as known in the deck, without underlining it", () => {
+    hl.applyCardsChange([{ kind: "word", item: "1", status: "active", reps: 3 }]);
+
+    const known = [{ kind: "word", item: "1", status: "known" }];
+    expect(hl.applyCardsChange(known)).toBe(true);
+    expect(hl.hasSrsSequence(1)).toBe(true);
+    // Unchanged when the backup is rewritten as is.
+    expect(hl.applyCardsChange(known)).toBe(false);
+  });
+
   it("leaves kanji and grammar cards out: they are no entry", () => {
     expect(
       hl.applyCardsChange([

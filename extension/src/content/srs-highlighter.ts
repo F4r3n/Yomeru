@@ -1,5 +1,5 @@
 import type * as JmDictWasm from "../../_generated/jmdict-wasm/jmdict_wasm.js";
-import { CARDS_BACKUP_KEY } from "../shared/types.ts";
+import { CARDS_BACKUP_KEY, knownWords } from "../shared/types.ts";
 import { debug } from "../shared/debug.ts";
 
 type Dictionary = InstanceType<typeof JmDictWasm.Dictionary>;
@@ -16,6 +16,8 @@ const SKIP_TAGS = new Set([
 
 let dict: Dictionary | null = null;
 let srsSequences = new Set<number>();
+/** Words marked as already known: in the deck, but not underlined. */
+let markedKnown = new Set<number>();
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 let observer: MutationObserver | null = null;
 let storageListenerAdded = false;
@@ -39,10 +41,10 @@ type Match = [start: number, len: number];
  */
 let matchCache = new WeakMap<Text, { text: string; matches: Match[] }>();
 
-/** Hand the current known set to WASM and drop matches computed for the old one. */
+/** Hand the words to underline to WASM and drop matches computed for the old set. */
 function pushKnown(): void {
   matchCache = new WeakMap();
-  dict?.set_known(Uint32Array.from(srsSequences));
+  dict?.set_known(Uint32Array.from([...srsSequences].filter((s) => !markedKnown.has(s))));
 }
 
 /**
@@ -211,8 +213,9 @@ export async function initSrsHighlighter(
   try {
     const res = (await browser.runtime.sendMessage({
       type: "GET_SRS_SEQUENCES",
-    })) as { sequences: number[] };
+    })) as { sequences: number[]; known?: number[] };
     srsSequences = new Set(res?.sequences ?? []);
+    markedKnown = new Set(res?.known ?? []);
   } catch {
     return;
   }
@@ -250,10 +253,15 @@ export function applyCardsChange(cards: unknown): boolean {
       if (Number.isInteger(seq)) next.add(seq);
     }
   }
+  const nextKnown = Array.isArray(cards) ? knownWords(cards) : new Set<number>();
   const same =
-    next.size === srsSequences.size && [...next].every((s) => srsSequences.has(s));
+    next.size === srsSequences.size &&
+    [...next].every((s) => srsSequences.has(s)) &&
+    nextKnown.size === markedKnown.size &&
+    [...nextKnown].every((s) => markedKnown.has(s));
   if (same) return false;
   srsSequences = next;
+  markedKnown = nextKnown;
   pushKnown();
   return true;
 }

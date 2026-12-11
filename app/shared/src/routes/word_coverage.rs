@@ -11,7 +11,7 @@ use jmdict_types::WordEntry;
 use crate::components::EntryCard;
 use crate::dict::{lookup_by_sequence, preferred_headword, primary_reading, short_gloss};
 use crate::grammar::Jlpt;
-use crate::idb::{get_all_cards, put_cards, reset_card};
+use crate::idb::{delete_card, get_all_cards, mark_known, put_cards, reset_card};
 use crate::romaji::PreparedQuery;
 use crate::routes::lookup::add_or_bump;
 use crate::srs::now_ms;
@@ -93,6 +93,8 @@ pub(crate) static GROUP: GlobalSignal<Group> = Signal::global(|| Group::Band(0))
 struct Deck {
     progress: HashMap<u32, Progress>,
     staged: HashSet<u32>,
+    /// Marked as already known: mature in `progress` too.
+    known: HashSet<u32>,
     /// Staging priority, for the card's Add button.
     priority: HashMap<u32, u32>,
 }
@@ -112,6 +114,9 @@ impl Deck {
                 .filter(|c| !matches!(c.status, CardStatus::Staging))
                 .map(Progress::of)
                 .min();
+            if cs.iter().all(|c| c.status == CardStatus::Known) {
+                deck.known.insert(seq);
+            }
             match started {
                 Some(p) => {
                     deck.progress.insert(seq, p);
@@ -126,13 +131,27 @@ impl Deck {
         deck
     }
 
+    fn row(&self, seq: u32) -> Row {
+        if self.known.contains(&seq) {
+            Row::Known
+        } else if let Some(&p) = self.progress.get(&seq) {
+            Row::Studying(p)
+        } else if self.staged.contains(&seq) {
+            Row::Staged
+        } else {
+            Row::New
+        }
+    }
+
     fn contains(&self, seq: u32) -> bool {
         self.progress.contains_key(&seq) || self.staged.contains(&seq)
     }
 
     /// For [`EntryCard`]'s buttons.
     fn status(&self, seq: u32) -> Option<CardStatus> {
-        if self.staged.contains(&seq) {
+        if self.known.contains(&seq) {
+            Some(CardStatus::Known)
+        } else if self.staged.contains(&seq) {
             Some(CardStatus::Staging)
         } else {
             self.progress
@@ -140,6 +159,15 @@ impl Deck {
                 .then_some(CardStatus::Active)
         }
     }
+}
+
+/// Where a row's word stands, for its badge and button.
+#[derive(Clone, Copy, PartialEq)]
+enum Row {
+    New,
+    Staged,
+    Known,
+    Studying(Progress),
 }
 
 /// Whether `e` matches the filter `q`: a written form or reading, also
@@ -279,6 +307,24 @@ pub fn WordCoverage() -> Element {
             reload_deck().await;
         });
     });
+    let on_known = EventHandler::new(move |seq: u32| {
+        spawn(async move {
+            match mark_known(CardItem::Word(seq), now_ms()).await {
+                Ok(()) => schedule_sync(),
+                Err(e) => warn!("word coverage: marking word {seq} known failed: {e}"),
+            }
+            reload_deck().await;
+        });
+    });
+    let on_unknown = EventHandler::new(move |seq: u32| {
+        spawn(async move {
+            match delete_card(CardItem::Word(seq)).await {
+                Ok(()) => schedule_sync(),
+                Err(e) => warn!("word coverage: unmarking word {seq} failed: {e}"),
+            }
+            reload_deck().await;
+        });
+    });
     let on_reset = EventHandler::new(move |seq: u32| {
         spawn(async move {
             if !crate::rt::confirm("Reset this word's SRS progress? This can't be undone.").await {
@@ -321,15 +367,7 @@ pub fn WordCoverage() -> Element {
             (g, gc.mature, gc.total)
         })
         .collect();
-    let row_states: Vec<(Option<Progress>, bool)> = rows
-        .iter()
-        .map(|(_, e, _)| {
-            (
-                d.progress.get(&e.sequence).copied(),
-                d.staged.contains(&e.sequence),
-            )
-        })
-        .collect();
+    let row_states: Vec<Row> = rows.iter().map(|(_, e, _)| d.row(e.sequence)).collect();
     drop(d);
     let opened = open.read();
 
@@ -403,7 +441,7 @@ pub fn WordCoverage() -> Element {
                 }
             } else {
                 div { class: "grammar-list",
-                    for ((n, entry, gloss), (progress, staged)) in rows.into_iter().zip(row_states) {
+                    for ((n, entry, gloss), state) in rows.into_iter().zip(row_states) {
                         {
                             let seq = entry.sequence;
                             let head = preferred_headword(&entry).to_owned();
@@ -430,10 +468,30 @@ pub fn WordCoverage() -> Element {
                                             span { class: "r", lang: "ja", "{reading}" }
                                         }
                                         span { class: "g", "{gloss}" }
-                                        if let Some(p) = progress {
-                                            span { class: "badge {p.name()}", "{p.name()}" }
-                                        } else if staged {
-                                            span { class: "badge staging", "staged" }
+                                        match state {
+                                            Row::Studying(p) => rsx! { span { class: "badge {p.name()}", "{p.name()}" } },
+                                            Row::Staged => rsx! { span { class: "badge staging", "staged" } },
+                                            Row::Known => rsx! { span { class: "badge mature", "known" } },
+                                            Row::New => rsx! {},
+                                        }
+                                        match state {
+                                            Row::New | Row::Staged => rsx! {
+                                                button {
+                                                    class: "outline",
+                                                    title: "I already know this word: keep it out of my reviews",
+                                                    onclick: move |e| { e.stop_propagation(); on_known.call(seq) },
+                                                    "I know it"
+                                                }
+                                            },
+                                            Row::Known => rsx! {
+                                                button {
+                                                    class: "outline",
+                                                    title: "Take this word off my known words",
+                                                    onclick: move |e| { e.stop_propagation(); on_unknown.call(seq) },
+                                                    "Undo"
+                                                }
+                                            },
+                                            Row::Studying(_) => rsx! {},
                                         }
                                     }
                                     if opened.contains(&seq) {
