@@ -6,7 +6,8 @@
 #   ./scripts/bench-server.sh --start            build + start a dev server, bench, stop it
 #
 # Env: URL (default http://127.0.0.1:8080), DURATION (10s), CONNECTIONS (50),
-# DATA_DIR (extension/data; grammar-audio benches its first file).
+# DATA_DIR (extension/data), AUDIO_DIR ($DATA_DIR/audio/grammar; grammar-audio
+# benches its first file).
 # The server must run with --dev-mode --no-rate-limit, or most requests are 429s;
 # `sync` and `stats-activity` also need dev mode to get a token without OTP.
 #
@@ -31,7 +32,7 @@ SELECTED=()
 for arg in "$@"; do
     case "$arg" in
         --start) START=1 ;;
-        -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,14p' "$0"; exit 0 ;;
         *) SELECTED+=("$arg") ;;
     esac
 done
@@ -90,7 +91,8 @@ ENDPOINTS=(
 )
 
 # Audio files are named by hash, so bench whichever one exists locally.
-AUDIO_FILE="$(find -L "${DATA_DIR:-extension/data}/audio/grammar" -name '*.opus' -print -quit 2>/dev/null || true)"
+AUDIO_DIR="${AUDIO_DIR:-${DATA_DIR:-extension/data}/audio/grammar}"
+AUDIO_FILE="$(find -L "$AUDIO_DIR" -name '*.opus' -print -quit 2>/dev/null || true)"
 if [[ -n $AUDIO_FILE ]]; then
     ENDPOINTS+=("grammar-audio|GET|/api/grammar-audio/${AUDIO_FILE##*/}|")
 fi
@@ -149,5 +151,5 @@ for entry in "${ENDPOINTS[@]}"; do
 done
 rm -f "$RESULTS"
 if [[ -z $AUDIO_FILE ]] && wanted grammar-audio; then
-    echo "Skipped grammar-audio: no .opus under ${DATA_DIR:-extension/data}/audio/grammar." >&2
+    echo "Skipped grammar-audio: no .opus under $AUDIO_DIR." >&2
 fi
