@@ -28,6 +28,8 @@ COPY xtask ./xtask
 COPY app ./app
 # grammar-core generates its PointId enum from the grammar dictionary.
 COPY data/grammar.toml ./data/grammar.toml
+# yomeru-core embeds the kanji coverage groups.
+COPY data/kanji-groups.tsv ./data/kanji-groups.tsv
 
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \
