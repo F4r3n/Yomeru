@@ -5,9 +5,10 @@
 #   ./scripts/bench-server.sh lookup kanji       only the named endpoints
 #   ./scripts/bench-server.sh --start            build + start a dev server, bench, stop it
 #
-# Env: URL (default http://127.0.0.1:8080), DURATION (10s), CONNECTIONS (50).
+# Env: URL (default http://127.0.0.1:8080), DURATION (10s), CONNECTIONS (50),
+# DATA_DIR (extension/data; grammar-audio benches its first file).
 # The server must run with --dev-mode --no-rate-limit, or most requests are 429s;
-# `sync` also needs dev mode to get a token without OTP.
+# `sync` and `stats-activity` also need dev mode to get a token without OTP.
 #
 # Needs: cargo install oha; jq.
 set -euo pipefail
@@ -30,7 +31,7 @@ SELECTED=()
 for arg in "$@"; do
     case "$arg" in
         --start) START=1 ;;
-        -h|--help) sed -n '2,12p' "$0"; exit 0 ;;
+        -h|--help) sed -n '2,13p' "$0"; exit 0 ;;
         *) SELECTED+=("$arg") ;;
     esac
 done
@@ -78,8 +79,24 @@ ENDPOINTS=(
     'kanji-parts|POST|/api/kanji-parts|'
     'kanji-by-parts|POST|/api/kanji-by-parts|{"parts":"口木","max":100}'
     'examples|POST|/api/examples|{"word":"食べる","max":5}'
+    'grammar|POST|/api/grammar|{"text":"行ってもいいですか","max":8}'
+    'grammar-by-sequence|POST|/api/grammar-by-sequence|{"sequences":[1,2,3,4,5]}'
+    'grammar-level|POST|/api/grammar-level|{"level":"N5"}'
+    'grammar-check|POST|/api/grammar-check|{"id":"te-mo-ii","answer":"行ってもいいですか"}'
+    'sentence-words|POST|/api/sentence-words|{"text":"昨日友達と一緒に日本料理を食べに行きました"}'
+    'sentence-breakdown|POST|/api/sentence-breakdown|{"text":"昨日友達と一緒に日本料理を食べに行きました"}'
     'sync|POST|/api/sync|{"cards":[],"deletions":[],"reviews":[]}'
+    'stats-activity|POST|/api/stats/activity|{"since_ms":0}'
 )
+
+# Audio files are named by hash, so bench whichever one exists locally.
+AUDIO_FILE="$(find -L "${DATA_DIR:-extension/data}/audio/grammar" -name '*.opus' -print -quit 2>/dev/null || true)"
+if [[ -n $AUDIO_FILE ]]; then
+    ENDPOINTS+=("grammar-audio|GET|/api/grammar-audio/${AUDIO_FILE##*/}|")
+fi
+
+# Endpoints that need a Bearer token.
+AUTHED=(sync stats-activity)
 
 wanted() {
     [[ ${#SELECTED[@]} == 0 ]] && return 0
@@ -88,13 +105,19 @@ wanted() {
     return 1
 }
 
+needs_token() {
+    local a
+    for a in "${AUTHED[@]}"; do [[ $a == "$1" ]] && return 0; done
+    return 1
+}
+
 TOKEN=""
-if wanted sync; then
+if wanted sync || wanted stats-activity; then
     resp="$(curl -fsS -X POST -H 'Content-Type: application/json' \
         -d '{"email":"bench@example.com"}' "$URL/api/auth/request")" \
         || { echo "Error: /api/auth/request failed" >&2; exit 1; }
     TOKEN="$(jq -r '.token // empty' <<<"$resp")"
-    [[ -z $TOKEN ]] && echo "Warning: no token (server not in dev mode?); sync will 401." >&2
+    [[ -z $TOKEN ]] && echo "Warning: no token (server not in dev mode?); authed endpoints will 401." >&2
 fi
 
 echo "Target $URL — $DURATION per endpoint, $CONNECTIONS connections"
@@ -106,7 +129,7 @@ for entry in "${ENDPOINTS[@]}"; do
 
     args=(--no-tui --output-format json -z "$DURATION" -c "$CONNECTIONS" -m "$method")
     [[ -n $body ]] && args+=(-T application/json -d "$body")
-    [[ $name == sync && -n $TOKEN ]] && args+=(-H "Authorization: Bearer $TOKEN")
+    needs_token "$name" && [[ -n $TOKEN ]] && args+=(-H "Authorization: Bearer $TOKEN")
 
     oha "${args[@]}" "$URL$path" >"$RESULTS"
     jq -r --arg name "$name" '
@@ -122,3 +145,6 @@ for entry in "${ENDPOINTS[@]}"; do
         | awk -F'\t' '{ printf "%-20s %10s %9s %9s %9s %9s  %s\n", $1, $2, $3, $4, $5, $6, $7 }'
 done
 rm -f "$RESULTS"
+if [[ -z $AUDIO_FILE ]] && wanted grammar-audio; then
+    echo "Skipped grammar-audio: no .opus under ${DATA_DIR:-extension/data}/audio/grammar." >&2
+fi
