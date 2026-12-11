@@ -1,6 +1,6 @@
 use std::collections::HashSet;
 
-use jmdict_types::ArchivedWordEntry;
+use jmdict_types::{ArchivedFreqKind, ArchivedWordEntry};
 
 use crate::dictionary::{FstWalk, fst_get, fst_prefix_search, get_entry, get_entry_group};
 
@@ -12,10 +12,7 @@ pub fn lookup(text: &str) -> Vec<&'static ArchivedWordEntry> {
     let Some(group_idx) = fst_get(text) else {
         return vec![];
     };
-    let Some(indices) = get_entry_group(group_idx) else {
-        return vec![];
-    };
-    indices.iter().filter_map(|&i| get_entry(i)).collect()
+    entries_of(group_idx, text).unwrap_or_default()
 }
 
 /// Hover lookup: deinflect `text`, then for each candidate form try
@@ -87,7 +84,7 @@ fn lookup_longest_match_with(
             continue;
         }
         for form in deinflector.run(surface) {
-            if let Some(entries) = walk.get(window, form).and_then(entries_of) {
+            if let Some(entries) = walk.get(window, form).and_then(|g| entries_of(g, form)) {
                 return Some((entries, char_count));
             }
         }
@@ -96,12 +93,33 @@ fn lookup_longest_match_with(
     None
 }
 
-/// The entries of a lookup group, or `None` when it has none.
-fn entries_of(group_idx: u64) -> Option<Vec<&'static ArchivedWordEntry>> {
+/// The entries of `key`'s lookup group, commonest first, or `None` when it has none.
+fn entries_of(group_idx: u64, key: &str) -> Option<Vec<&'static ArchivedWordEntry>> {
     let indices = get_entry_group(group_idx)?;
-    let entries: Vec<&'static ArchivedWordEntry> =
+    let mut entries: Vec<&'static ArchivedWordEntry> =
         indices.iter().filter_map(|&i| get_entry(i)).collect();
+    // Stable: ties keep JMdict order.
+    entries.sort_by_key(|e| commonness(e, key));
     (!entries.is_empty()).then_some(entries)
+}
+
+/// Sort key for how common `key` is as a spelling of `e`: lower is commoner.
+/// Groups are in ent_seq order, which put 宵 before 良い for よい.
+fn commonness(e: &ArchivedWordEntry, key: &str) -> (u8, u8) {
+    let kanji = e.kanji_forms.iter().filter(|k| k.text.as_str() == key);
+    let readings = e.reading_forms.iter().filter(|r| r.text.as_str() == key);
+    let tags = kanji
+        .flat_map(|k| k.priorities.iter())
+        .chain(readings.flat_map(|r| r.priorities.iter()));
+    let (mut tier, mut nf) = (2, u8::MAX);
+    for f in tags {
+        if matches!(f.kind, ArchivedFreqKind::Nf) {
+            nf = nf.min(f.value);
+        } else {
+            tier = tier.min(if f.value == 1 { 0 } else { 1 });
+        }
+    }
+    (tier, nf)
 }
 
 /// Prefix search: find entries whose headword *starts with* `text`.
@@ -112,11 +130,8 @@ pub fn lookup_prefix(text: &str, max_results: u8) -> Vec<&'static ArchivedWordEn
     let mut entries: Vec<&'static ArchivedWordEntry> = Vec::new();
 
     // Exact match first, then FST prefix hits.
-    let exact = fst_get(text).and_then(get_entry_group).unwrap_or_default();
-    for &i in exact {
-        if seen.insert(i)
-            && let Some(e) = get_entry(i)
-        {
+    for e in lookup(text) {
+        if seen.insert(e.sequence.to_native()) {
             entries.push(e);
         }
     }
@@ -130,8 +145,8 @@ pub fn lookup_prefix(text: &str, max_results: u8) -> Vec<&'static ArchivedWordEn
                 if entries.len() >= max {
                     break;
                 }
-                if seen.insert(i)
-                    && let Some(e) = get_entry(i)
+                if let Some(e) = get_entry(i)
+                    && seen.insert(e.sequence.to_native())
                 {
                     entries.push(e);
                 }

@@ -161,6 +161,15 @@ fn build_test_binary() -> Vec<u8> {
         make_entry(29, "田", "た", vec![PartOfSpeech::Noun], "rice field"),
         make_entry(30, "中", "なか", vec![PartOfSpeech::Noun], "inside"),
         make_entry(31, "", "さん", vec![PartOfSpeech::Suffix], "Mr., Ms."),
+        // Sharing よい: the rarer word has the lower sequence.
+        with_reading_tags(
+            make_entry(32, "宵", "よい", vec![PartOfSpeech::Noun], "evening"),
+            &["news2", "nf27"],
+        ),
+        with_reading_tags(
+            make_entry(33, "良い", "よい", vec![PartOfSpeech::Adjective], "good"),
+            &["ichi1", "nf08"],
+        ),
     ];
     build_binary(&entries)
 }
@@ -174,6 +183,15 @@ fn with_kana_sense(mut e: jmdict_types::WordEntry, noh: bool) -> jmdict_types::W
         fields: if noh { vec![Field::Noh] } else { vec![] },
         ..Sense::default()
     });
+    e
+}
+
+/// `e` with its reading tagged with JMdict priority `tags`.
+fn with_reading_tags(mut e: jmdict_types::WordEntry, tags: &[&str]) -> jmdict_types::WordEntry {
+    e.reading_forms[0].priorities = tags
+        .iter()
+        .filter_map(|t| jmdict_types::Freq::from_tag(t))
+        .collect();
     e
 }
 
@@ -193,6 +211,14 @@ fn exact_lookup_by_reading() {
     let entries = lookup("のむ");
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].primary_reading(), "のむ");
+}
+
+#[test]
+fn shared_reading_lists_the_commonest_entry_first() {
+    ensure_test_dict();
+    assert_eq!(lookup("よい")[0].headword(), "良い");
+    let (entries, _) = lookup_longest_match("よい。", 20).unwrap();
+    assert_eq!(entries[0].headword(), "良い");
 }
 
 #[test]
