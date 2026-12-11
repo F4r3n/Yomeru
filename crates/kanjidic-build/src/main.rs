@@ -1,6 +1,7 @@
 // Offline build CLI: progress/diagnostic output to stderr is intentional.
 #![allow(clippy::print_stderr)]
 
+mod groups;
 mod kanjivg;
 mod parser;
 mod serializer;
@@ -26,6 +27,17 @@ struct Args {
     /// the kanji-mnemonics skill's `next_kanji.py`.
     #[arg(long)]
     dump_json: Option<PathBuf>,
+    /// Also write each kanji's grade and frequency rank
+    /// (`data/kanji-groups.tsv`).
+    #[arg(long, requires_all = ["frequency", "examples"])]
+    groups_out: Option<PathBuf>,
+    /// Wikipedia kanji frequency CSV, for ranks past the everyday kanji
+    /// (`data/kanji-frequency-wikipedia.csv`).
+    #[arg(long)]
+    frequency: Option<PathBuf>,
+    /// `examples.utf` (Tatoeba sentences), for the everyday kanji's ranks.
+    #[arg(long)]
+    examples: Option<PathBuf>,
 }
 
 fn main() -> Result<()> {
@@ -49,6 +61,15 @@ fn main() -> Result<()> {
         eprintln!("Dumping JSON to {:?}...", path);
         let file = std::io::BufWriter::new(std::fs::File::create(path)?);
         serde_json::to_writer(file, &entries)?;
+    }
+    if let (Some(path), Some(freq), Some(examples)) =
+        (&args.groups_out, &args.frequency, &args.examples)
+    {
+        let wikipedia = groups::parse_frequency_csv(&std::fs::read_to_string(freq)?)?;
+        let counts = groups::count_examples(&std::fs::read_to_string(examples)?);
+        let by_frequency = groups::everyday_order(&counts, &wikipedia);
+        eprintln!("Writing kanji groups to {:?}...", path);
+        std::fs::write(path, groups::groups_tsv(&entries, &by_frequency))?;
     }
     eprintln!("Serializing to {:?}...", args.output);
     serializer::write_index(&entries, &args.output)?;

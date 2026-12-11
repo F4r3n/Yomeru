@@ -588,6 +588,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .coverage-levels .muted { font-size: 11px; }
 .coverage-levels button.active .muted { color: inherit; opacity: 0.8; }
 .coverage-summary { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.coverage-title { font-weight: 600; font-size: 14px; }
 .coverage-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }
 .coverage-bar .mature { background: var(--green); }
 .coverage-bar .young { background: color-mix(in srgb, var(--green) 45%, transparent); }

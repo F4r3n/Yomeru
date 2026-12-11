@@ -908,7 +908,13 @@ fn build_kanjidic(root: &Path, input: &Path, kanjivg: Option<&Path>, output: &Pa
     ])
     .arg(input)
     .arg("--output")
-    .arg(output);
+    .arg(output)
+    .arg("--groups-out")
+    .arg(root.join("data/kanji-groups.tsv"))
+    .arg("--frequency")
+    .arg(root.join("data/kanji-frequency-wikipedia.csv"))
+    .arg("--examples")
+    .arg(download_examples(root)?);
     if let Some(kanjivg) = kanjivg {
         cmd.arg("--kanjivg").arg(kanjivg);
     }

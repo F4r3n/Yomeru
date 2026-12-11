@@ -1,5 +1,7 @@
-//! The Kanji List's coverage view: each JLPT level's kanji as a grid, marked
-//! mature, young, learning or not started from the kanji deck.
+//! The Kanji List's coverage view: kanji as grids marked mature, young,
+//! learning or not started from the kanji deck. Grouped by school grade (then
+//! name kanji, and Other for deck kanji on neither list), or by everyday
+//! frequency.
 
 use std::collections::HashMap;
 
@@ -7,17 +9,89 @@ use dioxus::prelude::*;
 use kanjidic_types::KanjiEntry;
 
 use crate::app::Route;
-use crate::grammar::Jlpt;
 use crate::kanji_deck::StudiedWord;
-use crate::kanji_levels::kanji_at;
+use crate::kanji_groups::{Grade, band, band_count, grade_of, kanji_at};
 use crate::routes::lookup::search_on_open;
 use crate::types::{CardStatus, SrsCard};
 use srs_core::CardState;
 
 use super::review_kanji::KanjiBack;
 
-/// The level shown, kept across visits like the grammar page's.
-static LEVEL: GlobalSignal<Jlpt> = Signal::global(|| Jlpt::N5);
+/// How the coverage view groups kanji.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Mode {
+    Grade,
+    Frequency,
+}
+
+/// A tab of the coverage view.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Group {
+    Grade(Grade),
+    /// Deck kanji neither jōyō nor name kanji.
+    Other,
+    /// A frequency band, by index.
+    Band(usize),
+}
+
+impl Group {
+    /// The tabs of `mode`. Other only shows when the deck has such kanji.
+    fn all(mode: Mode, progress: &HashMap<char, Progress>) -> Vec<Group> {
+        match mode {
+            Mode::Grade => {
+                let mut v: Vec<Group> = Grade::ALL.into_iter().map(Group::Grade).collect();
+                if !Group::Other.kanji(progress).is_empty() {
+                    v.push(Group::Other);
+                }
+                v
+            }
+            Mode::Frequency => (0..band_count()).map(Group::Band).collect(),
+        }
+    }
+
+    /// The group's kanji, most frequent first; Other's are the deck's.
+    fn kanji(self, progress: &HashMap<char, Progress>) -> Vec<char> {
+        match self {
+            Group::Grade(g) => kanji_at(g).to_vec(),
+            Group::Band(i) => band(i).1.to_vec(),
+            Group::Other => {
+                let mut v: Vec<char> = progress
+                    .keys()
+                    .copied()
+                    .filter(|&k| grade_of(k).is_none())
+                    .collect();
+                v.sort_unstable();
+                v
+            }
+        }
+    }
+
+    /// Ranks covered by band `i`, as "1–500".
+    fn ranks(i: usize) -> String {
+        let (first, kanji) = band(i);
+        format!("{first}–{}", first + kanji.len().saturating_sub(1))
+    }
+
+    fn short(self) -> String {
+        match self {
+            Group::Grade(g) => g.short().to_string(),
+            Group::Other => "Other".to_string(),
+            Group::Band(i) => Self::ranks(i),
+        }
+    }
+
+    fn label(self) -> String {
+        match self {
+            Group::Grade(g) => g.label().to_string(),
+            Group::Other => "Other kanji in your deck".to_string(),
+            Group::Band(i) => format!("Most frequent in everyday Japanese, {}", Self::ranks(i)),
+        }
+    }
+}
+
+/// The grouping and the group shown, kept across visits.
+static MODE: GlobalSignal<Mode> = Signal::global(|| Mode::Grade);
+static GROUP: GlobalSignal<Group> = Signal::global(|| Group::Grade(Grade::G1));
 
 /// FSRS stability, in days, from which a kanji counts as mature.
 const MATURE_DAYS: f64 = 60.0;
@@ -62,8 +136,7 @@ struct Counts {
     total: usize,
 }
 
-fn counts(level: Jlpt, progress: &HashMap<char, Progress>) -> Counts {
-    let all = kanji_at(level);
+fn counts(all: &[char], progress: &HashMap<char, Progress>) -> Counts {
     let mut c = Counts {
         total: all.len(),
         ..Counts::default()
@@ -83,7 +156,14 @@ pub fn KanjiCoverage(
     progress: HashMap<char, Progress>,
     used_in: HashMap<char, Vec<StudiedWord>>,
 ) -> Element {
-    let level = *LEVEL.read();
+    let mode = *MODE.read();
+    let groups = Group::all(mode, &progress);
+    // The saved group, unless it belongs to the other mode.
+    let group = Some(*GROUP.read())
+        .filter(|g| groups.contains(g))
+        .or(groups.first().copied())
+        .unwrap_or(Group::Grade(Grade::G1));
+    let kanji = group.kanji(&progress);
     let mut selected = use_signal(|| None::<char>);
     let nav = use_navigator();
 
@@ -96,28 +176,40 @@ pub fn KanjiCoverage(
             .find(|e: &KanjiEntry| e.literal == k)
     });
 
-    let c = counts(level, &progress);
+    let c = counts(&kanji, &progress);
     let pct = |n: usize| n as f64 * 100.0 / c.total.max(1) as f64;
     let not_started = c.total - c.learning - c.young - c.mature;
     let sel = *selected.read();
 
     rsx! {
         div { class: "coverage",
+            div { class: "seg-tabs coverage-modes",
+                for (m, label) in [(Mode::Grade, "By school grade"), (Mode::Frequency, "By frequency")] {
+                    button {
+                        class: if m == mode { "active" } else { "" },
+                        onclick: move |_| {
+                            *MODE.write() = m;
+                            selected.set(None);
+                        },
+                        "{label}"
+                    }
+                }
+            }
             div { class: "seg-tabs coverage-levels",
-                for l in Jlpt::ALL {
+                for g in groups {
                     {
-                        let lc = counts(l, &progress);
+                        let gc = counts(&g.kanji(&progress), &progress);
                         rsx! {
                             button {
-                                key: "{l}",
-                                class: if l == level { "active" } else { "" },
-                                title: "Mature kanji out of the level's",
+                                key: "{g.short()}",
+                                class: if g == group { "active" } else { "" },
+                                title: "{g.label()}: mature kanji out of all",
                                 onclick: move |_| {
-                                    *LEVEL.write() = l;
+                                    *GROUP.write() = g;
                                     selected.set(None);
                                 },
-                                "{l} "
-                                span { class: "muted", "{lc.mature}/{lc.total}" }
+                                "{g.short()} "
+                                span { class: "muted", "{gc.mature}/{gc.total}" }
                             }
                         }
                     }
@@ -125,6 +217,7 @@ pub fn KanjiCoverage(
             }
 
             div { class: "coverage-summary",
+                div { class: "coverage-title", "{group.label()}" }
                 div { class: "coverage-bar",
                     div { class: "mature", style: "width: {pct(c.mature)}%;" }
                     div { class: "young", style: "width: {pct(c.young)}%;" }
@@ -170,7 +263,7 @@ pub fn KanjiCoverage(
             }
 
             div { class: "coverage-grid",
-                for k in kanji_at(level).iter().copied() {
+                for k in kanji.iter().copied() {
                     {
                         let state = progress.get(&k).map_or("missing", |p| p.name());
                         let class = if sel == Some(k) {

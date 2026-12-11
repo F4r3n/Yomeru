@@ -555,15 +555,12 @@ fn KanjiRow(
     }
 }
 
-/// Strokes, grade and JLPT level: secondary, so shown small in the card's
+/// Strokes and school grade: secondary, so shown small in the card's
 /// corner rather than on the back itself.
 fn kanji_facts(k: &KanjiEntry) -> String {
     let mut facts = vec![format!("{} strokes", k.stroke_count)];
-    if let Some(g) = k.grade {
-        facts.push(format!("grade {g}"));
-    }
-    if let Some(j) = crate::kanji_levels::level_of(k.literal) {
-        facts.push(format!("JLPT {j}"));
+    if let Some(g) = crate::kanji_groups::grade_of(k.literal) {
+        facts.push(g.label().to_lowercase());
     }
     facts.join(" · ")
 }
