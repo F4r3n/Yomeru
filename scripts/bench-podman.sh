@@ -28,7 +28,9 @@ VOLUME="$(podman inspect -f \
 [[ -n $VOLUME ]] || { echo "Error: can't find yomeru-server's dict volume." >&2; exit 1; }
 
 audio_mount=()
-[[ -d $AUDIO ]] && audio_mount=(-v "$AUDIO:/usr/share/yomeru-server/grammar-audio:ro,z")
+# Same path and env as docker-compose.yml.
+[[ -d $AUDIO ]] && audio_mount=(-v "$AUDIO:/usr/share/yomeru-server/grammar-audio:ro,z"
+    -e YOMERU_AUDIO_DIR=/usr/share/yomeru-server/grammar-audio)
 
 if podman container exists "$NAME"; then
     podman rm -f "$NAME" >/dev/null
