@@ -339,7 +339,11 @@ mod tests {
         upsert_cards(&db, ALICE, &[old], NOW).await.unwrap();
         let stored = get_all_cards(&db, ALICE).await.unwrap();
         assert_eq!(stored[0].stability_fast, None);
-        assert!(!serde_json::to_string(&stored[0]).unwrap().contains("stability_fast"));
+        assert!(
+            !serde_json::to_string(&stored[0])
+                .unwrap()
+                .contains("stability_fast")
+        );
     }
 
     #[tokio::test]

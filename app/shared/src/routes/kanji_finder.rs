@@ -24,7 +24,7 @@ const GRID_MIN_KANJI: u32 = 15;
 /// How many matches to fetch; past this, another part narrows it down.
 const MAX_RESULTS: u8 = 100;
 
-/// Words / Kanji switch at the top of both lookup modes.
+/// Words / Kanji / Sentence switch at the top of the lookup modes.
 #[component]
 pub fn LookupModeTabs(mode: LookupMode) -> Element {
     let active = |m: LookupMode| if m == mode { "active" } else { "" };
@@ -36,7 +36,6 @@ pub fn LookupModeTabs(mode: LookupMode) -> Element {
             if sentences {
                 Link { to: Route::Sentence {}, class: active(LookupMode::Sentence), "Sentence" }
             }
-            Link { to: Route::GrammarList {}, class: active(LookupMode::Grammar), "Grammar" }
         }
     }
 }
@@ -47,7 +46,6 @@ pub enum LookupMode {
     Words,
     Kanji,
     Sentence,
-    Grammar,
 }
 
 fn stroke_label(n: u8) -> String {

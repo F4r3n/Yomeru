@@ -822,10 +822,12 @@ mod tests {
             .connect_with(opts)
             .await
             .unwrap();
-        sqlx::query(sqlx::AssertSqlSafe(CARDS_DDL.replace("stability_fast  REAL,", "")))
-            .execute(&pool)
-            .await
-            .unwrap();
+        sqlx::query(sqlx::AssertSqlSafe(
+            CARDS_DDL.replace("stability_fast  REAL,", ""),
+        ))
+        .execute(&pool)
+        .await
+        .unwrap();
         sqlx::query(
             "INSERT INTO cards
                  (email, id, kind, item, direction, due_ms, stability, difficulty,

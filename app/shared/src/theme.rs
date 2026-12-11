@@ -412,6 +412,16 @@ button, a, input, select, textarea { touch-action: manipulation; }
 }
 .sidebar .nav-tab.active .nav-icon { opacity: 1; }
 .sidebar .nav-tab .nav-icon { width: 18px; display: inline-flex; justify-content: center; opacity: 0.85; }
+.sidebar .nav-section {
+    margin: 14px 12px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: var(--subtext);
+    opacity: 0.8;
+}
+.sidebar .nav-section:empty { margin: 8px 12px; border-top: 1px solid var(--border); }
 
 .content {
     grid-area: main;
@@ -457,6 +467,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
         flex-shrink: 0;
     }
     .sidebar .nav-tab .nav-icon { display: none; }
+    .sidebar .nav-section { display: none; }
     .sidebar .nav-tab.active { border-left: none; }
     .content { padding: 16px 14px 32px; }
     .content-inner { max-width: 100%; }
@@ -547,6 +558,27 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .wi-dir-name { color: var(--subtext); }
 .wi-state { color: var(--subtext); opacity: 0.8; }
 .wi-actions { display: flex; gap: 6px; justify-content: flex-end; }
+
+/* ── Kanji list: a row per kanji, opening to its details ──────────── */
+.kanji-item { border-bottom: 1px solid var(--border); }
+.kanji-item:last-child { border-bottom: none; }
+.kanji-item.open { background: var(--card); }
+.ki-row {
+    display: grid;
+    grid-template-columns: auto 1fr auto 72px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 16px;
+    cursor: pointer;
+}
+.ki-kanji { font-size: 28px; line-height: 1.2; color: var(--text); }
+.ki-info { display: flex; flex-direction: column; min-width: 0; }
+.ki-gloss { font-size: 14px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ki-reading { font-size: 12px; color: var(--subtext); }
+.ki-row .badge { justify-self: end; }
+.ki-row .wi-state { font-size: 12px; }
+.ki-detail { padding: 4px 16px 14px; display: flex; flex-direction: column; gap: 12px; }
+.ki-actions { display: flex; justify-content: flex-end; }
 
 /* Phone: word on top, directions below; Reset/Delete only for the row
    that was tapped, so a stray tap can't hit Delete. */

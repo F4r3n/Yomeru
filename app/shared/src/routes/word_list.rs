@@ -380,7 +380,7 @@ pub fn WordListTab() -> Element {
     }
 }
 
-fn format_due(due_ms: f64, now: f64) -> String {
+pub(crate) fn format_due(due_ms: f64, now: f64) -> String {
     let delta_ms = due_ms - now;
     if delta_ms <= 0.0 {
         return "due".into();

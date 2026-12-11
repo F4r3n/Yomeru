@@ -20,9 +20,7 @@ use crate::srs::{
     apply_review, now_ms, pick_drill_batch, rating_from_u8, trouble_words,
 };
 use crate::sync::{schedule_sync, use_reload_on_sync};
-use crate::types::{
-    CardDirection, CardItem, CardKind, CardStatus, ReviewKind as LogKind, SrsCard,
-};
+use crate::types::{CardDirection, CardItem, CardKind, CardStatus, ReviewKind as LogKind, SrsCard};
 
 use super::review_common::{
     Answered, RateButtons, ShowAnswerButton, TabButton, UndoButton, rating_label, undo_answer,

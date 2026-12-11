@@ -1,6 +1,7 @@
 pub mod about;
 pub mod grammar_list;
 pub mod kanji_finder;
+pub mod kanji_list;
 pub mod lookup;
 pub(crate) mod lookup_grammar;
 pub mod new_words;
@@ -8,7 +9,7 @@ pub mod privacy;
 pub mod review;
 mod review_common;
 mod review_grammar;
-mod review_kanji;
+pub(crate) mod review_kanji;
 pub mod sentence;
 pub mod settings;
 pub mod stats;

@@ -11,7 +11,6 @@ use crate::dict::{grammar_by_seq, grammar_level};
 use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt};
 use crate::idb::{get_all_cards, put_cards};
 use crate::romaji::PreparedQuery;
-use crate::routes::kanji_finder::{LookupMode, LookupModeTabs};
 use crate::routes::lookup::search_on_open;
 use crate::routes::lookup_grammar::GrammarEntryCard;
 use crate::srs::now_ms;
@@ -208,7 +207,6 @@ pub fn GrammarListPage() -> Element {
 
     rsx! {
         div {
-            LookupModeTabs { mode: LookupMode::Grammar }
             div { class: "grammar-list-head",
                 div { class: "seg-tabs",
                     for l in LEVELS {

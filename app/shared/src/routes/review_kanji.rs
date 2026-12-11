@@ -36,7 +36,7 @@ struct KanjiResult {
 }
 
 /// Dictionary entries for `kanji`, keyed by literal. Missing ones are absent.
-async fn kanji_entries(kanji: impl Iterator<Item = char>) -> HashMap<char, KanjiEntry> {
+pub(crate) async fn kanji_entries(kanji: impl Iterator<Item = char>) -> HashMap<char, KanjiEntry> {
     let text: String = kanji.collect();
     if text.is_empty() {
         return HashMap::new();
@@ -572,7 +572,7 @@ fn kanji_facts(k: &KanjiEntry) -> String {
 /// under review that use it. Each word folds open to its reading and meaning,
 /// closed at first so the card stays about the kanji.
 #[component]
-fn KanjiBack(info: Option<KanjiEntry>, used_in: Vec<StudiedWord>) -> Element {
+pub(crate) fn KanjiBack(info: Option<KanjiEntry>, used_in: Vec<StudiedWord>) -> Element {
     let Some(k) = info else {
         return rsx! { div { class: "muted", style: "text-align: center;", "No dictionary entry for this kanji." } };
     };

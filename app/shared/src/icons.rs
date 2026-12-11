@@ -32,6 +32,8 @@ pub enum IconName {
     X,
     ChevronDown,
     Volume,
+    Kanji,
+    Book,
 }
 
 impl IconName {
@@ -50,6 +52,14 @@ impl IconName {
             Self::Chart => concat!(
                 r#"<path d="M3 3v16a2 2 0 0 0 2 2h16"/>"#,
                 r#"<path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>"#,
+            ),
+            Self::Kanji => concat!(
+                r#"<path d="m11 10 3 3"/><path d="M6.5 21A3.5 3.5 0 1 0 3 17.5a2.62 2.62 0 0 1-.708 1.792A1 1 0 0 0 3 21z"/>"#,
+                r#"<path d="M9.969 17.031 21.378 5.624a1 1 0 0 0-3.002-3.002L6.967 14.031"/>"#,
+            ),
+            Self::Book => concat!(
+                r#"<path d="M12 7v14"/>"#,
+                r#"<path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>"#,
             ),
             Self::Search => r#"<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>"#,
             Self::ChevronDown => r#"<path d="m6 9 6 6 6-6"/>"#,

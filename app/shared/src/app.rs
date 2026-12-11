@@ -3,8 +3,8 @@ use dioxus::prelude::*;
 use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
-    about, grammar_list, kanji_finder, lookup, new_words, privacy, review, sentence, settings,
-    stats, word_list,
+    about, grammar_list, kanji_finder, kanji_list, lookup, new_words, privacy, review, sentence,
+    settings, stats, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, global_css};
@@ -82,6 +82,8 @@ mod route {
             Words {},
             #[route("/stats")]
             Stats {},
+            #[route("/kanji")]
+            KanjiList {},
             #[nest("/lookup")]
                 #[layout(LookupLayout)]
                     #[route("/")]
@@ -306,13 +308,20 @@ fn Shell() -> Element {
                 }
             }
             nav { class: "sidebar",
-                NavTab { to: Route::Review {},   icon: IconName::Play, label: "Review" }
-                NavTab { to: Route::New {},      icon: IconName::Sparkles, label: "New Words" }
-                NavTab { to: Route::Words {},    icon: IconName::List, label: "Word List" }
-                NavTab { to: Route::Stats {},    icon: IconName::Chart, label: "Stats" }
-                NavTab { to: Route::Lookup {},   icon: IconName::Search, label: "Lookup" }
-                NavTab { to: Route::Settings {}, icon: IconName::Settings, label: "Settings" }
-                NavTab { to: Route::About {},    icon: IconName::Info, label: "About" }
+                NavTab { to: Route::Review {},      icon: IconName::Play, label: "Review" }
+                NavTab { to: Route::Stats {},       icon: IconName::Chart, label: "Stats" }
+                div { class: "nav-section", "Words" }
+                NavTab { to: Route::New {},         icon: IconName::Sparkles, label: "New Words" }
+                NavTab { to: Route::Words {},       icon: IconName::List, label: "Word List" }
+                div { class: "nav-section", "Kanji" }
+                NavTab { to: Route::KanjiList {},   icon: IconName::Kanji, label: "Kanji List" }
+                div { class: "nav-section", "Grammar" }
+                NavTab { to: Route::GrammarList {}, icon: IconName::Book, label: "Grammar Points" }
+                div { class: "nav-section" }
+                NavTab { to: Route::Lookup {},      icon: IconName::Search, label: "Lookup" }
+                div { class: "nav-section" }
+                NavTab { to: Route::Settings {},    icon: IconName::Settings, label: "Settings" }
+                NavTab { to: Route::About {},       icon: IconName::Info, label: "About" }
             }
             main { class: "content",
                 div { class: "content-inner",
@@ -471,16 +480,13 @@ fn nav_active(to: &Route, current: &Route) -> bool {
     if std::mem::discriminant(to) == std::mem::discriminant(current) {
         return true;
     }
-    // The Lookup tab stays highlighted on a word's card, in the finder,
-    // the sentence breakdown and the grammar list.
+    // The Lookup tab stays highlighted on a word's card, in the finder and
+    // the sentence breakdown.
     matches!(
         (to, current),
         (
             Route::Lookup {},
-            Route::LookupDetail { .. }
-                | Route::KanjiFinder {}
-                | Route::Sentence {}
-                | Route::GrammarList {}
+            Route::LookupDetail { .. } | Route::KanjiFinder {} | Route::Sentence {}
         )
     )
 }
@@ -500,6 +506,10 @@ fn Words() -> Element {
 #[component]
 fn Stats() -> Element {
     rsx! { stats::StatsTab {} }
+}
+#[component]
+fn KanjiList() -> Element {
+    rsx! { kanji_list::KanjiListTab {} }
 }
 #[component]
 fn LookupLayout() -> Element {
