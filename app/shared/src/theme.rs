@@ -1,6 +1,6 @@
-//! Global CSS — Catppuccin Mocha (dark, default) and Latte (light, applied via
-//! `data-theme="light"` on <html>). Three-tier surface contrast: app bg (crust)
-//! < rails/header (base) < cards (surface0). Sidebar app-shell layout that
+//! Global CSS — the palettes of [`PALETTES`] (dark, or light via
+//! `data-theme="light"` on <html>). Three-tier surface contrast: app bg
+//! < rails/header (surface) < cards (card). Sidebar app-shell layout that
 //! collapses to a top tab bar below 800px.
 
 use dioxus::prelude::*;
@@ -53,7 +53,7 @@ pub fn global_css() -> String {
     format!("{font_face}{}{BASE_CSS}", palette_css())
 }
 
-/// Light or dark: the topbar's switch, `data-theme` on `<html>`.
+/// Light or dark as shown, `data-theme` on `<html>`.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Mode {
     Dark,
@@ -67,13 +67,51 @@ impl Mode {
             Mode::Light => "light",
         }
     }
+}
 
-    /// Anything but `"light"` is dark, the default.
-    pub fn from_id(id: &str) -> Mode {
-        if id == "light" {
-            Mode::Light
-        } else {
-            Mode::Dark
+/// The mode setting: follow the system, or always dark or light.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum ThemeChoice {
+    System,
+    Dark,
+    Light,
+}
+
+impl ThemeChoice {
+    pub const ALL: [ThemeChoice; 3] = [Self::System, Self::Dark, Self::Light];
+
+    /// Stored; never change one.
+    pub fn id(self) -> &'static str {
+        match self {
+            Self::System => "system",
+            Self::Dark => "dark",
+            Self::Light => "light",
+        }
+    }
+
+    /// Anything but `"dark"` or `"light"` follows the system, the default.
+    pub fn from_id(id: &str) -> ThemeChoice {
+        match id {
+            "dark" => Self::Dark,
+            "light" => Self::Light,
+            _ => Self::System,
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::System => "System",
+            Self::Dark => "Dark",
+            Self::Light => "Light",
+        }
+    }
+
+    /// The mode to show when the system's is `system`.
+    pub fn resolve(self, system: Mode) -> Mode {
+        match self {
+            Self::System => system,
+            Self::Dark => Mode::Dark,
+            Self::Light => Mode::Light,
         }
     }
 }
@@ -147,82 +185,84 @@ impl Palette {
         PALETTES
             .iter()
             .find(|p| p.id == id)
-            .unwrap_or(&DEFAULT_PALETTE)
+            .unwrap_or(DEFAULT_PALETTE)
     }
 }
 
 /// The palette until one is chosen, and for an unknown id.
-pub const DEFAULT_PALETTE: Palette = Palette {
-    id: "catppuccin",
-    name: "Catppuccin",
-    // Mocha
+pub const DEFAULT_PALETTE: &Palette = &SUMI;
+
+const SUMI: Palette = Palette {
+    id: "sumi",
+    name: "Sumi",
+    // Warm charcoal ink, a vermilion seal for the accent.
     dark: Colors {
-        bg: "#181825",      // crust
-        surface: "#1e1e2e", // base
-        card: "#313244",    // surface0
-        border: "#45475a",
-        text: "#cdd6f4",
-        subtext: "#a6adc8",
-        accent: "#cba6f7",
-        on_accent: "#1e1e2e",
-        green: "#a6e3a1",
-        red: "#f38ba8",
-        yellow: "#f9e2af",
-        blue: "#89dceb",
+        bg: "#141312",
+        surface: "#1b1a18",
+        card: "#262422",
+        border: "#3a3734",
+        text: "#ebe6dd",
+        subtext: "#a8a196",
+        accent: "#ec6f4c",
+        on_accent: "#141312",
+        green: "#8fbf7a",
+        red: "#e5685f",
+        yellow: "#e2b45a",
+        blue: "#7fa8c9",
     },
-    // Latte
+    // Paper.
     light: Colors {
-        bg: "#eff1f5",      // base
-        surface: "#e6e9ef", // mantle
-        card: "#ffffff",
-        border: "#bcc0cc",
-        text: "#4c4f69",
-        subtext: "#6c6f85",
-        accent: "#8839ef",
+        bg: "#f4f1ea",
+        surface: "#ebe6dc",
+        card: "#fbf9f4",
+        border: "#d3ccbf",
+        text: "#2b2723",
+        subtext: "#6b645a",
+        accent: "#c2412a",
         on_accent: "#ffffff",
-        green: "#40a02b",
-        red: "#d20f39",
-        yellow: "#df8e1d",
-        blue: "#04a5e5",
+        green: "#4f7a3a",
+        red: "#b3261e",
+        yellow: "#9a6a00",
+        blue: "#2f6690",
     },
 };
 
 /// Every palette, the default first. `app/web/index.html` repeats each one's
 /// `bg` and `text` for its loading screen.
 pub const PALETTES: &[Palette] = &[
-    DEFAULT_PALETTE,
+    SUMI,
     Palette {
-        id: "sumi",
-        name: "Sumi",
-        // Warm charcoal ink, a vermilion seal for the accent.
+        id: "catppuccin",
+        name: "Catppuccin",
+        // Mocha
         dark: Colors {
-            bg: "#141312",
-            surface: "#1b1a18",
-            card: "#262422",
-            border: "#3a3734",
-            text: "#ebe6dd",
-            subtext: "#a8a196",
-            accent: "#ec6f4c",
-            on_accent: "#141312",
-            green: "#8fbf7a",
-            red: "#e5685f",
-            yellow: "#e2b45a",
-            blue: "#7fa8c9",
+            bg: "#181825",      // crust
+            surface: "#1e1e2e", // base
+            card: "#313244",    // surface0
+            border: "#45475a",
+            text: "#cdd6f4",
+            subtext: "#a6adc8",
+            accent: "#cba6f7",
+            on_accent: "#1e1e2e",
+            green: "#a6e3a1",
+            red: "#f38ba8",
+            yellow: "#f9e2af",
+            blue: "#89dceb",
         },
-        // Paper.
+        // Latte
         light: Colors {
-            bg: "#f4f1ea",
-            surface: "#ebe6dc",
-            card: "#fbf9f4",
-            border: "#d3ccbf",
-            text: "#2b2723",
-            subtext: "#6b645a",
-            accent: "#c2412a",
+            bg: "#eff1f5",      // base
+            surface: "#e6e9ef", // mantle
+            card: "#ffffff",
+            border: "#bcc0cc",
+            text: "#4c4f69",
+            subtext: "#6c6f85",
+            accent: "#8839ef",
             on_accent: "#ffffff",
-            green: "#4f7a3a",
-            red: "#b3261e",
-            yellow: "#9a6a00",
-            blue: "#2f6690",
+            green: "#40a02b",
+            red: "#d20f39",
+            yellow: "#df8e1d",
+            blue: "#04a5e5",
         },
     },
     Palette {
@@ -297,7 +337,7 @@ pub const PALETTES: &[Palette] = &[
 /// the default palette (its light colours under `data-theme="light"`); a
 /// `data-palette` with no `data-theme` is dark.
 fn palette_css() -> String {
-    let default = &DEFAULT_PALETTE;
+    let default = DEFAULT_PALETTE;
     let mut css = format!(
         ":root{{{}}}\n:root[data-theme=\"light\"]{{{}}}\n",
         default.dark.css_vars(),
@@ -1772,6 +1812,15 @@ mod tests {
     #[test]
     fn unknown_palette_falls_back_to_default() {
         assert_eq!(Palette::by_id("nope").id, DEFAULT_PALETTE.id);
-        assert_eq!(Palette::by_id("sumi").id, "sumi");
+        assert_eq!(Palette::by_id("zinc").id, "zinc");
+        assert_eq!(DEFAULT_PALETTE.id, "sumi");
+    }
+
+    #[test]
+    fn theme_choice_round_trips() {
+        for c in ThemeChoice::ALL {
+            assert_eq!(ThemeChoice::from_id(c.id()), c);
+        }
+        assert_eq!(ThemeChoice::from_id(""), ThemeChoice::System);
     }
 }

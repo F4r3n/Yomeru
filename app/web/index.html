@@ -9,7 +9,8 @@
             // Apply the saved mode and colour theme before first paint (same
             // keys the app uses).
             try {
-                if (JSON.parse(localStorage.getItem("yomeru.theme")) === "light") document.documentElement.dataset.theme = "light";
+                const theme = JSON.parse(localStorage.getItem("yomeru.theme"));
+                if (theme === "light" || (theme !== "dark" && matchMedia("(prefers-color-scheme: light)").matches)) document.documentElement.dataset.theme = "light";
                 const palette = JSON.parse(localStorage.getItem("yomeru.palette"));
                 if (typeof palette === "string") document.documentElement.dataset.palette = palette;
             } catch (e) {}
@@ -18,10 +19,10 @@
             /* Loading shell: painted while the wasm downloads, hidden as soon
                as Dioxus renders into #main. Colours match PALETTES in
                theme.rs (bg and text). */
-            html { background: #181825; color: #cdd6f4; }
-            html[data-theme="light"] { background: #eff1f5; color: #4c4f69; }
-            html[data-palette="sumi"] { background: #141312; color: #ebe6dd; }
-            html[data-palette="sumi"][data-theme="light"] { background: #f4f1ea; color: #2b2723; }
+            html { background: #141312; color: #ebe6dd; }
+            html[data-theme="light"] { background: #f4f1ea; color: #2b2723; }
+            html[data-palette="catppuccin"] { background: #181825; color: #cdd6f4; }
+            html[data-palette="catppuccin"][data-theme="light"] { background: #eff1f5; color: #4c4f69; }
             html[data-palette="zinc"] { background: #111113; color: #e4e4e7; }
             html[data-palette="zinc"][data-theme="light"] { background: #f4f4f5; color: #27272a; }
             html[data-palette="graphite"] { background: #101114; color: #e3e6eb; }

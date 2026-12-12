@@ -8,7 +8,7 @@ use crate::platform::Platform;
 use crate::routes::review_common::TabButton;
 use crate::settings::{load, save};
 use crate::sync::{SyncHealth, bump_sync_generation, clear_sync_health, sync_now};
-use crate::theme::{Mode, PALETTES, Palette};
+use crate::theme::{Mode, PALETTES, Palette, ThemeChoice};
 
 /// localStorage key holding the email a pending OTP was sent to. Survives a
 /// popup close (extension popups are destroyed on blur), so reopening returns
@@ -48,15 +48,17 @@ pub fn SettingsTab() -> Element {
     }
 }
 
-/// Light or dark, and the colour theme. Each choice applies at once; `Shell`
+/// System, light or dark, and the colour theme. Each choice applies at once; `Shell`
 /// saves it for this device.
 #[component]
 fn AppearanceSettings() -> Element {
     let Appearance {
-        mut mode,
+        mut choice,
+        mode,
         mut palette,
     } = use_context::<Appearance>();
-    let cur_mode = *mode.read();
+    let cur_choice = *choice.read();
+    let cur_mode = mode();
     let cur_palette = palette.read().id;
     rsx! {
         div { class: "card",
@@ -64,15 +66,12 @@ fn AppearanceSettings() -> Element {
             div { class: "form-row",
                 label { "Mode" }
                 div { class: "seg-tabs",
-                    for m in [Mode::Dark, Mode::Light] {
+                    for c in ThemeChoice::ALL {
                         button {
-                            class: if m == cur_mode { "active" } else { "" },
-                            "aria-pressed": m == cur_mode,
-                            onclick: move |_| mode.set(m),
-                            match m {
-                                Mode::Dark => "Dark",
-                                Mode::Light => "Light",
-                            }
+                            class: if c == cur_choice { "active" } else { "" },
+                            "aria-pressed": c == cur_choice,
+                            onclick: move |_| choice.set(c),
+                            "{c.label()}"
                         }
                     }
                 }

@@ -7,7 +7,7 @@ use crate::routes::{
     settings, stats, word_coverage, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
-use crate::theme::{Mode, Palette, global_css};
+use crate::theme::{Mode, Palette, ThemeChoice, global_css};
 
 const THEME_KEY: &str = "yomeru.theme";
 const PALETTE_KEY: &str = "yomeru.palette";
@@ -175,19 +175,72 @@ fn Routes() -> Element {
     rsx! { Router::<Route> {} }
 }
 
-fn load_mode() -> Mode {
-    Mode::from_id(&crate::rt::kv_get::<String>(THEME_KEY).unwrap_or_default())
+fn load_choice() -> ThemeChoice {
+    ThemeChoice::from_id(&crate::rt::kv_get::<String>(THEME_KEY).unwrap_or_default())
+}
+
+const DARK_QUERY: &str = "(prefers-color-scheme: dark)";
+
+/// The system's mode, kept current. Known at once in a browser.
+#[cfg(target_arch = "wasm32")]
+fn use_system_mode() -> Signal<Option<Mode>> {
+    let query =
+        use_hook(|| web_sys::window().and_then(|w| w.match_media(DARK_QUERY).ok().flatten()));
+    let from = |dark: bool| if dark { Mode::Dark } else { Mode::Light };
+    let mut mode = use_signal(|| query.as_ref().map(|q| from(q.matches())));
+    use_hook(move || {
+        query.map(|q| {
+            let target = q.clone();
+            std::rc::Rc::new(gloo_events::EventListener::new(
+                &target,
+                "change",
+                move |_| {
+                    mode.set(Some(from(q.matches())));
+                },
+            ))
+        })
+    });
+    mode
+}
+
+/// The system's mode, kept current. Asked of the WebView, so `None` until it
+/// answers.
+#[cfg(not(target_arch = "wasm32"))]
+fn use_system_mode() -> Signal<Option<Mode>> {
+    let mut mode = use_signal(|| None);
+    use_hook(move || {
+        spawn(async move {
+            let mut eval = document::eval(&format!(
+                "const q = matchMedia('{DARK_QUERY}');
+                 dioxus.send(q.matches);
+                 q.addEventListener('change', e => dioxus.send(e.matches));
+                 await new Promise(() => {{}});"
+            ));
+            loop {
+                match eval.recv::<bool>().await {
+                    Ok(dark) => mode.set(Some(if dark { Mode::Dark } else { Mode::Light })),
+                    Err(e) => {
+                        log::warn!("[yomeru] system colour scheme: {e}");
+                        break;
+                    }
+                }
+            }
+        })
+    });
+    mode
 }
 
 fn load_palette() -> &'static Palette {
     Palette::by_id(&crate::rt::kv_get::<String>(PALETTE_KEY).unwrap_or_default())
 }
 
-/// The light/dark mode and colour theme, shared by the topbar switch and
-/// Settings › Appearance. Provided by `Shell`, which applies and saves them.
+/// The mode setting, the mode it shows, and the colour theme, shared by the
+/// topbar switch and Settings › Appearance. Provided by `Shell`, which
+/// applies and saves them.
 #[derive(Clone, Copy)]
 pub struct Appearance {
-    pub mode: Signal<Mode>,
+    pub choice: Signal<ThemeChoice>,
+    pub mode: Memo<Mode>,
     pub palette: Signal<&'static Palette>,
 }
 
@@ -206,12 +259,27 @@ pub fn startup_head() -> String {
         "<style id=\"yomeru-global-css\">{}</style>\
          <script>{}</script>",
         global_css(),
-        theme_attrs_js(load_mode(), load_palette())
+        startup_theme_js(load_choice(), load_palette())
+    )
+}
+
+/// `theme_attrs_js` for the saved setting, asking the page for the system's
+/// mode when it follows it.
+fn startup_theme_js(choice: ThemeChoice, palette: &Palette) -> String {
+    let mode = match choice {
+        ThemeChoice::System => format!("matchMedia('{DARK_QUERY}').matches ? 'dark' : 'light'"),
+        c => format!("'{}'", c.resolve(Mode::Dark).id()),
+    };
+    format!(
+        "document.documentElement.setAttribute('data-theme', {mode});\
+         document.documentElement.setAttribute('data-palette', '{}');",
+        palette.id
     )
 }
 
 /// JS setting `data-theme` and `data-palette` on `<html>`. The ids are
 /// fixed identifiers, so they go in as plain string literals.
+#[cfg(not(target_arch = "wasm32"))]
 fn theme_attrs_js(mode: Mode, palette: &Palette) -> String {
     format!(
         "document.documentElement.setAttribute('data-theme', '{}');\
@@ -248,16 +316,27 @@ fn apply_theme_to_dom(mode: Mode, palette: &Palette) {
 
 #[component]
 fn Shell() -> Element {
-    let mut mode = use_signal(load_mode);
+    let mut choice = use_signal(load_choice);
+    let system = use_system_mode();
+    let mode = use_memo(move || choice().resolve(system().unwrap_or(Mode::Dark)));
     let palette = use_signal(load_palette);
-    use_context_provider(|| Appearance { mode, palette });
+    use_context_provider(|| Appearance {
+        choice,
+        mode,
+        palette,
+    });
     let platform = use_context::<Platform>();
 
     use_effect(move || {
-        let (mode, palette) = (*mode.read(), *palette.read());
-        apply_theme_to_dom(mode, palette);
-        let _ = crate::rt::kv_set(THEME_KEY, &mode.id());
+        let (choice, palette) = (*choice.read(), *palette.read());
+        let _ = crate::rt::kv_set(THEME_KEY, &choice.id());
         let _ = crate::rt::kv_set(PALETTE_KEY, &palette.id);
+        // Until the system's mode is known, the startup head's guess stays.
+        if choice == ThemeChoice::System && system.read().is_none() {
+            return;
+        }
+        let mode = mode();
+        apply_theme_to_dom(mode, palette);
         // The extension's popup on web pages takes the same colours.
         let platform = platform.clone();
         let vars = palette.colors(mode).css_vars();
@@ -269,11 +348,10 @@ fn Shell() -> Element {
     });
 
     let toggle_theme = move |_| {
-        let next = match *mode.read() {
-            Mode::Light => Mode::Dark,
-            Mode::Dark => Mode::Light,
-        };
-        mode.set(next);
+        choice.set(match mode() {
+            Mode::Light => ThemeChoice::Dark,
+            Mode::Dark => ThemeChoice::Light,
+        });
     };
 
     let is_light = *mode.read() == Mode::Light;

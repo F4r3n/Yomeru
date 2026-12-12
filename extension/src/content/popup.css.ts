@@ -1,15 +1,15 @@
 export const PIN_DELAY_MS = 300;
 
 /**
- * The popup's colours until the app's are known: Catppuccin Mocha, the app's
+ * The popup's colours until the app's are known: dark Sumi, the app's
  * default theme. The app hands over its current ones as `popup_colors` in
  * storage (see `set_popup_colors` in app/core/src/platform.rs), and
  * content.ts puts them in a rule after this one.
  */
 const DEFAULT_COLORS = `
-  --surface: #1e1e2e; --card: #313244; --border: #45475a;
-  --text: #cdd6f4; --subtext: #a6adc8; --accent: #cba6f7;
-  --green: #a6e3a1; --red: #f38ba8; --blue: #89dceb;
+  --surface: #1b1a18; --card: #262422; --border: #3a3734;
+  --text: #ebe6dd; --subtext: #a8a196; --accent: #ec6f4c;
+  --green: #8fbf7a; --red: #e5685f; --blue: #7fa8c9;
 `;
 
 export const POPUP_CSS = `
