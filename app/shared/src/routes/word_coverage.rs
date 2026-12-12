@@ -19,7 +19,9 @@ use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardStatus, SrsCard};
 use crate::word_groups::{band, band_count, level_of, words_at};
 
-use super::kanji_coverage::{CoverageSummary, Progress, counts};
+use super::kanji_coverage::{
+    BandBar, BandCell, Counts, CoverageSummary, Progress, counts, rank_tick,
+};
 
 /// Words "Add next" stages at once.
 const ADD_NEXT: usize = 10;
@@ -360,12 +362,9 @@ pub fn WordCoverage() -> Element {
         .collect();
     let more = matching.count();
     drop(all);
-    let group_counts: Vec<(Group, usize, usize)> = groups
+    let group_counts: Vec<(Group, Counts)> = groups
         .iter()
-        .map(|&g| {
-            let gc = counts(g.words().1, &d.progress);
-            (g, gc.mature, gc.total)
-        })
+        .map(|&g| (g, counts(g.words().1, &d.progress)))
         .collect();
     let row_states: Vec<Row> = rows.iter().map(|(_, e, _)| d.row(e.sequence)).collect();
     drop(d);
@@ -386,21 +385,26 @@ pub fn WordCoverage() -> Element {
                     }
                 }
             }
-            div { class: "seg-tabs coverage-levels",
-                for (g, mature, total) in group_counts {
-                    button {
-                        key: "{g.short()}",
-                        class: if g == group { "active" } else { "" },
-                        title: "{g.label()}: mature words out of all",
-                        onclick: move |_| {
-                            *GROUP.write() = g;
-                            open.write().clear();
-                            shown_max.set(PAGE);
+            BandBar {
+                cells: group_counts
+                    .iter()
+                    .map(|&(g, gc)| BandCell {
+                        tick: match g {
+                            Group::Band(_) => rank_tick(g.words().0 + gc.total - 1),
+                            Group::Level(l) => l.to_string(),
                         },
-                        "{g.short()} "
-                        span { class: "muted", "{mature}/{total}" }
+                        title: format!("{}: {}/{} mature", g.short(), gc.mature, gc.total),
+                        counts: gc,
+                    })
+                    .collect(),
+                active: groups.iter().position(|&g| g == group).unwrap_or(0),
+                onselect: move |i| {
+                    if let Some(&g) = Group::all(mode).get(i) {
+                        *GROUP.write() = g;
                     }
-                }
+                    open.write().clear();
+                    shown_max.set(PAGE);
+                },
             }
             CoverageSummary { title: group.label(), counts: c }
 

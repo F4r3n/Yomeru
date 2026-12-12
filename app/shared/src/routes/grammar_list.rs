@@ -11,6 +11,7 @@ use crate::dict::{grammar_by_seq, grammar_level};
 use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt};
 use crate::idb::{get_all_cards, put_cards};
 use crate::romaji::PreparedQuery;
+use crate::routes::kanji_coverage::{BandBar, BandCell, CoverageSummary, Progress, counts};
 use crate::routes::lookup::search_on_open;
 use crate::routes::lookup_grammar::GrammarEntryCard;
 use crate::srs::now_ms;
@@ -24,18 +25,30 @@ const ADD_NEXT: usize = 3;
 /// review's empty state sets it to N5 before coming here.
 pub(crate) static LEVEL: GlobalSignal<Jlpt> = Signal::global(|| Jlpt::N5);
 
-/// The state of every grammar point in the deck, by `seq`: its recognition
-/// card's, which the production card's follows.
-async fn deck_states() -> Result<HashMap<u32, CardStatus>, String> {
-    Ok(get_all_cards()
-        .await?
-        .into_iter()
-        .filter(|c| c.direction == CardDirection::Recognition)
-        .filter_map(|c| match c.item {
-            CardItem::Grammar(seq) => Some((seq, c.status)),
-            _ => None,
-        })
-        .collect())
+/// Every grammar point in the deck, by `seq`: its recognition card's
+/// status, which the production card's follows.
+#[derive(Default)]
+struct Deck {
+    status: HashMap<u32, CardStatus>,
+    /// Stage of the points past staging.
+    progress: HashMap<u32, Progress>,
+}
+
+async fn deck_states() -> Result<Deck, String> {
+    let mut d = Deck::default();
+    for c in get_all_cards().await? {
+        let CardItem::Grammar(seq) = c.item else {
+            continue;
+        };
+        if c.direction != CardDirection::Recognition {
+            continue;
+        }
+        if !matches!(c.status, CardStatus::Staging) {
+            d.progress.insert(seq, Progress::of(&c));
+        }
+        d.status.insert(seq, c.status);
+    }
+    Ok(d)
 }
 
 /// Whether `p` matches the filter `q`: its pattern or reading, also typed
@@ -64,7 +77,7 @@ pub fn GrammarListPage() -> Element {
     let level = *LEVEL.read();
     // Every level's points, loaded once: a search looks in all of them.
     let mut points = use_signal(HashMap::<Jlpt, Vec<GrammarSummary>>::new);
-    let mut deck = use_signal(HashMap::<u32, CardStatus>::new);
+    let mut deck = use_signal(Deck::default);
     let mut loading = use_signal(|| true);
     let mut err = use_signal(|| Option::<String>::None);
     let mut filter = use_signal(String::new);
@@ -133,7 +146,7 @@ pub fn GrammarListPage() -> Element {
             .get(&level)
             .into_iter()
             .flatten()
-            .filter(|p| !d.contains_key(&p.seq))
+            .filter(|p| !d.status.contains_key(&p.seq))
             .take(ADD_NEXT)
             .map(|p| p.seq)
             .collect()
@@ -180,7 +193,17 @@ pub fn GrammarListPage() -> Element {
     let d = deck.read();
     let this_level = all.get(&level).map(Vec::as_slice).unwrap_or_default();
     let total = this_level.len();
-    let in_deck = this_level.iter().filter(|p| d.contains_key(&p.seq)).count();
+    let level_counts: Vec<_> = Jlpt::ALL
+        .iter()
+        .map(|l| {
+            let seqs: Vec<u32> = all.get(l).into_iter().flatten().map(|p| p.seq).collect();
+            counts(&seqs, &d.progress)
+        })
+        .collect();
+    let c = level_counts
+        .get(Jlpt::ALL.iter().position(|&l| l == level).unwrap_or(0))
+        .copied()
+        .unwrap_or_default();
     let shown: Vec<Row> = Jlpt::ALL
         .iter()
         .filter(|&&l| searching || l == level)
@@ -196,7 +219,7 @@ pub fn GrammarListPage() -> Element {
             level: l,
             n,
             point: p.clone(),
-            status: d.get(&p.seq).copied(),
+            status: d.status.get(&p.seq).copied(),
         })
         .filter(|r| !(hide && r.status.is_some()))
         .collect();
@@ -207,24 +230,29 @@ pub fn GrammarListPage() -> Element {
 
     rsx! {
         div {
-            div { class: "grammar-list-head",
-                div { class: "seg-tabs",
-                    for l in Jlpt::ALL {
-                        button {
-                            key: "{l}",
-                            class: if l == level { "active" } else { "" },
-                            onclick: move |_| {
-                                *LEVEL.write() = l;
-                                open.write().clear();
-                            },
-                            "{l}"
+            div { class: "coverage grammar-list-head",
+                BandBar {
+                    cells: Jlpt::ALL
+                        .iter()
+                        .zip(&level_counts)
+                        .map(|(l, &gc)| BandCell {
+                            tick: l.to_string(),
+                            title: format!("{l}: {}/{} mature", gc.mature, gc.total),
+                            counts: gc,
+                        })
+                        .collect(),
+                    active: Jlpt::ALL.iter().position(|&l| l == level).unwrap_or(0),
+                    onselect: move |i: usize| {
+                        if let Some(&l) = Jlpt::ALL.get(i) {
+                            *LEVEL.write() = l;
                         }
-                    }
+                        open.write().clear();
+                    },
                 }
                 if searching {
                     span { class: "muted grammar-list-progress", "Searching every level" }
                 } else if !*loading.read() && total > 0 {
-                    span { class: "muted grammar-list-progress", "{in_deck}/{total} in your deck" }
+                    CoverageSummary { title: format!("JLPT {level} grammar, in study order"), counts: c }
                 }
             }
             div { class: "toolbar",

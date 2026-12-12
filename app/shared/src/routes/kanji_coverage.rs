@@ -197,25 +197,28 @@ pub fn KanjiCoverage(
                     }
                 }
             }
-            div { class: "seg-tabs coverage-levels",
-                for g in groups {
-                    {
+            BandBar {
+                cells: groups
+                    .iter()
+                    .map(|&g| {
                         let gc = counts(&g.kanji(&progress), &progress);
-                        rsx! {
-                            button {
-                                key: "{g.short()}",
-                                class: if g == group { "active" } else { "" },
-                                title: "{g.label()}: mature kanji out of all",
-                                onclick: move |_| {
-                                    *GROUP.write() = g;
-                                    selected.set(None);
-                                },
-                                "{g.short()} "
-                                span { class: "muted", "{gc.mature}/{gc.total}" }
-                            }
+                        BandCell {
+                            tick: match g {
+                                Group::Band(i) => rank_tick(band(i).0 + gc.total - 1),
+                                _ => g.short(),
+                            },
+                            title: format!("{}: {}/{} mature", g.label(), gc.mature, gc.total),
+                            counts: gc,
                         }
+                    })
+                    .collect(),
+                active: groups.iter().position(|&g| g == group).unwrap_or(0),
+                onselect: move |i| {
+                    if let Some(&g) = groups.get(i) {
+                        *GROUP.write() = g;
                     }
-                }
+                    selected.set(None);
+                },
             }
 
             CoverageSummary { title: group.label(), counts: c }
@@ -275,20 +278,14 @@ pub fn KanjiCoverage(
     }
 }
 
-/// A group's title, a bar of its stages and their counts.
+/// A group's title and its stage counts.
 #[component]
 pub(crate) fn CoverageSummary(title: String, counts: Counts) -> Element {
     let c = counts;
-    let pct = |n: usize| n as f64 * 100.0 / c.total.max(1) as f64;
     let not_started = c.total - c.learning - c.young - c.mature;
     rsx! {
         div { class: "coverage-summary",
             div { class: "coverage-title", "{title}" }
-            div { class: "coverage-bar",
-                div { class: "mature", style: "width: {pct(c.mature)}%;" }
-                div { class: "young", style: "width: {pct(c.young)}%;" }
-                div { class: "learning", style: "width: {pct(c.learning)}%;" }
-            }
             div { class: "coverage-legend muted",
                 span { i { class: "dot mature" } "{c.mature} mature" }
                 span { i { class: "dot young" } "{c.young} young" }
@@ -297,4 +294,56 @@ pub(crate) fn CoverageSummary(title: String, counts: Counts) -> Element {
             }
         }
     }
+}
+
+/// A group of a [`BandBar`]: its tick label, tooltip and stage counts.
+#[derive(Clone, PartialEq)]
+pub(crate) struct BandCell {
+    pub tick: String,
+    pub title: String,
+    pub counts: Counts,
+}
+
+/// The groups as one row of cells, each filled by stage. Always fits on
+/// one line.
+#[component]
+pub(crate) fn BandBar(
+    cells: Vec<BandCell>,
+    active: usize,
+    onselect: EventHandler<usize>,
+) -> Element {
+    rsx! {
+        div { class: "band-bar",
+            for (i, cell) in cells.into_iter().enumerate() {
+                button {
+                    key: "{i}",
+                    class: if i == active { "band-cell active" } else { "band-cell" },
+                    title: "{cell.title}",
+                    onclick: move |_| onselect.call(i),
+                    div { class: "band-track coverage-bar",
+                        for (stage, n) in [
+                            ("mature", cell.counts.mature),
+                            ("young", cell.counts.young),
+                            ("learning", cell.counts.learning),
+                        ] {
+                            div {
+                                class: "{stage}",
+                                style: "width: {n as f64 * 100.0 / cell.counts.total.max(1) as f64}%;",
+                            }
+                        }
+                    }
+                    span { class: "band-tick", "{cell.tick}" }
+                }
+            }
+        }
+    }
+}
+
+/// A band's last rank, compact: 500, 1k, 1.5k, 7.3k.
+pub(crate) fn rank_tick(last: usize) -> String {
+    if last < 1000 {
+        return last.to_string();
+    }
+    let k = format!("{:.1}", last as f64 / 1000.0);
+    format!("{}k", k.trim_end_matches(".0"))
 }

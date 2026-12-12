@@ -585,8 +585,16 @@ button, a, input, select, textarea { touch-action: manipulation; }
 
 /* ── Kanji coverage: a level's kanji as a grid ────────────────────── */
 .coverage { display: flex; flex-direction: column; gap: 14px; }
-.coverage-levels .muted { font-size: 11px; }
-.coverage-levels button.active .muted { color: inherit; opacity: 0.8; }
+.band-bar { display: flex; gap: 3px; }
+.band-cell {
+    flex: 1; min-width: 0; padding: 0; border: none; background: none; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.band-track.coverage-bar { width: 100%; height: 14px; }
+.band-tick { font-size: 11px; color: var(--subtext); }
+.band-cell:hover .band-tick { color: var(--text); }
+.band-cell.active .band-track.coverage-bar { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.band-cell.active .band-tick { color: var(--accent); font-weight: 600; }
 .coverage-summary { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .coverage-title { font-weight: 600; font-size: 14px; }
 .coverage-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }
@@ -1550,10 +1558,8 @@ button.palette-option.active .palette-name { color: var(--accent); }
 }
 .grammar-head.clickable { cursor: pointer; }
 /* Grammar page: a level's points in study order. */
-.grammar-list-head {
-    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px;
-}
-.grammar-list-progress { font-size: 13px; margin-left: auto; }
+.grammar-list-head { margin-bottom: 12px; }
+.grammar-list-progress { font-size: 13px; }
 .grammar-list-hide {
     display: inline-flex; align-items: center; gap: 6px;
     font-size: 13px; color: var(--subtext); white-space: nowrap; cursor: pointer;
