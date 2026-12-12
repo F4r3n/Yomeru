@@ -1637,7 +1637,7 @@ button.palette-option.active .palette-name { color: var(--accent); }
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .grammar-card.open .grammar-meaning { display: block; }
-.grammar-deck { margin-top: 8px; }
+.grammar-deck { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
 .grammar-structure {
     display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 6px;
     font-size: 13px; color: var(--subtext); background: color-mix(in srgb, var(--border) 35%, transparent);

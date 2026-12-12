@@ -25,16 +25,21 @@ pub fn EntryCard(
     /// once `status` is `Active` (priority is staging-only).
     #[props(default)]
     priority: u32,
-    /// True once the user has already clicked Add/+Priority for this word
-    /// during the current search — locks the button so a slow-to-land async
-    /// bump can't be re-triggered by an impatient double-click. Cleared by
-    /// the caller on the next search.
+    /// True while a deck change for this word is in flight (or, in lookup,
+    /// until the next search): disables the deck buttons so a slow write
+    /// can't be raced by another click.
     #[props(default)]
     locked: bool,
     /// The spelling the text used (活かす): the title when it is one of the
     /// entry's kanji forms, the usual one (生かす) shown beside it.
     #[props(default)]
     spelling: Option<String>,
+    /// Marks the word known; shown beside Add while it isn't studied yet.
+    #[props(default)]
+    on_known: Option<EventHandler<u32>>,
+    /// Takes a known word back to not studied; replaces Reset when given.
+    #[props(default)]
+    on_unknown: Option<EventHandler<u32>>,
 ) -> Element {
     let preferred = preferred_headword(&entry).to_string();
     let title = spelling
@@ -58,6 +63,7 @@ pub fn EntryCard(
     let sense_count = entry.senses.len();
     let clickable = on_select.is_some();
     let card_class = if clickable { "card clickable" } else { "card" };
+    let known_handler = on_known.filter(|_| matches!(status, None | Some(CardStatus::Staging)));
 
     rsx! {
         div {
@@ -80,6 +86,19 @@ pub fn EntryCard(
                     }
                     if show_reading {
                         div { class: "reading", "{reading}" }
+                    }
+                }
+                div { class: "row", style: "gap: 8px; align-items: baseline;",
+                if let Some(known) = known_handler {
+                    button {
+                        class: "outline",
+                        title: "I already know this word: keep it out of my reviews",
+                        disabled: locked,
+                        onclick: move |e| {
+                            e.stop_propagation();
+                            known.call(on_add_for);
+                        },
+                        "I know it"
                     }
                 }
                 if let Some(handler) = on_add {
@@ -109,6 +128,17 @@ pub fn EntryCard(
                         }
                     } else if status == Some(CardStatus::Graduated) {
                         button { class: "success", disabled: true, "✓ Graduated" }
+                    } else if let Some(unknown) = on_unknown.filter(|_| status == Some(CardStatus::Known)) {
+                        button {
+                            class: "success",
+                            title: "Take this word off my known words",
+                            disabled: locked,
+                            onclick: move |e| {
+                                e.stop_propagation();
+                                unknown.call(on_add_for);
+                            },
+                            "✓ Known · Undo"
+                        }
                     } else if status == Some(CardStatus::Known) && on_reset.is_some() {
                         button {
                             class: "success",
@@ -158,6 +188,7 @@ pub fn EntryCard(
                             "+ Add"
                         }
                     }
+                }
                 }
             }
             for (si, sense) in entry.senses.iter().enumerate() {

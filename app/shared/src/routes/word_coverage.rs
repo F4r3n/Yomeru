@@ -303,28 +303,39 @@ pub fn WordCoverage() -> Element {
         }
     };
     let on_add = EventHandler::new(move |seq: u32| {
-        locked.write().insert(seq);
+        if !locked.write().insert(seq) {
+            return;
+        }
         spawn(async move {
             add_or_bump(seq, status, priority).await;
             reload_deck().await;
+            locked.write().remove(&seq);
         });
     });
     let on_known = EventHandler::new(move |seq: u32| {
+        if !locked.write().insert(seq) {
+            return;
+        }
         spawn(async move {
             match mark_known(CardItem::Word(seq), now_ms()).await {
                 Ok(()) => schedule_sync(),
                 Err(e) => warn!("word coverage: marking word {seq} known failed: {e}"),
             }
             reload_deck().await;
+            locked.write().remove(&seq);
         });
     });
     let on_unknown = EventHandler::new(move |seq: u32| {
+        if !locked.write().insert(seq) {
+            return;
+        }
         spawn(async move {
             match delete_card(CardItem::Word(seq)).await {
                 Ok(()) => schedule_sync(),
                 Err(e) => warn!("word coverage: unmarking word {seq} failed: {e}"),
             }
             reload_deck().await;
+            locked.write().remove(&seq);
         });
     });
     let on_reset = EventHandler::new(move |seq: u32| {
@@ -478,25 +489,6 @@ pub fn WordCoverage() -> Element {
                                             Row::Known => rsx! { span { class: "badge mature", "known" } },
                                             Row::New => rsx! {},
                                         }
-                                        match state {
-                                            Row::New | Row::Staged => rsx! {
-                                                button {
-                                                    class: "outline",
-                                                    title: "I already know this word: keep it out of my reviews",
-                                                    onclick: move |e| { e.stop_propagation(); on_known.call(seq) },
-                                                    "I know it"
-                                                }
-                                            },
-                                            Row::Known => rsx! {
-                                                button {
-                                                    class: "outline",
-                                                    title: "Take this word off my known words",
-                                                    onclick: move |e| { e.stop_propagation(); on_unknown.call(seq) },
-                                                    "Undo"
-                                                }
-                                            },
-                                            Row::Studying(_) => rsx! {},
-                                        }
                                     }
                                     if opened.contains(&seq) {
                                         EntryCard {
@@ -507,6 +499,8 @@ pub fn WordCoverage() -> Element {
                                             status: status.read().get(&seq).copied(),
                                             priority: priority.read().get(&seq).copied().unwrap_or(0),
                                             locked: locked.read().contains(&seq),
+                                            on_known: Some(on_known),
+                                            on_unknown: Some(on_unknown),
                                         }
                                     }
                                 }

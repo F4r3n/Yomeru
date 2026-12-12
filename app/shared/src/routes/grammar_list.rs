@@ -325,6 +325,7 @@ pub fn GrammarListPage() -> Element {
                                 match status {
                                     Some(CardStatus::Staging) => rsx! { span { class: "badge staging", "Staged" } },
                                     Some(CardStatus::Graduated) => rsx! { span { class: "badge active", "Graduated" } },
+                                    Some(CardStatus::Known) => rsx! { span { class: "badge mature", "Known" } },
                                     Some(_) => rsx! { span { class: "badge active", "In deck" } },
                                     None => rsx! {},
                                 }

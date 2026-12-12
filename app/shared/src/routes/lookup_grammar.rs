@@ -11,7 +11,7 @@ use crate::audio::example_audio_url;
 use crate::example_words::TappableExample;
 use crate::grammar::{Example, GrammarEntry, PointId, Span};
 use crate::icons::{Icon, IconName};
-use crate::idb::{bump_priority, get_cards_of, put_cards, reset_card};
+use crate::idb::{bump_priority, delete_card, get_cards_of, mark_known, put_cards, reset_card};
 use crate::srs::now_ms;
 use crate::sync::schedule_sync;
 use crate::types::{CardDirection, CardItem, CardStatus, MAX_PRIORITY, SrsCard};
@@ -209,8 +209,10 @@ fn GrammarDeckButton(id: PointId, seq: u32, on_change: Option<EventHandler<()>>)
     }));
 
     let refresh = move || async move {
-        let cards = get_cards_of(item).await.unwrap_or_default();
-        card.set(recognition(cards));
+        match get_cards_of(item).await {
+            Ok(cards) => card.set(recognition(cards)),
+            Err(e) => warn!("get_cards_of(grammar {seq}) failed: {e}"),
+        }
         if let Some(f) = on_change {
             f.call(());
         }
@@ -230,6 +232,36 @@ fn GrammarDeckButton(id: PointId, seq: u32, on_change: Option<EventHandler<()>>)
             match res {
                 Ok(()) => schedule_sync(),
                 Err(e) => warn!("adding grammar card {id} failed: {e}"),
+            }
+            refresh().await;
+            busy.set(false);
+        });
+    };
+    let on_known = move |e: MouseEvent| {
+        e.stop_propagation();
+        if *busy.peek() {
+            return;
+        }
+        busy.set(true);
+        spawn(async move {
+            match mark_known(item, now_ms()).await {
+                Ok(()) => schedule_sync(),
+                Err(e) => warn!("marking grammar {seq} known failed: {e}"),
+            }
+            refresh().await;
+            busy.set(false);
+        });
+    };
+    let on_unknown = move |e: MouseEvent| {
+        e.stop_propagation();
+        if *busy.peek() {
+            return;
+        }
+        busy.set(true);
+        spawn(async move {
+            match delete_card(item).await {
+                Ok(()) => schedule_sync(),
+                Err(e) => warn!("unmarking grammar {seq} failed: {e}"),
             }
             refresh().await;
             busy.set(false);
@@ -257,6 +289,15 @@ fn GrammarDeckButton(id: PointId, seq: u32, on_change: Option<EventHandler<()>>)
     let disabled = *busy.read();
     rsx! {
         div { class: "grammar-deck",
+            if current.as_ref().is_none_or(|c| c.status == CardStatus::Staging) {
+                button {
+                    class: "outline",
+                    title: "I already know this grammar point: keep it out of my reviews",
+                    disabled,
+                    onclick: on_known,
+                    "I know it"
+                }
+            }
             match current {
                 None => rsx! {
                     button { class: "primary", disabled, onclick: on_add, "+ Add to deck" }
@@ -266,6 +307,15 @@ fn GrammarDeckButton(id: PointId, seq: u32, on_change: Option<EventHandler<()>>)
                 },
                 Some(c) if c.status == CardStatus::Staging => rsx! {
                     button { class: "success", disabled, onclick: on_add, "☆ Staged · +Priority (★{c.priority})" }
+                },
+                Some(c) if c.status == CardStatus::Known => rsx! {
+                    button {
+                        class: "success",
+                        title: "Take this grammar point off my known ones",
+                        disabled,
+                        onclick: on_unknown,
+                        "✓ Known · Undo"
+                    }
                 },
                 Some(c) => rsx! {
                     button { class: "success", onclick: on_reset,
