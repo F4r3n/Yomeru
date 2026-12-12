@@ -585,6 +585,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
 
 /* ── Kanji coverage: a level's kanji as a grid ────────────────────── */
 .coverage { display: flex; flex-direction: column; gap: 14px; }
+.band-picker { container-type: inline-size; }
 .band-bar { display: flex; gap: 3px; }
 .band-cell {
     flex: 1; min-width: 0; padding: 0; border: none; background: none; cursor: pointer;
@@ -595,6 +596,11 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .band-cell:hover .band-tick { color: var(--text); }
 .band-cell.active .band-track.coverage-bar { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .band-cell.active .band-tick { color: var(--accent); font-weight: 600; }
+@container (max-width: 360px) {
+    .band-track.coverage-bar { height: 22px; }
+    .band-cell:not(.active) .band-tick { visibility: hidden; }
+    .band-cell.active .band-tick { white-space: nowrap; }
+}
 .coverage-summary { display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
 .coverage-title { font-weight: 600; font-size: 14px; }
 .coverage-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }

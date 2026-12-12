@@ -304,8 +304,8 @@ pub(crate) struct BandCell {
     pub counts: Counts,
 }
 
-/// The groups as one row of cells, each filled by stage. Always fits on
-/// one line.
+/// The groups as one row of cells, each filled by stage. When narrow,
+/// only the active cell keeps its label.
 #[component]
 pub(crate) fn BandBar(
     cells: Vec<BandCell>,
@@ -313,26 +313,29 @@ pub(crate) fn BandBar(
     onselect: EventHandler<usize>,
 ) -> Element {
     rsx! {
-        div { class: "band-bar",
-            for (i, cell) in cells.into_iter().enumerate() {
-                button {
-                    key: "{i}",
-                    class: if i == active { "band-cell active" } else { "band-cell" },
-                    title: "{cell.title}",
-                    onclick: move |_| onselect.call(i),
-                    div { class: "band-track coverage-bar",
-                        for (stage, n) in [
-                            ("mature", cell.counts.mature),
-                            ("young", cell.counts.young),
-                            ("learning", cell.counts.learning),
-                        ] {
-                            div {
-                                class: "{stage}",
-                                style: "width: {n as f64 * 100.0 / cell.counts.total.max(1) as f64}%;",
+        div { class: "band-picker",
+            div { class: "band-bar",
+                for (i, cell) in cells.into_iter().enumerate() {
+                    button {
+                        key: "{i}",
+                        class: if i == active { "band-cell active" } else { "band-cell" },
+                        title: "{cell.title}",
+                        "aria-pressed": i == active,
+                        onclick: move |_| onselect.call(i),
+                        div { class: "band-track coverage-bar",
+                            for (stage, n) in [
+                                ("mature", cell.counts.mature),
+                                ("young", cell.counts.young),
+                                ("learning", cell.counts.learning),
+                            ] {
+                                div {
+                                    class: "{stage}",
+                                    style: "width: {n as f64 * 100.0 / cell.counts.total.max(1) as f64}%;",
+                                }
                             }
                         }
+                        span { class: "band-tick", "{cell.tick}" }
                     }
-                    span { class: "band-tick", "{cell.tick}" }
                 }
             }
         }
