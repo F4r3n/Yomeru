@@ -1398,6 +1398,7 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .grammar-front-example { margin-top: 14px; font-size: 18px; line-height: 1.5; }
 .grammar-back { margin-top: 12px; }
 .grammar-back-meaning { font-size: 17px; margin-bottom: 8px; }
+.lookup-back { font-size: 13px; margin-bottom: 10px; }
 .grammar-back .link { margin-top: 12px; font-size: 13px; }
 /* Grammar review start: one button per mode, each starts a session. */
 .grammar-modes {

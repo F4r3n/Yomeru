@@ -28,6 +28,15 @@ static SEARCH_ON_OPEN: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(
 pub fn search_on_open(word: String) {
     *SEARCH_ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()) = Some(word);
 }
+
+/// Where the next lookup page's back link goes, and its label. A Mutex for
+/// the same reason as [`SEARCH_ON_OPEN`].
+static BACK_ON_OPEN: std::sync::Mutex<Option<(Route, &'static str)>> = std::sync::Mutex::new(None);
+
+/// Give the next lookup page that opens a "Back to `label`" link to `route`.
+pub fn back_on_lookup(route: Route, label: &'static str) {
+    *BACK_ON_OPEN.lock().unwrap_or_else(|e| e.into_inner()) = Some((route, label));
+}
 const HISTORY_MAX: usize = 10;
 /// Grammar points shown for one search.
 const GRAMMAR_MAX: u8 = 10;
@@ -209,7 +218,24 @@ pub(crate) fn status_of(cards: &[SrsCard]) -> Option<CardStatus> {
 pub fn LookupLayout() -> Element {
     let card_status = use_signal(HashMap::<u32, CardStatus>::new);
     use_context_provider(|| LookupShared { card_status });
+    // Taken once: the link lasts while the lookup stays open.
+    let back = use_hook(|| {
+        BACK_ON_OPEN
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .take()
+    });
+    let nav = use_navigator();
     rsx! {
+        if let Some((route, label)) = back {
+            button {
+                class: "link lookup-back",
+                onclick: move |_| {
+                    nav.push(route.clone());
+                },
+                "‹ Back to {label}"
+            }
+        }
         LookupListPane {}
         Outlet::<Route> {}
     }

@@ -12,7 +12,7 @@ use kanjidic_types::KanjiEntry;
 use crate::app::Route;
 use crate::kanji_deck::StudiedWord;
 use crate::kanji_groups::{Grade, band, band_count, grade_of, kanji_at};
-use crate::routes::lookup::search_on_open;
+use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::types::{CardStatus, SrsCard};
 use srs_core::CardState;
 
@@ -93,6 +93,8 @@ impl Group {
 /// The grouping and the group shown, kept across visits.
 static MODE: GlobalSignal<Mode> = Signal::global(|| Mode::Frequency);
 static GROUP: GlobalSignal<Group> = Signal::global(|| Group::Band(0));
+/// The kanji whose detail is open, kept for a trip to the lookup and back.
+static SELECTED: GlobalSignal<Option<char>> = Signal::global(|| None);
 
 /// FSRS stability, in days, from which a kanji counts as mature.
 const MATURE_DAYS: f64 = 60.0;
@@ -168,11 +170,10 @@ pub fn KanjiCoverage(
         .or(groups.first().copied())
         .unwrap_or(Group::Band(0));
     let kanji = group.kanji(&progress);
-    let mut selected = use_signal(|| None::<char>);
     let nav = use_navigator();
 
     let info = use_resource(move || async move {
-        let k = (*selected.read())?;
+        let k = (*SELECTED.read())?;
         crate::dict::kanji_for(&k.to_string())
             .await
             .ok()?
@@ -181,7 +182,7 @@ pub fn KanjiCoverage(
     });
 
     let c = counts(&kanji, &progress);
-    let sel = *selected.read();
+    let sel = *SELECTED.read();
     let sel_at = sel.and_then(|k| kanji.iter().position(|&x| x == k));
 
     rsx! {
@@ -192,7 +193,7 @@ pub fn KanjiCoverage(
                         class: if m == mode { "active" } else { "" },
                         onclick: move |_| {
                             *MODE.write() = m;
-                            selected.set(None);
+                            *SELECTED.write() = None;
                         },
                         "{label}"
                     }
@@ -218,7 +219,7 @@ pub fn KanjiCoverage(
                     if let Some(&g) = groups.get(i) {
                         *GROUP.write() = g;
                     }
-                    selected.set(None);
+                    *SELECTED.write() = None;
                 },
             }
 
@@ -237,7 +238,7 @@ pub fn KanjiCoverage(
                             button {
                                 key: "{k}",
                                 class: "{class}",
-                                onclick: move |_| selected.set(if sel == Some(k) { None } else { Some(k) }),
+                                onclick: move |_| *SELECTED.write() = if sel == Some(k) { None } else { Some(k) },
                                 "{k}"
                             }
                         }
@@ -270,6 +271,7 @@ pub fn KanjiCoverage(
                                 title: "Find words written with this kanji",
                                 onclick: move |_| {
                                     search_on_open(k.to_string());
+                                    back_on_lookup(Route::KanjiList {}, "Kanji coverage");
                                     nav.push(Route::Lookup {});
                                 },
                                 "Look up {k}"

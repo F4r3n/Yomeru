@@ -12,7 +12,7 @@ use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt};
 use crate::idb::{get_all_cards, put_cards};
 use crate::romaji::PreparedQuery;
 use crate::routes::kanji_coverage::{BandBar, BandCell, CoverageSummary, Progress, counts};
-use crate::routes::lookup::search_on_open;
+use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::routes::lookup_grammar::GrammarEntryCard;
 use crate::srs::now_ms;
 use crate::sync::{schedule_sync, use_reload_on_sync};
@@ -24,6 +24,8 @@ const ADD_NEXT: usize = 3;
 /// The level shown, kept for a trip to the word search and back. The Grammar
 /// review's empty state sets it to N5 before coming here.
 pub(crate) static LEVEL: GlobalSignal<Jlpt> = Signal::global(|| Jlpt::N5);
+/// The rows open, by `seq`, also kept for that trip.
+static OPEN: GlobalSignal<HashSet<u32>> = Signal::global(HashSet::new);
 
 /// Every grammar point in the deck, by `seq`: its recognition card's
 /// status, which the production card's follows.
@@ -83,8 +85,7 @@ pub fn GrammarListPage() -> Element {
     let mut filter = use_signal(String::new);
     let mut hide_in_deck = use_signal(|| false);
     let mut adding = use_signal(|| false);
-    // Rows open, and the full entries they show, by `seq`.
-    let mut open = use_signal(HashSet::<u32>::new);
+    // The full entries the open rows show, by `seq`.
     let mut full = use_signal(HashMap::<u32, GrammarEntry>::new);
 
     let reload_deck = move || async move {
@@ -113,17 +114,30 @@ pub fn GrammarListPage() -> Element {
             }
             points.set(all);
             reload_deck().await;
+            // Rows left open by a trip to the lookup show their entries again.
+            let seqs: Vec<u32> = OPEN.peek().iter().copied().collect();
+            match grammar_by_seq(&seqs).await {
+                Ok(found) => {
+                    let mut f = full.write();
+                    for (seq, e) in seqs.into_iter().zip(found) {
+                        if let Some(e) = e {
+                            f.insert(seq, e);
+                        }
+                    }
+                }
+                Err(e) => warn!("grammar list: reloading the open points failed: {e}"),
+            }
             loading.set(false);
         });
     });
 
-    let mut toggle = move |seq: u32| {
-        let was_open = open.read().contains(&seq);
+    let toggle = move |seq: u32| {
+        let was_open = OPEN.read().contains(&seq);
         if was_open {
-            open.write().remove(&seq);
+            OPEN.write().remove(&seq);
             return;
         }
-        open.write().insert(seq);
+        OPEN.write().insert(seq);
         if full.read().contains_key(&seq) {
             return;
         }
@@ -178,6 +192,7 @@ pub fn GrammarListPage() -> Element {
     let nav = use_navigator();
     let on_search = EventHandler::new(move |term: String| {
         search_on_open(term);
+        back_on_lookup(Route::GrammarList {}, "Grammar");
         nav.push(Route::Lookup {});
     });
     let on_deck_change = EventHandler::new(move |()| {
@@ -225,7 +240,7 @@ pub fn GrammarListPage() -> Element {
         .collect();
     drop(all);
     drop(d);
-    let opened = open.read();
+    let opened = OPEN.read();
     let entries = full.read();
 
     rsx! {
@@ -246,7 +261,7 @@ pub fn GrammarListPage() -> Element {
                         if let Some(&l) = Jlpt::ALL.get(i) {
                             *LEVEL.write() = l;
                         }
-                        open.write().clear();
+                        OPEN.write().clear();
                     },
                 }
                 if searching {

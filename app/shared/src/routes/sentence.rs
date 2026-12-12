@@ -22,8 +22,8 @@ use crate::icons::{Icon, IconName};
 use crate::idb::{get_cards_of, reset_card};
 use crate::platform::{BreakdownGrammar, BreakdownWord, Platform, SentenceBreakdown, unsure_point};
 use crate::routes::kanji_finder::{LookupMode, LookupModeTabs};
-use crate::routes::lookup::search_on_open;
 use crate::routes::lookup::{add_or_bump, status_of};
+use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::routes::lookup_grammar::GrammarEntryCard;
 use crate::srs::now_ms;
 use crate::sync::schedule_sync;
@@ -301,6 +301,7 @@ pub fn SentenceBreakdownPage() -> Element {
                                         button {
                                             onclick: move |_| {
                                                 search_on_open(head.clone());
+                                                back_on_lookup(Route::Sentence {}, "the sentence");
                                                 nav.push(Route::Lookup {});
                                             },
                                             "Open in word search"
@@ -650,6 +651,7 @@ fn GrammarList(
     }
     let on_search = EventHandler::new(move |term: String| {
         search_on_open(term);
+        back_on_lookup(Route::Sentence {}, "the sentence");
         nav.push(Route::Lookup {});
     });
     rsx! {
