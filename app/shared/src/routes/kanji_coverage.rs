@@ -182,6 +182,7 @@ pub fn KanjiCoverage(
 
     let c = counts(&kanji, &progress);
     let sel = *selected.read();
+    let sel_at = sel.and_then(|k| kanji.iter().position(|&x| x == k));
 
     rsx! {
         div { class: "coverage",
@@ -223,45 +224,14 @@ pub fn KanjiCoverage(
 
             CoverageSummary { title: group.label(), counts: c }
 
-            if let Some(k) = sel {
-                div { class: "card coverage-detail",
-                    div { class: "coverage-detail-head",
-                        span { class: "ki-kanji", "{k}" }
-                        match progress.get(&k) {
-                            Some(p) => rsx! { span { class: "badge {p.name()}", "{p.name()}" } },
-                            None => rsx! { span { class: "badge", "not started" } },
-                        }
-                        button {
-                            class: "outline",
-                            title: "Find words written with this kanji",
-                            onclick: move |_| {
-                                search_on_open(k.to_string());
-                                nav.push(Route::Lookup {});
-                            },
-                            "Look up {k}"
-                        }
-                    }
-                    match info.read().clone() {
-                        Some(entry) => rsx! {
-                            KanjiBack {
-                                key: "{k}",
-                                info: entry,
-                                used_in: used_in.get(&k).cloned().unwrap_or_default(),
-                            }
-                        },
-                        None => rsx! { div { class: "loading", "Loading…" } },
-                    }
-                }
-            }
-
             div { class: "coverage-grid",
-                for k in kanji.iter().copied() {
+                for (i, k) in kanji.iter().copied().enumerate() {
                     {
                         let state = progress.get(&k).map_or("missing", |p| p.name());
-                        let class = if sel == Some(k) {
-                            format!("cov-tile {state} selected")
-                        } else {
-                            format!("cov-tile {state}")
+                        let class = match sel_at {
+                            Some(at) if i == at => format!("cov-tile {state} selected"),
+                            Some(at) if i > at => format!("cov-tile {state} after"),
+                            _ => format!("cov-tile {state}"),
                         };
                         rsx! {
                             button {
@@ -270,6 +240,50 @@ pub fn KanjiCoverage(
                                 onclick: move |_| selected.set(if sel == Some(k) { None } else { Some(k) }),
                                 "{k}"
                             }
+                        }
+                    }
+                }
+                if let Some(k) = sel {
+                    // Last in the grid but ordered after the selected tile, so
+                    // it opens under that tile's row.
+                    div {
+                        key: "detail-{k}",
+                        class: "card coverage-detail",
+                        onmounted: move |e| async move {
+                            let opts = ScrollToOptions {
+                                behavior: ScrollBehavior::Smooth,
+                                vertical: ScrollLogicalPosition::Nearest,
+                                horizontal: ScrollLogicalPosition::Nearest,
+                            };
+                            if let Err(err) = e.scroll_to_with_options(opts).await {
+                                warn!("kanji coverage: scrolling to the detail failed: {err:?}");
+                            }
+                        },
+                        div { class: "coverage-detail-head",
+                            span { class: "ki-kanji", "{k}" }
+                            match progress.get(&k) {
+                                Some(p) => rsx! { span { class: "badge {p.name()}", "{p.name()}" } },
+                                None => rsx! { span { class: "badge", "not started" } },
+                            }
+                            button {
+                                class: "outline",
+                                title: "Find words written with this kanji",
+                                onclick: move |_| {
+                                    search_on_open(k.to_string());
+                                    nav.push(Route::Lookup {});
+                                },
+                                "Look up {k}"
+                            }
+                        }
+                        match info.read().clone() {
+                            Some(entry) => rsx! {
+                                KanjiBack {
+                                    key: "{k}",
+                                    info: entry,
+                                    used_in: used_in.get(&k).cloned().unwrap_or_default(),
+                                }
+                            },
+                            None => rsx! { div { class: "loading", "Loading…" } },
                         }
                     }
                 }
