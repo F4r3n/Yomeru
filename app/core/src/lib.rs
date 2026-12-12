@@ -31,6 +31,7 @@ pub mod rt;
 pub mod settings;
 pub mod srs;
 mod store_common;
+pub mod studied;
 pub mod sync;
 pub mod types;
 pub mod word_groups;

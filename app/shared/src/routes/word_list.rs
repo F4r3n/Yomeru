@@ -2,11 +2,12 @@ use std::collections::HashMap;
 
 use dioxus::prelude::*;
 
-use crate::dict::{direction_label, lookup_by_sequence, preferred_headword, primary_reading};
+use crate::dict::direction_label;
 use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, demote_card, get_all_cards, reset_card};
 use crate::romaji::PreparedQuery;
 use crate::srs::now_ms;
+use crate::studied::studied_words;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardStatus, SrsCard};
 use srs_core::CardState;
@@ -112,17 +113,15 @@ pub fn WordListTab() -> Element {
                     c.is_word() && matches!(c.status, CardStatus::Active | CardStatus::Graduated)
                 })
                 .collect();
-            let mut seqs: Vec<u32> = active.iter().filter_map(SrsCard::word_seq).collect();
-            seqs.sort_unstable();
-            seqs.dedup();
-            let entries = lookup_by_sequence(&seqs).await.unwrap_or_default();
-            let mut map: HashMap<u32, String> = HashMap::with_capacity(seqs.len());
-            let mut reading_map: HashMap<u32, String> = HashMap::with_capacity(seqs.len());
-            for (seq, entry) in seqs.iter().zip(entries.iter()) {
-                if let Some(e) = entry {
-                    map.insert(*seq, preferred_headword(e).to_string());
-                    reading_map.insert(*seq, primary_reading(e).to_string());
-                }
+            let words = studied_words(&active).await.unwrap_or_else(|e| {
+                warn!("word list: looking up the words failed: {e}");
+                vec![]
+            });
+            let mut map: HashMap<u32, String> = HashMap::with_capacity(words.len());
+            let mut reading_map: HashMap<u32, String> = HashMap::with_capacity(words.len());
+            for w in words {
+                map.insert(w.sequence, w.headword);
+                reading_map.insert(w.sequence, w.reading);
             }
             active.sort_by(|a, b| {
                 let word = |c: &SrsCard| c.word_seq().and_then(|s| map.get(&s));

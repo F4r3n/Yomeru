@@ -1,12 +1,11 @@
 //! Kanji groups for the coverage view: the jōyō kanji by school grade, the
 //! name kanji, and the kanji most frequent in everyday Japanese in bands. From
 //! `data/kanji-groups.tsv` (generated from KANJIDIC by
-//! `cargo xtask build-kanjidic`), embedded.
+//! `cargo xtask build-kanjidic`), turned into tables by `build.rs`, which
+//! fails the build on a malformed line.
 
-use std::collections::HashMap;
-use std::sync::OnceLock;
-
-const TSV: &str = include_str!("../../../data/kanji-groups.tsv");
+// KANJI_G1…KANJI_NAME, GRADE_OF (sorted by kanji) and BY_RANK.
+include!(concat!(env!("OUT_DIR"), "/kanji_groups.rs"));
 
 /// Kanji per frequency band; the remainder joins the last band.
 pub const BAND_SIZE: usize = 500;
@@ -66,97 +65,38 @@ impl Grade {
             Self::Name => "Name kanji",
         }
     }
-
-    /// KANJIDIC's grade number: 1–6, 8 for secondary school, 9 for names.
-    fn from_kanjidic(n: &str) -> Option<Self> {
-        Some(match n {
-            "1" => Self::G1,
-            "2" => Self::G2,
-            "3" => Self::G3,
-            "4" => Self::G4,
-            "5" => Self::G5,
-            "6" => Self::G6,
-            "8" => Self::Secondary,
-            "9" => Self::Name,
-            _ => return None,
-        })
-    }
-}
-
-struct Groups {
-    /// Each grade's kanji, indexed like [`Grade::ALL`], most frequent first.
-    kanji: [Vec<char>; Grade::ALL.len()],
-    grade: HashMap<char, Grade>,
-    /// Every ranked kanji, most frequent first.
-    by_rank: Vec<char>,
-}
-
-/// One line's kanji, grade and rank. `None` for a malformed line.
-fn parse_line(line: &str) -> Option<(char, Option<Grade>, Option<u16>)> {
-    let mut cols = line.split('\t');
-    let mut chars = cols.next()?.chars();
-    let c = chars.next()?;
-    if chars.next().is_some() {
-        return None;
-    }
-    let grade = Grade::from_kanjidic(cols.next()?.trim());
-    let rank = cols.next().and_then(|r| r.trim().parse().ok());
-    Some((c, grade, rank))
-}
-
-fn groups() -> &'static Groups {
-    static GROUPS: OnceLock<Groups> = OnceLock::new();
-    GROUPS.get_or_init(|| {
-        let mut out = Groups {
-            kanji: Default::default(),
-            grade: HashMap::new(),
-            by_rank: Vec::new(),
-        };
-        let mut ranked = Vec::new();
-        for (c, grade, rank) in TSV
-            .lines()
-            .filter(|l| !l.starts_with('#'))
-            .filter_map(parse_line)
-        {
-            if let Some(g) = grade {
-                if let Some(v) = out.kanji.get_mut(g as usize) {
-                    v.push(c);
-                }
-                out.grade.insert(c, g);
-            }
-            if let Some(r) = rank {
-                ranked.push((r, c));
-            }
-        }
-        ranked.sort_unstable();
-        out.by_rank = ranked.into_iter().map(|(_, c)| c).collect();
-        out
-    })
 }
 
 /// The kanji of `grade`, most frequent first.
 pub fn kanji_at(grade: Grade) -> &'static [char] {
-    groups()
-        .kanji
-        .get(grade as usize)
-        .map_or(&[], Vec::as_slice)
+    match grade {
+        Grade::G1 => KANJI_G1,
+        Grade::G2 => KANJI_G2,
+        Grade::G3 => KANJI_G3,
+        Grade::G4 => KANJI_G4,
+        Grade::G5 => KANJI_G5,
+        Grade::G6 => KANJI_G6,
+        Grade::Secondary => KANJI_SECONDARY,
+        Grade::Name => KANJI_NAME,
+    }
 }
 
 /// The grade `kanji` is taught in, or [`Grade::Name`]; `None` for any
 /// other kanji.
 pub fn grade_of(kanji: char) -> Option<Grade> {
-    groups().grade.get(&kanji).copied()
+    let i = GRADE_OF.binary_search_by_key(&kanji, |&(c, _)| c).ok()?;
+    GRADE_OF.get(i).map(|&(_, g)| g)
 }
 
 /// How many frequency bands there are.
 pub fn band_count() -> usize {
-    (groups().by_rank.len() / BAND_SIZE).max(1)
+    (BY_RANK.len() / BAND_SIZE).max(1)
 }
 
 /// Band `i`'s kanji, most frequent first, with the 1-based rank of its
 /// first one. The last band also takes the remainder.
 pub fn band(i: usize) -> (usize, &'static [char]) {
-    let all = groups().by_rank.as_slice();
+    let all = BY_RANK;
     let start = (i * BAND_SIZE).min(all.len());
     let end = if i + 1 >= band_count() {
         all.len()

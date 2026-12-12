@@ -10,13 +10,14 @@ use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 use crate::dict::kanji_for;
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
-use crate::idb::{get_all_cards, get_due_kanji_cards, put_card_logged};
-use crate::kanji_deck::{StudiedWord, ensure_kanji_cards};
+use crate::idb::{Deck, get_all_cards, get_due_kanji_cards, put_card_logged};
+use crate::kanji_deck::ensure_kanji_cards;
 use crate::settings::load as load_settings;
 use crate::srs::{
     DRILL_BATCH, ReviewOutcome, TROUBLE_EXIT_INTERVAL_DAYS, TROUBLE_MIN_FAILS, TroubleWord,
     apply_review, now_ms, pick_drill_batch, rating_from_u8, trouble_kanji,
 };
+use crate::studied::StudiedWord;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, ReviewKind, SrsCard};
 
@@ -82,16 +83,30 @@ pub(crate) fn KanjiReview() -> Element {
 
     let load_session = move || {
         spawn(async move {
-            match ensure_kanji_cards().await {
-                Ok(map) => {
-                    words.set(map);
-                    load_error.set(None);
+            let kanji_cards: Vec<SrsCard> = match Deck::load().await {
+                Ok(mut deck) => {
+                    match ensure_kanji_cards(&mut deck).await {
+                        Ok(map) => {
+                            words.set(map);
+                            load_error.set(None);
+                        }
+                        Err(e) => {
+                            warn!("ensure_kanji_cards failed: {e}");
+                            load_error.set(Some(e));
+                        }
+                    }
+                    deck.cards()
+                        .iter()
+                        .filter(|c| c.is_kanji())
+                        .cloned()
+                        .collect()
                 }
                 Err(e) => {
-                    warn!("ensure_kanji_cards failed: {e}");
+                    warn!("kanji review: reading the deck failed: {e}");
                     load_error.set(Some(e));
+                    vec![]
                 }
-            }
+            };
             let settings = load_settings();
             let cards: Vec<SrsCard> = get_due_kanji_cards(now_ms())
                 .await
@@ -106,11 +121,9 @@ pub(crate) fn KanjiReview() -> Element {
             drill.set(false);
             results.set(vec![]);
             last_answer.set(None);
-            let mut all = get_all_cards().await.unwrap_or_default();
-            all.retain(SrsCard::is_kanji);
-            has_deck.set(!all.is_empty());
-            next_due.set(next_due_message(&all, now_ms()));
-            let list = trouble_kanji(&all, TROUBLE_MIN_FAILS, TROUBLE_EXIT_INTERVAL_DAYS);
+            has_deck.set(!kanji_cards.is_empty());
+            next_due.set(next_due_message(&kanji_cards, now_ms()));
+            let list = trouble_kanji(&kanji_cards, TROUBLE_MIN_FAILS, TROUBLE_EXIT_INTERVAL_DAYS);
             let mut entries =
                 kanji_entries(list.iter().filter_map(|t| t.cards.first()?.kanji_char())).await;
             trouble.set(

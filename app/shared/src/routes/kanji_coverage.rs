@@ -10,9 +10,9 @@ use dioxus::prelude::*;
 use kanjidic_types::KanjiEntry;
 
 use crate::app::Route;
-use crate::kanji_deck::StudiedWord;
 use crate::kanji_groups::{Grade, band, band_count, grade_of, kanji_at};
 use crate::routes::lookup::{back_on_lookup, search_on_open};
+use crate::studied::StudiedWord;
 use crate::types::{CardStatus, SrsCard};
 use srs_core::CardState;
 

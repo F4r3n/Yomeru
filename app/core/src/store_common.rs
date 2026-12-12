@@ -24,6 +24,27 @@ pub struct DirtyEntry {
     pub v: f64,
 }
 
+/// Every card in the store, as read at one moment. Read-only outside this
+/// crate, so holding one proves no card was filtered out.
+#[derive(Debug, Clone)]
+pub struct Deck(Vec<SrsCard>);
+
+impl Deck {
+    /// Reads the whole store; the only way to get a `Deck`.
+    pub async fn load() -> Result<Self, String> {
+        Ok(Self(get_all_cards().await?))
+    }
+
+    pub fn cards(&self) -> &[SrsCard] {
+        &self.0
+    }
+
+    /// Adds cards just written to the store, keeping the deck in step with it.
+    pub(crate) fn extend(&mut self, written: Vec<SrsCard>) {
+        self.0.extend(written);
+    }
+}
+
 pub async fn put_card(card: &SrsCard) -> Result<(), String> {
     put_all(std::slice::from_ref(card), true).await
 }

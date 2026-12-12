@@ -21,6 +21,7 @@ pub mod kanji_deck;
 pub mod local_dict;
 pub mod rt;
 pub mod settings;
+pub mod studied;
 pub mod sync;
 pub mod theme;
 

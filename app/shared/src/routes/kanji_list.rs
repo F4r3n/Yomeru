@@ -8,10 +8,11 @@ use kanjidic_types::KanjiEntry;
 use srs_core::CardState;
 
 use crate::icons::{Icon, IconName};
-use crate::idb::{get_all_cards, reset_card};
-use crate::kanji_deck::{StudiedWord, ensure_kanji_cards};
+use crate::idb::{Deck, reset_card};
+use crate::kanji_deck::ensure_kanji_cards;
 use crate::romaji::PreparedQuery;
 use crate::srs::now_ms;
+use crate::studied::StudiedWord;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardStatus, SrsCard};
 
@@ -114,17 +115,8 @@ pub fn KanjiListTab() -> Element {
 
     let reload = move || {
         spawn(async move {
-            // Same reconciliation the Kanji review runs, so the list holds
-            // the kanji of words promoted since.
-            match ensure_kanji_cards().await {
-                Ok(map) => words.set(map),
-                Err(e) => {
-                    warn!("kanji list: ensure_kanji_cards failed: {e}");
-                    load_error.set(Some(e));
-                }
-            }
-            let all = match get_all_cards().await {
-                Ok(all) => all,
+            let mut deck = match Deck::load().await {
+                Ok(deck) => deck,
                 Err(e) => {
                     warn!("kanji list: reading the deck failed: {e}");
                     load_error.set(Some(e));
@@ -132,11 +124,22 @@ pub fn KanjiListTab() -> Element {
                     return;
                 }
             };
-            let mut kanji: Vec<SrsCard> = all
-                .into_iter()
+            // Same reconciliation the Kanji review runs, so the list holds
+            // the kanji of words promoted since.
+            match ensure_kanji_cards(&mut deck).await {
+                Ok(map) => words.set(map),
+                Err(e) => {
+                    warn!("kanji list: ensure_kanji_cards failed: {e}");
+                    load_error.set(Some(e));
+                }
+            }
+            let mut kanji: Vec<SrsCard> = deck
+                .cards()
+                .iter()
                 .filter(|c| {
                     c.is_kanji() && matches!(c.status, CardStatus::Active | CardStatus::Graduated)
                 })
+                .cloned()
                 .collect();
             kanji.sort_by(|a, b| a.added_ms.total_cmp(&b.added_ms));
             entries.set(kanji_entries(kanji.iter().filter_map(SrsCard::kanji_char)).await);
