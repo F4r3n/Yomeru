@@ -3,7 +3,7 @@
 
 use anyhow::{anyhow, bail, Context};
 use japanese_utils::is_kanji;
-use kanjidic_types::{KanjiEntry, KanjiRecord, PartIndexRecord, PartInfo, PartSearch};
+use kanjidic_types::{KanjiEntry, KanjiRecord, PartIndexRecord, PartInfo, PartSearch, Stroke};
 use once_cell::sync::OnceCell;
 use postcard::from_bytes;
 use serde::Deserialize;
@@ -27,11 +27,59 @@ static PART_NAMES: OnceCell<HashMap<char, String>> = OnceCell::new();
 
 struct KanjiDictInner {
     version: u8,
-    index: Vec<(u32, u32)>,
-    data: Vec<u8>,
+    entries: Section,
     /// The postcard [`PartIndexRecord`], decoded on first use. Empty before
     /// version 3.
     parts: Vec<u8>,
+    /// Each kanji's postcard `Vec<Stroke>`. Empty before version 5.
+    strokes: Section,
+}
+
+/// Records keyed by codepoint: `(codepoint, byte offset)` pairs sorted for
+/// binary search, and the blob of `u32 LE` length-prefixed records.
+#[derive(Default)]
+struct Section {
+    index: Vec<(u32, u32)>,
+    data: Vec<u8>,
+}
+
+impl Section {
+    fn get(&self, codepoint: u32) -> Option<&[u8]> {
+        let pos = self
+            .index
+            .binary_search_by_key(&codepoint, |&(cp, _)| cp)
+            .ok()?;
+        let offset = self.index.get(pos)?.1 as usize;
+        let len = u32::from_le_bytes(self.data.get(offset..offset + 4)?.try_into().ok()?) as usize;
+        self.data.get(offset + 4..offset + 4 + len)
+    }
+
+    /// Reads a section starting at `*pos` (count, index, data length, data)
+    /// and moves `*pos` past it.
+    fn read(bytes: &[u8], pos: &mut usize) -> anyhow::Result<Self> {
+        let count = read_u32(bytes, *pos)? as usize;
+        *pos += 4;
+        let mut index = Vec::with_capacity(count);
+        for _ in 0..count {
+            index.push((read_u32(bytes, *pos)?, read_u32(bytes, *pos + 4)?));
+            *pos += 8;
+        }
+        let data_len = read_u32(bytes, *pos)? as usize;
+        *pos += 4;
+        let data = bytes
+            .get(*pos..*pos + data_len)
+            .context("data blob truncated")?
+            .to_vec();
+        *pos += data_len;
+        Ok(Section { index, data })
+    }
+}
+
+fn read_u32(bytes: &[u8], pos: usize) -> anyhow::Result<u32> {
+    let raw = bytes
+        .get(pos..pos + 4)
+        .with_context(|| format!("kanjidic binary truncated at {pos}"))?;
+    Ok(u32::from_le_bytes(raw.try_into()?))
 }
 
 /// Entry layout of version-1 binaries, from before KanjiVG parts. Still read
@@ -131,6 +179,12 @@ pub fn lookup_one(ch: char) -> Option<KanjiEntry> {
     get_entry(ch as u32)
 }
 
+/// The strokes of `ch` in writing order (see [`Stroke`]); `None` for a
+/// kanji KanjiVG doesn't draw, or a binary from before version 5.
+pub fn strokes_for(ch: char) -> Option<Vec<Stroke>> {
+    from_bytes(KDICT.get()?.strokes.get(ch as u32)?).ok()
+}
+
 /// Extract kanji chars from `word`, return entries for each.
 pub fn lookup_many(word: &str) -> Vec<KanjiEntry> {
     word.chars()
@@ -174,6 +228,7 @@ fn part_index() -> Option<&'static PartIndex> {
             .flatten();
         PartIndex::new(stored.unwrap_or_else(|| {
             let entries: Vec<KanjiEntry> = dict
+                .entries
                 .index
                 .iter()
                 .filter_map(|&(cp, _)| dict.entry(cp))
@@ -213,16 +268,7 @@ fn get_entry(codepoint: u32) -> Option<KanjiEntry> {
 
 impl KanjiDictInner {
     fn entry(&self, codepoint: u32) -> Option<KanjiEntry> {
-        let pos = self
-            .index
-            .binary_search_by_key(&codepoint, |&(cp, _)| cp)
-            .ok()?;
-        let byte_offset = self.index.get(pos)?.1 as usize;
-        let bytes = &self.data;
-        let len =
-            u32::from_le_bytes(bytes.get(byte_offset..byte_offset + 4)?.try_into().ok()?) as usize;
-        let start = byte_offset + 4;
-        let raw = bytes.get(start..start + len)?;
+        let raw = self.entries.get(codepoint)?;
         if self.version == 1 {
             from_bytes::<KanjiEntryV1>(raw).ok().map(KanjiEntry::from)
         } else {
@@ -239,56 +285,38 @@ fn parse_binary(bytes: &[u8]) -> anyhow::Result<KanjiDictInner> {
         bail!("invalid magic bytes");
     }
     let version = bytes.get(4).copied().unwrap_or(0);
-    if !matches!(version, 1..=4) {
+    if !matches!(version, 1..=5) {
         bail!("unsupported version {version}");
     }
 
-    let read_u32 = |bytes: &[u8], pos: usize| -> anyhow::Result<u32> {
-        let raw = bytes
-            .get(pos..pos + 4)
-            .with_context(|| format!("kanjidic binary truncated at {pos}"))?;
-        Ok(u32::from_le_bytes(raw.try_into()?))
-    };
-
     let mut pos = 5usize;
-    let count = read_u32(bytes, pos)? as usize;
-    pos += 4;
-
-    let mut index = Vec::with_capacity(count);
-    for _ in 0..count {
-        let cp = read_u32(bytes, pos)?;
-        let off = read_u32(bytes, pos + 4)?;
-        index.push((cp, off));
-        pos += 8;
-    }
-
-    let data_len = read_u32(bytes, pos)? as usize;
-    pos += 4;
-
-    let data = bytes
-        .get(pos..pos + data_len)
-        .context("data blob truncated")?
-        .to_vec();
-    pos += data_len;
+    let entries = Section::read(bytes, &mut pos)?;
 
     let parts = if version >= 3 {
         let len = read_u32(bytes, pos)? as usize;
         pos += 4;
-        bytes
+        let parts = bytes
             .get(pos..pos + len)
             .context("parts index truncated")?
-            .to_vec()
+            .to_vec();
+        pos += len;
+        parts
     } else {
         vec![]
     };
     // Version 3's index has part names, which postcard would misread as v4.
     let parts = if version >= 4 { parts } else { vec![] };
+    let strokes = if version >= 5 {
+        Section::read(bytes, &mut pos)?
+    } else {
+        Section::default()
+    };
 
     Ok(KanjiDictInner {
         version,
-        index,
-        data,
+        entries,
         parts,
+        strokes,
     })
 }
 
@@ -305,10 +333,37 @@ mod tests {
         let bin = build_binary(&[e1.clone(), e2.clone()]);
 
         let inner = parse_binary(&bin).expect("parse");
-        assert_eq!(inner.index.len(), 2);
+        assert_eq!(inner.entries.index.len(), 2);
         // Sorted ascending by codepoint already (字 = 0x5B57 < 漢 = 0x6F22).
-        assert_eq!(inner.index[0].0, '字' as u32);
-        assert_eq!(inner.index[1].0, '漢' as u32);
+        assert_eq!(inner.entries.index[0].0, '字' as u32);
+        assert_eq!(inner.entries.index[1].0, '漢' as u32);
+    }
+
+    #[test]
+    fn version_5_carries_strokes() {
+        let ni: Vec<Stroke> = vec![vec![[58, 60], [158, 58]], vec![[26, 162], [190, 160]]];
+        let mut ni_entry = entry('二', 2, &["ニ"], &[], &["two"]);
+        ni_entry.parts = crate::test_utils::parts(&['一', '一']);
+        let bin = crate::test_utils::build_with_strokes(&[ni_entry], &[('二', ni.clone())]);
+        let dict = parse_binary(&bin).expect("parse");
+        assert!(
+            !dict.parts.is_empty(),
+            "the strokes come after a parts index"
+        );
+        assert_eq!(dict.entry('二' as u32).unwrap().meanings, ["two"]);
+        let raw = dict.strokes.get('二' as u32).expect("strokes");
+        assert_eq!(from_bytes::<Vec<Stroke>>(raw).unwrap(), ni);
+        assert!(dict.strokes.get('三' as u32).is_none());
+    }
+
+    #[test]
+    fn before_version_5_there_are_no_strokes() {
+        let bin = build_binary(&[entry('二', 2, &["ニ"], &[], &["two"])]);
+        assert!(parse_binary(&bin)
+            .unwrap()
+            .strokes
+            .get('二' as u32)
+            .is_none());
     }
 
     #[test]

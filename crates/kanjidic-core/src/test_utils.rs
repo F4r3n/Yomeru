@@ -4,7 +4,7 @@
 // Fixtures: a malformed one is a bug in the test, so failing loudly is right.
 #![allow(clippy::unwrap_used, clippy::indexing_slicing)]
 
-use kanjidic_types::{KanjiEntry, KanjiPart, KanjiRecord};
+use kanjidic_types::{KanjiEntry, KanjiPart, KanjiRecord, Stroke};
 use postcard::to_allocvec;
 
 /// An entry with no grade, frequency, JLPT level, parts or mnemonic.
@@ -49,22 +49,46 @@ pub fn build_raw(version: u8, mut entries: Vec<(char, Vec<u8>)>) -> Vec<u8> {
     let mut out = Vec::new();
     out.extend_from_slice(b"KDIC");
     out.push(version);
-    out.extend_from_slice(&(entries.len() as u32).to_le_bytes());
+    push_section(&mut out, &entries);
+    out
+}
 
+/// A version-5 binary: `entries`, their parts index and `strokes`.
+pub fn build_with_strokes(entries: &[KanjiEntry], strokes: &[(char, Vec<Stroke>)]) -> Vec<u8> {
+    let mut out = Vec::new();
+    out.extend_from_slice(b"KDIC");
+    out.push(5);
+    let mut records: Vec<(char, Vec<u8>)> = entries
+        .iter()
+        .map(|e| (e.literal, to_allocvec(&KanjiRecord::from(e)).unwrap()))
+        .collect();
+    records.sort_by_key(|(c, _)| *c as u32);
+    push_section(&mut out, &records);
+    let parts = to_allocvec(&crate::parts::build_index(entries)).unwrap();
+    out.extend_from_slice(&(parts.len() as u32).to_le_bytes());
+    out.extend_from_slice(&parts);
+    let mut records: Vec<(char, Vec<u8>)> = strokes
+        .iter()
+        .map(|(c, s)| (*c, to_allocvec(s).unwrap()))
+        .collect();
+    records.sort_by_key(|(c, _)| *c as u32);
+    push_section(&mut out, &records);
+    out
+}
+
+/// Appends a section (count, index, data length, data) for `records`, which
+/// must be sorted by codepoint.
+fn push_section(out: &mut Vec<u8>, records: &[(char, Vec<u8>)]) {
+    out.extend_from_slice(&(records.len() as u32).to_le_bytes());
     let mut data = Vec::new();
-    let mut offsets = Vec::with_capacity(entries.len());
-    for (_, ser) in &entries {
-        offsets.push(data.len() as u32);
+    for (c, ser) in records {
+        out.extend_from_slice(&(*c as u32).to_le_bytes());
+        out.extend_from_slice(&(data.len() as u32).to_le_bytes());
         data.extend_from_slice(&(ser.len() as u32).to_le_bytes());
         data.extend_from_slice(ser);
     }
-    for ((c, _), off) in entries.iter().zip(offsets.iter()) {
-        out.extend_from_slice(&(*c as u32).to_le_bytes());
-        out.extend_from_slice(&off.to_le_bytes());
-    }
     out.extend_from_slice(&(data.len() as u32).to_le_bytes());
     out.extend_from_slice(&data);
-    out
 }
 
 /// The parts of a kanji for [`KanjiEntry::parts`], plain elements only.

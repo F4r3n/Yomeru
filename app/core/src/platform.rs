@@ -12,7 +12,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use examples_types::ExampleEntry;
 use grammar_core::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 use jmdict_types::WordEntry;
-use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
+use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use serde::{Deserialize, Serialize};
 
 use crate::rt;
@@ -43,6 +43,9 @@ pub trait DictClient: Send + Sync {
     async fn lookup_prefix(&self, text: &str, max: u8) -> Result<Vec<WordEntry>, String>;
     async fn kanji_for(&self, word: &str) -> Result<Vec<KanjiEntry>, String>;
     async fn examples_for(&self, word: &str, max: u8) -> Result<Vec<ExampleEntry>, String>;
+    /// The strokes of `kanji` in writing order, from KanjiVG; `None` for one
+    /// it doesn't draw (see `kanjidic_core::strokes_for`).
+    async fn kanji_strokes(&self, kanji: char) -> Result<Option<Vec<Stroke>>, String>;
     /// Every part the kanji finder offers (see `kanjidic_core::parts`).
     async fn kanji_parts(&self) -> Result<Vec<PartInfo>, String>;
     /// The kanji holding all of `parts`, at most `max` of them.
@@ -318,6 +321,14 @@ struct SentenceBody<'a> {
 struct SentenceWordsResponse {
     words: Vec<SentenceWord>,
 }
+#[derive(Serialize)]
+struct KanjiStrokesBody {
+    kanji: char,
+}
+#[derive(Deserialize)]
+struct KanjiStrokesResponse {
+    strokes: Option<Vec<Stroke>>,
+}
 #[derive(Deserialize)]
 struct KanjiPartsResponse {
     parts: Vec<PartInfo>,
@@ -379,6 +390,12 @@ impl DictClient for HttpDict {
         let parsed: ExamplesResponse =
             post_json("/api/examples", &WordMaxBody { word, max }).await?;
         Ok(parsed.entries)
+    }
+
+    async fn kanji_strokes(&self, kanji: char) -> Result<Option<Vec<Stroke>>, String> {
+        let parsed: KanjiStrokesResponse =
+            post_json("/api/kanji-strokes", &KanjiStrokesBody { kanji }).await?;
+        Ok(parsed.strokes)
     }
 
     async fn kanji_parts(&self) -> Result<Vec<PartInfo>, String> {

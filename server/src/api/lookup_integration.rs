@@ -71,7 +71,7 @@ fn ensure_dicts() {
         }
         jmdict_core::init(&build_binary(&words)).expect("init jmdict");
 
-        use kanjidic_core::test_utils::{build_binary as kanji_bin, entry, parts};
+        use kanjidic_core::test_utils::{build_with_strokes, entry, parts};
         let with_parts = |mut e: kanjidic_types::KanjiEntry, p: &[char]| {
             e.parts = parts(p);
             e
@@ -89,7 +89,12 @@ fn ensure_dicts() {
             entry('良', 7, &["リョウ"], &["よ.い"], &["good"]),
             entry('欠', 4, &["ケツ"], &["か.ける"], &["lack"]),
         ];
-        kanjidic_core::init_from_bytes(&kanji_bin(&kanji)).expect("init kanjidic");
+        let strokes = [(
+            '人',
+            vec![vec![[100, 20], [30, 190]], vec![[100, 60], [190, 190]]],
+        )];
+        kanjidic_core::init_from_bytes(&build_with_strokes(&kanji, &strokes))
+            .expect("init kanjidic");
 
         use examples_core::test_utils::{build_binary as examples_bin, ex};
         let sentences: Vec<_> = (0..EXAMPLE_COUNT)
@@ -224,6 +229,24 @@ async fn kanji_parts_lists_every_part_used_inside_a_kanji() {
         .collect();
     elements.sort_unstable();
     assert_eq!(elements, ["人", "欠", "良", "食"]);
+}
+
+#[tokio::test]
+async fn kanji_strokes_draws_a_kanji_and_null_for_an_unknown_one() {
+    let h = harness().await;
+    let (status, body) = h
+        .post("/api/kanji-strokes", None, &json!({ "kanji": "人" }))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(
+        body["strokes"],
+        json!([[[100, 20], [30, 190]], [[100, 60], [190, 190]]])
+    );
+    let (status, body) = h
+        .post("/api/kanji-strokes", None, &json!({ "kanji": "欠" }))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["strokes"], Value::Null);
 }
 
 #[tokio::test]
@@ -525,6 +548,7 @@ async fn the_lookup_routes_share_one_rate_limit() {
         ("/api/lookup-prefix", json!({ "text": "たべ" })),
         ("/api/kanji", json!({ "word": "食" })),
         ("/api/kanji-parts", json!({})),
+        ("/api/kanji-strokes", json!({ "kanji": "人" })),
         ("/api/kanji-by-parts", json!({ "parts": "良" })),
         ("/api/examples", json!({ "word": EXAMPLE_WORD })),
         ("/api/grammar", json!({ "text": "てもいい" })),

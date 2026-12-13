@@ -21,8 +21,8 @@ pub use fsrs::optimize_handler;
 pub use lookup::{
     examples_handler, grammar_by_sequence_handler, grammar_check_handler, grammar_handler,
     grammar_level_handler, kanji_by_parts_handler, kanji_handler, kanji_parts_handler,
-    lookup_by_sequence_handler, lookup_handler, lookup_prefix_handler, sentence_breakdown_handler,
-    sentence_words_handler,
+    kanji_strokes_handler, lookup_by_sequence_handler, lookup_handler, lookup_prefix_handler,
+    sentence_breakdown_handler, sentence_words_handler,
 };
 pub use stats::activity_handler;
 pub use sync::sync_handler;
@@ -66,6 +66,7 @@ pub fn router(state: AppState) -> Router {
         .route("/api/lookup-prefix", post(lookup_prefix_handler))
         .route("/api/kanji", post(kanji_handler))
         .route("/api/kanji-parts", post(kanji_parts_handler))
+        .route("/api/kanji-strokes", post(kanji_strokes_handler))
         .route("/api/kanji-by-parts", post(kanji_by_parts_handler))
         .route("/api/examples", post(examples_handler))
         .route("/api/grammar", post(grammar_handler))

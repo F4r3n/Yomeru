@@ -17,7 +17,7 @@ use axum::{
 };
 use examples_types::ExampleEntry;
 use jmdict_types::ArchivedWordEntry;
-use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
+use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use serde::{Deserialize, Serialize};
 
 use super::{ApiError, rate_limit, run_blocking};
@@ -93,6 +93,17 @@ pub struct KanjiBody {
 #[derive(Serialize)]
 pub struct KanjiResponse {
     pub entries: Vec<KanjiEntry>,
+}
+
+#[derive(Deserialize)]
+pub struct KanjiStrokesBody {
+    pub kanji: char,
+}
+
+#[derive(Serialize)]
+pub struct KanjiStrokesResponse {
+    /// `null` for a kanji KanjiVG doesn't draw.
+    pub strokes: Option<Vec<Stroke>>,
 }
 
 #[derive(Serialize)]
@@ -297,6 +308,17 @@ pub async fn kanji_handler(
     })
     .await?;
     Ok(Json(KanjiResponse { entries }))
+}
+
+pub async fn kanji_strokes_handler(
+    State(state): State<AppState>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Json(body): Json<KanjiStrokesBody>,
+) -> Result<impl IntoResponse, ApiError> {
+    rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
+    let strokes = kanjidic_core::strokes_for(body.kanji);
+    Ok(Json(KanjiStrokesResponse { strokes }))
 }
 
 pub async fn kanji_parts_handler(

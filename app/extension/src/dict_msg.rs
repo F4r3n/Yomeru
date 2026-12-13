@@ -4,7 +4,7 @@ use serde::Serialize;
 use async_trait::async_trait;
 use examples_types::ExampleEntry;
 use jmdict_types::WordEntry;
-use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
+use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use yomeru_shared::grammar::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 use yomeru_shared::platform::{DictClient, SentenceWord};
 pub struct ExtensionDict;
@@ -65,6 +65,16 @@ struct KanjiResp {
 struct KanjiByPartsPayload<'a> {
     parts: &'a str,
     max: u8,
+}
+
+#[derive(Serialize)]
+struct KanjiPayload {
+    kanji: char,
+}
+
+#[derive(Deserialize)]
+struct KanjiStrokesResp {
+    strokes: Option<Vec<Stroke>>,
 }
 
 #[derive(Deserialize)]
@@ -164,6 +174,12 @@ impl DictClient for ExtensionDict {
         let r: ExamplesResp =
             crate::send_bg_message("GET_EXAMPLES", WordMaxPayload { word, max }).await?;
         Ok(r.entries)
+    }
+
+    async fn kanji_strokes(&self, kanji: char) -> Result<Option<Vec<Stroke>>, String> {
+        let r: KanjiStrokesResp =
+            crate::send_bg_message("GET_KANJI_STROKES", KanjiPayload { kanji }).await?;
+        Ok(r.strokes)
     }
 
     async fn kanji_parts(&self) -> Result<Vec<PartInfo>, String> {

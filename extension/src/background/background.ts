@@ -27,6 +27,7 @@ import {
   handleGetKanji,
   handleGetKanjiParts,
   handleKanjiByParts,
+  handleGetKanjiStrokes,
   handleGetSettings,
   handleGetSrsSequences,
   handleGetStaging,
@@ -104,6 +105,8 @@ function dispatch(msg: { type: string; payload?: unknown }): Promise<unknown> {
       return handleSaveSettings(msg.payload as SrsSettings);
     case "GET_KANJI":
       return handleGetKanji(msg.payload as { word: string });
+    case "GET_KANJI_STROKES":
+      return handleGetKanjiStrokes(msg.payload as { kanji: string });
     case "GET_KANJI_PARTS":
       return handleGetKanjiParts();
     case "KANJI_BY_PARTS":

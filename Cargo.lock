@@ -3663,6 +3663,7 @@ version = "0.33.1"
 dependencies = [
  "anyhow",
  "clap",
+ "japanese-utils",
  "kanjidic-core",
  "kanjidic-types",
  "postcard",

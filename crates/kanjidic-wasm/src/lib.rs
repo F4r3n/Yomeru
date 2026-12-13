@@ -52,6 +52,18 @@ impl KanjiDictionary {
         serde_wasm_bindgen::to_value(&entries).map_err(|e| JsError::new(&e.to_string()))
     }
 
+    /// Single-char string → its strokes (`[x, y][][]`, see `Stroke`) | null
+    pub fn strokes(&self, ch: &str) -> Result<JsValue, JsError> {
+        let c = ch
+            .chars()
+            .next()
+            .ok_or_else(|| JsError::new("empty string"))?;
+        match kanjidic_core::strokes_for(c) {
+            Some(s) => serde_wasm_bindgen::to_value(&s).map_err(|e| JsError::new(&e.to_string())),
+            None => Ok(JsValue::null()),
+        }
+    }
+
     /// Every part the kanji finder offers → PartInfo[]
     pub fn parts(&self) -> Result<JsValue, JsError> {
         serde_wasm_bindgen::to_value(&kanjidic_core::parts())

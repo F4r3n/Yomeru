@@ -12,7 +12,7 @@
 use examples_types::ExampleEntry;
 use grammar_core::{GrammarDict, GrammarEntry, GrammarSummary, Jlpt, JmdictVocabulary, Verdict};
 use jmdict_types::{ArchivedWordEntry, WordEntry};
-use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
+use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use std::sync::{Arc, OnceLock};
 
 use tokio::sync::OnceCell;
@@ -284,6 +284,11 @@ impl DictClient for LocalDict {
     async fn examples_for(&self, word: &str, max: u8) -> Result<Vec<ExampleEntry>, String> {
         self.ensure(Part::Examples).await?;
         Ok(examples_core::lookup(word, usize::from(max)))
+    }
+
+    async fn kanji_strokes(&self, kanji: char) -> Result<Option<Vec<Stroke>>, String> {
+        self.ensure(Part::Kanji).await?;
+        Ok(kanjidic_core::strokes_for(kanji))
     }
 
     async fn kanji_parts(&self) -> Result<Vec<PartInfo>, String> {

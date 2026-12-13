@@ -10,12 +10,11 @@
 //! they stand for (see [`CDP_COMPONENTS`]); any other is looked through like a
 //! positional group, so its own sub-components are listed instead.
 
-use anyhow::{Context, Result};
+use anyhow::Result;
 use kanjidic_types::KanjiPart;
 use quick_xml::events::{BytesStart, Event};
 use quick_xml::Reader;
 use std::collections::HashMap;
-use std::path::Path;
 
 /// CDP glyph codes KanjiVG uses for components with no Unicode character,
 /// mapped to the character they derive from.
@@ -36,11 +35,6 @@ fn component(element: &str) -> Option<char> {
             .find(|(code, _)| *code == element)
             .map(|&(_, c)| c),
     }
-}
-
-pub fn parse_kanjivg(path: &Path) -> Result<HashMap<char, Vec<KanjiPart>>> {
-    let raw = std::fs::read(path).with_context(|| format!("Failed to open {:?}", path))?;
-    parse_kanjivg_bytes(&raw)
 }
 
 pub fn parse_kanjivg_bytes(raw: &[u8]) -> Result<HashMap<char, Vec<KanjiPart>>> {
@@ -122,12 +116,12 @@ fn visit_group(
 }
 
 /// `kvg:kanji_08a9e` → 語. Variant ids carry a `-Suffix` and give None.
-fn kanji_from_id(id: &str) -> Option<char> {
+pub(crate) fn kanji_from_id(id: &str) -> Option<char> {
     let hex = id.strip_prefix("kvg:kanji_")?;
     char::from_u32(u32::from_str_radix(hex, 16).ok()?)
 }
 
-fn attr(e: &BytesStart<'_>, name: &str) -> Option<String> {
+pub(crate) fn attr(e: &BytesStart<'_>, name: &str) -> Option<String> {
     e.attributes()
         .flatten()
         .find(|a| a.key.as_ref() == name)

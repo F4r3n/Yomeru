@@ -213,6 +213,11 @@ export async function handleGetKanji({ word }: { word: string }) {
   return { entries: entries ?? [] };
 }
 
+export async function handleGetKanjiStrokes({ kanji }: { kanji: string }) {
+  const dict = await getKanji();
+  return { strokes: (dict.strokes(kanji) as number[][][] | null) ?? null };
+}
+
 export async function handleGetKanjiParts() {
   const kanji = await getKanji();
   return { parts: (kanji.parts() as PartInfo[]) ?? [] };

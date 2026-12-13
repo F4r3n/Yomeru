@@ -5,9 +5,11 @@ mod groups;
 mod kanjivg;
 mod parser;
 mod serializer;
+mod strokes;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Parser;
+use std::collections::HashMap;
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -45,9 +47,24 @@ fn main() -> Result<()> {
     eprintln!("Parsing KANJIDIC2 XML from {:?}...", args.input);
     let mut entries = parser::parse_kanjidic(&args.input)?;
     eprintln!("Parsed {} entries.", entries.len());
+    let mut strokes = HashMap::new();
     if let Some(path) = &args.kanjivg {
         eprintln!("Parsing KanjiVG from {:?}...", path);
-        let mut parts = kanjivg::parse_kanjivg(path)?;
+        let raw = std::fs::read(path).with_context(|| format!("Failed to open {path:?}"))?;
+        let mut parts = kanjivg::parse_kanjivg_bytes(&raw)?;
+        strokes = strokes::parse_strokes(&raw)?;
+        let differ = entries
+            .iter()
+            .filter(|e| {
+                strokes
+                    .get(&e.literal)
+                    .is_some_and(|s| s.len() != usize::from(e.stroke_count))
+            })
+            .count();
+        eprintln!(
+            "Took strokes for {} kanji ({differ} with a stroke count other than KANJIDIC's).",
+            strokes.len()
+        );
         let mut with_parts = 0usize;
         for e in &mut entries {
             if let Some(p) = parts.remove(&e.literal) {
@@ -72,7 +89,7 @@ fn main() -> Result<()> {
         std::fs::write(path, groups::groups_tsv(&entries, &by_frequency))?;
     }
     eprintln!("Serializing to {:?}...", args.output);
-    serializer::write_index(&entries, &args.output)?;
+    serializer::write_index(&entries, &strokes, &args.output)?;
     let size = std::fs::metadata(&args.output)?.len();
     eprintln!("Done. Output size: {:.2} MB", size as f64 / 1_048_576.0);
     Ok(())

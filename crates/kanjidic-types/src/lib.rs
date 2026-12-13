@@ -186,6 +186,17 @@ fn clean_part_meaning(m: &str) -> Option<String> {
     (!base.is_empty() && base != "radical").then(|| base.to_string())
 }
 
+/// Steps per unit of KanjiVG's 109-unit grid that stroke points are rounded
+/// to, so a point fits a `u8` (0..=218).
+pub const STROKE_SCALE: u8 = 2;
+
+/// The side of the square stroke points lie in, in [`STROKE_SCALE`] steps.
+pub const STROKE_GRID: u16 = 109 * STROKE_SCALE as u16;
+
+/// One stroke of a kanji, from KanjiVG: its points in writing direction, as
+/// `[x, y]` in [`STROKE_SCALE`] steps (y down). A dot may be a single point.
+pub type Stroke = Vec<[u8; 2]>;
+
 #[cfg(test)]
 mod tests {
     use super::part_meanings;
