@@ -8,6 +8,24 @@ use crate::srs::now_ms;
 use crate::sync::schedule_sync;
 use crate::types::{CardItem, CardStatus, MAX_PRIORITY, SrsCard};
 
+/// An on/off setting: `label`, then a checkbox drawn as a sliding switch.
+/// Clicking the label flips it too; screen readers hear a switch.
+#[component]
+pub fn Switch(label: String, checked: bool, on_change: EventHandler<bool>) -> Element {
+    rsx! {
+        label { class: "switch-row",
+            span { "{label}" }
+            input {
+                r#type: "checkbox",
+                role: "switch",
+                class: "switch",
+                checked,
+                onchange: move |e| on_change.call(e.checked()),
+            }
+        }
+    }
+}
+
 pub fn pos_label(p: &PartOfSpeech) -> String {
     // Debug repr is "Adjective" / "AdjectiveNa" etc — readable enough for now.
     format!("{p:?}")

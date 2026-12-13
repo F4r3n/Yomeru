@@ -1366,6 +1366,31 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 }
 .form-row .hint { font-size: 12px; color: var(--subtext); }
 
+/* An on/off switch: the label, then a pill whose knob slides right when on. */
+.switch-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    font-size: 13px; font-weight: 500; color: var(--text); cursor: pointer;
+}
+input.switch {
+    /* Undo the general input look (border, padding, width) that offsets the knob. */
+    appearance: none; -webkit-appearance: none; flex: none; margin: 0;
+    border: none; padding: 0; box-shadow: none;
+    width: 40px; height: 22px; border-radius: 11px;
+    background: color-mix(in srgb, var(--subtext) 65%, black);
+    position: relative; cursor: pointer;
+    transition: background 0.15s;
+}
+input.switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px;
+    width: 16px; height: 16px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    transition: transform 0.15s;
+}
+input.switch:checked { background: var(--accent); }
+input.switch:checked::after { transform: translateX(18px); background: var(--on-accent); }
+input.switch:focus { box-shadow: none; }
+input.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
 /* ── Settings › Appearance: theme picker ─────────────────────────── */
 .palette-grid {
     display: grid;

@@ -3,6 +3,7 @@ use dioxus::prelude::*;
 use crate::api;
 use crate::app::{Appearance, Route};
 use crate::cards_io::{format_import_result, import_cards_json, trigger_download};
+use crate::components::Switch;
 use crate::idb::get_all_cards;
 use crate::platform::Platform;
 use crate::routes::about::AboutTab;
@@ -72,8 +73,7 @@ pub fn SettingsTab() -> Element {
 fn KanjiWritingSetting() -> Element {
     let mut on = use_signal(kanji_writing);
     let mut error = use_signal(|| Option::<String>::None);
-    let cur = *on.read();
-    let mut set = move |v: bool| match set_kanji_writing(v) {
+    let set = move |v: bool| match set_kanji_writing(v) {
         Ok(()) => {
             on.set(v);
             error.set(None);
@@ -84,17 +84,7 @@ fn KanjiWritingSetting() -> Element {
         div { class: "card",
             div { class: "section-title", "Kanji writing" }
             div { class: "form-row",
-                label { "Draw kanji in review" }
-                div { class: "seg-tabs",
-                    for (v, name) in [(false, "Off"), (true, "On")] {
-                        button {
-                            class: if v == cur { "active" } else { "" },
-                            "aria-pressed": v == cur,
-                            onclick: move |_| set(v),
-                            "{name}"
-                        }
-                    }
-                }
+                Switch { label: "Draw kanji in review", checked: *on.read(), on_change: set }
                 span { class: "hint",
                     "On this device only. A kanji gets a writing card once its meaning has held for a week."
                 }
