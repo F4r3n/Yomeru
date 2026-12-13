@@ -238,12 +238,18 @@ pub(crate) fn ShowAnswerButton(on_reveal: EventHandler<()>) -> Element {
 pub(crate) fn RateButtons(
     disabled: bool,
     #[props(default = 4)] max: u8,
+    /// The rating a check suggests, outlined; the user still picks.
+    #[props(default)]
+    suggested: Option<u8>,
     on_rate: EventHandler<u8>,
 ) -> Element {
     rsx! {
         div { class: "rate-grid",
             for (r, class) in [(1u8, "danger"), (2, "warning"), (3, "success"), (4, "primary")] {
-                button { key: "{r}", class, disabled: disabled || r > max,
+                button { key: "{r}",
+                    class: if suggested == Some(r) { "{class} suggested" } else { "{class}" },
+                    title: if suggested == Some(r) { "Suggested by the stroke check" } else { "" },
+                    disabled: disabled || r > max,
                     onclick: move |_| on_rate.call(r),
                     "{rating_label(r)}"
                     kbd { "aria-hidden": "true", "{r}" }

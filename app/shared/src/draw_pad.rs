@@ -1,9 +1,12 @@
 //! The pad a kanji writing card is drawn on. Strokes are kept in KanjiVG's
 //! 109-unit grid, so they lie over the reference strokes ([`Stroke`]) shown
-//! once the card is revealed, with the stroke order replayed.
+//! once the card is revealed, with the stroke order replayed and each drawn
+//! stroke marked by the [`check`].
 
 use dioxus::prelude::*;
-use kanjidic_types::{STROKE_SCALE, Stroke};
+use kanjidic_types::Stroke;
+pub(crate) use yomeru_core::stroke_check::Point;
+use yomeru_core::stroke_check::{Issue, StrokeCheck, check, grid_points};
 
 /// The pad's side in CSS pixels; `.draw-pad` in the theme matches it.
 const PAD_PX: f64 = 280.0;
@@ -13,9 +16,6 @@ const GRID: f64 = 109.0;
 const MIN_STEP: f64 = 0.8;
 /// Seconds between two reference strokes in the replay.
 const REPLAY_STEP: f64 = 0.6;
-
-/// A point in grid units.
-pub(crate) type Point = (f64, f64);
 
 /// `points` as an SVG `points` list. A lone point is doubled so its round
 /// cap draws a dot.
@@ -30,26 +30,38 @@ fn svg_points(points: &[Point]) -> String {
     out.join(" ")
 }
 
-/// A reference stroke in grid units.
-fn grid_points(stroke: &Stroke) -> Vec<Point> {
-    let scale = f64::from(STROKE_SCALE);
-    stroke
-        .iter()
-        .map(|&[x, y]| (f64::from(x) / scale, f64::from(y) / scale))
-        .collect()
+/// The check of `drawn` against `reference`; `None` with nothing drawn (the
+/// kanji written on paper) or nothing to check against.
+pub(crate) fn check_drawing(
+    drawn: &[Vec<Point>],
+    reference: Option<&[Stroke]>,
+) -> Option<StrokeCheck> {
+    let reference = reference.filter(|r| !r.is_empty())?;
+    (!drawn.is_empty()).then(|| check(drawn, reference))
+}
+
+/// A drawn stroke's class once checked: right, a slip (order, direction) or
+/// wrong.
+fn stroke_class(issue: Option<Issue>) -> &'static str {
+    match issue {
+        None => "ok",
+        Some(Issue::Order | Issue::Backwards) => "slip",
+        Some(Issue::Shape | Issue::Extra) => "wrong",
+    }
 }
 
 /// Draws `strokes` with mouse, pen or finger until `revealed`; then shows
 /// them under `reference` (the kanji's strokes, if KanjiVG has it),
-/// replaying its stroke order. With `guide`, the reference shows faintly
-/// under the drawing all along, to trace. The caller clears `strokes` for
-/// each card.
+/// replaying its stroke order, each drawn stroke marked by `check` with its
+/// faults listed. With `guide`, the reference shows faintly under the
+/// drawing all along, to trace. The caller clears `strokes` for each card.
 #[component]
 pub(crate) fn DrawPad(
     strokes: Signal<Vec<Vec<Point>>>,
     revealed: bool,
     reference: Option<Vec<Stroke>>,
     #[props(default)] guide: bool,
+    #[props(default)] check: Option<StrokeCheck>,
 ) -> Element {
     let mut drawing = use_signal(|| false);
     // Bumped to restart the replay.
@@ -124,8 +136,14 @@ pub(crate) fn DrawPad(
                         }
                     }
                     g { class: "drawn",
-                        for s in drawn.iter() {
-                            polyline { points: svg_points(s) }
+                        for (i, s) in drawn.iter().enumerate() {
+                            polyline {
+                                class: match (&check, revealed) {
+                                    (Some(c), true) => stroke_class(c.drawn.get(i).and_then(|d| d.issue)),
+                                    _ => "",
+                                },
+                                points: svg_points(s),
+                            }
                         }
                     }
                     if revealed {
@@ -138,6 +156,9 @@ pub(crate) fn DrawPad(
                         }
                     }
                 }
+            }
+            if let (Some(c), true) = (&check, revealed) {
+                CheckResult { messages: c.messages() }
             }
             div { class: "row draw-pad-actions",
                 if revealed {
@@ -165,8 +186,24 @@ pub(crate) fn DrawPad(
     }
 }
 
+/// The checker's verdict under the pad: all right, or each fault.
+#[component]
+fn CheckResult(messages: Vec<String>) -> Element {
+    rsx! {
+        div { class: "check-result",
+            if messages.is_empty() {
+                div { class: "ok", "✓ Every stroke right" }
+            } else {
+                for m in messages {
+                    div { class: "check-fault", "{m}" }
+                }
+            }
+        }
+    }
+}
+
 /// Practice outside review: draw `kanji`, then Check shows its strokes over
-/// the drawing, and Again clears it. Nothing is graded or scheduled.
+/// the drawing, marked, and Again clears it. Nothing is graded or scheduled.
 #[component]
 pub(crate) fn DrawPractice(kanji: char) -> Element {
     let mut strokes = use_signal(Vec::<Vec<Point>>::new);
@@ -188,9 +225,18 @@ pub(crate) fn DrawPractice(kanji: char) -> Element {
         return rsx! { div { class: "muted", "No stroke data for {kanji}." } };
     }
     let is_checked = *checked.read();
+    let result = is_checked
+        .then(|| check_drawing(&strokes.read(), reference.as_deref()))
+        .flatten();
     rsx! {
         div { class: "draw-practice",
-            DrawPad { strokes, revealed: is_checked, reference, guide: *guide.read() }
+            DrawPad {
+                strokes,
+                revealed: is_checked,
+                reference,
+                guide: *guide.read(),
+                check: result,
+            }
             div { class: "row draw-pad-actions",
                 if is_checked {
                     button {
@@ -226,10 +272,10 @@ mod tests {
     }
 
     #[test]
-    fn reference_points_are_in_grid_units() {
-        assert_eq!(
-            grid_points(&vec![[58, 60], [217, 1]]),
-            [(29.0, 30.0), (108.5, 0.5)]
-        );
+    fn nothing_drawn_is_not_checked() {
+        let reference = vec![vec![[20, 20], [200, 20]]];
+        assert!(check_drawing(&[], Some(&reference)).is_none());
+        assert!(check_drawing(&[vec![(10.0, 10.0), (100.0, 10.0)]], None).is_none());
+        assert!(check_drawing(&[vec![(10.0, 10.0), (100.0, 10.0)]], Some(&reference)).is_some());
     }
 }

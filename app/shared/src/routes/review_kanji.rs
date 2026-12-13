@@ -8,7 +8,7 @@ use dioxus::prelude::*;
 use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 
 use crate::dict::{kanji_for, kanji_strokes};
-use crate::draw_pad::{DrawPad, DrawPractice, Point};
+use crate::draw_pad::{DrawPad, DrawPractice, Point, check_drawing};
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
 use crate::idb::{
@@ -511,6 +511,10 @@ pub(crate) fn KanjiReview() -> Element {
         .flatten()
         .filter(|(k, _)| *k == kanji)
         .map(|(_, s)| s);
+    // How the drawing on a revealed writing card measures up.
+    let stroke_check = (writing_card && show_back_v)
+        .then(|| check_drawing(&drawn.read(), reference.as_deref()))
+        .flatten();
 
     rsx! {
         div { class: "review-card",
@@ -536,6 +540,7 @@ pub(crate) fn KanjiReview() -> Element {
                     strokes: drawn,
                     revealed: show_back_v,
                     reference: reference.clone(),
+                    check: stroke_check.clone(),
                 }
                 if show_back_v && reference.is_none() {
                     div { class: "face",
@@ -554,7 +559,11 @@ pub(crate) fn KanjiReview() -> Element {
                 if !show_back_v {
                     ShowAnswerButton { on_reveal: move |_| reveal() }
                 } else {
-                    RateButtons { disabled: in_flight, on_rate: rate }
+                    RateButtons {
+                        disabled: in_flight,
+                        suggested: stroke_check.as_ref().map(|c| c.rating()),
+                        on_rate: rate,
+                    }
                 }
             }
         }

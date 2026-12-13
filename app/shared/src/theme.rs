@@ -1487,6 +1487,12 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .draw-pad .stroke-nums text { font-size: 6px; fill: var(--subtext); }
 .draw-pad-actions { gap: 16px; justify-content: center; }
 .draw-pad .trace polyline { stroke: var(--subtext); stroke-width: 3; opacity: 0.25; }
+.draw-pad.revealed .drawn polyline.ok { stroke: var(--green); opacity: 0.6; }
+.draw-pad.revealed .drawn polyline.slip { stroke: var(--yellow); opacity: 0.8; }
+.draw-pad.revealed .drawn polyline.wrong { stroke: var(--red); opacity: 0.8; }
+.check-result { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; }
+.check-result .ok { color: var(--green); font-weight: 600; }
+.check-fault { color: var(--subtext); }
 .draw-practice { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .draw-practice button.outline.active { border-color: var(--accent); color: var(--accent); }
 .kanji-detail-tabs { justify-content: center; margin-bottom: 10px; }
@@ -1570,6 +1576,7 @@ button.palette-option.active .palette-name { color: var(--accent); }
     gap: 8px;
 }
 .rate-grid button { padding: 12px 8px; font-size: 14px; font-weight: 600; }
+.rate-grid button.suggested { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* Keyboard-shortcut hints on the review buttons. Only shown where there is a
    real keyboard and pointer; touch devices would just see noise. */
