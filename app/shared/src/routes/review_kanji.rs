@@ -15,7 +15,7 @@ use crate::idb::{
     Deck, KanjiMode, count_due_kanji, get_all_cards, get_due_kanji_cards, put_card_logged,
 };
 use crate::kanji_deck::ensure_kanji_cards;
-use crate::settings::{kanji_writing, load as load_settings};
+use crate::settings::load as load_settings;
 use crate::srs::{
     DRILL_BATCH, ReviewOutcome, TROUBLE_EXIT_INTERVAL_DAYS, TROUBLE_MIN_FAILS, TroubleWord,
     apply_review, now_ms, pick_drill_batch, rating_from_u8, trouble_kanji,
@@ -33,16 +33,13 @@ use super::review_common::{
 /// Device key of the last [`KanjiMode`] picked.
 const MODE_KEY: &str = "yomeru.kanji_mode";
 
-/// The mode a session starts in: the last one picked, or Meaning when this
-/// device has writing off.
-fn load_mode(writing: bool) -> KanjiMode {
-    if !writing {
-        return KanjiMode::Meaning;
-    }
+/// The mode a session starts in: the last one picked, Meaning at first so
+/// writing cards only come once asked for.
+fn load_mode() -> KanjiMode {
     crate::rt::kv_get::<String>(MODE_KEY)
         .as_deref()
         .and_then(KanjiMode::parse)
-        .unwrap_or(KanjiMode::Mix)
+        .unwrap_or(KanjiMode::Meaning)
 }
 
 /// What a session in mode `m` asks, under its button.
@@ -81,9 +78,7 @@ pub(crate) async fn kanji_entries(kanji: impl Iterator<Item = char>) -> HashMap<
 
 #[component]
 pub(crate) fn KanjiReview() -> Element {
-    // Read once: the setting changes on another page, which remounts this.
-    let writing = use_signal(kanji_writing);
-    let mut mode = use_signal(move || load_mode(*writing.peek()));
+    let mut mode = use_signal(load_mode);
     // Cards due in each mode, in `KanjiMode::ALL` order.
     let mut counts = use_signal(|| [0usize; 3]);
     // Start the session as soon as the mode picked has loaded.
@@ -117,12 +112,6 @@ pub(crate) fn KanjiReview() -> Element {
 
     let load_session = move || {
         spawn(async move {
-            // The cards this device reviews at all.
-            let shown = if *writing.peek() {
-                KanjiMode::Mix
-            } else {
-                KanjiMode::Meaning
-            };
             let kanji_cards: Vec<SrsCard> = match Deck::load().await {
                 Ok(mut deck) => {
                     match ensure_kanji_cards(&mut deck).await {
@@ -138,7 +127,7 @@ pub(crate) fn KanjiReview() -> Element {
                     deck.cards()
                         .iter()
                         .filter(|c| {
-                            shown.takes(c)
+                            c.is_kanji()
                                 && matches!(c.status, CardStatus::Active | CardStatus::Graduated)
                         })
                         .cloned()
@@ -384,20 +373,15 @@ pub(crate) fn KanjiReview() -> Element {
     let total = cards.len();
 
     if !*started.read() {
-        let label = if total == 1 {
-            "1 kanji ready".to_string()
-        } else {
-            format!("{total} kanji ready")
-        };
         let deck_empty = !*has_deck.read();
         let current = *mode.read();
         let counts_v = *counts.read();
-        let pick_mode = *writing.read() && counts_v.iter().any(|&n| n > 0);
+        let any_due = counts_v.iter().any(|&n| n > 0);
         return rsx! {
             if let Some(e) = load_error.read().clone() {
                 div { class: "card error", "Couldn't update the kanji deck: {e}" }
             }
-            if pick_mode {
+            if any_due {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Play, size: 44 } }
                     div { class: "headline", "Review kanji" }
@@ -419,13 +403,9 @@ pub(crate) fn KanjiReview() -> Element {
                             }
                         },
                     }
-                }
-            } else if total > 0 {
-                div { class: "empty-state",
-                    div { class: "glyph", Icon { name: IconName::Play, size: 44 } }
-                    div { class: "headline", "{label}" }
-                    div { class: "helper", "Kanji from the words you are reviewing." }
-                    button { class: "primary", onclick: move |_| started.set(true), "Start Review" }
+                    div { class: "helper",
+                        "A kanji's writing card comes after its first review. To draw one sooner, open it in Kanji and use its Draw tab."
+                    }
                 }
             } else if deck_empty {
                 div { class: "empty-state",

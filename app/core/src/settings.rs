@@ -38,19 +38,6 @@ pub struct SrsSettings {
     pub settings_updated_ms: f64,
 }
 
-/// Device key of [`kanji_writing`].
-const KANJI_WRITING_KEY: &str = "yomeru.kanji_writing";
-
-/// Whether this device reviews kanji writing cards. Kept per device rather
-/// than synced: drawing suits a phone, not a mouse. Off by default.
-pub fn kanji_writing() -> bool {
-    crate::rt::kv_get(KANJI_WRITING_KEY).unwrap_or(false)
-}
-
-pub fn set_kanji_writing(on: bool) -> Result<(), String> {
-    crate::rt::kv_set(KANJI_WRITING_KEY, &on)
-}
-
 /// Serde default for [`SrsSettings::request_retention`]; single source of truth
 /// is the SRS core constant.
 fn default_request_retention() -> f64 {

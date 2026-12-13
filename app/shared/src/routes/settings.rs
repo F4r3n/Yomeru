@@ -3,12 +3,11 @@ use dioxus::prelude::*;
 use crate::api;
 use crate::app::{Appearance, Route};
 use crate::cards_io::{format_import_result, import_cards_json, trigger_download};
-use crate::components::Switch;
 use crate::idb::get_all_cards;
 use crate::platform::Platform;
 use crate::routes::about::AboutTab;
 use crate::routes::review_common::TabButton;
-use crate::settings::{kanji_writing, load, save, set_kanji_writing};
+use crate::settings::{load, save};
 use crate::sync::{SyncHealth, bump_sync_generation, clear_sync_health, sync_now};
 use crate::theme::{Mode, PALETTES, Palette, ThemeChoice};
 
@@ -56,41 +55,9 @@ pub fn SettingsTab() -> Element {
             }
             match current {
                 SettingsSection::Sync => rsx! { SyncSettings {} },
-                SettingsSection::Review => rsx! {
-                    KanjiWritingSetting {}
-                    ReviewSettings {}
-                },
+                SettingsSection::Review => rsx! { ReviewSettings {} },
                 SettingsSection::Appearance => rsx! { AppearanceSettings {} },
                 SettingsSection::About => rsx! { AboutTab {} },
-            }
-        }
-    }
-}
-
-/// Whether this device reviews kanji writing cards. Applies at once, on this
-/// device only (see [`crate::settings::kanji_writing`]).
-#[component]
-fn KanjiWritingSetting() -> Element {
-    let mut on = use_signal(kanji_writing);
-    let mut error = use_signal(|| Option::<String>::None);
-    let set = move |v: bool| match set_kanji_writing(v) {
-        Ok(()) => {
-            on.set(v);
-            error.set(None);
-        }
-        Err(e) => error.set(Some(format!("Couldn't save: {e}"))),
-    };
-    rsx! {
-        div { class: "card",
-            div { class: "section-title", "Kanji writing" }
-            div { class: "form-row",
-                Switch { label: "Draw kanji in review", checked: *on.read(), on_change: set }
-                span { class: "hint",
-                    "On this device only. A kanji gets a writing card once its meaning has held for a week."
-                }
-                if let Some(e) = error.read().clone() {
-                    span { class: "error", "{e}" }
-                }
             }
         }
     }

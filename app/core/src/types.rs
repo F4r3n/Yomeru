@@ -159,8 +159,9 @@ pub enum CardDirection {
     Meaning,
     /// Grammar: an English sentence → the Japanese using the point.
     Production,
-    /// Kanji: a word with the kanji blanked out → the kanji, drawn. Only made
-    /// on a device that turns writing on ([`crate::settings::kanji_writing`]).
+    /// Kanji: a word with the kanji blanked out → the kanji, drawn. Made once
+    /// the meaning card is past learning
+    /// ([`crate::kanji_deck::missing_writing_cards`]).
     Writing,
 }
 

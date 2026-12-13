@@ -22,6 +22,7 @@ use crate::platform::Platform;
 use crate::srs::now_ms;
 use crate::studied::{StudiedWord, studied_words};
 use crate::types::{CardDirection, CardStatus, MAX_PRIORITY, SrsCard};
+use srs_core::CardState;
 
 /// A staged kanji's priority from the studied words using it: kanji shared by
 /// more of them come first.
@@ -82,21 +83,18 @@ pub fn raised_kanji_priorities(
         .collect()
 }
 
-/// How long, in days, a kanji's meaning must hold (FSRS stability) before
-/// its writing card comes: recall the kanji before drawing it.
-pub const WRITING_AFTER_DAYS: f64 = 7.0;
-
-/// Writing cards for the kanji whose meaning card has held for
-/// [`WRITING_AFTER_DAYS`] and that have none yet: active and new, so they
-/// come after any due review. Stamped with the meaning card's `added_ms`
-/// like the staged cards, so a device that made it first wins.
+/// Writing cards for the kanji whose meaning card is past learning (its
+/// first successful review) and that have none yet: recognise a kanji before
+/// drawing it. Active and new, so they come after any due review. Stamped
+/// with the meaning card's `added_ms` like the staged cards, so a device
+/// that made it first wins.
 pub fn missing_writing_cards(cards: &[SrsCard], now: f64) -> Vec<SrsCard> {
     let have: HashSet<&str> = cards.iter().map(|c| c.id.as_str()).collect();
     cards
         .iter()
         .filter(|c| c.is_kanji() && c.direction == CardDirection::Meaning)
         .filter(|c| matches!(c.status, CardStatus::Active | CardStatus::Graduated))
-        .filter(|c| c.stability >= WRITING_AFTER_DAYS)
+        .filter(|c| c.state == CardState::Review)
         .map(|m| SrsCard {
             status: CardStatus::Active,
             priority: m.priority,
@@ -124,9 +122,8 @@ pub fn words_by_kanji(words: &[StudiedWord]) -> HashMap<char, Vec<StudiedWord>> 
 }
 
 /// Stages the missing kanji cards for the words under review in `deck`,
-/// raises staged kanji priorities, adds the [`missing_writing_cards`] when
-/// this device has writing on, and writes them all to it as synced (see the
-/// module doc). Returns [`words_by_kanji`] for those words.
+/// raises staged kanji priorities, adds the [`missing_writing_cards`], and
+/// writes them all to it as synced (see the module doc). Returns [`words_by_kanji`] for those words.
 pub async fn ensure_kanji_cards(
     platform: &Platform,
     deck: &mut Deck,
@@ -136,9 +133,7 @@ pub async fn ensure_kanji_cards(
     let existing_ids: HashSet<&str> = deck.cards().iter().map(|c| c.id.as_str()).collect();
     let mut changed = missing_kanji_cards(&words, &by_kanji, &existing_ids, now_ms());
     changed.extend(raised_kanji_priorities(deck.cards(), &by_kanji));
-    if crate::settings::kanji_writing() {
-        changed.extend(missing_writing_cards(deck.cards(), now_ms()));
-    }
+    changed.extend(missing_writing_cards(deck.cards(), now_ms()));
     if !changed.is_empty() {
         put_cards_synced(&changed).await?;
         deck.absorb(changed);
@@ -285,21 +280,22 @@ mod tests {
         assert!(!map.contains_key(&'々'));
     }
 
-    fn meaning(k: char, status: CardStatus, stability: f64) -> SrsCard {
+    fn meaning(k: char, status: CardStatus, state: CardState) -> SrsCard {
         SrsCard {
             status,
-            stability,
+            state,
             ..SrsCard::new_kanji(k, 10.0)
         }
     }
 
     #[test]
-    fn writing_cards_come_once_the_meaning_holds() {
+    fn writing_cards_come_once_the_meaning_is_past_learning() {
         let cards = [
-            meaning('猫', CardStatus::Active, WRITING_AFTER_DAYS),
-            meaning('犬', CardStatus::Active, 2.0),
-            meaning('鳥', CardStatus::Staging, 30.0),
-            meaning('魚', CardStatus::Graduated, 90.0),
+            meaning('猫', CardStatus::Active, CardState::Review),
+            meaning('犬', CardStatus::Active, CardState::Learning),
+            meaning('牛', CardStatus::Active, CardState::Relearning),
+            meaning('鳥', CardStatus::Staging, CardState::New),
+            meaning('魚', CardStatus::Graduated, CardState::Review),
         ];
         let made = missing_writing_cards(&cards, 1_000.0);
         assert_eq!(kanji_of(&made), "猫魚");
@@ -310,7 +306,7 @@ mod tests {
 
     #[test]
     fn a_kanji_gets_one_writing_card() {
-        let mut cards = vec![meaning('猫', CardStatus::Active, 30.0)];
+        let mut cards = vec![meaning('猫', CardStatus::Active, CardState::Review)];
         cards.extend(missing_writing_cards(&cards, 0.0));
         assert_eq!(cards[1].id, "kanji:猫:writing");
         assert!(missing_writing_cards(&cards, 0.0).is_empty());
