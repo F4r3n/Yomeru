@@ -173,14 +173,18 @@ pub fn GrammarEntryCard(
 /// rather than a page, so nothing of theirs is stored here and no id can go
 /// stale. No `level`: theirs can differ from ours (Bunpro's).
 fn bee_search_url(pattern: &str) -> String {
-    use std::fmt::Write;
     const SEARCH: &str = "https://bee-san.github.io/bees-ultimate-grammar-dictionary/?q=";
     let mut url = String::from(SEARCH);
     for b in pattern.bytes() {
         if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
             url.push(char::from(b));
         } else {
-            write!(url, "%{b:02X}").expect("writing to a String cannot fail");
+            url.push('%');
+            for nibble in [b >> 4, b & 0xF] {
+                if let Some(d) = char::from_digit(u32::from(nibble), 16) {
+                    url.push(d.to_ascii_uppercase());
+                }
+            }
         }
     }
     url

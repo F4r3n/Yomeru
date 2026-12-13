@@ -148,7 +148,7 @@ impl<'a> Cache<'a> {
 fn engine_reading(engine: &str, text: &str) -> Result<String> {
     let query: serde_json::Value = ureq::post(&format!("{engine}/audio_query"))
         .query("text", text)
-        .query("speaker", &grammar_core::audio::HIMARI.to_string())
+        .query("speaker", grammar_core::audio::HIMARI.to_string())
         .send_empty()?
         .into_body()
         .read_json()?;

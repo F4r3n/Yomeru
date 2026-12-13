@@ -259,6 +259,7 @@ async fn migrated_cards_read_back_through_the_api() {
 /// Works on a temporary copy; the file itself is only read.
 #[tokio::test]
 #[ignore]
+#[allow(clippy::print_stdout, reason = "run by hand to read the report")]
 async fn real_db_migrates_whole() {
     let src = std::env::var("YOMERU_DB").expect("set YOMERU_DB");
     let tmp = std::env::temp_dir().join(format!("yomeru-real-db-{}.db", std::process::id()));

@@ -519,6 +519,7 @@ mod tests {
     /// real_export -- --ignored --nocapture`.
     #[test]
     #[ignore]
+    #[allow(clippy::print_stdout, reason = "run by hand to read the report")]
     fn real_export_reads_whole() {
         let path = std::env::var("YOMERU_EXPORT").expect("set YOMERU_EXPORT");
         let text = std::fs::read_to_string(&path).expect("read YOMERU_EXPORT");
