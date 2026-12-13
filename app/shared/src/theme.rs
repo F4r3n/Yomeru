@@ -1566,6 +1566,10 @@ button.palette-option.active .palette-name { color: var(--accent); }
     color: var(--accent);
 }
 .kanji-row .meta { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.kanji-row .kanji-deck { margin-left: auto; }
+.deck-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
+.kanji-deck { justify-content: flex-end; }
+.coverage-detail-head .kanji-deck button { margin-left: 0; }
 
 .example-row {
     padding: 10px 0;
@@ -1637,7 +1641,7 @@ button.palette-option.active .palette-name { color: var(--accent); }
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .grammar-card.open .grammar-meaning { display: block; }
-.grammar-deck { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+.grammar-deck { margin-top: 8px; }
 .grammar-structure {
     display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 6px;
     font-size: 13px; color: var(--subtext); background: color-mix(in srgb, var(--border) 35%, transparent);

@@ -477,7 +477,7 @@ fn WordReview() -> Element {
                         .map(|e| preferred_headword(e).to_string())
                         .unwrap_or_else(|| format!("seq {}", word_seq(&card)));
                     graduated_msg.set(Some(format!(
-                        "「{}」 ({}) graduated — kept in Word List, hidden from Review.",
+                        "「{}」 ({}) graduated — kept in Words → List, hidden from Review.",
                         label,
                         card.direction.as_str(),
                     )));
@@ -994,7 +994,7 @@ fn BackContent(
                                 if !k.kun_readings.is_empty() {
                                     span { class: "muted", "Kun: {k.kun_readings.join(\"、\")}" }
                                 }
-                                span { "{k.meanings.iter().take(3).cloned().collect::<Vec<_>>().join(\", \")}" }
+                                span { "{k.gloss(3)}" }
                             }
                         }
                     }

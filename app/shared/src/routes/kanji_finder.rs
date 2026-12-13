@@ -235,7 +235,7 @@ pub fn KanjiFinder() -> Element {
                                 for k in f.kanji.iter() {
                                     {
                                         let lit = k.literal;
-                                        let tip = k.meanings.iter().take(3).cloned().collect::<Vec<_>>().join(", ");
+                                        let tip = k.gloss(3);
                                         rsx! {
                                             button {
                                                 class: "kanji-hit",

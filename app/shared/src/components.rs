@@ -3,7 +3,10 @@ use examples_types::ExampleEntry;
 use jmdict_types::{PartOfSpeech, WordEntry};
 
 use crate::dict::{frequency_label, preferred_headword, primary_reading};
-use crate::types::{CardStatus, MAX_PRIORITY};
+use crate::idb::{bump_priority, delete_card, get_cards_of, mark_known, put_cards, reset_card};
+use crate::srs::now_ms;
+use crate::sync::schedule_sync;
+use crate::types::{CardItem, CardStatus, MAX_PRIORITY, SrsCard};
 
 pub fn pos_label(p: &PartOfSpeech) -> String {
     // Debug repr is "Adjective" / "AdjectiveNa" etc — readable enough for now.
@@ -245,5 +248,129 @@ pub fn example_parts(example: &ExampleEntry, word: &str) -> Vec<(String, bool)> 
             (s[mark.end..].to_owned(), false),
         ],
         None => vec![(example.japanese.clone(), false)],
+    }
+}
+
+/// What a [`DeckButton`] does to its item.
+#[derive(Clone, Copy, PartialEq)]
+enum DeckAction {
+    /// Stages the item, or bumps its priority once staged.
+    Add,
+    Known,
+    /// Takes a known item off: its cards are deleted.
+    Unknown,
+    Reset,
+}
+
+impl DeckAction {
+    async fn apply(self, item: CardItem, exists: bool) -> Result<(), String> {
+        match self {
+            Self::Add if exists => bump_priority(item).await,
+            Self::Add => put_cards(&SrsCard::new_cards(item, now_ms())).await,
+            Self::Known => mark_known(item, now_ms()).await,
+            Self::Unknown => delete_card(item).await,
+            Self::Reset => reset_card(item, now_ms()).await,
+        }
+    }
+}
+
+/// The card a [`DeckButton`] shows: the one of `item`'s first direction,
+/// which its other cards follow on add, promote and reset.
+async fn shown_card(item: CardItem) -> Option<SrsCard> {
+    let first = item.directions().first().copied();
+    match get_cards_of(item).await {
+        Ok(cards) => cards.into_iter().find(|c| Some(c.direction) == first),
+        Err(e) => {
+            warn!("get_cards_of({item:?}) failed: {e}");
+            None
+        }
+    }
+}
+
+/// An item's place in the deck: Add, then the staging priority like a word,
+/// then its state. `noun` names the item in titles and prompts.
+#[component]
+pub fn DeckButton(
+    item: CardItem,
+    noun: &'static str,
+    /// Extra class on the button row.
+    #[props(default)]
+    class: &'static str,
+    on_change: Option<EventHandler<()>>,
+) -> Element {
+    let mut card = use_signal(|| None::<SrsCard>);
+    let mut busy = use_signal(|| false);
+    use_effect(use_reactive!(|item| {
+        spawn(async move { card.set(shown_card(item).await) });
+    }));
+
+    let act = move |action: DeckAction| {
+        move |e: MouseEvent| {
+            e.stop_propagation();
+            if *busy.peek() {
+                return;
+            }
+            busy.set(true);
+            spawn(async move {
+                let confirmed = action != DeckAction::Reset
+                    || crate::rt::confirm(&format!(
+                        "Reset this {noun}'s SRS progress? This can't be undone."
+                    ))
+                    .await;
+                if confirmed {
+                    let exists = card.peek().is_some();
+                    match action.apply(item, exists).await {
+                        Ok(()) => schedule_sync(),
+                        Err(e) => warn!("deck change on {item:?} failed: {e}"),
+                    }
+                    card.set(shown_card(item).await);
+                    if let Some(f) = on_change {
+                        f.call(());
+                    }
+                }
+                busy.set(false);
+            });
+        }
+    };
+
+    let current = card.read().clone();
+    let disabled = *busy.read();
+    rsx! {
+        div { class: "deck-buttons {class}",
+            if current.as_ref().is_none_or(|c| c.status == CardStatus::Staging) {
+                button {
+                    class: "outline",
+                    title: "I already know this {noun}: keep it out of my reviews",
+                    disabled,
+                    onclick: act(DeckAction::Known),
+                    "I know it"
+                }
+            }
+            match current {
+                None => rsx! {
+                    button { class: "primary", disabled, onclick: act(DeckAction::Add), "+ Add to deck" }
+                },
+                Some(c) if c.status == CardStatus::Staging && c.priority >= MAX_PRIORITY => rsx! {
+                    button { class: "success", disabled: true, "★ Staged · Priority maxed ({MAX_PRIORITY})" }
+                },
+                Some(c) if c.status == CardStatus::Staging => rsx! {
+                    button { class: "success", disabled, onclick: act(DeckAction::Add), "☆ Staged · +Priority (★{c.priority})" }
+                },
+                Some(c) if c.status == CardStatus::Known => rsx! {
+                    button {
+                        class: "success",
+                        title: "Take this {noun} off my known ones",
+                        disabled,
+                        onclick: act(DeckAction::Unknown),
+                        "✓ Known · Undo"
+                    }
+                },
+                Some(c) => rsx! {
+                    button { class: "success", disabled, onclick: act(DeckAction::Reset),
+                        if c.status == CardStatus::Graduated { "✓ Graduated · Reset" } else { "✓ In deck · Reset" }
+                    }
+                },
+            }
+        }
     }
 }

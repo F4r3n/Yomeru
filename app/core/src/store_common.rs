@@ -39,9 +39,24 @@ impl Deck {
         &self.0
     }
 
-    /// Adds cards just written to the store, keeping the deck in step with it.
-    pub(crate) fn extend(&mut self, written: Vec<SrsCard>) {
-        self.0.extend(written);
+    /// Takes in cards just written to the store, replacing those with the same
+    /// id, keeping the deck in step with it.
+    pub(crate) fn absorb(&mut self, written: Vec<SrsCard>) {
+        let mut at: std::collections::HashMap<String, usize> = self
+            .0
+            .iter()
+            .enumerate()
+            .map(|(i, c)| (c.id.clone(), i))
+            .collect();
+        for card in written {
+            match at.get(&card.id).and_then(|&i| self.0.get_mut(i)) {
+                Some(slot) => *slot = card,
+                None => {
+                    at.insert(card.id.clone(), self.0.len());
+                    self.0.push(card);
+                }
+            }
+        }
     }
 }
 

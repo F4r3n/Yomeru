@@ -1,4 +1,4 @@
-//! The Kanji List's coverage view: kanji as grids marked mature, young,
+//! The Kanji coverage tab: kanji as grids marked mature, young,
 //! learning or not started from the kanji deck. Grouped by school grade (then
 //! name kanji, and Other for deck kanji on neither list), or by everyday
 //! frequency.
@@ -13,9 +13,10 @@ use crate::app::Route;
 use crate::kanji_groups::{Grade, band, band_count, grade_of, kanji_at};
 use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::studied::StudiedWord;
-use crate::types::{CardStatus, SrsCard};
+use crate::types::{CardItem, CardStatus, SrsCard};
 use srs_core::CardState;
 
+use super::kanji_data::{KanjiDeckError, use_kanji_deck};
 use super::review_kanji::KanjiBack;
 
 /// How the coverage view groups kanji.
@@ -157,10 +158,32 @@ pub(crate) fn counts<K: Eq + Hash>(all: &[K], progress: &HashMap<K, Progress>) -
     c
 }
 
+/// The Coverage tab: [`KanjiCoverage`] over the kanji being learned.
+#[component]
+pub fn KanjiCoverageTab() -> Element {
+    let deck = use_kanji_deck();
+    let progress: HashMap<char, Progress> = deck
+        .cards
+        .read()
+        .iter()
+        .filter_map(|c| Some((c.kanji_char()?, Progress::of(c))))
+        .collect();
+    rsx! {
+        KanjiDeckError { deck }
+        KanjiCoverage {
+            progress,
+            used_in: deck.used_in.read().clone(),
+            on_change: move |_| deck.reload.call(()),
+        }
+    }
+}
+
 #[component]
 pub fn KanjiCoverage(
     progress: HashMap<char, Progress>,
     used_in: HashMap<char, Vec<StudiedWord>>,
+    /// Called after the deck changes from here.
+    on_change: EventHandler<()>,
 ) -> Element {
     let mode = *MODE.read();
     let groups = Group::all(mode, &progress);
@@ -271,10 +294,19 @@ pub fn KanjiCoverage(
                                 title: "Find words written with this kanji",
                                 onclick: move |_| {
                                     search_on_open(k.to_string());
-                                    back_on_lookup(Route::KanjiList {}, "Kanji coverage");
+                                    back_on_lookup(Route::KanjiCoverage {}, "Kanji coverage");
                                     nav.push(Route::Lookup {});
                                 },
                                 "Look up {k}"
+                            }
+                            if !progress.contains_key(&k) {
+                                crate::components::DeckButton {
+                                    key: "{k}",
+                                    item: CardItem::Kanji(k),
+                                    noun: "kanji",
+                                    class: "kanji-deck",
+                                    on_change,
+                                }
                             }
                         }
                         match info.read().clone() {

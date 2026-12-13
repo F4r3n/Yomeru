@@ -44,7 +44,11 @@ pub fn NewWordsTab() -> Element {
             let result = get_staging_cards().await;
             let result = match result {
                 Ok(c) => {
-                    let deduped = unique_by_item(c);
+                    // Staged kanji have their own list, Kanji → Staged.
+                    let deduped: Vec<SrsCard> = unique_by_item(c)
+                        .into_iter()
+                        .filter(|c| !c.is_kanji())
+                        .collect();
                     let seqs: Vec<u32> = deduped.iter().filter_map(SrsCard::word_seq).collect();
                     let grammar_seqs: Vec<u32> =
                         deduped.iter().filter_map(SrsCard::grammar_seq).collect();

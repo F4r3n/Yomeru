@@ -294,7 +294,7 @@ pub fn WordListTab() -> Element {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::List, size: 44 } }
                     div { class: "headline", "No active cards yet" }
-                    div { class: "helper", "Promote staged words from the New Words tab to start reviewing." }
+                    div { class: "helper", "Promote staged words from New to start reviewing." }
                 }
             } else if filtered.is_empty() {
                 div { class: "empty-state",

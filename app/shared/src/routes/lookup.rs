@@ -766,7 +766,13 @@ fn ExpansionPanel(
                                     if !k.kun_readings.is_empty() {
                                         span { class: "muted", "Kun: {k.kun_readings.join(\"、\")}" }
                                     }
-                                    span { "{k.meanings.iter().take(3).cloned().collect::<Vec<_>>().join(\", \")}" }
+                                    span { "{k.gloss(3)}" }
+                                }
+                                crate::components::DeckButton {
+                                    key: "{k.literal}",
+                                    item: CardItem::Kanji(k.literal),
+                                    noun: "kanji",
+                                    class: "kanji-deck",
                                 }
                             }
                         }

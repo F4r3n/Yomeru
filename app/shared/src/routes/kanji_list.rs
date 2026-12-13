@@ -1,33 +1,19 @@
 //! Every kanji in the deck with its progress. A row opens to the kanji's
 //! meanings, readings and parts, and the words under review that use it.
 
-use std::collections::HashMap;
-
 use dioxus::prelude::*;
-use kanjidic_types::KanjiEntry;
 use srs_core::CardState;
 
 use crate::icons::{Icon, IconName};
-use crate::idb::{Deck, reset_card};
-use crate::kanji_deck::ensure_kanji_cards;
+use crate::idb::reset_card;
 use crate::romaji::PreparedQuery;
 use crate::srs::now_ms;
-use crate::studied::StudiedWord;
-use crate::sync::{schedule_sync, use_reload_on_sync};
+use crate::sync::schedule_sync;
 use crate::types::{CardItem, CardStatus, SrsCard};
 
-use super::kanji_coverage::{KanjiCoverage, Progress};
-use super::review_kanji::{KanjiBack, kanji_entries};
+use super::kanji_data::{KanjiDeckError, use_kanji_deck};
+use super::review_kanji::KanjiBack;
 use super::word_list::format_due;
-
-/// List or coverage, kept across visits.
-#[derive(Clone, Copy, PartialEq)]
-enum View {
-    List,
-    Coverage,
-}
-
-static VIEW: GlobalSignal<View> = Signal::global(|| View::List);
 
 #[derive(Clone, Copy, PartialEq)]
 enum Filter {
@@ -92,63 +78,14 @@ fn sort_due(c: &SrsCard) -> f64 {
     }
 }
 
-fn readings(k: &KanjiEntry) -> String {
-    k.on_readings
-        .iter()
-        .chain(&k.kun_readings)
-        .cloned()
-        .collect::<Vec<_>>()
-        .join("、")
-}
-
 #[component]
 pub fn KanjiListTab() -> Element {
-    let mut cards = use_signal(Vec::<SrsCard>::new);
-    let mut entries = use_signal(HashMap::<char, KanjiEntry>::new);
-    let mut words = use_signal(HashMap::<char, Vec<StudiedWord>>::new);
+    let deck = use_kanji_deck();
+    let reload = deck.reload;
     let mut filter = use_signal(String::new);
     let mut state_filter = use_signal(|| Filter::All);
     let mut sort = use_signal(|| Sort::AddedOldest);
-    let mut loading = use_signal(|| true);
-    let mut load_error = use_signal(|| Option::<String>::None);
     let mut open = use_signal(|| None::<char>);
-
-    let reload = move || {
-        spawn(async move {
-            let mut deck = match Deck::load().await {
-                Ok(deck) => deck,
-                Err(e) => {
-                    warn!("kanji list: reading the deck failed: {e}");
-                    load_error.set(Some(e));
-                    loading.set(false);
-                    return;
-                }
-            };
-            // Same reconciliation the Kanji review runs, so the list holds
-            // the kanji of words promoted since.
-            match ensure_kanji_cards(&mut deck).await {
-                Ok(map) => words.set(map),
-                Err(e) => {
-                    warn!("kanji list: ensure_kanji_cards failed: {e}");
-                    load_error.set(Some(e));
-                }
-            }
-            let mut kanji: Vec<SrsCard> = deck
-                .cards()
-                .iter()
-                .filter(|c| {
-                    c.is_kanji() && matches!(c.status, CardStatus::Active | CardStatus::Graduated)
-                })
-                .cloned()
-                .collect();
-            kanji.sort_by(|a, b| a.added_ms.total_cmp(&b.added_ms));
-            entries.set(kanji_entries(kanji.iter().filter_map(SrsCard::kanji_char)).await);
-            cards.set(kanji);
-            loading.set(false);
-        });
-    };
-
-    use_reload_on_sync(reload);
 
     let on_reset = move |k: char| {
         spawn(async move {
@@ -162,12 +99,12 @@ pub fn KanjiListTab() -> Element {
                 return;
             }
             schedule_sync();
-            reload();
+            reload.call(());
         });
     };
 
     let now = now_ms();
-    let all = cards.read();
+    let all = deck.cards.read();
     let total = all.len();
     let graduated_count = all
         .iter()
@@ -178,7 +115,7 @@ pub fn KanjiListTab() -> Element {
     let query = PreparedQuery::new(&filter_s);
     let state_f = *state_filter.read();
     let sort_by = *sort.read();
-    let ents = entries.read();
+    let ents = deck.entries.read();
     let mut shown: Vec<&SrsCard> = all
         .iter()
         .filter(|c| state_f.matches(c, now))
@@ -191,7 +128,7 @@ pub fn KanjiListTab() -> Element {
             };
             let (meanings, reading) = ents
                 .get(&k)
-                .map(|e| (e.meanings.join(" "), readings(e)))
+                .map(|e| (e.meanings.join(" "), e.readings(usize::MAX)))
                 .unwrap_or_default();
             query.matches(&format!("{k} {meanings}"), &reading)
         })
@@ -209,39 +146,10 @@ pub fn KanjiListTab() -> Element {
         .count();
     let visible = shown.len();
     let open_k = *open.read();
-    let used_in = words.read();
-    let view = *VIEW.read();
-    let view_tabs = rsx! {
-        div { class: "page-tabs",
-            for (v, label) in [(View::List, "List"), (View::Coverage, "Coverage")] {
-                button {
-                    class: if view == v { "active" } else { "" },
-                    onclick: move |_| *VIEW.write() = v,
-                    "{label}"
-                }
-            }
-        }
-    };
-
-    if view == View::Coverage {
-        let progress: HashMap<char, Progress> = all
-            .iter()
-            .filter_map(|c| Some((c.kanji_char()?, Progress::of(c))))
-            .collect();
-        return rsx! {
-            div {
-                {view_tabs}
-                if let Some(e) = load_error.read().as_ref() {
-                    div { class: "muted", "Couldn't load the kanji deck: {e}" }
-                }
-                KanjiCoverage { progress, used_in: used_in.clone() }
-            }
-        };
-    }
+    let used_in = deck.used_in.read();
 
     rsx! {
         div {
-            {view_tabs}
             div { class: "page-header",
                 div { class: "actions",
                     span { class: "pill", "{active_count} active" }
@@ -290,11 +198,9 @@ pub fn KanjiListTab() -> Element {
                 }
             }
 
-            if let Some(e) = load_error.read().as_ref() {
-                div { class: "muted", "Couldn't load the kanji deck: {e}" }
-            }
+            KanjiDeckError { deck }
 
-            if *loading.read() {
+            if *deck.loading.read() {
                 div { class: "loading", "Loading…" }
             } else if total == 0 {
                 div { class: "empty-state",
@@ -302,7 +208,7 @@ pub fn KanjiListTab() -> Element {
                         span { class: "glyph-kanji", "字" }
                     }
                     div { class: "headline", "No kanji yet" }
-                    div { class: "helper", "Kanji join this list from the words you review." }
+                    div { class: "helper", "Kanji join this list once accepted in New." }
                 }
             } else if shown.is_empty() {
                 div { class: "empty-state",
@@ -320,17 +226,7 @@ pub fn KanjiListTab() -> Element {
                             let entry = ents.get(&k).cloned();
                             let (reading, gloss) = entry
                                 .as_ref()
-                                .map(|e| (
-                                    e
-                                        .on_readings
-                                        .iter()
-                                        .chain(&e.kun_readings)
-                                        .take(2)
-                                        .cloned()
-                                        .collect::<Vec<_>>()
-                                        .join("、"),
-                                    e.meanings.iter().take(3).cloned().collect::<Vec<_>>().join(", "),
-                                ))
+                                .map(|e| (e.readings(2), e.gloss(3)))
                                 .unwrap_or_default();
                             let graduated = matches!(c.status, CardStatus::Graduated);
                             let due_label = if graduated {

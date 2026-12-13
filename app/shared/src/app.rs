@@ -3,8 +3,8 @@ use dioxus::prelude::*;
 use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
-    about, grammar_list, kanji_finder, kanji_list, lookup, new_words, privacy, review, sentence,
-    settings, stats, word_coverage, word_list,
+    about, grammar_list, kanji_coverage, kanji_finder, kanji_list, lookup, new_kanji, new_words,
+    privacy, review, sentence, settings, stats, word_coverage, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, ThemeChoice, global_css};
@@ -84,8 +84,12 @@ mod route {
             WordCoverage {},
             #[route("/stats")]
             Stats {},
+            #[route("/new-kanji")]
+            NewKanji {},
             #[route("/kanji")]
             KanjiList {},
+            #[route("/kanji-coverage")]
+            KanjiCoverage {},
             #[nest("/lookup")]
                 #[layout(LookupLayout)]
                     #[route("/")]
@@ -393,7 +397,7 @@ fn Shell() -> Element {
                 NavTab { to: Route::Lookup {},      icon: IconName::Search, label: "Lookup" }
                 div { class: "nav-section", "Study" }
                 NavTab { to: Route::New {},         glyph: "語", label: "Words" }
-                NavTab { to: Route::KanjiList {},   glyph: "字", label: "Kanji" }
+                NavTab { to: Route::NewKanji {},    glyph: "字", label: "Kanji" }
                 NavTab { to: Route::GrammarList {}, glyph: "文", label: "Grammar" }
                 div { class: "nav-section" }
                 NavTab { to: Route::Settings {},    icon: IconName::Settings, label: "Settings" }
@@ -566,10 +570,14 @@ fn nav_active(to: &Route, current: &Route) -> bool {
     if std::mem::discriminant(to) == std::mem::discriminant(current) {
         return true;
     }
-    // Words covers all of its tabs.
+    // Words and Kanji cover all of their tabs.
     if matches!(
         (to, current),
         (Route::New {}, Route::Words {} | Route::WordCoverage {})
+            | (
+                Route::NewKanji {},
+                Route::KanjiList {} | Route::KanjiCoverage {}
+            )
     ) {
         return true;
     }
@@ -588,14 +596,9 @@ fn nav_active(to: &Route, current: &Route) -> bool {
 fn Review() -> Element {
     rsx! { review::ReviewTab {} }
 }
-/// New Words / Word List / Coverage switch, the tabs of the Words entry.
+/// A section's tabs: New, List and Coverage.
 #[component]
-fn WordsTabs(current: Route) -> Element {
-    let tabs = [
-        (Route::New {}, "New Words"),
-        (Route::Words {}, "Word List"),
-        (Route::WordCoverage {}, "Coverage"),
-    ];
+fn SectionTabs(tabs: [(Route, &'static str); 3], current: Route) -> Element {
     rsx! {
         div { class: "page-tabs",
             for (to, label) in tabs {
@@ -607,6 +610,26 @@ fn WordsTabs(current: Route) -> Element {
             }
         }
     }
+}
+/// The tabs of the Words entry.
+#[component]
+fn WordsTabs(current: Route) -> Element {
+    let tabs = [
+        (Route::New {}, "New"),
+        (Route::Words {}, "List"),
+        (Route::WordCoverage {}, "Coverage"),
+    ];
+    rsx! { SectionTabs { tabs, current } }
+}
+/// The tabs of the Kanji entry, laid out like [`WordsTabs`].
+#[component]
+fn KanjiTabs(current: Route) -> Element {
+    let tabs = [
+        (Route::NewKanji {}, "New"),
+        (Route::KanjiList {}, "List"),
+        (Route::KanjiCoverage {}, "Coverage"),
+    ];
+    rsx! { SectionTabs { tabs, current } }
 }
 #[component]
 fn New() -> Element {
@@ -634,8 +657,25 @@ fn Stats() -> Element {
     rsx! { stats::StatsTab {} }
 }
 #[component]
+fn NewKanji() -> Element {
+    rsx! {
+        KanjiTabs { current: Route::NewKanji {} }
+        new_kanji::NewKanjiTab {}
+    }
+}
+#[component]
 fn KanjiList() -> Element {
-    rsx! { kanji_list::KanjiListTab {} }
+    rsx! {
+        KanjiTabs { current: Route::KanjiList {} }
+        kanji_list::KanjiListTab {}
+    }
+}
+#[component]
+fn KanjiCoverage() -> Element {
+    rsx! {
+        KanjiTabs { current: Route::KanjiCoverage {} }
+        kanji_coverage::KanjiCoverageTab {}
+    }
 }
 #[component]
 fn LookupLayout() -> Element {

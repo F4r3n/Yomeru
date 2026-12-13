@@ -544,13 +544,9 @@ impl SrsCard {
             .collect()
     }
 
-    /// A new kanji card for `kanji`, straight into the active deck: kanji cards
-    /// are derived from words already being reviewed, so there is no staging.
+    /// A new staged kanji card for `kanji`.
     pub fn new_kanji(kanji: char, now_ms: f64) -> Self {
-        Self {
-            status: CardStatus::Active,
-            ..Self::new(CardItem::Kanji(kanji), CardDirection::Meaning, now_ms)
-        }
+        Self::new(CardItem::Kanji(kanji), CardDirection::Meaning, now_ms)
     }
 
     pub fn kind(&self) -> CardKind {

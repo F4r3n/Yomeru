@@ -19,7 +19,7 @@ use crate::srs::{
 };
 use crate::studied::StudiedWord;
 use crate::sync::{schedule_sync, use_reload_on_sync};
-use crate::types::{CardItem, ReviewKind, SrsCard};
+use crate::types::{CardItem, CardStatus, ReviewKind, SrsCard};
 
 use super::review::{next_due_message, shuffle};
 use super::review_common::{
@@ -97,7 +97,10 @@ pub(crate) fn KanjiReview() -> Element {
                     }
                     deck.cards()
                         .iter()
-                        .filter(|c| c.is_kanji())
+                        .filter(|c| {
+                            c.is_kanji()
+                                && matches!(c.status, CardStatus::Active | CardStatus::Graduated)
+                        })
                         .cloned()
                         .collect()
                 }
@@ -304,7 +307,7 @@ pub(crate) fn KanjiReview() -> Element {
                     div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
                     div { class: "headline", "No kanji yet" }
                     div { class: "helper",
-                        "Kanji cards appear here once you review words written with kanji."
+                        "Kanji from your words wait in Kanji → New: accept them to review them here."
                     }
                 }
             } else {
@@ -537,24 +540,10 @@ fn KanjiRow(
     badge: String,
     badge_class: &'static str,
 ) -> Element {
-    let (reading, gloss) = match &entry {
-        Some(k) => (
-            k.on_readings
-                .iter()
-                .chain(&k.kun_readings)
-                .take(2)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join("、"),
-            k.meanings
-                .iter()
-                .take(3)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(", "),
-        ),
-        None => (String::new(), String::new()),
-    };
+    let (reading, gloss) = entry
+        .as_ref()
+        .map(|k| (k.readings(2), k.gloss(3)))
+        .unwrap_or_default();
     rsx! {
         div { class: "word-row",
             span { class: "w", "{kanji}" }

@@ -22,6 +22,29 @@ pub struct KanjiEntry {
     pub mnemonic: Option<String>,
 }
 
+impl KanjiEntry {
+    /// The first `n` readings, on before kun, joined with 、.
+    pub fn readings(&self, n: usize) -> String {
+        self.on_readings
+            .iter()
+            .chain(&self.kun_readings)
+            .take(n)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join("、")
+    }
+
+    /// The first `n` meanings, joined with commas.
+    pub fn gloss(&self, n: usize) -> String {
+        self.meanings
+            .iter()
+            .take(n)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ")
+    }
+}
+
 /// How an entry is laid out in `kanjidic.bin` (version 2). Kept apart from
 /// [`KanjiEntry`] so the entry can grow fields that come from elsewhere
 /// without changing the binary format.
