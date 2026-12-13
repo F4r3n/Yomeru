@@ -12,7 +12,7 @@ use crate::sync::schedule_sync;
 use crate::types::{CardItem, SrsCard};
 
 use super::kanji_data::{KanjiDeckError, use_kanji_deck};
-use super::review_kanji::KanjiBack;
+use super::review_kanji::KanjiDetail;
 
 /// Staged kanji cards in list order: priority, then the order they came in.
 pub fn sort_staged(cards: &mut [SrsCard]) {
@@ -145,8 +145,11 @@ pub fn NewKanjiTab() -> Element {
                                 }
                             }
                             if is_open {
-                                div { class: "entry-detail",
-                                    KanjiBack { info: entry, used_in: words }
+                                div {
+                                    class: "entry-detail",
+                                    // Taps inside (tabs, drawing) mustn't fold the card.
+                                    onclick: move |e| e.stop_propagation(),
+                                    KanjiDetail { kanji: k, info: entry, used_in: words }
                                 }
                             }
                         }

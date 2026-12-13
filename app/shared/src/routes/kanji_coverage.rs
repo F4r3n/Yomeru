@@ -17,7 +17,7 @@ use crate::types::{CardItem, CardStatus, SrsCard};
 use srs_core::CardState;
 
 use super::kanji_data::{KanjiDeckError, use_kanji_deck};
-use super::review_kanji::KanjiBack;
+use super::review_kanji::KanjiDetail;
 
 /// How the coverage view groups kanji.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -311,8 +311,9 @@ pub fn KanjiCoverage(
                         }
                         match info.read().clone() {
                             Some(entry) => rsx! {
-                                KanjiBack {
+                                KanjiDetail {
                                     key: "{k}",
+                                    kanji: k,
                                     info: entry,
                                     used_in: used_in.get(&k).cloned().unwrap_or_default(),
                                 }

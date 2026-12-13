@@ -1486,6 +1486,10 @@ button.palette-option.active .palette-name { color: var(--accent); }
 @keyframes draw-stroke { to { stroke-dashoffset: 0; } }
 .draw-pad .stroke-nums text { font-size: 6px; fill: var(--subtext); }
 .draw-pad-actions { gap: 16px; justify-content: center; }
+.draw-pad .trace polyline { stroke: var(--subtext); stroke-width: 3; opacity: 0.25; }
+.draw-practice { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.draw-practice button.outline.active { border-color: var(--accent); color: var(--accent); }
+.kanji-detail-tabs { justify-content: center; margin-bottom: 10px; }
 /* Production: English prompt, typed answer, the check's banner. */
 .review-card .face.grammar-prompt { padding: 28px 12px; }
 .grammar-prompt-en { font-size: 22px; line-height: 1.4; }

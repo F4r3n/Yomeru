@@ -41,12 +41,15 @@ fn grid_points(stroke: &Stroke) -> Vec<Point> {
 
 /// Draws `strokes` with mouse, pen or finger until `revealed`; then shows
 /// them under `reference` (the kanji's strokes, if KanjiVG has it),
-/// replaying its stroke order. The caller clears `strokes` for each card.
+/// replaying its stroke order. With `guide`, the reference shows faintly
+/// under the drawing all along, to trace. The caller clears `strokes` for
+/// each card.
 #[component]
 pub(crate) fn DrawPad(
     strokes: Signal<Vec<Vec<Point>>>,
     revealed: bool,
     reference: Option<Vec<Stroke>>,
+    #[props(default)] guide: bool,
 ) -> Element {
     let mut drawing = use_signal(|| false);
     // Bumped to restart the replay.
@@ -102,6 +105,13 @@ pub(crate) fn DrawPad(
                     "aria-hidden": "true",
                     line { class: "guide", x1: "54.5", y1: "0", x2: "54.5", y2: "109" }
                     line { class: "guide", x1: "0", y1: "54.5", x2: "109", y2: "54.5" }
+                    if guide && !revealed {
+                        g { class: "trace",
+                            for s in reference.iter() {
+                                polyline { points: svg_points(s) }
+                            }
+                        }
+                    }
                     if revealed {
                         g { key: "{replay}", class: "reference",
                             for (i, s) in reference.iter().enumerate() {
@@ -149,6 +159,56 @@ pub(crate) fn DrawPad(
                         onclick: move |_| strokes.write().clear(),
                         "Clear"
                     }
+                }
+            }
+        }
+    }
+}
+
+/// Practice outside review: draw `kanji`, then Check shows its strokes over
+/// the drawing, and Again clears it. Nothing is graded or scheduled.
+#[component]
+pub(crate) fn DrawPractice(kanji: char) -> Element {
+    let mut strokes = use_signal(Vec::<Vec<Point>>::new);
+    let mut checked = use_signal(|| false);
+    let mut guide = use_signal(|| false);
+    let reference = use_resource(move || async move {
+        match crate::dict::kanji_strokes(kanji).await {
+            Ok(s) => s,
+            Err(e) => {
+                log::warn!("[yomeru] kanji_strokes({kanji}) failed: {e}");
+                None
+            }
+        }
+    });
+    let Some(reference) = reference.read().clone() else {
+        return rsx! { div { class: "loading", "Loading strokes…" } };
+    };
+    if reference.is_none() {
+        return rsx! { div { class: "muted", "No stroke data for {kanji}." } };
+    }
+    let is_checked = *checked.read();
+    rsx! {
+        div { class: "draw-practice",
+            DrawPad { strokes, revealed: is_checked, reference, guide: *guide.read() }
+            div { class: "row draw-pad-actions",
+                if is_checked {
+                    button {
+                        class: "primary",
+                        onclick: move |_| {
+                            strokes.write().clear();
+                            checked.set(false);
+                        },
+                        "Again"
+                    }
+                } else {
+                    button {
+                        class: if *guide.read() { "outline active" } else { "outline" },
+                        "aria-pressed": *guide.read(),
+                        onclick: move |_| guide.toggle(),
+                        "Show guide"
+                    }
+                    button { class: "primary", onclick: move |_| checked.set(true), "Check" }
                 }
             }
         }

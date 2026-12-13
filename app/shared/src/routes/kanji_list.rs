@@ -12,7 +12,7 @@ use crate::sync::schedule_sync;
 use crate::types::{CardItem, CardStatus, SrsCard};
 
 use super::kanji_data::{KanjiDeckError, use_kanji_deck};
-use super::review_kanji::KanjiBack;
+use super::review_kanji::KanjiDetail;
 use super::word_list::format_due;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -259,7 +259,7 @@ pub fn KanjiListTab() -> Element {
                                     }
                                     if is_open {
                                         div { class: "ki-detail",
-                                            KanjiBack { info: entry, used_in: words_for }
+                                            KanjiDetail { kanji: k, info: entry, used_in: words_for }
                                             div { class: "ki-actions",
                                                 button { class: "outline", onclick: move |_| on_reset(k), "Reset" }
                                             }

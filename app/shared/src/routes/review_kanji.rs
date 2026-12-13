@@ -8,7 +8,7 @@ use dioxus::prelude::*;
 use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 
 use crate::dict::{kanji_for, kanji_strokes};
-use crate::draw_pad::{DrawPad, Point};
+use crate::draw_pad::{DrawPad, DrawPractice, Point};
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
 use crate::idb::{
@@ -744,6 +744,35 @@ fn kanji_facts(k: &KanjiEntry) -> String {
         facts.push(g.label().to_lowercase());
     }
     facts.join(" · ")
+}
+
+/// A kanji opened in a list: its details ([`KanjiBack`]), or a pad to
+/// practise drawing it ([`DrawPractice`]).
+#[component]
+pub(crate) fn KanjiDetail(
+    kanji: char,
+    info: Option<KanjiEntry>,
+    used_in: Vec<StudiedWord>,
+) -> Element {
+    let mut drawing = use_signal(|| false);
+    let d = *drawing.read();
+    rsx! {
+        div { class: "seg-tabs kanji-detail-tabs",
+            for (on, name) in [(false, "Details"), (true, "Draw")] {
+                button {
+                    class: if on == d { "active" } else { "" },
+                    "aria-pressed": on == d,
+                    onclick: move |_| drawing.set(on),
+                    "{name}"
+                }
+            }
+        }
+        if d {
+            DrawPractice { kanji }
+        } else {
+            KanjiBack { info, used_in }
+        }
+    }
 }
 
 /// Back of a kanji card: meanings, readings, and the words
