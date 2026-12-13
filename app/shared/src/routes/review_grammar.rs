@@ -618,6 +618,7 @@ pub(crate) fn GrammarReview() -> Element {
                         point: point.clone(),
                         example,
                         answer: if typing { a.answer.clone() } else { String::new() },
+                        accepted: matches!(a.verdict, Some(Verdict::Accepted)),
                     }
                     if typing && !a.accepted && !a.answer.trim().is_empty() {
                         // The check can miss a valid sentence: the user is
@@ -837,9 +838,15 @@ fn WordHints(words: Vec<WordHint>) -> Element {
 
 /// The back of a production card: the user's answer and the reference,
 /// with what one has and the other lacks marked ([`sentence_diff`]), the
-/// point marked in the reference, and the point.
+/// point marked in the reference, and the point. `accepted`: the check
+/// found the point in the answer.
 #[component]
-fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Element {
+fn ProductionBack(
+    point: GrammarEntry,
+    example: Example,
+    answer: String,
+    accepted: bool,
+) -> Element {
     let reference = plain(&example.ja);
     let typed = !answer.trim().is_empty();
     // The words of the answer and of each sentence it is compared with, so
@@ -889,8 +896,8 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
             std::iter::repeat_n(on, span.text().chars().count())
         })
         .collect();
-    // The English rarely says how polite to be: only a note, never a miss.
-    let register_note = if !typed {
+    // The English rarely says how polite to be: a note on an accepted answer, never a miss.
+    let register_note = if !(typed && accepted) {
         None
     } else {
         match (register(&answer), register(compared)) {
@@ -902,6 +909,20 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
             ),
             _ => None,
         }
+    };
+    // A check-accepted answer says so: the marks alone don't show it's right.
+    let accepted_note = if typed && accepted {
+        Some(if !has_marks(&d) {
+            if also.is_some() {
+                "✓ Matches another correct answer."
+            } else {
+                "✓ Matches the reference."
+            }
+        } else {
+            "✓ The grammar point is right. The marks show where your sentence differs from the reference."
+        })
+    } else {
+        None
     };
     // The class of a char: marked, left out of the comparison, or neither.
     let class = |flags: &[bool],
@@ -932,6 +953,9 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
     });
     rsx! {
         div { class: "grammar-back",
+            if let Some(note) = accepted_note {
+                div { class: "grammar-verdict ok", role: "status", "{note}" }
+            }
             if typed {
                 div { class: "grammar-your-answer",
                     div { class: "muted", "Your answer" }
@@ -981,6 +1005,17 @@ fn ProductionBack(point: GrammarEntry, example: Example, answer: String) -> Elem
             }
         }
     }
+}
+
+/// Whether `d` marks a char outside its optional ranges.
+fn has_marks(d: &Diff) -> bool {
+    let marked = |flags: &[bool], optional: &Option<std::ops::Range<usize>>| {
+        flags
+            .iter()
+            .enumerate()
+            .any(|(k, f)| *f && !optional.as_ref().is_some_and(|r| r.contains(&k)))
+    };
+    marked(&d.a, &d.a_optional) || marked(&d.b, &d.b_optional)
 }
 
 /// `text` cut into runs of chars sharing `style(char index)`.
