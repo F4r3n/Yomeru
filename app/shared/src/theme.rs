@@ -1441,24 +1441,26 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .lookup-back { font-size: 13px; margin-bottom: 10px; }
 .grammar-back .link { margin-top: 12px; font-size: 13px; }
 /* Grammar review start: one button per mode, each starts a session. */
-.grammar-modes {
+.review-modes {
     display: flex; flex-direction: column; gap: 8px;
     max-width: 420px; margin: 16px auto 0;
 }
-.grammar-mode {
+.review-mode {
     display: flex; align-items: center; gap: 12px;
     width: 100%; text-align: left; padding: 12px 16px;
     border-radius: 12px; border: 1px solid var(--border);
     background: var(--card); color: var(--text); cursor: pointer;
 }
-.grammar-mode.last { border-color: var(--accent); }
-.grammar-mode:hover:not(:disabled) { border-color: var(--accent); background: var(--surface); }
-.grammar-mode:disabled { opacity: 0.5; cursor: default; }
-.grammar-mode-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
-.grammar-mode-name { font-size: 15px; font-weight: 600; }
-.grammar-mode-helper { font-size: 13px; color: var(--subtext); }
-.grammar-mode-count { font-size: 18px; font-weight: 600; color: var(--accent); }
-.grammar-mode:disabled .grammar-mode-count { color: var(--subtext); }
+.review-mode.last { border-color: var(--accent); }
+.review-mode:hover:not(:disabled) { border-color: var(--accent); background: var(--surface); }
+.review-mode:disabled { opacity: 0.5; cursor: default; }
+.review-mode-text { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.review-mode-name { font-size: 15px; font-weight: 600; }
+.review-mode-helper { font-size: 13px; color: var(--subtext); }
+.review-mode-count { font-size: 18px; font-weight: 600; color: var(--accent); }
+.review-mode:disabled .review-mode-count { color: var(--subtext); }
+/* Kanji writing card: the word with its kanji blanked, then the hints. */
+.writing-prompt .writing-meanings { margin-top: 8px; font-size: 13px; }
 /* Production: English prompt, typed answer, the check's banner. */
 .review-card .face.grammar-prompt { padding: 28px 12px; }
 .grammar-prompt-en { font-size: 22px; line-height: 1.4; }

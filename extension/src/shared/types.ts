@@ -72,16 +72,23 @@ export const MS_PER_DAY = 86_400_000;
 export type CardKind = "word" | "kanji" | "grammar";
 
 /** Mirrors `CardDirection` in `app/core/src/types.rs`. Words have
- * `recognition` and `recall`, kanji `meaning`, grammar points `recognition`
- * and `production`. */
-export type CardDirection = "recognition" | "recall" | "meaning" | "production";
+ * `recognition` and `recall`, kanji `meaning` and `writing`, grammar points
+ * `recognition` and `production`. */
+export type CardDirection = "recognition" | "recall" | "meaning" | "production" | "writing";
 
 /** The directions each kind's cards come in, the order they are made in.
  * Mirrors `CardItem::directions`. */
 export const KIND_DIRECTIONS: Record<CardKind, CardDirection[]> = {
   word: ["recognition", "recall"],
-  kanji: ["meaning"],
+  kanji: ["meaning", "writing"],
   grammar: ["recognition", "production"],
+};
+
+/** The directions adding an item makes cards for: all of them but a kanji's
+ * writing card, which comes later. Mirrors `CardItem::added_directions`. */
+export const ADDED_DIRECTIONS: Record<CardKind, CardDirection[]> = {
+  ...KIND_DIRECTIONS,
+  kanji: ["meaning"],
 };
 
 /** Which card, within its kind: a JMdict `ent_seq` (`"1358280"`), a kanji

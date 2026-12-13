@@ -37,7 +37,7 @@ import type {
   WordEntry,
   WordStatus,
 } from "../shared/types.ts";
-import { cardId, isWordCard, KIND_DIRECTIONS, knownWords, MS_PER_DAY, wordKey } from "../shared/types.ts";
+import { ADDED_DIRECTIONS, cardId, isWordCard, knownWords, MS_PER_DAY, wordKey } from "../shared/types.ts";
 import {
   mergeReview,
   applyIntervalScale,
@@ -52,8 +52,8 @@ import {
 // reattaches the JS-only fields from the original card.
 type WasmCardShape = SrsSchedFields & Pick<SrsCard, "added_ms"> & { sequence?: number };
 
-/** Stages the cards of `key`, one per direction of its kind, unless it has
- * some already. */
+/** Stages the cards of `key`, one per added direction of its kind, unless it
+ * has some already. */
 async function addItem(key: CardKey) {
   if ((await getCardsOf(key)).length > 0) {
     return { success: true, existing: true };
@@ -61,7 +61,7 @@ async function addItem(key: CardKey) {
   const srs = await getSrs();
   const { sequence: _unused, ...base } = srs.new_card(0, Date.now()) as WasmCardShape;
   await putCards(
-    KIND_DIRECTIONS[key.kind].map((direction) => ({
+    ADDED_DIRECTIONS[key.kind].map((direction) => ({
       ...base,
       id: cardId(key, direction),
       kind: key.kind,

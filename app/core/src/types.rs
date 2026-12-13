@@ -97,12 +97,22 @@ impl CardItem {
     }
 
     /// Every direction a card of this item can have, so every card id it
-    /// can have. A word and a grammar point have two cards, a kanji one.
+    /// can have. Each kind has two.
     pub fn directions(self) -> &'static [CardDirection] {
         match self {
             Self::Word(_) => &[CardDirection::Recognition, CardDirection::Recall],
-            Self::Kanji(_) => &[CardDirection::Meaning],
+            Self::Kanji(_) => &[CardDirection::Meaning, CardDirection::Writing],
             Self::Grammar(_) => &[CardDirection::Recognition, CardDirection::Production],
+        }
+    }
+
+    /// The directions adding the item makes cards for: all of them, but a
+    /// kanji's writing card, which comes later
+    /// ([`crate::kanji_deck::missing_writing_cards`]).
+    pub fn added_directions(self) -> &'static [CardDirection] {
+        match self {
+            Self::Kanji(_) => &[CardDirection::Meaning],
+            _ => self.directions(),
         }
     }
 
@@ -149,6 +159,9 @@ pub enum CardDirection {
     Meaning,
     /// Grammar: an English sentence → the Japanese using the point.
     Production,
+    /// Kanji: a word with the kanji blanked out → the kanji, drawn. Only made
+    /// on a device that turns writing on ([`crate::settings::kanji_writing`]).
+    Writing,
 }
 
 impl CardDirection {
@@ -158,6 +171,7 @@ impl CardDirection {
             Self::Recall => "recall",
             Self::Meaning => "meaning",
             Self::Production => "production",
+            Self::Writing => "writing",
         }
     }
 }
@@ -525,9 +539,9 @@ impl SrsCard {
         }
     }
 
-    /// `item`'s cards marked as already known, one per direction.
+    /// `item`'s cards marked as already known, one per added direction.
     pub fn known_cards(item: CardItem, now_ms: f64) -> Vec<Self> {
-        item.directions()
+        item.added_directions()
             .iter()
             .map(|&d| Self {
                 status: CardStatus::Known,
@@ -536,9 +550,9 @@ impl SrsCard {
             .collect()
     }
 
-    /// The new staging cards of `item`, one per direction it has.
+    /// The new staging cards of `item`, one per added direction.
     pub fn new_cards(item: CardItem, now_ms: f64) -> Vec<Self> {
-        item.directions()
+        item.added_directions()
             .iter()
             .map(|&d| Self::new(item, d, now_ms))
             .collect()
@@ -679,10 +693,36 @@ mod tests {
             CardItem::Word(1).card_ids(),
             ["word:1:recognition", "word:1:recall"]
         );
+        assert_eq!(
+            CardItem::Kanji('漢').card_ids(),
+            ["kanji:漢:meaning", "kanji:漢:writing"]
+        );
         assert_eq!(CardItem::from_card_id("1358280::recall"), None);
         assert_eq!(CardItem::from_card_id("cloze:3:front"), None);
         assert_eq!(CardItem::from_parts("kanji", "漢字"), None);
         assert_eq!(CardItem::from_parts("word", "x"), None);
+    }
+
+    #[test]
+    fn adding_a_kanji_makes_only_its_meaning_card() {
+        let ids = |cards: Vec<SrsCard>| cards.into_iter().map(|c| c.id).collect::<Vec<_>>();
+        assert_eq!(
+            ids(SrsCard::new_cards(CardItem::Kanji('猫'), 0.0)),
+            ["kanji:猫:meaning"]
+        );
+        assert_eq!(
+            ids(SrsCard::known_cards(CardItem::Kanji('猫'), 0.0)),
+            ["kanji:猫:meaning"]
+        );
+    }
+
+    #[test]
+    fn a_writing_card_is_read_back() {
+        let c = SrsCard::new(CardItem::Kanji('猫'), CardDirection::Writing, 5.0);
+        let json = serde_json::to_value(&c).unwrap();
+        assert_eq!(json["id"], "kanji:猫:writing");
+        let back = serde_json::from_value::<SrsCard>(json).unwrap();
+        assert_eq!((back.id, back.direction), (c.id, CardDirection::Writing));
     }
 
     #[test]

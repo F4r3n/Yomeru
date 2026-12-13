@@ -32,8 +32,8 @@ use crate::types::{CardDirection, ReviewKind, SrsCard};
 use super::lookup_grammar::{ExampleList, GrammarExplanation};
 use super::review::next_due_message;
 use super::review_common::{
-    Answered, RateButtons, ShowAnswerButton, UndoButton, rating_label, undo_answer,
-    use_review_shortcuts,
+    Answered, ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
+    undo_answer, use_review_shortcuts,
 };
 
 /// Examples the back of a recognition card shows.
@@ -459,21 +459,23 @@ pub(crate) fn GrammarReview() -> Element {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Play, size: 44 } }
                     div { class: "headline", "Review grammar" }
-                    div { class: "grammar-modes",
-                        for (m, n) in GrammarMode::ALL.into_iter().zip(counts_v) {
-                            button {
-                                key: "{m.as_str()}",
-                                class: if m == current { "grammar-mode last" } else { "grammar-mode" },
-                                title: if m == current { "Last used" } else { "" },
-                                disabled: n == 0,
-                                onclick: move |_| start_mode(m),
-                                span { class: "grammar-mode-text",
-                                    span { class: "grammar-mode-name", "{m.label()}" }
-                                    span { class: "grammar-mode-helper", {mode_helper(m)} }
-                                }
-                                span { class: "grammar-mode-count", "{n}" }
+                    ModePicker {
+                        choices: GrammarMode::ALL
+                            .into_iter()
+                            .zip(counts_v)
+                            .map(|(m, due)| ModeChoice {
+                                key: m.as_str(),
+                                label: m.label(),
+                                helper: mode_helper(m),
+                                due,
+                                last: m == current,
+                            })
+                            .collect::<Vec<_>>(),
+                        on_pick: move |key: &'static str| {
+                            if let Some(m) = GrammarMode::parse(key) {
+                                start_mode(m);
                             }
-                        }
+                        },
                     }
                 }
             } else if !*has_deck.read() {

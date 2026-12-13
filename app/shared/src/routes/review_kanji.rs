@@ -10,22 +10,48 @@ use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 use crate::dict::kanji_for;
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
-use crate::idb::{Deck, get_all_cards, get_due_kanji_cards, put_card_logged};
+use crate::idb::{
+    Deck, KanjiMode, count_due_kanji, get_all_cards, get_due_kanji_cards, put_card_logged,
+};
 use crate::kanji_deck::ensure_kanji_cards;
-use crate::settings::load as load_settings;
+use crate::settings::{kanji_writing, load as load_settings};
 use crate::srs::{
     DRILL_BATCH, ReviewOutcome, TROUBLE_EXIT_INTERVAL_DAYS, TROUBLE_MIN_FAILS, TroubleWord,
     apply_review, now_ms, pick_drill_batch, rating_from_u8, trouble_kanji,
 };
 use crate::studied::StudiedWord;
 use crate::sync::{schedule_sync, use_reload_on_sync};
-use crate::types::{CardItem, CardStatus, ReviewKind, SrsCard};
+use crate::types::{CardDirection, CardItem, CardStatus, ReviewKind, SrsCard};
 
 use super::review::{next_due_message, shuffle};
 use super::review_common::{
-    Answered, RateButtons, ShowAnswerButton, UndoButton, rating_label, undo_answer,
-    use_review_shortcuts,
+    Answered, ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
+    undo_answer, use_review_shortcuts,
 };
+
+/// Device key of the last [`KanjiMode`] picked.
+const MODE_KEY: &str = "yomeru.kanji_mode";
+
+/// The mode a session starts in: the last one picked, or Meaning when this
+/// device has writing off.
+fn load_mode(writing: bool) -> KanjiMode {
+    if !writing {
+        return KanjiMode::Meaning;
+    }
+    crate::rt::kv_get::<String>(MODE_KEY)
+        .as_deref()
+        .and_then(KanjiMode::parse)
+        .unwrap_or(KanjiMode::Mix)
+}
+
+/// What a session in mode `m` asks, under its button.
+fn mode_helper(m: KanjiMode) -> &'static str {
+    match m {
+        KanjiMode::Mix => "Both kinds of card, one per kanji",
+        KanjiMode::Meaning => "See the kanji, recall its meaning and readings",
+        KanjiMode::Writing => "See a word, write its missing kanji",
+    }
+}
 
 /// One answered kanji card, kept for the end-of-session recap.
 #[derive(Clone, PartialEq)]
@@ -54,6 +80,13 @@ pub(crate) async fn kanji_entries(kanji: impl Iterator<Item = char>) -> HashMap<
 
 #[component]
 pub(crate) fn KanjiReview() -> Element {
+    // Read once: the setting changes on another page, which remounts this.
+    let writing = use_signal(kanji_writing);
+    let mut mode = use_signal(move || load_mode(*writing.peek()));
+    // Cards due in each mode, in `KanjiMode::ALL` order.
+    let mut counts = use_signal(|| [0usize; 3]);
+    // Start the session as soon as the mode picked has loaded.
+    let mut autostart = use_signal(|| false);
     let mut due = use_signal(Vec::<SrsCard>::new);
     let mut idx = use_signal(|| 0usize);
     let mut show_back = use_signal(|| false);
@@ -83,6 +116,12 @@ pub(crate) fn KanjiReview() -> Element {
 
     let load_session = move || {
         spawn(async move {
+            // The cards this device reviews at all.
+            let shown = if *writing.peek() {
+                KanjiMode::Mix
+            } else {
+                KanjiMode::Meaning
+            };
             let kanji_cards: Vec<SrsCard> = match Deck::load().await {
                 Ok(mut deck) => {
                     match ensure_kanji_cards(&mut deck).await {
@@ -98,7 +137,7 @@ pub(crate) fn KanjiReview() -> Element {
                     deck.cards()
                         .iter()
                         .filter(|c| {
-                            c.is_kanji()
+                            shown.takes(c)
                                 && matches!(c.status, CardStatus::Active | CardStatus::Graduated)
                         })
                         .cloned()
@@ -111,7 +150,8 @@ pub(crate) fn KanjiReview() -> Element {
                 }
             };
             let settings = load_settings();
-            let cards: Vec<SrsCard> = get_due_kanji_cards(now_ms())
+            let m = *mode.peek();
+            let cards: Vec<SrsCard> = get_due_kanji_cards(now_ms(), m)
                 .await
                 .unwrap_or_default()
                 .into_iter()
@@ -120,12 +160,17 @@ pub(crate) fn KanjiReview() -> Element {
             due.set(cards);
             idx.set(0);
             show_back.set(false);
-            started.set(false);
+            let go = *autostart.peek() && !due.peek().is_empty();
+            autostart.set(false);
+            started.set(go);
+            counts.set(count_due_kanji(now_ms()).await.unwrap_or_default());
             drill.set(false);
             results.set(vec![]);
             last_answer.set(None);
             has_deck.set(!kanji_cards.is_empty());
-            next_due.set(next_due_message(&kanji_cards, now_ms()));
+            let of_mode: Vec<SrsCard> =
+                kanji_cards.iter().filter(|c| m.takes(c)).cloned().collect();
+            next_due.set(next_due_message(&of_mode, now_ms()));
             let list = trouble_kanji(&kanji_cards, TROUBLE_MIN_FAILS, TROUBLE_EXIT_INTERVAL_DAYS);
             let mut entries =
                 kanji_entries(list.iter().filter_map(|t| t.cards.first()?.kanji_char())).await;
@@ -149,6 +194,24 @@ pub(crate) fn KanjiReview() -> Element {
             load_session();
         }
     });
+
+    // Starts a session in mode `m`, loading its cards first unless they are
+    // the ones on hand.
+    let mut start_mode = move |m: KanjiMode| {
+        if *mode.peek() == m {
+            if !due.peek().is_empty() {
+                started.set(true);
+            }
+            return;
+        }
+        mode.set(m);
+        if let Err(e) = crate::rt::kv_set(MODE_KEY, &m.as_str().to_string()) {
+            warn!("saving the kanji mode failed: {e}");
+        }
+        autostart.set(true);
+        loaded.set(false);
+        load_session();
+    };
 
     let start_drill = move |_| {
         let list: Vec<TroubleWord> = trouble.read().iter().map(|(t, _)| t.clone()).collect();
@@ -234,7 +297,8 @@ pub(crate) fn KanjiReview() -> Element {
             show_back.set(false);
             if *idx.peek() >= due.peek().len() {
                 let mut all = get_all_cards().await.unwrap_or_default();
-                all.retain(SrsCard::is_kanji);
+                let m = *mode.peek();
+                all.retain(|c| m.takes(c));
                 next_due.set(next_due_message(&all, now_ms()));
             }
             // Last, so an undo can't run before the summary lands.
@@ -291,11 +355,37 @@ pub(crate) fn KanjiReview() -> Element {
             format!("{total} kanji ready")
         };
         let deck_empty = !*has_deck.read();
+        let current = *mode.read();
+        let counts_v = *counts.read();
+        let pick_mode = *writing.read() && counts_v.iter().any(|&n| n > 0);
         return rsx! {
             if let Some(e) = load_error.read().clone() {
                 div { class: "card error", "Couldn't update the kanji deck: {e}" }
             }
-            if total > 0 {
+            if pick_mode {
+                div { class: "empty-state",
+                    div { class: "glyph", Icon { name: IconName::Play, size: 44 } }
+                    div { class: "headline", "Review kanji" }
+                    ModePicker {
+                        choices: KanjiMode::ALL
+                            .into_iter()
+                            .zip(counts_v)
+                            .map(|(m, due)| ModeChoice {
+                                key: m.as_str(),
+                                label: m.label(),
+                                helper: mode_helper(m),
+                                due,
+                                last: m == current,
+                            })
+                            .collect::<Vec<_>>(),
+                        on_pick: move |key: &'static str| {
+                            if let Some(m) = KanjiMode::parse(key) {
+                                start_mode(m);
+                            }
+                        },
+                    }
+                }
+            } else if total > 0 {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Play, size: 44 } }
                     div { class: "headline", "{label}" }
@@ -338,6 +428,9 @@ pub(crate) fn KanjiReview() -> Element {
         };
     }
 
+    let writing_card = cards
+        .get(i)
+        .is_some_and(|c| c.direction == CardDirection::Writing);
     let Some(kanji) = cards.get(i).and_then(SrsCard::kanji_char) else {
         let (forgot, remembered): (Vec<KanjiResult>, Vec<KanjiResult>) =
             results.read().iter().cloned().partition(|r| r.rating == 1);
@@ -406,8 +499,17 @@ pub(crate) fn KanjiReview() -> Element {
                     }
                 }
             }
-            div { class: "face",
-                div { class: "word kanji-face", "{kanji}" }
+            if writing_card {
+                WritingPrompt { kanji, entry: entry.clone(), used_in: used_in.clone() }
+                if show_back_v {
+                    div { class: "face",
+                        div { class: "word kanji-face", "{kanji}" }
+                    }
+                }
+            } else {
+                div { class: "face",
+                    div { class: "word kanji-face", "{kanji}" }
+                }
             }
             if show_back_v {
                 KanjiBack { info: entry, used_in }
@@ -418,6 +520,45 @@ pub(crate) fn KanjiReview() -> Element {
                 } else {
                     RateButtons { disabled: in_flight, on_rate: rate }
                 }
+            }
+        }
+    }
+}
+
+/// `word` with each `kanji` in it blanked out.
+fn blank_out(word: &str, kanji: char) -> String {
+    word.chars()
+        .map(|c| if c == kanji { '〇' } else { c })
+        .collect()
+}
+
+/// The front of a writing card: one of the user's words with the kanji
+/// blanked out, its reading and gloss, and the kanji's own meanings. A kanji
+/// no studied word uses anymore is asked by its readings instead.
+#[component]
+fn WritingPrompt(kanji: char, entry: Option<KanjiEntry>, used_in: Vec<StudiedWord>) -> Element {
+    let meanings = entry
+        .as_ref()
+        .map(|e| {
+            e.meanings
+                .iter()
+                .take(3)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(", ")
+        })
+        .unwrap_or_default();
+    rsx! {
+        div { class: "face writing-prompt",
+            if let Some(w) = used_in.first() {
+                div { class: "word", "{blank_out(&w.headword, kanji)}" }
+                div { class: "reading", "{w.reading}" }
+                div { class: "muted", "{w.gloss}" }
+            } else if let Some(e) = &entry {
+                div { class: "reading", "{e.readings(4)}" }
+            }
+            if !meanings.is_empty() {
+                div { class: "muted writing-meanings", "Kanji: {meanings}" }
             }
         }
     }

@@ -82,9 +82,70 @@ pub async fn get_due_cards(now_ms: f64) -> Result<Vec<SrsCard>, String> {
     get_due(now_ms, CardKind::Word, None).await
 }
 
-/// Due kanji cards, ordered by [`crate::srs::order_due`].
-pub async fn get_due_kanji_cards(now_ms: f64) -> Result<Vec<SrsCard>, String> {
-    get_due(now_ms, CardKind::Kanji, None).await
+/// Due kanji cards of a `mode`'s session, ordered by
+/// [`crate::srs::order_due`], one per kanji.
+pub async fn get_due_kanji_cards(now_ms: f64, mode: KanjiMode) -> Result<Vec<SrsCard>, String> {
+    let mut due = get_all_cards().await?;
+    due.retain(|c| mode.takes(c) && is_due(c, now_ms));
+    crate::srs::order_due(&mut due);
+    Ok(crate::srs::hold_siblings(due))
+}
+
+/// What a Kanji review session takes. Writing cards only show on a device
+/// with writing on; elsewhere every session is [`KanjiMode::Meaning`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum KanjiMode {
+    Mix,
+    Meaning,
+    Writing,
+}
+
+impl KanjiMode {
+    pub const ALL: [KanjiMode; 3] = [Self::Mix, Self::Meaning, Self::Writing];
+
+    /// The one direction the session takes; `None` for both.
+    pub fn direction(self) -> Option<CardDirection> {
+        match self {
+            Self::Mix => None,
+            Self::Meaning => Some(CardDirection::Meaning),
+            Self::Writing => Some(CardDirection::Writing),
+        }
+    }
+
+    /// Whether `card` belongs in a session of this mode.
+    pub fn takes(self, card: &SrsCard) -> bool {
+        card.is_kanji() && self.direction().is_none_or(|d| card.direction == d)
+    }
+
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Mix => "mix",
+            Self::Meaning => "meaning",
+            Self::Writing => "writing",
+        }
+    }
+
+    pub fn parse(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|m| m.as_str() == s)
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Mix => "Mix",
+            Self::Meaning => "Meaning",
+            Self::Writing => "Writing",
+        }
+    }
+}
+
+/// How many cards each [`KanjiMode`]'s session would take now, in
+/// [`KanjiMode::ALL`] order, from one read of the store.
+pub async fn count_due_kanji(now_ms: f64) -> Result<[usize; 3], String> {
+    Ok(due_counts(
+        get_all_cards().await?,
+        now_ms,
+        KanjiMode::ALL.map(|m| move |c: &SrsCard| m.takes(c)),
+    ))
 }
 
 /// What a Grammar review session takes: recognition cards, production
@@ -147,11 +208,24 @@ pub async fn count_due_grammar(now_ms: f64) -> Result<[usize; 3], String> {
     Ok(grammar_due_counts(get_all_cards().await?, now_ms))
 }
 
-fn grammar_due_counts(mut due: Vec<SrsCard>, now_ms: f64) -> [usize; 3] {
-    due.retain(|c| c.is_grammar() && is_due(c, now_ms));
-    crate::srs::order_due(&mut due);
-    GrammarMode::ALL.map(|m| {
-        let of_mode: Vec<SrsCard> = due.iter().filter(|c| m.takes(c)).cloned().collect();
+fn grammar_due_counts(due: Vec<SrsCard>, now_ms: f64) -> [usize; 3] {
+    due_counts(
+        due,
+        now_ms,
+        GrammarMode::ALL.map(|m| move |c: &SrsCard| m.takes(c)),
+    )
+}
+
+/// How many of `cards` each mode's session would take now: due, one per item.
+fn due_counts<const N: usize>(
+    mut cards: Vec<SrsCard>,
+    now_ms: f64,
+    modes: [impl Fn(&SrsCard) -> bool; N],
+) -> [usize; N] {
+    cards.retain(|c| is_due(c, now_ms));
+    crate::srs::order_due(&mut cards);
+    modes.map(|takes| {
+        let of_mode: Vec<SrsCard> = cards.iter().filter(|c| takes(c)).cloned().collect();
         crate::srs::hold_siblings(of_mode).len()
     })
 }
@@ -307,8 +381,8 @@ pub async fn mark_known(item: CardItem, now_ms: f64) -> Result<(), String> {
     put_cards(&SrsCard::known_cards(item, now_ms)).await
 }
 
-/// Deletes every card of `item` (a word's two directions, a kanji's or a
-/// grammar point's one), with tombstones.
+/// Deletes every card of `item`, one per [`CardItem::directions`], with
+/// tombstones.
 pub async fn delete_card(item: CardItem) -> Result<(), String> {
     delete_ids_with_tombstones(&item.card_ids()).await
 }
@@ -344,6 +418,35 @@ mod tests {
         assert_eq!(grammar_due_counts(cards, 1_000.0), [2, 1, 2]);
         for m in GrammarMode::ALL {
             assert_eq!(GrammarMode::parse(m.as_str()), Some(m));
+        }
+    }
+
+    #[test]
+    fn kanji_modes_count_one_card_per_kanji() {
+        let due = |k, d| {
+            let mut c = SrsCard::new(CardItem::Kanji(k), d, 0.0);
+            c.status = CardStatus::Active;
+            c
+        };
+        let cards = vec![
+            due('猫', CardDirection::Meaning),
+            due('猫', CardDirection::Writing),
+            due('犬', CardDirection::Meaning),
+            due('鳥', CardDirection::Writing),
+            SrsCard {
+                status: CardStatus::Active,
+                ..SrsCard::new(CardItem::Word(1_000_001), CardDirection::Recognition, 0.0)
+            },
+        ];
+        let counts = due_counts(
+            cards,
+            1_000.0,
+            KanjiMode::ALL.map(|m| move |c: &SrsCard| m.takes(c)),
+        );
+        // Mix, meaning, writing.
+        assert_eq!(counts, [3, 2, 2]);
+        for m in KanjiMode::ALL {
+            assert_eq!(KanjiMode::parse(m.as_str()), Some(m));
         }
     }
 

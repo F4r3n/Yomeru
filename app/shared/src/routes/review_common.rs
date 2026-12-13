@@ -36,6 +36,42 @@ pub(crate) async fn undo_answer(a: &Answered) -> Result<(), String> {
     Ok(())
 }
 
+/// One session kind a [`ModePicker`] offers.
+#[derive(Clone, PartialEq)]
+pub(crate) struct ModeChoice {
+    pub key: &'static str,
+    pub label: &'static str,
+    pub helper: &'static str,
+    /// Cards due in it now; none disables it.
+    pub due: usize,
+    /// The one picked last time, outlined.
+    pub last: bool,
+}
+
+/// The list of session kinds a review tab starts from (grammar: recognition,
+/// production or both), each with its due count.
+#[component]
+pub(crate) fn ModePicker(choices: Vec<ModeChoice>, on_pick: EventHandler<&'static str>) -> Element {
+    rsx! {
+        div { class: "review-modes",
+            for c in choices {
+                button {
+                    key: "{c.key}",
+                    class: if c.last { "review-mode last" } else { "review-mode" },
+                    title: if c.last { "Last used" } else { "" },
+                    disabled: c.due == 0,
+                    onclick: move |_| on_pick.call(c.key),
+                    span { class: "review-mode-text",
+                        span { class: "review-mode-name", "{c.label}" }
+                        span { class: "review-mode-helper", "{c.helper}" }
+                    }
+                    span { class: "review-mode-count", "{c.due}" }
+                }
+            }
+        }
+    }
+}
+
 pub(crate) fn rating_label(r: u8) -> &'static str {
     match r {
         1 => "Again",

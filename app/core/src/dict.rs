@@ -129,5 +129,6 @@ pub fn direction_label(d: CardDirection) -> &'static str {
         CardDirection::Recall => "Recall",
         CardDirection::Meaning => "Kanji",
         CardDirection::Production => "Writing",
+        CardDirection::Writing => "Kanji writing",
     }
 }

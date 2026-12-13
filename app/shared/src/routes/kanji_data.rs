@@ -9,7 +9,7 @@ use crate::idb::Deck;
 use crate::kanji_deck::ensure_kanji_cards;
 use crate::studied::StudiedWord;
 use crate::sync::use_reload_on_sync;
-use crate::types::{CardStatus, SrsCard};
+use crate::types::{CardDirection, CardStatus, SrsCard};
 
 use super::new_kanji::sort_staged;
 use super::review_kanji::kanji_entries;
@@ -28,11 +28,12 @@ pub(crate) struct KanjiDeck {
     pub reload: Callback<()>,
 }
 
-/// The kanji cards of `deck` whose status passes `keep`.
+/// The kanji meaning cards of `deck` whose status passes `keep`: one per
+/// kanji, its writing card left to the review.
 fn kanji_where(deck: &Deck, keep: impl Fn(CardStatus) -> bool) -> Vec<SrsCard> {
     deck.cards()
         .iter()
-        .filter(|c| c.is_kanji() && keep(c.status))
+        .filter(|c| c.is_kanji() && c.direction == CardDirection::Meaning && keep(c.status))
         .cloned()
         .collect()
 }
