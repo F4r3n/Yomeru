@@ -1461,6 +1461,31 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .review-mode:disabled .review-mode-count { color: var(--subtext); }
 /* Kanji writing card: the word with its kanji blanked, then the hints. */
 .writing-prompt .writing-meanings { margin-top: 8px; font-size: 13px; }
+/* Drawing pad: 280px matches PAD_PX in draw_pad.rs; the SVG lets the div
+   take the pointer so coordinates are always the div's. */
+.draw-pad-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
+.draw-pad {
+    width: 280px; height: 280px; flex: none;
+    /* A shadow, not a border: offsetX starts inside the border. */
+    box-shadow: inset 0 0 0 1px var(--border); border-radius: 12px;
+    background: var(--surface);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+    cursor: crosshair;
+}
+.draw-pad.revealed { cursor: default; }
+.draw-pad svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+.draw-pad .guide { stroke: var(--border); stroke-width: 0.4; stroke-dasharray: 2 2; }
+.draw-pad polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.draw-pad .drawn polyline { stroke: var(--text); stroke-width: 4; }
+.draw-pad.revealed .drawn polyline { opacity: 0.45; }
+.draw-pad .reference polyline {
+    stroke: var(--accent); stroke-width: 3;
+    stroke-dasharray: 1; stroke-dashoffset: 1;
+    animation: draw-stroke 0.5s ease-in-out forwards;
+}
+@keyframes draw-stroke { to { stroke-dashoffset: 0; } }
+.draw-pad .stroke-nums text { font-size: 6px; fill: var(--subtext); }
+.draw-pad-actions { gap: 16px; justify-content: center; }
 /* Production: English prompt, typed answer, the check's banner. */
 .review-card .face.grammar-prompt { padding: 28px 12px; }
 .grammar-prompt-en { font-size: 22px; line-height: 1.4; }

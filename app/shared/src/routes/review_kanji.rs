@@ -7,7 +7,8 @@ use std::collections::HashMap;
 use dioxus::prelude::*;
 use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 
-use crate::dict::kanji_for;
+use crate::dict::{kanji_for, kanji_strokes};
+use crate::draw_pad::{DrawPad, Point};
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
 use crate::idb::{
@@ -237,6 +238,29 @@ pub(crate) fn KanjiReview() -> Element {
             .ok()?
             .into_iter()
             .find(|k| k.literal == kanji)
+    });
+
+    // The reference strokes of the writing card on screen.
+    let strokes = use_resource(move || async move {
+        let card = due.read().get(*idx.read()).cloned()?;
+        if card.direction != CardDirection::Writing {
+            return None;
+        }
+        let kanji = card.kanji_char()?;
+        match kanji_strokes(kanji).await {
+            Ok(s) => s.map(|s| (kanji, s)),
+            Err(e) => {
+                warn!("kanji_strokes({kanji}) failed: {e}");
+                None
+            }
+        }
+    });
+
+    // What the user drew on the writing card on screen; blank for each card.
+    let mut drawn = use_signal(Vec::<Vec<Point>>::new);
+    use_effect(move || {
+        let _card = (idx(), due.read().len());
+        drawn.write().clear();
     });
 
     let mut reveal = move || show_back.set(true);
@@ -480,6 +504,13 @@ pub(crate) fn KanjiReview() -> Element {
     // The resource keeps its last value until the new lookup lands, so right
     // after a rating it can still hold the previous kanji's entry.
     let entry = info.read().clone().flatten().filter(|k| k.literal == kanji);
+    // Same lag as `info`: only the strokes of this kanji.
+    let reference = strokes
+        .read()
+        .clone()
+        .flatten()
+        .filter(|(k, _)| *k == kanji)
+        .map(|(_, s)| s);
 
     rsx! {
         div { class: "review-card",
@@ -501,7 +532,12 @@ pub(crate) fn KanjiReview() -> Element {
             }
             if writing_card {
                 WritingPrompt { kanji, entry: entry.clone(), used_in: used_in.clone() }
-                if show_back_v {
+                DrawPad {
+                    strokes: drawn,
+                    revealed: show_back_v,
+                    reference: reference.clone(),
+                }
+                if show_back_v && reference.is_none() {
                     div { class: "face",
                         div { class: "word kanji-face", "{kanji}" }
                     }

@@ -10,7 +10,7 @@
 use dioxus::prelude::consume_context;
 use examples_types::ExampleEntry;
 use jmdict_types::WordEntry;
-use kanjidic_types::{KanjiEntry, PartInfo, PartSearch};
+use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use yomeru_core::grammar::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 
 pub use yomeru_core::dict::*;
@@ -46,6 +46,14 @@ pub async fn lookup_prefix(text: &str, max: u8) -> Result<Vec<WordEntry>, String
 
 pub async fn kanji_for(word: &str) -> Result<Vec<KanjiEntry>, String> {
     consume_context::<Platform>().dict.kanji_for(word).await
+}
+
+/// The strokes of `kanji` in writing order; `None` when KanjiVG has none.
+pub async fn kanji_strokes(kanji: char) -> Result<Option<Vec<Stroke>>, String> {
+    consume_context::<Platform>()
+        .dict
+        .kanji_strokes(kanji)
+        .await
 }
 
 /// Every part the kanji finder offers.

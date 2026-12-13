@@ -27,6 +27,7 @@ pub mod theme;
 
 mod app;
 mod components;
+mod draw_pad;
 mod example_words;
 mod routes;
 
