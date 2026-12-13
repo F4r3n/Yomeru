@@ -114,3 +114,9 @@ opt-level = 3
 [profile.server]
 inherits = "release"
 opt-level = 3
+
+# Android also builds with `release`'s "s". An `android` profile like `server`
+# (passed as `dx bundle --profile android`) measured 13–21% faster lookups and
+# sentence breakdown on desktop (2026-12), but that's under 1 ms per sentence,
+# so not worth a bigger APK yet. Revisit if something feels slow on a phone;
+# measure APK size in the podman build first.
