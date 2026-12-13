@@ -20,17 +20,20 @@ cd /build
 # whose reader takes another version rebuilds: an old jmdict.bin left in
 # the volume would stop the server from starting.
 wanted() { sed -n 's/.*if version != \([0-9]*\) {.*/\1/p' "$1" | head -n 1; }
+# kanjidic's reader takes a range, so compare with what its builder writes.
+written() { sed -n 's/.*write_all(&\[\([0-9]*\)u8\]).*/\1/p' "$1" | head -n 1; }
 held() { od -An -tu1 -j4 -N1 "$1" 2>/dev/null | tr -d ' '; }
 current=1
-for pair in jmdict.bin:crates/jmdict-core/src/dictionary.rs \
-    examples.bin:crates/examples-core/src/lib.rs; do
-    bin=/dicts/${pair%%:*}
-    want=$(wanted "${pair#*:}")
-    if [ -s "$bin" ] && [ -n "$want" ] && [ "$(held "$bin")" != "$want" ]; then
-        echo "yomeru-dicts: $bin is format $(held "$bin"), this image reads $want; rebuilding."
+check() {
+    bin=/dicts/$1
+    if [ -s "$bin" ] && [ -n "$2" ] && [ "$(held "$bin")" != "$2" ]; then
+        echo "yomeru-dicts: $bin is format $(held "$bin"), this image wants $2; rebuilding."
         current=0
     fi
-done
+}
+check jmdict.bin "$(wanted crates/jmdict-core/src/dictionary.rs)"
+check examples.bin "$(wanted crates/examples-core/src/lib.rs)"
+check kanjidic.bin "$(written crates/kanjidic-build/src/serializer.rs)"
 
 if [ "${FORCE:-0}" != "1" ] \
     && [ "$current" = 1 ] \
