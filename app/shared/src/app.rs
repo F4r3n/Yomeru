@@ -3,8 +3,8 @@ use dioxus::prelude::*;
 use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
-    about, grammar_list, kanji_coverage, kanji_finder, kanji_list, lookup, new_kanji, new_words,
-    privacy, review, sentence, settings, stats, word_coverage, word_list,
+    grammar_list, kanji_coverage, kanji_finder, kanji_list, lookup, new_kanji, new_words, privacy,
+    review, sentence, settings, stats, word_coverage, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, ThemeChoice, global_css};
@@ -106,8 +106,6 @@ mod route {
             GrammarList {},
             #[route("/settings")]
             Settings {},
-            #[route("/about")]
-            About {},
             #[route("/privacy")]
             Privacy {},
     }
@@ -401,7 +399,6 @@ fn Shell() -> Element {
                 NavTab { to: Route::GrammarList {}, glyph: "文", label: "Grammar" }
                 div { class: "nav-section" }
                 NavTab { to: Route::Settings {},    icon: IconName::Settings, label: "Settings" }
-                NavTab { to: Route::About {},       icon: IconName::Info, label: "About" }
             }
             main { class: "content",
                 div { class: "content-inner",
@@ -582,13 +579,13 @@ fn nav_active(to: &Route, current: &Route) -> bool {
         return true;
     }
     // The Lookup tab stays highlighted on a word's card, in the finder and
-    // the sentence breakdown.
+    // the sentence breakdown; Settings on the privacy policy it links to.
     matches!(
         (to, current),
         (
             Route::Lookup {},
             Route::LookupDetail { .. } | Route::KanjiFinder {} | Route::Sentence {}
-        )
+        ) | (Route::Settings {}, Route::Privacy {})
     )
 }
 
@@ -704,10 +701,6 @@ fn GrammarList() -> Element {
 #[component]
 fn Settings() -> Element {
     rsx! { settings::SettingsTab {} }
-}
-#[component]
-fn About() -> Element {
-    rsx! { about::AboutTab {} }
 }
 #[component]
 fn Privacy() -> Element {

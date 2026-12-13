@@ -5,6 +5,7 @@ use crate::app::{Appearance, Route};
 use crate::cards_io::{format_import_result, import_cards_json, trigger_download};
 use crate::idb::get_all_cards;
 use crate::platform::Platform;
+use crate::routes::about::AboutTab;
 use crate::routes::review_common::TabButton;
 use crate::settings::{load, save};
 use crate::sync::{SyncHealth, bump_sync_generation, clear_sync_health, sync_now};
@@ -18,31 +19,45 @@ const OTP_PENDING_KEY: &str = "yomeru.otp_pending";
 
 #[derive(Clone, Copy, PartialEq)]
 enum SettingsSection {
-    General,
+    Sync,
+    Review,
     Appearance,
+    About,
+}
+
+impl SettingsSection {
+    const ALL: [Self; 4] = [Self::Sync, Self::Review, Self::Appearance, Self::About];
+
+    fn label(self) -> &'static str {
+        match self {
+            Self::Sync => "Sync",
+            Self::Review => "Review",
+            Self::Appearance => "Appearance",
+            Self::About => "About",
+        }
+    }
 }
 
 #[component]
 pub fn SettingsTab() -> Element {
-    let mut section = use_signal(|| SettingsSection::General);
+    let mut section = use_signal(|| SettingsSection::Sync);
     let current = *section.read();
     rsx! {
         div {
             div { class: "subtabs", style: "margin-bottom: 14px;",
-                TabButton {
-                    active: current == SettingsSection::General,
-                    onclick: move |_| section.set(SettingsSection::General),
-                    label: "General",
-                }
-                TabButton {
-                    active: current == SettingsSection::Appearance,
-                    onclick: move |_| section.set(SettingsSection::Appearance),
-                    label: "Appearance",
+                for s in SettingsSection::ALL {
+                    TabButton {
+                        active: current == s,
+                        onclick: move |_| section.set(s),
+                        label: s.label(),
+                    }
                 }
             }
             match current {
-                SettingsSection::General => rsx! { GeneralSettings {} },
+                SettingsSection::Sync => rsx! { SyncSettings {} },
+                SettingsSection::Review => rsx! { ReviewSettings {} },
                 SettingsSection::Appearance => rsx! { AppearanceSettings {} },
+                SettingsSection::About => rsx! { AboutTab {} },
             }
         }
     }
@@ -125,10 +140,11 @@ fn PaletteOption(
     }
 }
 
+/// Sync sign-in, then what else concerns where the cards live: backup and
+/// account deletion.
 #[component]
-fn GeneralSettings() -> Element {
+fn SyncSettings() -> Element {
     let mut settings = use_signal(load);
-    let mut saved = use_signal(|| false);
     // Restore the "awaiting code" step if a code was sent before the popup
     // closed — but only for the email still configured, so a stale flag from a
     // different account can't strand the user on a dead code field.
@@ -148,15 +164,6 @@ fn GeneralSettings() -> Element {
     // Extension only: Firefox's data consent for sync. Elsewhere always true.
     let mut consent = use_resource(|| async { api::sync_consent().await });
     let health = use_context::<SyncHealth>();
-    let mut fsrs_busy = use_signal(|| false);
-    let mut fsrs_status = use_signal(|| Option::<(String, bool)>::None);
-    let mut graduated_status = use_signal(|| Option::<(String, bool)>::None);
-
-    let save_settings = move |_| {
-        let s = settings.read().clone();
-        let _ = save(&s);
-        saved.set(true);
-    };
 
     let request_otp = move |_| {
         let s = settings.read().clone();
@@ -239,75 +246,6 @@ fn GeneralSettings() -> Element {
                 Err(e) => sync_status.set(Some((e, true))),
             }
             sync_busy.set(false);
-        });
-    };
-
-    // Fits FSRS weights to the synced review log and keeps them as a setting.
-    let on_optimize = move |_| {
-        let s = settings.read().clone();
-        let platform = consume_context::<Platform>();
-        fsrs_busy.set(true);
-        fsrs_status.set(None);
-        spawn(async move {
-            let fitted = async {
-                // So the latest answers are part of the fit.
-                sync_now().await.map_err(|e| format!("sync failed: {e}"))?;
-                api::optimize_fsrs(s.server_url.trim(), &s.server_token).await
-            }
-            .await;
-            let status = match fitted {
-                Ok(p) => match store_fsrs_params(&platform, Some(p.params.clone())).await {
-                    Ok(updated_ms) => {
-                        // The form's timestamp too, or saving it would rewind it.
-                        let mut s = settings.write();
-                        s.fsrs_params = Some(p.params);
-                        s.settings_updated_ms = updated_ms;
-                        (
-                            format!("Fitted to {} reviews made a day or more apart.", p.reviews),
-                            false,
-                        )
-                    }
-                    Err(e) => (format!("Couldn't save the parameters: {e}"), true),
-                },
-                Err(e) => (format!("Couldn't optimize: {e}"), true),
-            };
-            fsrs_status.set(Some(status));
-            fsrs_busy.set(false);
-        });
-    };
-
-    let on_reactivate = move |_| {
-        spawn(async move {
-            let status = match crate::idb::reactivate_graduated().await {
-                Ok(0) => ("No graduated cards.".to_string(), false),
-                Ok(n) => {
-                    crate::sync::schedule_sync();
-                    (
-                        format!("{n} cards back in review, each on its own due date."),
-                        false,
-                    )
-                }
-                Err(e) => (format!("Couldn't bring them back: {e}"), true),
-            };
-            graduated_status.set(Some(status));
-        });
-    };
-
-    let on_reset_fsrs = move |_| {
-        let platform = consume_context::<Platform>();
-        fsrs_busy.set(true);
-        spawn(async move {
-            let status = match store_fsrs_params(&platform, None).await {
-                Ok(updated_ms) => {
-                    let mut s = settings.write();
-                    s.fsrs_params = None;
-                    s.settings_updated_ms = updated_ms;
-                    ("Back to the default parameters.".to_string(), false)
-                }
-                Err(e) => (format!("Couldn't reset: {e}"), true),
-            };
-            fsrs_status.set(Some(status));
-            fsrs_busy.set(false);
         });
     };
 
@@ -439,8 +377,6 @@ fn GeneralSettings() -> Element {
     let cur = settings.read().clone();
     let has_token = !cur.server_token.is_empty();
     let consent_missing = has_token && matches!(*consent.read(), Some(false));
-    let saved_flag = *saved.read();
-    let retention_pct = (cur.request_retention * 100.0).round() as i64;
 
     rsx! {
         div {
@@ -541,91 +477,6 @@ fn GeneralSettings() -> Element {
                 }
             }
 
-            // Scheduler
-            div { class: "card",
-                div { class: "section-title", "Scheduler" }
-                h3 { style: "margin-bottom: 4px;", "Review tuning" }
-                p { class: "muted", style: "font-size: 13px; margin-bottom: 14px;",
-                    "FSRS knobs that affect how often cards reappear."
-                }
-
-                div { class: "form-row",
-                    label { "Graduate when next review is ≥ N days away" }
-                    input {
-                        r#type: "number", min: "0",
-                        value: "{cur.graduation_interval_days}",
-                        oninput: move |e| settings.write().graduation_interval_days = e.value().parse().unwrap_or(0),
-                    }
-                    span { class: "hint",
-                        "0 = never graduate (recommended) · e.g. 365 = 1 year. A graduated card is never tested again."
-                    }
-                    div { class: "row", style: "gap: 8px;",
-                        button { class: "link", onclick: on_reactivate, "Return graduated cards to review" }
-                        if let Some((msg, err)) = graduated_status.read().clone() {
-                            span { class: if err { "error" } else { "ok" }, "{msg}" }
-                        }
-                    }
-                }
-                div { class: "form-row",
-                    label { "Interval scale ×{cur.interval_scale:.2}" }
-                    input {
-                        r#type: "range", min: "0.25", max: "3", step: "0.25",
-                        value: "{cur.interval_scale}",
-                        oninput: move |e| settings.write().interval_scale = e.value().parse().unwrap_or(1.0),
-                    }
-                    span { class: "hint", "Lower = more frequent reviews." }
-                }
-                div { class: "form-row",
-                    label { "Target retention {retention_pct}%" }
-                    input {
-                        r#type: "range", min: "0.70", max: "0.97", step: "0.01",
-                        value: "{cur.request_retention}",
-                        oninput: move |e| settings.write().request_retention = e.value().parse().unwrap_or(0.9),
-                    }
-                    span { class: "hint", "Desired recall probability. Higher = reviews come sooner." }
-                }
-                div { class: "form-row",
-                    label { "Max cards per session" }
-                    input {
-                        r#type: "number", min: "1", max: "200",
-                        value: "{cur.max_session_cards}",
-                        oninput: move |e| settings.write().max_session_cards = e.value().parse().unwrap_or(20),
-                    }
-                }
-                div { class: "form-row",
-                    label { "Personal parameters" }
-                    span { class: "hint",
-                        if cur.fsrs_params.is_some() {
-                            "Fitted to your review history. "
-                        } else {
-                            "Using the FSRS defaults. "
-                        }
-                        "Optimizing fits the model to how you remember. Needs a sync account and a few weeks of reviews."
-                    }
-                    div { class: "row", style: "gap: 8px;",
-                        button { class: "outline",
-                            disabled: !has_token || *fsrs_busy.read(),
-                            onclick: on_optimize,
-                            if *fsrs_busy.read() { "Optimizing…" } else { "Optimize" }
-                        }
-                        if cur.fsrs_params.is_some() {
-                            button { class: "link", disabled: *fsrs_busy.read(), onclick: on_reset_fsrs,
-                                "Reset to defaults"
-                            }
-                        }
-                    }
-                    if let Some((msg, err)) = fsrs_status.read().clone() {
-                        span { class: if err { "error" } else { "ok" }, "{msg}" }
-                    }
-                }
-                div { class: "row", style: "margin-top: 6px;",
-                    button { class: "primary", onclick: save_settings, "Save changes" }
-                    if saved_flag {
-                        span { class: "ok", "✓ Saved" }
-                    }
-                }
-            }
-
             // Backup
             div { class: "card",
                 div { class: "section-title", "Backup" }
@@ -697,6 +548,183 @@ fn GeneralSettings() -> Element {
                             span { class: if err { "error" } else { "ok" }, "{msg}" }
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+/// FSRS tuning and session size, saved together.
+#[component]
+fn ReviewSettings() -> Element {
+    let mut settings = use_signal(load);
+    let mut saved = use_signal(|| false);
+    let mut fsrs_busy = use_signal(|| false);
+    let mut fsrs_status = use_signal(|| Option::<(String, bool)>::None);
+    let mut graduated_status = use_signal(|| Option::<(String, bool)>::None);
+
+    let save_settings = move |_| {
+        let s = settings.read().clone();
+        let _ = save(&s);
+        saved.set(true);
+    };
+
+    // Fits FSRS weights to the synced review log and keeps them as a setting.
+    let on_optimize = move |_| {
+        let s = settings.read().clone();
+        let platform = consume_context::<Platform>();
+        fsrs_busy.set(true);
+        fsrs_status.set(None);
+        spawn(async move {
+            let fitted = async {
+                // So the latest answers are part of the fit.
+                sync_now().await.map_err(|e| format!("sync failed: {e}"))?;
+                api::optimize_fsrs(s.server_url.trim(), &s.server_token).await
+            }
+            .await;
+            let status = match fitted {
+                Ok(p) => match store_fsrs_params(&platform, Some(p.params.clone())).await {
+                    Ok(updated_ms) => {
+                        // The form's timestamp too, or saving it would rewind it.
+                        let mut s = settings.write();
+                        s.fsrs_params = Some(p.params);
+                        s.settings_updated_ms = updated_ms;
+                        (
+                            format!("Fitted to {} reviews made a day or more apart.", p.reviews),
+                            false,
+                        )
+                    }
+                    Err(e) => (format!("Couldn't save the parameters: {e}"), true),
+                },
+                Err(e) => (format!("Couldn't optimize: {e}"), true),
+            };
+            fsrs_status.set(Some(status));
+            fsrs_busy.set(false);
+        });
+    };
+
+    let on_reactivate = move |_| {
+        spawn(async move {
+            let status = match crate::idb::reactivate_graduated().await {
+                Ok(0) => ("No graduated cards.".to_string(), false),
+                Ok(n) => {
+                    crate::sync::schedule_sync();
+                    (
+                        format!("{n} cards back in review, each on its own due date."),
+                        false,
+                    )
+                }
+                Err(e) => (format!("Couldn't bring them back: {e}"), true),
+            };
+            graduated_status.set(Some(status));
+        });
+    };
+
+    let on_reset_fsrs = move |_| {
+        let platform = consume_context::<Platform>();
+        fsrs_busy.set(true);
+        spawn(async move {
+            let status = match store_fsrs_params(&platform, None).await {
+                Ok(updated_ms) => {
+                    let mut s = settings.write();
+                    s.fsrs_params = None;
+                    s.settings_updated_ms = updated_ms;
+                    ("Back to the default parameters.".to_string(), false)
+                }
+                Err(e) => (format!("Couldn't reset: {e}"), true),
+            };
+            fsrs_status.set(Some(status));
+            fsrs_busy.set(false);
+        });
+    };
+
+    let cur = settings.read().clone();
+    let has_token = !cur.server_token.is_empty();
+    let saved_flag = *saved.read();
+    let retention_pct = (cur.request_retention * 100.0).round() as i64;
+
+    rsx! {
+        // Scheduler
+        div { class: "card",
+            div { class: "section-title", "Scheduler" }
+            h3 { style: "margin-bottom: 4px;", "Review tuning" }
+            p { class: "muted", style: "font-size: 13px; margin-bottom: 14px;",
+                "FSRS knobs that affect how often cards reappear."
+            }
+
+            div { class: "form-row",
+                label { "Graduate when next review is ≥ N days away" }
+                input {
+                    r#type: "number", min: "0",
+                    value: "{cur.graduation_interval_days}",
+                    oninput: move |e| settings.write().graduation_interval_days = e.value().parse().unwrap_or(0),
+                }
+                span { class: "hint",
+                    "0 = never graduate (recommended) · e.g. 365 = 1 year. A graduated card is never tested again."
+                }
+                div { class: "row", style: "gap: 8px;",
+                    button { class: "link", onclick: on_reactivate, "Return graduated cards to review" }
+                    if let Some((msg, err)) = graduated_status.read().clone() {
+                        span { class: if err { "error" } else { "ok" }, "{msg}" }
+                    }
+                }
+            }
+            div { class: "form-row",
+                label { "Interval scale ×{cur.interval_scale:.2}" }
+                input {
+                    r#type: "range", min: "0.25", max: "3", step: "0.25",
+                    value: "{cur.interval_scale}",
+                    oninput: move |e| settings.write().interval_scale = e.value().parse().unwrap_or(1.0),
+                }
+                span { class: "hint", "Lower = more frequent reviews." }
+            }
+            div { class: "form-row",
+                label { "Target retention {retention_pct}%" }
+                input {
+                    r#type: "range", min: "0.70", max: "0.97", step: "0.01",
+                    value: "{cur.request_retention}",
+                    oninput: move |e| settings.write().request_retention = e.value().parse().unwrap_or(0.9),
+                }
+                span { class: "hint", "Desired recall probability. Higher = reviews come sooner." }
+            }
+            div { class: "form-row",
+                label { "Max cards per session" }
+                input {
+                    r#type: "number", min: "1", max: "200",
+                    value: "{cur.max_session_cards}",
+                    oninput: move |e| settings.write().max_session_cards = e.value().parse().unwrap_or(20),
+                }
+            }
+            div { class: "form-row",
+                label { "Personal parameters" }
+                span { class: "hint",
+                    if cur.fsrs_params.is_some() {
+                        "Fitted to your review history. "
+                    } else {
+                        "Using the FSRS defaults. "
+                    }
+                    "Optimizing fits the model to how you remember. Needs a sync account and a few weeks of reviews."
+                }
+                div { class: "row", style: "gap: 8px;",
+                    button { class: "outline",
+                        disabled: !has_token || *fsrs_busy.read(),
+                        onclick: on_optimize,
+                        if *fsrs_busy.read() { "Optimizing…" } else { "Optimize" }
+                    }
+                    if cur.fsrs_params.is_some() {
+                        button { class: "link", disabled: *fsrs_busy.read(), onclick: on_reset_fsrs,
+                            "Reset to defaults"
+                        }
+                    }
+                }
+                if let Some((msg, err)) = fsrs_status.read().clone() {
+                    span { class: if err { "error" } else { "ok" }, "{msg}" }
+                }
+            }
+            div { class: "row", style: "margin-top: 6px;",
+                button { class: "primary", onclick: save_settings, "Save changes" }
+                if saved_flag {
+                    span { class: "ok", "✓ Saved" }
                 }
             }
         }

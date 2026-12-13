@@ -82,12 +82,12 @@ pub fn AboutTab() -> Element {
 
             div { class: "card",
                 div { class: "section-title", "Scheduler" }
-                h3 { style: "margin-bottom: 4px;", "FSRS-4.5" }
+                h3 { style: "margin-bottom: 4px;", "FSRS-7" }
                 p { class: "muted", style: "font-size: 13px;",
-                    "Reviews use the FSRS-4.5 algorithm via "
-                    a { href: "https://github.com/open-spaced-repetition/rs-fsrs", target: "_blank",
-                        class: "link", "rs-fsrs ↗" }
-                    ". Tune the parameters from the Settings tab."
+                    "Reviews use the FSRS-7 algorithm via "
+                    a { href: "https://github.com/open-spaced-repetition/fsrs-rs", target: "_blank",
+                        class: "link", "fsrs-rs ↗" }
+                    ". Tune it from the Review tab."
                 }
             }
 

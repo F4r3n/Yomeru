@@ -11,7 +11,7 @@ app/
 ```
 
 Tabs ported from the extension: Review (FSRS), New Words, Word List,
-Lookup, Settings, About. The hover-on-page detector and SRS highlighter
+Lookup, Settings (with About inside). The hover-on-page detector and SRS highlighter
 are intentionally omitted — there's no host page on a website.
 
 ## Dictionary lookup

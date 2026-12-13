@@ -104,8 +104,7 @@ Six tabs ported from the Firefox extension:
 | New Words  | Staging area: accept/reject newly-added words before they enter review  |
 | Word List  | All active cards, filterable, with state/due-time badges                |
 | Lookup     | Manual dictionary lookup with romaji-to-hiragana input + recent history |
-| Settings   | FSRS knobs, JSON backup/restore, OTP-based server sync                  |
-| About      | Data sources + scheduler info                                           |
+| Settings   | Sync (OTP sign-in, backup/restore, account), Review (FSRS knobs), Appearance, About |
 
 The hover-to-look-up content script and on-page SRS highlighter from
 the extension are intentionally **not** here — the website has no host
