@@ -62,6 +62,11 @@ pub(crate) fn DrawPad(
     reference: Option<Vec<Stroke>>,
     #[props(default)] guide: bool,
     #[props(default)] check: Option<StrokeCheck>,
+    /// Called when a revealed pad is touched: the caller starts a new try
+    /// (clearing `strokes`), and the touch begins its first stroke. Without
+    /// it a revealed pad can't be drawn on.
+    #[props(default)]
+    on_restart: Option<EventHandler<()>>,
 ) -> Element {
     let mut drawing = use_signal(|| false);
     // Bumped to restart the replay.
@@ -88,7 +93,10 @@ pub(crate) fn DrawPad(
                 class,
                 onpointerdown: move |e| {
                     if revealed {
-                        return;
+                        match on_restart {
+                            Some(restart) => restart.call(()),
+                            None => return,
+                        }
                     }
                     e.prevent_default();
                     drawing.set(true);
@@ -202,13 +210,37 @@ fn CheckResult(messages: Vec<String>) -> Element {
     }
 }
 
+/// The buttons under a pad being drawn on: the faint guide to trace (when
+/// there are strokes to show), and Check.
+#[component]
+pub(crate) fn CheckControls(
+    guide: Signal<bool>,
+    #[props(default = true)] can_guide: bool,
+    on_check: EventHandler<()>,
+) -> Element {
+    let on = *guide.read();
+    rsx! {
+        div { class: "row draw-pad-actions",
+            if can_guide {
+                button {
+                    class: if on { "outline active" } else { "outline" },
+                    "aria-pressed": on,
+                    onclick: move |_| guide.toggle(),
+                    "Show guide"
+                }
+            }
+            button { class: "primary", onclick: move |_| on_check.call(()), "Check" }
+        }
+    }
+}
+
 /// Practice outside review: draw `kanji`, then Check shows its strokes over
 /// the drawing, marked, and Again clears it. Nothing is graded or scheduled.
 #[component]
 pub(crate) fn DrawPractice(kanji: char) -> Element {
     let mut strokes = use_signal(Vec::<Vec<Point>>::new);
     let mut checked = use_signal(|| false);
-    let mut guide = use_signal(|| false);
+    let guide = use_signal(|| false);
     let reference = use_resource(move || async move {
         match crate::dict::kanji_strokes(kanji).await {
             Ok(s) => s,
@@ -236,9 +268,13 @@ pub(crate) fn DrawPractice(kanji: char) -> Element {
                 reference,
                 guide: *guide.read(),
                 check: result,
+                on_restart: move |_| {
+                    strokes.write().clear();
+                    checked.set(false);
+                },
             }
-            div { class: "row draw-pad-actions",
-                if is_checked {
+            if is_checked {
+                div { class: "row draw-pad-actions",
                     button {
                         class: "primary",
                         onclick: move |_| {
@@ -247,15 +283,9 @@ pub(crate) fn DrawPractice(kanji: char) -> Element {
                         },
                         "Again"
                     }
-                } else {
-                    button {
-                        class: if *guide.read() { "outline active" } else { "outline" },
-                        "aria-pressed": *guide.read(),
-                        onclick: move |_| guide.toggle(),
-                        "Show guide"
-                    }
-                    button { class: "primary", onclick: move |_| checked.set(true), "Check" }
                 }
+            } else {
+                CheckControls { guide, on_check: move |_| checked.set(true) }
             }
         }
     }

@@ -1472,7 +1472,6 @@ button.palette-option.active .palette-name { color: var(--accent); }
     touch-action: none; user-select: none; -webkit-user-select: none;
     cursor: crosshair;
 }
-.draw-pad.revealed { cursor: default; }
 .draw-pad svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 .draw-pad .guide { stroke: var(--border); stroke-width: 0.4; stroke-dasharray: 2 2; }
 .draw-pad polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -1576,6 +1575,7 @@ button.palette-option.active .palette-name { color: var(--accent); }
     gap: 8px;
 }
 .rate-grid button { padding: 12px 8px; font-size: 14px; font-weight: 600; }
+.suggested-note { text-align: center; font-size: 13px; margin-bottom: 6px; }
 .rate-grid button.suggested { outline: 3px solid var(--text); outline-offset: 2px; }
 
 /* Keyboard-shortcut hints on the review buttons. Only shown where there is a

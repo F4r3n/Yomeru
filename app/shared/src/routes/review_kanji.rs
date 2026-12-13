@@ -8,7 +8,7 @@ use dioxus::prelude::*;
 use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 
 use crate::dict::{kanji_for, kanji_strokes};
-use crate::draw_pad::{DrawPad, DrawPractice, Point, check_drawing};
+use crate::draw_pad::{CheckControls, DrawPad, DrawPractice, Point, check_drawing};
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
 use crate::idb::{
@@ -258,15 +258,26 @@ pub(crate) fn KanjiReview() -> Element {
 
     // What the user drew on the writing card on screen; blank for each card.
     let mut drawn = use_signal(Vec::<Vec<Point>>::new);
+    // Drawing it again after the reveal, the answer hidden.
+    let mut retrying = use_signal(|| false);
+    // Whether this card was retried, and the rating its first try earned:
+    // the suggestion stays that one, retries being practice.
+    let mut retried = use_signal(|| false);
+    let mut first_rating = use_signal(|| Option::<u8>::None);
+    let mut guide = use_signal(|| false);
     use_effect(move || {
         let _card = (idx(), due.read().len());
         drawn.write().clear();
+        retrying.set(false);
+        retried.set(false);
+        first_rating.set(None);
+        guide.set(false);
     });
 
     let mut reveal = move || show_back.set(true);
 
     let rate = move |r: u8| {
-        if *rating_in_flight.peek() || !*show_back.peek() {
+        if *rating_in_flight.peek() || !*show_back.peek() || *retrying.peek() {
             return;
         }
         let Some(card) = due.peek().get(*idx.peek()).cloned() else {
@@ -511,10 +522,31 @@ pub(crate) fn KanjiReview() -> Element {
         .flatten()
         .filter(|(k, _)| *k == kanji)
         .map(|(_, s)| s);
+    let retrying_v = *retrying.read();
+    // The answer shows once revealed, but not while drawing it again.
+    let answer_shown = show_back_v && !retrying_v;
     // How the drawing on a revealed writing card measures up.
-    let stroke_check = (writing_card && show_back_v)
+    let stroke_check = (writing_card && answer_shown)
         .then(|| check_drawing(&drawn.read(), reference.as_deref()))
         .flatten();
+    let this_rating = stroke_check.as_ref().map(|c| c.rating());
+    let suggested = if *retried.read() {
+        *first_rating.read()
+    } else {
+        this_rating
+    };
+    // Draws the card again: the answer hidden but for its strokes, traced
+    // (the guide can be turned off), checked again on Check.
+    let can_guide = reference.is_some();
+    let mut retry = move || {
+        if !*retried.peek() {
+            first_rating.set(this_rating);
+            retried.set(true);
+        }
+        drawn.write().clear();
+        guide.set(can_guide);
+        retrying.set(true);
+    };
 
     rsx! {
         div { class: "review-card",
@@ -538,11 +570,24 @@ pub(crate) fn KanjiReview() -> Element {
                 WritingPrompt { kanji, entry: entry.clone(), used_in: used_in.clone() }
                 DrawPad {
                     strokes: drawn,
-                    revealed: show_back_v,
+                    revealed: answer_shown,
                     reference: reference.clone(),
+                    guide: retrying_v && *guide.read(),
                     check: stroke_check.clone(),
+                    on_restart: move |_| retry(),
                 }
-                if show_back_v && reference.is_none() {
+                if retrying_v {
+                    CheckControls {
+                        guide,
+                        can_guide,
+                        on_check: move |_| retrying.set(false),
+                    }
+                } else if answer_shown {
+                    div { class: "row draw-pad-actions",
+                        button { class: "outline", onclick: move |_| retry(), "Try again" }
+                    }
+                }
+                if answer_shown && reference.is_none() {
                     div { class: "face",
                         div { class: "word kanji-face", "{kanji}" }
                     }
@@ -552,18 +597,17 @@ pub(crate) fn KanjiReview() -> Element {
                     div { class: "word kanji-face", "{kanji}" }
                 }
             }
-            if show_back_v {
+            if answer_shown {
                 KanjiBack { info: entry, used_in }
             }
             div { style: "margin-top: 16px;",
                 if !show_back_v {
                     ShowAnswerButton { on_reveal: move |_| reveal() }
-                } else {
-                    RateButtons {
-                        disabled: in_flight,
-                        suggested: stroke_check.as_ref().map(|c| c.rating()),
-                        on_rate: rate,
+                } else if !retrying_v {
+                    if *retried.read() && suggested.is_some() {
+                        div { class: "muted suggested-note", "Suggested from your first try" }
                     }
+                    RateButtons { disabled: in_flight, suggested, on_rate: rate }
                 }
             }
         }
