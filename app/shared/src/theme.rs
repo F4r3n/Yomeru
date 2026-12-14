@@ -680,7 +680,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
     grid-column: 1 / -1; order: 1; scroll-margin: 56px 0 12px;
 }
 .coverage-detail-head { display: flex; align-items: center; gap: 12px; }
-.coverage-detail-head button { margin-left: auto; }
+.coverage-detail-head .kanji-deck { margin-left: auto; }
 .badge.mature { background: var(--green); color: var(--on-accent); }
 .badge.young { background: color-mix(in srgb, var(--green) 35%, transparent); }
 .badge.learning { background: var(--yellow); color: var(--on-accent); }
@@ -1497,6 +1497,13 @@ button.palette-option.active .palette-name { color: var(--accent); }
     touch-action: none; user-select: none; -webkit-user-select: none;
     cursor: crosshair;
 }
+.draw-pad-box { position: relative; }
+.draw-pad-play {
+    position: absolute; top: 6px; right: 6px;
+    display: inline-flex; padding: 6px; border-radius: 50%;
+    background: transparent; color: var(--subtext);
+}
+.draw-pad-play:hover { color: var(--accent); }
 .draw-pad svg { width: 100%; height: 100%; display: block; pointer-events: none; }
 .draw-pad .guide { stroke: var(--border); stroke-width: 0.4; stroke-dasharray: 2 2; }
 .draw-pad polyline { fill: none; stroke-linecap: round; stroke-linejoin: round; }
@@ -1518,8 +1525,8 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .check-result .ok { color: var(--green); font-weight: 600; }
 .check-fault { color: var(--subtext); }
 .draw-practice { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.draw-practice button.outline.active { border-color: var(--accent); color: var(--accent); }
-.kanji-detail-tabs { justify-content: center; margin-bottom: 10px; }
+.draw-pad-actions button.outline.active { background: var(--accent); color: var(--on-accent); }
+.kanji-lookup { display: block; margin-top: 8px; padding-left: 0; }
 /* Production: English prompt, typed answer, the check's banner. */
 .review-card .face.grammar-prompt { padding: 28px 12px; }
 .grammar-prompt-en { font-size: 22px; line-height: 1.4; }
@@ -1633,7 +1640,6 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .kanji-row .kanji-deck { margin-left: auto; }
 .deck-buttons { display: flex; gap: 8px; flex-wrap: wrap; }
 .kanji-deck { justify-content: flex-end; }
-.coverage-detail-head .kanji-deck button { margin-left: 0; }
 
 .example-row {
     padding: 10px 0;

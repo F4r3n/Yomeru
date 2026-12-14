@@ -5,6 +5,7 @@ use std::collections::HashSet;
 
 use dioxus::prelude::*;
 
+use crate::app::Route;
 use crate::icons::{Icon, IconName};
 use crate::idb::{mark_known, promote_card};
 use crate::srs::now_ms;
@@ -149,7 +150,12 @@ pub fn NewKanjiTab() -> Element {
                                     class: "entry-detail",
                                     // Taps inside (tabs, drawing) mustn't fold the card.
                                     onclick: move |e| e.stop_propagation(),
-                                    KanjiDetail { kanji: k, info: entry, used_in: words }
+                                    KanjiDetail {
+                                        kanji: k,
+                                        info: entry,
+                                        used_in: words,
+                                        lookup_from: (Route::NewKanji {}, "New kanji"),
+                                    }
                                 }
                             }
                         }

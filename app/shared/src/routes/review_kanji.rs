@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use dioxus::prelude::*;
 use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 
+use crate::app::Route;
 use crate::dict::{kanji_for, kanji_strokes};
 use crate::draw_pad::{CheckControls, DrawPad, DrawPractice, Point, check_drawing};
 use crate::drill_log;
@@ -24,6 +25,7 @@ use crate::studied::StudiedWord;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardDirection, CardItem, CardStatus, ReviewKind, SrsCard};
 
+use super::lookup::{back_on_lookup, search_on_open};
 use super::review::{next_due_message, shuffle};
 use super::review_common::{
     Answered, ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
@@ -558,8 +560,9 @@ pub(crate) fn KanjiReview() -> Element {
                 }
                 if retrying_v {
                     CheckControls {
-                        guide,
+                        guide_on: guide(),
                         can_guide,
+                        on_guide: move |_| guide.toggle(),
                         on_check: move |_| retrying.set(false),
                     }
                 } else if answer_shown {
@@ -578,7 +581,12 @@ pub(crate) fn KanjiReview() -> Element {
                 }
             }
             if answer_shown {
-                KanjiBack { info: entry, used_in }
+                if writing_card {
+                    KanjiBack { info: entry, used_in }
+                } else {
+                    // Draw tab for practice: it never changes the rating.
+                    KanjiDetail { key: "{kanji}", kanji, info: entry, used_in }
+                }
             }
             div { style: "margin-top: 16px;",
                 if !show_back_v {
@@ -786,11 +794,15 @@ pub(crate) fn KanjiDetail(
     kanji: char,
     info: Option<KanjiEntry>,
     used_in: Vec<StudiedWord>,
+    /// The page and label the Lookup page's back link returns to; without
+    /// it (in review) there's no lookup link.
+    #[props(default)]
+    lookup_from: Option<(Route, &'static str)>,
 ) -> Element {
     let mut drawing = use_signal(|| false);
     let d = *drawing.read();
     rsx! {
-        div { class: "seg-tabs kanji-detail-tabs",
+        div { class: "subtabs",
             for (on, name) in [(false, "Details"), (true, "Draw")] {
                 button {
                     class: if on == d { "active" } else { "" },
@@ -804,6 +816,27 @@ pub(crate) fn KanjiDetail(
             DrawPractice { kanji }
         } else {
             KanjiBack { info, used_in }
+            if let Some((route, label)) = lookup_from {
+                LookupLink { kanji, route, label }
+            }
+        }
+    }
+}
+
+/// Opens the Lookup page on the words written with `kanji`, its back link
+/// returning to `route`.
+#[component]
+fn LookupLink(kanji: char, route: Route, label: &'static str) -> Element {
+    let nav = use_navigator();
+    rsx! {
+        button {
+            class: "link kanji-lookup",
+            onclick: move |_| {
+                search_on_open(kanji.to_string());
+                back_on_lookup(route.clone(), label);
+                nav.push(Route::Lookup {});
+            },
+            "Find words with {kanji} →"
         }
     }
 }

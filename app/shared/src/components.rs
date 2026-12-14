@@ -357,7 +357,7 @@ pub fn DeckButton(
         div { class: "deck-buttons {class}",
             if current.as_ref().is_none_or(|c| c.status == CardStatus::Staging) {
                 button {
-                    class: "outline",
+                    class: "link",
                     title: "I already know this {noun}: keep it out of my reviews",
                     disabled,
                     onclick: act(DeckAction::Known),

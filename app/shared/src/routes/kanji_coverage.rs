@@ -11,7 +11,6 @@ use kanjidic_types::KanjiEntry;
 
 use crate::app::Route;
 use crate::kanji_groups::{Grade, band, band_count, grade_of, kanji_at};
-use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::studied::StudiedWord;
 use crate::types::{CardItem, CardStatus, SrsCard};
 use srs_core::CardState;
@@ -193,7 +192,6 @@ pub fn KanjiCoverage(
         .or(groups.first().copied())
         .unwrap_or(Group::Band(0));
     let kanji = group.kanji(&progress);
-    let nav = use_navigator();
 
     let info = use_resource(move || async move {
         let k = (*SELECTED.read())?;
@@ -285,21 +283,9 @@ pub fn KanjiCoverage(
                         },
                         div { class: "coverage-detail-head",
                             span { class: "ki-kanji", "{k}" }
-                            match progress.get(&k) {
-                                Some(p) => rsx! { span { class: "badge {p.name()}", "{p.name()}" } },
-                                None => rsx! { span { class: "badge", "not started" } },
-                            }
-                            button {
-                                class: "outline",
-                                title: "Find words written with this kanji",
-                                onclick: move |_| {
-                                    search_on_open(k.to_string());
-                                    back_on_lookup(Route::KanjiCoverage {}, "Kanji coverage");
-                                    nav.push(Route::Lookup {});
-                                },
-                                "Look up {k}"
-                            }
-                            if !progress.contains_key(&k) {
+                            if let Some(p) = progress.get(&k) {
+                                span { class: "badge {p.name()}", "{p.name()}" }
+                            } else {
                                 crate::components::DeckButton {
                                     key: "{k}",
                                     item: CardItem::Kanji(k),
@@ -316,6 +302,7 @@ pub fn KanjiCoverage(
                                     kanji: k,
                                     info: entry,
                                     used_in: used_in.get(&k).cloned().unwrap_or_default(),
+                                    lookup_from: (Route::KanjiCoverage {}, "Kanji coverage"),
                                 }
                             },
                             None => rsx! { div { class: "loading", "Loading…" } },

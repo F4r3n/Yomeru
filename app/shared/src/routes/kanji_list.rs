@@ -4,6 +4,7 @@
 use dioxus::prelude::*;
 use srs_core::CardState;
 
+use crate::app::Route;
 use crate::icons::{Icon, IconName};
 use crate::idb::reset_card;
 use crate::romaji::PreparedQuery;
@@ -259,7 +260,12 @@ pub fn KanjiListTab() -> Element {
                                     }
                                     if is_open {
                                         div { class: "ki-detail",
-                                            KanjiDetail { kanji: k, info: entry, used_in: words_for }
+                                            KanjiDetail {
+                                                kanji: k,
+                                                info: entry,
+                                                used_in: words_for,
+                                                lookup_from: (Route::KanjiList {}, "Kanji list"),
+                                            }
                                             div { class: "ki-actions",
                                                 button { class: "outline", onclick: move |_| on_reset(k), "Reset" }
                                             }

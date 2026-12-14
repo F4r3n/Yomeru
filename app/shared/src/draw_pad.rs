@@ -4,6 +4,8 @@
 //! stroke marked by the [`check`].
 
 use dioxus::prelude::*;
+
+use crate::icons::{Icon, IconName};
 use kanjidic_types::Stroke;
 pub(crate) use yomeru_core::stroke_check::Point;
 use yomeru_core::stroke_check::{Issue, StrokeCheck, check, grid_points};
@@ -54,7 +56,8 @@ fn stroke_class(issue: Option<Issue>) -> &'static str {
 /// them under `reference` (the kanji's strokes, if KanjiVG has it),
 /// replaying its stroke order, each drawn stroke marked by `check` with its
 /// faults listed. With `guide`, the reference shows faintly under the
-/// drawing all along, to trace. The caller clears `strokes` for each card.
+/// drawing all along, to trace. With `on_play`, a ▶ in the corner plays the
+/// stroke order. The caller clears `strokes` for each card.
 #[component]
 pub(crate) fn DrawPad(
     strokes: Signal<Vec<Vec<Point>>>,
@@ -67,6 +70,10 @@ pub(crate) fn DrawPad(
     /// it a revealed pad can't be drawn on.
     #[props(default)]
     on_restart: Option<EventHandler<()>>,
+    /// Called by the corner ▶, which the caller answers by revealing the
+    /// pad; it then stands in for the Replay link.
+    #[props(default)]
+    on_play: Option<EventHandler<()>>,
 ) -> Element {
     let mut drawing = use_signal(|| false);
     // Bumped to restart the replay.
@@ -89,79 +96,95 @@ pub(crate) fn DrawPad(
 
     rsx! {
         div { class: "draw-pad-wrap",
-            div {
-                class,
-                onpointerdown: move |e| {
-                    if revealed {
-                        match on_restart {
-                            Some(restart) => restart.call(()),
-                            None => return,
-                        }
-                    }
-                    e.prevent_default();
-                    drawing.set(true);
-                    strokes.write().push(vec![at(&e)]);
-                },
-                onpointermove: move |e| {
-                    if !*drawing.peek() {
-                        return;
-                    }
-                    let p = at(&e);
-                    let mut s = strokes.write();
-                    if let Some(last) = s.last_mut() {
-                        let far = last
-                            .last()
-                            .is_none_or(|q| (p.0 - q.0).hypot(p.1 - q.1) >= MIN_STEP);
-                        if far {
-                            last.push(p);
-                        }
-                    }
-                },
-                onpointerup: move |_| end(),
-                onpointerleave: move |_| end(),
-                onpointercancel: move |_| end(),
-                svg {
-                    view_box: "0 0 109 109",
-                    "aria-hidden": "true",
-                    line { class: "guide", x1: "54.5", y1: "0", x2: "54.5", y2: "109" }
-                    line { class: "guide", x1: "0", y1: "54.5", x2: "109", y2: "54.5" }
-                    if guide && !revealed {
-                        g { class: "trace",
-                            for s in reference.iter() {
-                                polyline { points: svg_points(s) }
+            // The ▶ sits beside the pad, not in it, so pointer coordinates
+            // stay the pad's.
+            div { class: "draw-pad-box",
+                div {
+                    class,
+                    onpointerdown: move |e| {
+                        if revealed {
+                            match on_restart {
+                                Some(restart) => restart.call(()),
+                                None => return,
                             }
                         }
-                    }
-                    if revealed {
-                        g { key: "{replay}", class: "reference",
-                            for (i, s) in reference.iter().enumerate() {
+                        e.prevent_default();
+                        drawing.set(true);
+                        strokes.write().push(vec![at(&e)]);
+                    },
+                    onpointermove: move |e| {
+                        if !*drawing.peek() {
+                            return;
+                        }
+                        let p = at(&e);
+                        let mut s = strokes.write();
+                        if let Some(last) = s.last_mut() {
+                            let far = last
+                                .last()
+                                .is_none_or(|q| (p.0 - q.0).hypot(p.1 - q.1) >= MIN_STEP);
+                            if far {
+                                last.push(p);
+                            }
+                        }
+                    },
+                    onpointerup: move |_| end(),
+                    onpointerleave: move |_| end(),
+                    onpointercancel: move |_| end(),
+                    svg {
+                        view_box: "0 0 109 109",
+                        "aria-hidden": "true",
+                        line { class: "guide", x1: "54.5", y1: "0", x2: "54.5", y2: "109" }
+                        line { class: "guide", x1: "0", y1: "54.5", x2: "109", y2: "54.5" }
+                        if guide && !revealed {
+                            g { class: "trace",
+                                for s in reference.iter() {
+                                    polyline { points: svg_points(s) }
+                                }
+                            }
+                        }
+                        if revealed {
+                            g { key: "{replay}", class: "reference",
+                                for (i, s) in reference.iter().enumerate() {
+                                    polyline {
+                                        "pathLength": "1",
+                                        style: "animation-delay: {i as f64 * REPLAY_STEP}s;",
+                                        points: svg_points(s),
+                                    }
+                                }
+                            }
+                        }
+                        g { class: "drawn",
+                            for (i, s) in drawn.iter().enumerate() {
                                 polyline {
-                                    "pathLength": "1",
-                                    style: "animation-delay: {i as f64 * REPLAY_STEP}s;",
+                                    class: match (&check, revealed) {
+                                        (Some(c), true) => stroke_class(c.drawn.get(i).and_then(|d| d.issue)),
+                                        _ => "",
+                                    },
                                     points: svg_points(s),
                                 }
                             }
                         }
-                    }
-                    g { class: "drawn",
-                        for (i, s) in drawn.iter().enumerate() {
-                            polyline {
-                                class: match (&check, revealed) {
-                                    (Some(c), true) => stroke_class(c.drawn.get(i).and_then(|d| d.issue)),
-                                    _ => "",
-                                },
-                                points: svg_points(s),
-                            }
-                        }
-                    }
-                    if revealed {
-                        g { class: "stroke-nums",
-                            for (i, s) in reference.iter().enumerate() {
-                                if let Some(&(x, y)) = s.first() {
-                                    text { x: "{x - 3.0:.1}", y: "{y - 2.0:.1}", "{i + 1}" }
+                        if revealed {
+                            g { class: "stroke-nums",
+                                for (i, s) in reference.iter().enumerate() {
+                                    if let Some(&(x, y)) = s.first() {
+                                        text { x: "{x - 3.0:.1}", y: "{y - 2.0:.1}", "{i + 1}" }
+                                    }
                                 }
                             }
                         }
+                    }
+                }
+                if let (Some(play), false) = (on_play, reference.is_empty()) {
+                    button {
+                        class: "draw-pad-play",
+                        title: "Play the stroke order",
+                        "aria-label": "Play the stroke order",
+                        onclick: move |_| {
+                            replay += 1;
+                            play.call(());
+                        },
+                        Icon { name: IconName::Play, size: 16 }
                     }
                 }
             }
@@ -170,7 +193,7 @@ pub(crate) fn DrawPad(
             }
             div { class: "row draw-pad-actions",
                 if revealed {
-                    if !reference.is_empty() {
+                    if !reference.is_empty() && on_play.is_none() {
                         button { class: "link", onclick: move |_| replay += 1, "Replay stroke order" }
                     }
                 } else {
@@ -211,21 +234,21 @@ fn CheckResult(messages: Vec<String>) -> Element {
 }
 
 /// The buttons under a pad being drawn on: the faint guide to trace (when
-/// there are strokes to show), and Check.
+/// there are strokes to show), shown pressed while `guide_on`, and Check.
 #[component]
 pub(crate) fn CheckControls(
-    guide: Signal<bool>,
+    guide_on: bool,
     #[props(default = true)] can_guide: bool,
+    on_guide: EventHandler<()>,
     on_check: EventHandler<()>,
 ) -> Element {
-    let on = *guide.read();
     rsx! {
         div { class: "row draw-pad-actions",
             if can_guide {
                 button {
-                    class: if on { "outline active" } else { "outline" },
-                    "aria-pressed": on,
-                    onclick: move |_| guide.toggle(),
+                    class: if guide_on { "outline active" } else { "outline" },
+                    "aria-pressed": guide_on,
+                    onclick: move |_| on_guide.call(()),
                     "Show guide"
                 }
             }
@@ -240,7 +263,9 @@ pub(crate) fn CheckControls(
 pub(crate) fn DrawPractice(kanji: char) -> Element {
     let mut strokes = use_signal(Vec::<Vec<Point>>::new);
     let mut checked = use_signal(|| false);
-    let guide = use_signal(|| false);
+    // The stroke order shown by the ▶, nothing checked.
+    let mut order = use_signal(|| false);
+    let mut guide = use_signal(|| false);
     let reference = use_resource(move || async move {
         match crate::dict::kanji_strokes(kanji).await {
             Ok(s) => s,
@@ -264,14 +289,16 @@ pub(crate) fn DrawPractice(kanji: char) -> Element {
         div { class: "draw-practice",
             DrawPad {
                 strokes,
-                revealed: is_checked,
+                revealed: is_checked || *order.read(),
                 reference,
                 guide: *guide.read(),
                 check: result,
                 on_restart: move |_| {
                     strokes.write().clear();
                     checked.set(false);
+                    order.set(false);
                 },
+                on_play: move |_| order.set(true),
             }
             if is_checked {
                 div { class: "row draw-pad-actions",
@@ -280,12 +307,25 @@ pub(crate) fn DrawPractice(kanji: char) -> Element {
                         onclick: move |_| {
                             strokes.write().clear();
                             checked.set(false);
+                            order.set(false);
                         },
                         "Again"
                     }
                 }
             } else {
-                CheckControls { guide, on_check: move |_| checked.set(true) }
+                // The stroke order counts as a guide: pressing it then clears the pad.
+                CheckControls {
+                    guide_on: guide() || order(),
+                    on_guide: move |_| {
+                        if order() {
+                            order.set(false);
+                            guide.set(false);
+                        } else {
+                            guide.toggle();
+                        }
+                    },
+                    on_check: move |_| checked.set(true),
+                }
             }
         }
     }
