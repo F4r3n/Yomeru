@@ -3,6 +3,7 @@
 use examples_types::ExampleEntry;
 use grammar_core::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 use jmdict_types::WordEntry;
+use jmdict_types::label::WordLabel;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use serde::{Deserialize, Serialize};
 
@@ -45,6 +46,14 @@ struct LookupBySequenceBody<'a> {
 #[derive(Deserialize)]
 struct LookupBySequenceResponse {
     results: Vec<Option<WordEntry>>,
+}
+#[derive(Deserialize)]
+struct DictVersionResponse {
+    jmdict: Option<String>,
+}
+#[derive(Deserialize)]
+struct WordLabelsResponse {
+    results: Vec<Option<WordLabel>>,
 }
 #[derive(Serialize)]
 struct WordBody<'a> {
@@ -152,6 +161,17 @@ impl DictClient for HttpDict {
             &LookupBySequenceBody { sequences },
         )
         .await?;
+        Ok(parsed.results)
+    }
+
+    async fn dict_id(&self) -> Result<Option<String>, String> {
+        let parsed: DictVersionResponse = post_json("/api/dict-version", &()).await?;
+        Ok(parsed.jmdict)
+    }
+
+    async fn word_labels(&self, sequences: &[u32]) -> Result<Vec<Option<WordLabel>>, String> {
+        let parsed: WordLabelsResponse =
+            post_json("/api/word-labels", &LookupBySequenceBody { sequences }).await?;
         Ok(parsed.results)
     }
 

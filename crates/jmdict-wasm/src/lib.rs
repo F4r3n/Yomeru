@@ -100,6 +100,21 @@ impl Dictionary {
         serde_wasm_bindgen::to_value(&results).map_err(|e| JsError::new(&e.to_string()))
     }
 
+    /// [`Self::lookup_by_sequence`] with only what a list row shows
+    /// (`jmdict_types::label::WordLabel`), for a whole deck at once.
+    pub fn word_labels(&self, sequences: &[u32]) -> Result<JsValue, JsError> {
+        let results: Vec<_> = sequences
+            .iter()
+            .map(|&s| {
+                jmdict_core::word_label(s).unwrap_or_else(|e| {
+                    log::warn!("word_labels: decoding entry {s}: {e}");
+                    None
+                })
+            })
+            .collect();
+        serde_wasm_bindgen::to_value(&results).map_err(|e| JsError::new(&e.to_string()))
+    }
+
     /// Prefix search: find entries whose headword starts with `text`.
     pub fn lookup_prefix(&self, text: &str, max_results: u8) -> Result<JsValue, JsError> {
         let entries = jmdict_core::lookup_prefix(text, max_results);

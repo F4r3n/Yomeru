@@ -1,6 +1,7 @@
 use anyhow::{Context, anyhow, bail};
 use fst::Map;
-use jmdict_types::ArchivedWordEntry;
+use jmdict_types::label::WordLabel;
+use jmdict_types::{ArchivedWordEntry, WordEntry};
 use once_cell::sync::OnceCell;
 use postcard::from_bytes;
 
@@ -133,6 +134,16 @@ pub fn lookup_by_sequence(seq: u32) -> Option<&'static ArchivedWordEntry> {
         .ok()?;
     let offset = dict.seq_index.get(pos)?.1;
     get_entry(offset)
+}
+
+/// What a list row shows of the entry `seq` (see [`WordLabel`]); `None`
+/// when it isn't in the dictionary.
+pub fn word_label(seq: u32) -> Result<Option<WordLabel>, rkyv::rancor::Error> {
+    let Some(entry) = lookup_by_sequence(seq) else {
+        return Ok(None);
+    };
+    let owned = rkyv::deserialize::<WordEntry, rkyv::rancor::Error>(entry)?;
+    Ok(Some(WordLabel::of(&owned)))
 }
 
 pub(crate) fn fst_prefix_search(prefix: &str) -> Vec<(String, u64)> {

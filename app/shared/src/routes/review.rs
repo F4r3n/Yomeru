@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use dioxus::prelude::*;
 use jmdict_types::WordEntry;
 
@@ -6,8 +8,8 @@ use crate::idb::get_all_cards;
 use crate::app::Route;
 use crate::components::{example_parts, pos_list};
 use crate::dict::{
-    direction_label, examples_for, kanji_for, lookup_by_sequence, preferred_headword,
-    primary_reading, short_gloss,
+    WordLabel, direction_label, examples_for, kanji_for, lookup_by_sequence, preferred_headword,
+    primary_reading, word_labels,
 };
 use crate::drill_log;
 use crate::example_words::TappableExample;
@@ -106,7 +108,7 @@ async fn attach_entries(cards: Vec<SrsCard>) -> Attached {
 /// A trouble word as its row shows it.
 struct TroubleRow {
     word: TroubleWord,
-    entry: Option<WordEntry>,
+    label: Option<WordLabel>,
     /// Times drilled.
     drilled: u32,
 }
@@ -207,7 +209,7 @@ fn WordReview() -> Element {
     // Bumped by every load. A sync can start a new load while an older one
     // is still awaiting; the older one then drops its results.
     let load_gen = use_signal(|| 0u32);
-    let mut trouble = use_signal(Vec::<(TroubleWord, Option<WordEntry>)>::new);
+    let mut trouble = use_signal(Vec::<(TroubleWord, Option<WordLabel>)>::new);
     // Drill sessions replay trouble words without touching their schedule:
     // ratings feed the recap and nothing else.
     let mut drill = use_signal(|| false);
@@ -296,16 +298,23 @@ fn WordReview() -> Element {
             let words = trouble_words(&all, TROUBLE_MIN_FAILS, TROUBLE_EXIT_INTERVAL_DAYS);
             let counts = drill_log::load().await;
             let seqs: Vec<u32> = words.iter().filter_map(|w| w.item.word_seq()).collect();
-            let hits = if seqs.is_empty() {
-                vec![]
-            } else {
-                lookup_by_sequence(&seqs).await.unwrap_or_default()
-            };
+            let mut labels = word_labels(&seqs).await.unwrap_or_else(|e| {
+                warn!("review: looking up the trouble words failed: {e}");
+                HashMap::new()
+            });
             if !current() {
                 return;
             }
             drilled.set(counts);
-            trouble.set(words.into_iter().zip(hits).collect());
+            trouble.set(
+                words
+                    .into_iter()
+                    .map(|w| {
+                        let label = w.item.word_seq().and_then(|s| labels.remove(&s));
+                        (w, label)
+                    })
+                    .collect(),
+            );
         });
     };
 
@@ -607,10 +616,10 @@ fn WordReview() -> Element {
                             .read()
                             .iter()
                             .take(shown)
-                            .map(|(w, e)| TroubleRow {
+                            .map(|(w, l)| TroubleRow {
                                 drilled: drilled.read().get(&w.item).copied().unwrap_or(0),
                                 word: w.clone(),
-                                entry: e.clone(),
+                                label: l.clone(),
                             })
                             .collect();
                         rsx! {
@@ -632,11 +641,11 @@ fn WordReview() -> Element {
                                 }
                             }
                             div { class: "word-rows",
-                                for TroubleRow { word: w, entry: e, drilled: n } in rows {
+                                for TroubleRow { word: w, label: l, drilled: n } in rows {
                                     WordRow {
                                         key: "{w.item.key()}",
                                         sequence: w.item.word_seq().unwrap_or_default(),
-                                        entry: e,
+                                        label: l,
                                         note: (n > 0).then(|| format!("drilled {n}×")),
                                         badge: format!("failed {}×", w.fails),
                                         badge_class: "badge fail",
@@ -810,22 +819,20 @@ fn WordReview() -> Element {
 #[component]
 fn WordRow(
     sequence: u32,
-    entry: Option<WordEntry>,
+    label: Option<WordLabel>,
     /// Small muted text before the badge, e.g. "drilled 2×".
     note: Option<String>,
     badge: String,
     badge_class: &'static str,
 ) -> Element {
-    let (head, reading, gloss) = match &entry {
-        Some(e) => {
-            let head = preferred_headword(e).to_string();
-            let reading = primary_reading(e).to_string();
-            let reading = if reading == head {
+    let (head, reading, gloss) = match label {
+        Some(l) => {
+            let reading = if l.reading == l.headword {
                 String::new()
             } else {
-                reading
+                l.reading
             };
-            (head, reading, short_gloss(e))
+            (l.headword, reading, l.gloss)
         }
         None => (format!("(seq {sequence})"), String::new(), String::new()),
     };
@@ -871,7 +878,7 @@ fn RecapList(
                                 WordRow {
                                     key: "{r.id}",
                                     sequence: r.sequence,
-                                    entry: Some(r.entry),
+                                    label: Some(WordLabel::of(&r.entry)),
                                     badge,
                                     badge_class,
                                 }

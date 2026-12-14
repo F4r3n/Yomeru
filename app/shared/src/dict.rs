@@ -7,6 +7,8 @@
 //! body via `spawn(...)`, where Dioxus' runtime scope is in-scope and
 //! `consume_context` resolves correctly.
 
+use std::collections::HashMap;
+
 use dioxus::prelude::consume_context;
 use examples_types::ExampleEntry;
 use jmdict_types::WordEntry;
@@ -35,6 +37,12 @@ pub async fn lookup_by_sequence(sequences: &[u32]) -> Result<Vec<Option<WordEntr
         .dict
         .lookup_by_sequence(sequences)
         .await
+}
+
+/// [`WordLabel`]s of `sequences` by sequence, through the label cache (see
+/// [`yomeru_core::labels`]); one the dictionary lacks is left out.
+pub async fn word_labels(sequences: &[u32]) -> Result<HashMap<u32, WordLabel>, String> {
+    yomeru_core::labels::word_labels(&consume_context::<Platform>(), sequences).await
 }
 
 pub async fn lookup_prefix(text: &str, max: u8) -> Result<Vec<WordEntry>, String> {

@@ -21,6 +21,7 @@ pub mod idb;
 pub mod idb;
 pub mod kanji_deck;
 pub mod kanji_groups;
+pub mod labels;
 /// Offline dictionary for native builds that bundle the data.
 #[cfg(not(target_arch = "wasm32"))]
 #[path = "native/dict.rs"]

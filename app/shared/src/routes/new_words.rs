@@ -1,29 +1,28 @@
 use std::collections::{HashMap, HashSet};
 
-use dioxus::prelude::*;
-use jmdict_types::WordEntry;
-
-use crate::components::pos_list;
-use crate::dict::{
-    frequency_label, grammar_by_seq, lookup_by_sequence, preferred_headword, primary_reading,
-};
+use crate::components::{PAGE, ShowMore, pos_list};
+use crate::dict::{WordLabel, grammar_by_seq, lookup_by_sequence, word_labels};
 use crate::grammar::GrammarEntry;
 use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, ensure_grammar_production_cards, get_staging_cards, promote_card};
 use crate::romaji::PreparedQuery;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, SrsCard};
+use dioxus::prelude::*;
 
 #[component]
 pub fn NewWordsTab() -> Element {
     let mut cards = use_signal(Vec::<SrsCard>::new);
-    let mut entries = use_signal(HashMap::<CardItem, WordEntry>::new);
+    // What each staged word's row shows; the full entry is only fetched
+    // when the row is opened (see `EntryDetail`).
+    let mut labels = use_signal(HashMap::<CardItem, WordLabel>::new);
     // Staged grammar points.
     let mut points = use_signal(HashMap::<CardItem, GrammarEntry>::new);
     let mut expanded = use_signal(HashSet::<CardItem>::new);
     let mut loading = use_signal(|| true);
     let mut err = use_signal(|| Option::<String>::None);
     let mut filter = use_signal(String::new);
+    let mut shown_max = use_signal(|| PAGE);
     // Generation of the last reload started / last reload whose result was
     // applied. A reload only applies its result if no newer one started in
     // the meantime, so overlapping reloads can't resurrect stale data.
@@ -67,20 +66,16 @@ pub fn NewWordsTab() -> Element {
                         .zip(found)
                         .filter_map(|(s, e)| Some((CardItem::Grammar(s), e?)))
                         .collect();
-                    let looked_up = match lookup_by_sequence(&seqs).await {
+                    let looked_up = match word_labels(&seqs).await {
                         Ok(v) => v,
                         Err(e) => {
-                            warn!(
-                                "lookup_by_sequence({} staged cards) failed: {e}",
-                                seqs.len()
-                            );
-                            Vec::new()
+                            warn!("word_labels({} staged cards) failed: {e}", seqs.len());
+                            HashMap::new()
                         }
                     };
-                    let looked_up: HashMap<CardItem, WordEntry> = seqs
+                    let looked_up: HashMap<CardItem, WordLabel> = looked_up
                         .into_iter()
-                        .zip(looked_up)
-                        .filter_map(|(s, e)| Some((CardItem::Word(s), e?)))
+                        .map(|(s, l)| (CardItem::Word(s), l))
                         .collect();
                     Ok((deduped, looked_up, grammar))
                 }
@@ -95,7 +90,7 @@ pub fn NewWordsTab() -> Element {
                     // A grammar point that left the dictionary stays out of
                     // sight, its card kept (see the phase-4 doc).
                     deduped.retain(|c| !c.is_grammar() || grammar.contains_key(&c.item));
-                    entries.set(looked_up);
+                    labels.set(looked_up);
                     points.set(grammar);
                     cards.set(deduped);
                     err.set(None);
@@ -113,9 +108,9 @@ pub fn NewWordsTab() -> Element {
     // re-fetching everything. If a reload is still in flight it may have read
     // the store before our write, so restart it to get a fresh snapshot.
     let remove_local = move |seq: CardItem| {
-        let (mut cards, mut entries, mut points, mut expanded) = (cards, entries, points, expanded);
+        let (mut cards, mut labels, mut points, mut expanded) = (cards, labels, points, expanded);
         cards.with_mut(|c| c.retain(|c| c.item != seq));
-        entries.with_mut(|m| {
+        labels.with_mut(|m| {
             m.remove(&seq);
         });
         points.with_mut(|m| {
@@ -152,7 +147,7 @@ pub fn NewWordsTab() -> Element {
     };
 
     let cards_r = cards.read();
-    let entries_r = entries.read();
+    let labels_r = labels.read();
     let points_r = points.read();
     let count = cards_r.len();
     let filter_s = filter.read().to_lowercase();
@@ -161,9 +156,9 @@ pub fn NewWordsTab() -> Element {
         .iter()
         .filter(|c| {
             query.is_empty()
-                || entries_r
+                || labels_r
                     .get(&c.item)
-                    .is_some_and(|e| query.matches(preferred_headword(e), primary_reading(e)))
+                    .is_some_and(|l| query.matches(&l.headword, &l.reading))
                 || points_r
                     .get(&c.item)
                     .is_some_and(|p| query.matches(&p.pattern, &p.pattern))
@@ -187,7 +182,10 @@ pub fn NewWordsTab() -> Element {
                         placeholder: "Filter by word, reading, or romaji…",
                         // No `value`: echoing it back breaks Japanese IME composition on
                         // Android (see the lookup search box). The filter starts empty.
-                        oninput: move |e| filter.set(e.value()),
+                        oninput: move |e| {
+                            filter.set(e.value());
+                            shown_max.set(PAGE);
+                        },
                     }
                 }
             }
@@ -210,23 +208,23 @@ pub fn NewWordsTab() -> Element {
                 }
             } else {
                 div { class: "col",
-                    for card in filtered.iter().copied() {
+                    for card in filtered.iter().take(*shown_max.read()).copied() {
                         {
                             let seq = card.item;
                             let priority = card.priority;
-                            let entry = entries_r.get(&seq);
+                            let word = labels_r.get(&seq);
                             let point = points_r.get(&seq).cloned();
-                            let label = entry
-                                .map(|e| preferred_headword(e).to_string())
+                            let label = word
+                                .map(|w| w.headword.clone())
                                 .or_else(|| point.as_ref().map(|p| p.pattern.clone()))
                                 .unwrap_or_else(|| format!("({})", seq.key()));
-                            let reading = entry
-                                .map(|e| primary_reading(e).to_string())
+                            let reading = word
+                                .map(|w| w.reading.clone())
                                 .or_else(|| point.as_ref().map(|p| p.reading.clone()))
                                 .unwrap_or_default();
                             let show_reading = !reading.is_empty() && reading != label;
-                            let freq = entry
-                                .and_then(frequency_label)
+                            let freq = word
+                                .and_then(WordLabel::frequency_label)
                                 .map(str::to_string)
                                 .or_else(|| point.as_ref().map(|p| format!("Grammar · {}", p.jlpt)));
                             let is_open = expanded.read().contains(&seq);
@@ -262,8 +260,8 @@ pub fn NewWordsTab() -> Element {
                                             "Reject"
                                         }
                                     }
-                                    if is_open && let Some(e) = entry {
-                                        EntryDetail { entry: e.clone() }
+                                    if is_open && let CardItem::Word(s) = seq && word.is_some() {
+                                        EntryDetail { seq: s }
                                     }
                                     if is_open && let Some(p) = point {
                                         div { class: "entry-detail",
@@ -278,15 +276,33 @@ pub fn NewWordsTab() -> Element {
                         }
                     }
                 }
+                ShowMore {
+                    more: filtered.len().saturating_sub(*shown_max.read()),
+                    onclick: move |_| shown_max += PAGE,
+                }
             }
         }
     }
 }
 
 /// The senses/glosses of a staged entry, revealed inline so the user can see
-/// what the word means before promoting it into the SRS queue.
+/// what the word means before promoting it into the SRS queue. Fetched on
+/// opening: the list itself only has labels.
 #[component]
-fn EntryDetail(entry: WordEntry) -> Element {
+fn EntryDetail(seq: u32) -> Element {
+    let entry = use_resource(move || async move {
+        lookup_by_sequence(&[seq])
+            .await
+            .map(|mut found| found.pop().flatten())
+    });
+    let entry = match &*entry.read() {
+        None => return rsx! { div { class: "entry-detail loading", "Loading…" } },
+        Some(Err(e)) => {
+            return rsx! { div { class: "entry-detail error", "Couldn't load the meaning: {e}" } };
+        }
+        Some(Ok(None)) => return rsx! {},
+        Some(Ok(Some(e))) => e.clone(),
+    };
     let sense_count = entry.senses.len();
     rsx! {
         div { class: "entry-detail",

@@ -12,6 +12,7 @@ use std::sync::Arc;
 use examples_types::ExampleEntry;
 use grammar_core::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 use jmdict_types::WordEntry;
+use jmdict_types::label::WordLabel;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use serde::{Deserialize, Serialize};
 
@@ -47,6 +48,20 @@ pub trait DictClient: Send + Sync {
     async fn lookup_many(&self, words: &[String]) -> Result<Vec<Vec<WordEntry>>, String>;
     async fn lookup_by_sequence(&self, sequences: &[u32])
     -> Result<Vec<Option<WordEntry>>, String>;
+    /// What a list row shows of each entry, aligned with `sequences`; far
+    /// smaller than [`Self::lookup_by_sequence`] for a whole deck.
+    async fn word_labels(&self, sequences: &[u32]) -> Result<Vec<Option<WordLabel>>, String> {
+        let entries = self.lookup_by_sequence(sequences).await?;
+        Ok(entries
+            .iter()
+            .map(|e| e.as_ref().map(WordLabel::of))
+            .collect())
+    }
+    /// An id of the dictionary answering, when it can change apart from
+    /// the app (the server's); `None` when it ships with the app.
+    async fn dict_id(&self) -> Result<Option<String>, String> {
+        Ok(None)
+    }
     async fn lookup_prefix(&self, text: &str, max: u8) -> Result<Vec<WordEntry>, String>;
     async fn kanji_for(&self, word: &str) -> Result<Vec<KanjiEntry>, String>;
     async fn examples_for(&self, word: &str, max: u8) -> Result<Vec<ExampleEntry>, String>;

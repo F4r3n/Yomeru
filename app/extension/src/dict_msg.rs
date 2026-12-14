@@ -3,6 +3,7 @@ use serde::Serialize;
 
 use async_trait::async_trait;
 use examples_types::ExampleEntry;
+use jmdict_types::label::WordLabel;
 use jmdict_types::WordEntry;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use yomeru_shared::grammar::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
@@ -39,6 +40,11 @@ struct LookupBySequencePayload<'a> {
 #[derive(Deserialize)]
 struct LookupBySequenceResp {
     results: Vec<Option<WordEntry>>,
+}
+
+#[derive(Deserialize)]
+struct WordLabelsResp {
+    results: Vec<Option<WordLabel>>,
 }
 
 #[derive(Deserialize)]
@@ -156,6 +162,12 @@ impl DictClient for ExtensionDict {
         let r: LookupBySequenceResp =
             crate::send_bg_message("LOOKUP_BY_SEQUENCE", LookupBySequencePayload { sequences })
                 .await?;
+        Ok(r.results)
+    }
+
+    async fn word_labels(&self, sequences: &[u32]) -> Result<Vec<Option<WordLabel>>, String> {
+        let r: WordLabelsResp =
+            crate::send_bg_message("WORD_LABELS", LookupBySequencePayload { sequences }).await?;
         Ok(r.results)
     }
 

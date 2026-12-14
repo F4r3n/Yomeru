@@ -58,9 +58,25 @@ fn init_grammar(path: &Path) -> Result<()> {
     init_grammar_from_bytes(&bytes)
 }
 
+static JMDICT_ID: OnceLock<String> = OnceLock::new();
+
+/// The SHA-256 of the loaded `jmdict.bin`, so clients can tell when their
+/// cached labels came from another dictionary.
+pub fn jmdict_id() -> Option<&'static str> {
+    JMDICT_ID.get().map(String::as_str)
+}
+
+/// Loads `jmdict.bin` bytes; a second call keeps the first dictionary.
+pub fn init_jmdict_from_bytes(bytes: &[u8]) -> Result<()> {
+    use sha2::{Digest, Sha256};
+    jmdict_core::init(bytes).context("init jmdict")?;
+    JMDICT_ID.get_or_init(|| crate::db::hex(&Sha256::digest(bytes)));
+    Ok(())
+}
+
 fn init_jmdict(path: &Path) -> Result<()> {
     let bytes = std::fs::read(path).with_context(|| format!("read {}", path.display()))?;
-    jmdict_core::init(&bytes).context("init jmdict")
+    init_jmdict_from_bytes(&bytes)
 }
 
 fn init_kanjidic(path: &Path) -> Result<()> {

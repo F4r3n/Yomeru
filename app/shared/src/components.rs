@@ -10,6 +10,22 @@ use crate::types::{CardItem, CardStatus, MAX_PRIORITY, SrsCard};
 
 /// An on/off setting: `label`, then a checkbox drawn as a sliding switch.
 /// Clicking the label flips it too; screen readers hear a switch.
+/// Rows a long list renders at first; [`ShowMore`] adds this many again.
+pub const PAGE: usize = 200;
+
+/// "Show N more" under a list cut at a page, when `more` rows are hidden.
+#[component]
+pub fn ShowMore(more: usize, onclick: EventHandler<MouseEvent>) -> Element {
+    if more == 0 {
+        return rsx! {};
+    }
+    rsx! {
+        div { style: "text-align: center; margin-top: 8px;",
+            button { class: "link", onclick: move |e| onclick.call(e), "Show {more.min(PAGE)} more" }
+        }
+    }
+}
+
 #[component]
 pub fn Switch(label: String, checked: bool, on_change: EventHandler<bool>) -> Element {
     rsx! {

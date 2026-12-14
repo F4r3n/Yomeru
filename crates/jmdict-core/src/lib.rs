@@ -13,5 +13,5 @@ pub mod test_utils;
 #[cfg(test)]
 mod tests;
 
-pub use dictionary::{init, init_for_testing, lookup_by_sequence};
+pub use dictionary::{init, init_for_testing, lookup_by_sequence, word_label};
 pub use lookup::{find_in_text, lookup, lookup_longest_match, lookup_prefix};

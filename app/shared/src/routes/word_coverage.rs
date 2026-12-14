@@ -8,8 +8,8 @@ use std::collections::{HashMap, HashSet};
 use dioxus::prelude::*;
 use jmdict_types::WordEntry;
 
-use crate::components::EntryCard;
-use crate::dict::{lookup_by_sequence, preferred_headword, primary_reading, short_gloss};
+use crate::components::{EntryCard, PAGE, ShowMore};
+use crate::dict::{WordLabel, lookup_by_sequence, word_labels};
 use crate::grammar::Jlpt;
 use crate::idb::{delete_card, get_all_cards, mark_known, put_cards, reset_card};
 use crate::romaji::PreparedQuery;
@@ -25,9 +25,6 @@ use super::kanji_coverage::{
 
 /// Words "Add next" stages at once.
 const ADD_NEXT: usize = 10;
-
-/// Rows shown at first, and added by each "Show more".
-const PAGE: usize = 200;
 
 /// How the view groups words.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -186,10 +183,8 @@ enum Row {
 
 /// Whether `e` matches the filter `q`: a written form or reading, also
 /// typed in romaji, or its English meaning.
-fn matches(e: &WordEntry, gloss: &str, q: &PreparedQuery<'_>) -> bool {
-    q.is_empty()
-        || q.matches(preferred_headword(e), primary_reading(e))
-        || q.matches(&gloss.to_lowercase(), "")
+fn matches(l: &WordLabel, q: &PreparedQuery<'_>) -> bool {
+    q.is_empty() || q.matches(&l.headword, &l.reading) || q.matches(&l.gloss.to_lowercase(), "")
 }
 
 #[component]
@@ -201,7 +196,9 @@ pub fn WordCoverage() -> Element {
         .filter(|g| groups.contains(g))
         .or(groups.first().copied())
         .unwrap_or(Group::Band(0));
-    // Entries of the groups shown so far, by JMdict id.
+    // Labels of the groups shown so far, by JMdict id.
+    let mut labels = use_signal(HashMap::<u32, WordLabel>::new);
+    // Full entries of the words opened, for their card.
     let mut entries = use_signal(HashMap::<u32, WordEntry>::new);
     let mut loaded = use_signal(HashSet::<Group>::new);
     let mut deck = use_signal(Deck::default);
@@ -243,7 +240,7 @@ pub fn WordCoverage() -> Element {
         spawn(reload_deck());
     });
 
-    // The group's entries, the first time it is shown.
+    // The group's labels, the first time it is shown.
     use_effect(move || {
         let mode = *MODE.read();
         let group = Some(*GROUP.read())
@@ -254,7 +251,7 @@ pub fn WordCoverage() -> Element {
             return;
         }
         spawn(async move {
-            let have = entries.peek();
+            let have = labels.peek();
             let seqs: Vec<u32> = group
                 .words()
                 .1
@@ -263,9 +260,8 @@ pub fn WordCoverage() -> Element {
                 .filter(|s| !have.contains_key(s))
                 .collect();
             drop(have);
-            match lookup_by_sequence(&seqs).await {
+            match word_labels(&seqs).await {
                 Ok(found) => {
-                    let found: Vec<WordEntry> = found.into_iter().flatten().collect();
                     if found.len() < seqs.len() {
                         warn!(
                             "word coverage: {} of {}'s words aren't in the dictionary",
@@ -273,15 +269,30 @@ pub fn WordCoverage() -> Element {
                             group.short()
                         );
                     }
-                    entries
-                        .write()
-                        .extend(found.into_iter().map(|e| (e.sequence, e)));
+                    labels.write().extend(found);
                     loaded.write().insert(group);
                 }
                 Err(e) => err.set(Some(e)),
             }
         });
     });
+
+    // The full entry of a word opened, once.
+    let fetch_entry = move |seq: u32| {
+        if entries.peek().contains_key(&seq) {
+            return;
+        }
+        spawn(async move {
+            match lookup_by_sequence(&[seq]).await {
+                Ok(mut found) => {
+                    if let Some(e) = found.pop().flatten() {
+                        entries.write().insert(seq, e);
+                    }
+                }
+                Err(e) => warn!("word coverage: looking up word {seq} failed: {e}"),
+            }
+        });
+    };
 
     let (first_rank, seqs) = group.words();
     let d = deck.read();
@@ -369,19 +380,18 @@ pub fn WordCoverage() -> Element {
     let q = filter.read().trim().to_lowercase();
     let query = PreparedQuery::new(&q);
     let hide = *hide_in_deck.read();
-    let all = entries.read();
+    let all = labels.read();
     let mut matching = seqs
         .iter()
         .enumerate()
         .filter(|&(_, &s)| !(hide && d.contains(s)))
         .filter_map(|(i, s)| Some((first_rank + i, all.get(s)?)))
-        .map(|(n, e)| (n, e, short_gloss(e)))
-        .filter(|(_, e, gloss)| matches(e, gloss, &query));
+        .filter(|(_, l)| matches(l, &query));
     // Only the rows shown are cloned for the render.
-    let rows: Vec<(usize, WordEntry, String)> = matching
+    let rows: Vec<(usize, WordLabel)> = matching
         .by_ref()
         .take(*shown_max.read())
-        .map(|(n, e, gloss)| (n, e.clone(), gloss))
+        .map(|(n, l)| (n, l.clone()))
         .collect();
     let more = matching.count();
     drop(all);
@@ -389,7 +399,7 @@ pub fn WordCoverage() -> Element {
         .iter()
         .map(|&g| (g, counts(g.words().1, &d.progress)))
         .collect();
-    let row_states: Vec<Row> = rows.iter().map(|(_, e, _)| d.row(e.sequence)).collect();
+    let row_states: Vec<Row> = rows.iter().map(|(_, l)| d.row(l.sequence)).collect();
     drop(d);
     let opened = open.read();
 
@@ -468,11 +478,11 @@ pub fn WordCoverage() -> Element {
                 }
             } else {
                 div { class: "grammar-list",
-                    for ((n, entry, gloss), state) in rows.into_iter().zip(row_states) {
+                    for ((n, label), state) in rows.into_iter().zip(row_states) {
                         {
-                            let seq = entry.sequence;
-                            let head = preferred_headword(&entry).to_owned();
-                            let reading = primary_reading(&entry).to_owned();
+                            let seq = label.sequence;
+                            let WordLabel { headword: head, reading, gloss, .. } = label;
+                            let entry = entries.read().get(&seq).cloned();
                             let level = level_of(seq).filter(|_| mode == Mode::Frequency);
                             rsx! {
                                 div { key: "{seq}", class: "grammar-list-item",
@@ -484,6 +494,7 @@ pub fn WordCoverage() -> Element {
                                                 open.write().remove(&seq);
                                             } else {
                                                 open.write().insert(seq);
+                                                fetch_entry(seq);
                                             }
                                         },
                                         span { class: "n", "{n}" }
@@ -502,7 +513,10 @@ pub fn WordCoverage() -> Element {
                                             Row::New => rsx! {},
                                         }
                                     }
-                                    if opened.contains(&seq) {
+                                    if opened.contains(&seq) && entry.is_none() {
+                                        div { class: "loading", "Loading…" }
+                                    }
+                                    if let Some(entry) = entry.filter(|_| opened.contains(&seq)) {
                                         EntryCard {
                                             entry,
                                             on_add: Some(on_add),
@@ -520,14 +534,7 @@ pub fn WordCoverage() -> Element {
                         }
                     }
                 }
-                if more > 0 {
-                    div { style: "text-align: center; margin-top: 8px;",
-                        button { class: "link",
-                            onclick: move |_| shown_max += PAGE,
-                            "Show {more.min(PAGE)} more"
-                        }
-                    }
-                }
+                ShowMore { more, onclick: move |_| shown_max += PAGE }
             }
         }
     }

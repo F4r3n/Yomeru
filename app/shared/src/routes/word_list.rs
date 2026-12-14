@@ -2,12 +2,13 @@ use std::collections::HashMap;
 
 use dioxus::prelude::*;
 
+use crate::components::{PAGE, ShowMore};
 use crate::dict::direction_label;
 use crate::icons::{Icon, IconName};
-use crate::idb::{delete_card, demote_card, get_all_cards, reset_card};
+use crate::idb::{delete_card, demote_card, get_all_cards, get_cards_of, reset_card};
 use crate::romaji::PreparedQuery;
 use crate::srs::now_ms;
-use crate::studied::studied_words;
+use crate::studied::{StudiedWord, studied_words};
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardStatus, SrsCard};
 use srs_core::CardState;
@@ -89,16 +90,29 @@ fn word_next_due(cs: &[SrsCard]) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
+/// One entry per word, both directions together, in `cards`' order.
+fn group_by_word(cards: Vec<SrsCard>) -> Vec<(u32, Vec<SrsCard>)> {
+    let mut words: Vec<(u32, Vec<SrsCard>)> = Vec::new();
+    for c in cards {
+        match words.last_mut() {
+            Some((seq, cs)) if Some(*seq) == c.word_seq() => cs.push(c),
+            _ => words.push((c.word_seq().unwrap_or_default(), vec![c])),
+        }
+    }
+    words
+}
+
 #[component]
 pub fn WordListTab() -> Element {
-    let mut cards = use_signal(Vec::<SrsCard>::new);
-    // sequence -> displayed headword/reading, looked up from JMdict at load
+    // Each word with its direction cards, sorted by headword at load.
+    let mut words = use_signal(Vec::<(u32, Vec<SrsCard>)>::new);
+    // sequence -> displayed headword/reading, from the label cache at load
     // time so filtering and rendering don't need an async dict hop per row.
-    let mut headwords = use_signal(HashMap::<u32, String>::new);
-    let mut readings = use_signal(HashMap::<u32, String>::new);
+    let mut studied = use_signal(HashMap::<u32, StudiedWord>::new);
     let mut filter = use_signal(String::new);
     let mut state_filter = use_signal(|| Filter::All);
     let mut sort = use_signal(|| Sort::Alpha);
+    let mut shown_max = use_signal(|| PAGE);
     let mut loading = use_signal(|| true);
     // The word whose Reset/Delete buttons are showing (phone layout only;
     // on wide screens they're always visible).
@@ -113,32 +127,91 @@ pub fn WordListTab() -> Element {
                     c.is_word() && matches!(c.status, CardStatus::Active | CardStatus::Graduated)
                 })
                 .collect();
-            let words = studied_words(&active).await.unwrap_or_else(|e| {
+            let looked_up = studied_words(&active).await.unwrap_or_else(|e| {
                 warn!("word list: looking up the words failed: {e}");
                 vec![]
             });
-            let mut map: HashMap<u32, String> = HashMap::with_capacity(words.len());
-            let mut reading_map: HashMap<u32, String> = HashMap::with_capacity(words.len());
-            for w in words {
-                map.insert(w.sequence, w.headword);
-                reading_map.insert(w.sequence, w.reading);
-            }
+            let map: HashMap<u32, StudiedWord> =
+                looked_up.into_iter().map(|w| (w.sequence, w)).collect();
             active.sort_by(|a, b| {
                 let word = |c: &SrsCard| c.word_seq().and_then(|s| map.get(&s));
-                let aw = word(a).map(String::as_str).unwrap_or("");
-                let bw = word(b).map(String::as_str).unwrap_or("");
+                let aw = word(a).map(|w| w.headword.as_str()).unwrap_or("");
+                let bw = word(b).map(|w| w.headword.as_str()).unwrap_or("");
+                // Same-spelled words (上手 じょうず/うわて) apart, so each groups whole.
                 aw.cmp(bw)
+                    .then_with(|| a.word_seq().cmp(&b.word_seq()))
                     .then_with(|| a.direction.as_str().cmp(b.direction.as_str()))
             });
-            headwords.set(map);
-            readings.set(reading_map);
-            cards.set(active);
+            studied.set(map);
+            words.set(group_by_word(active));
             loading.set(false);
         });
     };
 
     // Reload on mount and whenever a sync lands.
     use_reload_on_sync(reload);
+
+    // Indices into `words` of the rows that pass the filters, sorted.
+    let filtered = use_memo(move || {
+        let now = now_ms();
+        let words = words.read();
+        let studied = studied.read();
+        let filter_s = filter.read().to_lowercase();
+        let query = PreparedQuery::new(&filter_s);
+        let state_f = *state_filter.read();
+        let mut rows: Vec<usize> = words
+            .iter()
+            .enumerate()
+            .filter(|(_, (_, cs))| cs.iter().any(|c| state_f.matches(c, now)))
+            .filter(|(_, (seq, _))| {
+                query.is_empty()
+                    || studied
+                        .get(seq)
+                        .is_some_and(|w| query.matches(&w.headword, &w.reading))
+            })
+            .map(|(i, _)| i)
+            .collect();
+        // Stable sorts: ties keep the headword order the list was loaded in.
+        let cs = |i: &usize| words.get(*i).map_or(&[][..], |w| &w.1[..]);
+        match *sort.read() {
+            Sort::Alpha => {}
+            Sort::AddedNewest => {
+                rows.sort_by(|a, b| word_added(cs(b)).total_cmp(&word_added(cs(a))))
+            }
+            Sort::AddedOldest => {
+                rows.sort_by(|a, b| word_added(cs(a)).total_cmp(&word_added(cs(b))))
+            }
+            Sort::NextDue => {
+                rows.sort_by(|a, b| word_next_due(cs(a)).total_cmp(&word_next_due(cs(b))))
+            }
+        }
+        rows
+    });
+
+    // The word's cards as they are in the store now, in place of the old
+    // ones; a word no longer Active or Graduated leaves the list.
+    let refresh_word = move |seq: u32| {
+        spawn(async move {
+            let fresh = match get_cards_of(CardItem::Word(seq)).await {
+                Ok(cs) => cs,
+                Err(e) => {
+                    warn!("word list: re-reading word {seq} failed: {e}");
+                    return;
+                }
+            };
+            let fresh: Vec<SrsCard> = fresh
+                .into_iter()
+                .filter(|c| matches!(c.status, CardStatus::Active | CardStatus::Graduated))
+                .collect();
+            words.with_mut(|ws| {
+                if fresh.is_empty() {
+                    ws.retain(|(s, _)| *s != seq);
+                } else if let Some((_, cs)) = ws.iter_mut().find(|(s, _)| *s == seq) {
+                    *cs = fresh;
+                }
+            });
+        });
+    };
 
     let on_delete = move |seq: u32| {
         spawn(async move {
@@ -153,7 +226,7 @@ pub fn WordListTab() -> Element {
                 return;
             }
             schedule_sync();
-            reload();
+            refresh_word(seq);
         });
     };
 
@@ -169,7 +242,7 @@ pub fn WordListTab() -> Element {
                 return;
             }
             schedule_sync();
-            reload();
+            refresh_word(seq);
         });
     };
 
@@ -186,61 +259,32 @@ pub fn WordListTab() -> Element {
                 return;
             }
             schedule_sync();
-            reload();
+            refresh_word(seq);
         });
     };
 
     let now = now_ms();
-    let rows = cards.read().clone();
-    // One entry per word, both directions together, in the load order
-    // (sorted by headword).
-    let mut words: Vec<(u32, Vec<SrsCard>)> = Vec::new();
-    for c in rows {
-        match words.last_mut() {
-            Some((seq, cs)) if Some(*seq) == c.word_seq() => cs.push(c),
-            _ => words.push((c.word_seq().unwrap_or_default(), vec![c])),
-        }
-    }
+    let words = words.read();
+    let filtered = filtered.read();
     let total = words.len();
     let is_graduated =
         |cs: &[SrsCard]| cs.iter().all(|c| matches!(c.status, CardStatus::Graduated));
     let graduated_count = words.iter().filter(|(_, cs)| is_graduated(cs)).count();
     let active_count = total - graduated_count;
     let filter_s = filter.read().to_lowercase();
-    let heads = headwords.read().clone();
-    let reads = readings.read().clone();
-    let query = PreparedQuery::new(&filter_s);
+    let studied_r = studied.read();
     let state_f = *state_filter.read();
     let sort_by = *sort.read();
-    let mut filtered: Vec<_> = words
-        .into_iter()
-        .filter(|(_, cs)| cs.iter().any(|c| state_f.matches(c, now)))
-        .filter(|(seq, _)| {
-            if query.is_empty() {
-                return true;
-            }
-            let head = heads.get(seq).map(String::as_str).unwrap_or("");
-            let reading = reads.get(seq).map(String::as_str).unwrap_or("");
-            query.matches(head, reading)
-        })
-        .collect();
-    // Stable sorts: ties keep the headword order the list was loaded in.
-    match sort_by {
-        Sort::Alpha => {}
-        Sort::AddedNewest => filtered.sort_by(|a, b| word_added(&b.1).total_cmp(&word_added(&a.1))),
-        Sort::AddedOldest => filtered.sort_by(|a, b| word_added(&a.1).total_cmp(&word_added(&b.1))),
-        Sort::NextDue => {
-            filtered.sort_by(|a, b| word_next_due(&a.1).total_cmp(&word_next_due(&b.1)))
-        }
-    }
     let narrowed = !filter_s.is_empty() || state_f != Filter::All;
     // Due *reviews* (cards), as on the Review tab.
     let due_count = filtered
         .iter()
+        .filter_map(|&i| words.get(i))
         .flat_map(|(_, cs)| cs)
         .filter(|c| matches!(c.status, CardStatus::Active) && c.due_ms <= now)
         .count();
     let visible = filtered.len();
+    let more = visible.saturating_sub(*shown_max.read());
     let open_seq = *open.read();
 
     rsx! {
@@ -263,7 +307,10 @@ pub fn WordListTab() -> Element {
                     placeholder: "Filter by word, reading, or romaji…",
                     // No `value`: echoing it back breaks Japanese IME composition on
                     // Android (see the lookup search box). The filter starts empty.
-                    oninput: move |e| filter.set(e.value()),
+                    oninput: move |e| {
+                        filter.set(e.value());
+                        shown_max.set(PAGE);
+                    },
                 }
             }
 
@@ -272,7 +319,10 @@ pub fn WordListTab() -> Element {
                     for (f, label) in [(Filter::All, "All"), (Filter::Due, "Due"), (Filter::New, "New"), (Filter::Review, "Review")] {
                         button {
                             class: if state_f == f { "active" } else { "" },
-                            onclick: move |_| state_filter.set(f),
+                            onclick: move |_| {
+                                state_filter.set(f);
+                                shown_max.set(PAGE);
+                            },
                             "{label}"
                         }
                     }
@@ -281,7 +331,10 @@ pub fn WordListTab() -> Element {
                     class: "sort-select",
                     "aria-label": "Sort",
                     value: "{sort_by.key()}",
-                    onchange: move |e| sort.set(Sort::from_key(&e.value())),
+                    onchange: move |e| {
+                        sort.set(Sort::from_key(&e.value()));
+                        shown_max.set(PAGE);
+                    },
                     for s in Sort::ALL {
                         option { value: "{s.key()}", selected: s == sort_by, "{s.label()}" }
                     }
@@ -296,7 +349,7 @@ pub fn WordListTab() -> Element {
                     div { class: "headline", "No active cards yet" }
                     div { class: "helper", "Promote staged words from New to start reviewing." }
                 }
-            } else if filtered.is_empty() {
+            } else if visible == 0 {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Search, size: 44 } }
                     div { class: "headline", "No matches" }
@@ -308,13 +361,13 @@ pub fn WordListTab() -> Element {
                 }
             } else {
                 div { class: "card word-list",
-                    for (seq, cs) in filtered {
+                    for (seq, cs) in filtered.iter().take(*shown_max.read()).filter_map(|&i| words.get(i).cloned()) {
                         {
-                            let label = heads
-                                .get(&seq)
-                                .cloned()
+                            let word = studied_r.get(&seq);
+                            let label = word
+                                .map(|w| w.headword.clone())
                                 .unwrap_or_else(|| format!("(seq {seq})"));
-                            let reading = reads.get(&seq).cloned().unwrap_or_default();
+                            let reading = word.map(|w| w.reading.clone()).unwrap_or_default();
                             let show_reading = !reading.is_empty() && reading != label;
                             let row_class = if open_seq == Some(seq) { "word-item open" } else { "word-item" };
                             rsx! {
@@ -374,6 +427,7 @@ pub fn WordListTab() -> Element {
                         }
                     }
                 }
+                ShowMore { more, onclick: move |_| shown_max += PAGE }
             }
         }
     }

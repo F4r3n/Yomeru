@@ -11,6 +11,7 @@
 
 use examples_types::ExampleEntry;
 use grammar_core::{GrammarDict, GrammarEntry, GrammarSummary, Jlpt, JmdictVocabulary, Verdict};
+use jmdict_types::label::WordLabel;
 use jmdict_types::{ArchivedWordEntry, WordEntry};
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use std::sync::{Arc, OnceLock};
@@ -268,6 +269,19 @@ impl DictClient for LocalDict {
         Ok(sequences
             .iter()
             .map(|s| jmdict_core::lookup_by_sequence(*s).and_then(owned))
+            .collect())
+    }
+
+    async fn word_labels(&self, sequences: &[u32]) -> Result<Vec<Option<WordLabel>>, String> {
+        self.ensure(Part::Words).await?;
+        Ok(sequences
+            .iter()
+            .map(|&s| {
+                jmdict_core::word_label(s).unwrap_or_else(|err| {
+                    tracing::warn!("[yomeru] decoding entry {s}: {err}");
+                    None
+                })
+            })
             .collect())
     }
 

@@ -34,6 +34,7 @@ import {
   handleImportCards,
   handleLogLookup,
   handleLookupBySequence,
+  handleWordLabels,
   handleLookupMany,
   handleLookupPrefix,
   handleLookupWord,
@@ -123,6 +124,8 @@ function dispatch(msg: { type: string; payload?: unknown }): Promise<unknown> {
       return handleLookupMany(msg.payload as { words: string[] });
     case "LOOKUP_BY_SEQUENCE":
       return handleLookupBySequence(msg.payload as { sequences: number[] });
+    case "WORD_LABELS":
+      return handleWordLabels(msg.payload as { sequences: number[] });
     case "GRAMMAR_BY_SEQUENCE":
       return handleGrammarBySequence(msg.payload as { sequences: number[] });
     case "GRAMMAR_LEVEL":

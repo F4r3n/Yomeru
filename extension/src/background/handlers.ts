@@ -265,6 +265,13 @@ export async function handleLookupBySequence({ sequences }: { sequences: number[
   return { results };
 }
 
+/** The extension pages' `DictClient::word_labels`: what a list row shows of
+ * each entry, aligned with `sequences`, `null` for one not in JMdict. */
+export async function handleWordLabels({ sequences }: { sequences: number[] }) {
+  const jmdict = await getJmdict();
+  return { results: (jmdict.word_labels(Uint32Array.from(sequences)) as unknown[]) ?? [] };
+}
+
 /** The extension pages' `DictClient::grammar_by_seq`: full entries aligned
  * with `sequences`, `null` for a point that left the dictionary. */
 export async function handleGrammarBySequence({ sequences }: { sequences: number[] }) {

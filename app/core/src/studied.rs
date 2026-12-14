@@ -3,9 +3,9 @@
 
 use std::collections::HashMap;
 
-use jmdict_types::WordEntry;
+use jmdict_types::label::WordLabel;
 
-use crate::dict::{preferred_headword, primary_reading, short_gloss};
+use crate::labels::word_labels;
 use crate::platform::Platform;
 use crate::types::{CardStatus, SrsCard};
 
@@ -22,24 +22,22 @@ pub struct StudiedWord {
     pub headword: String,
     /// Kana reading, empty when the headword is already kana.
     pub reading: String,
-    /// A reminder of the meaning, as [`short_gloss`] gives it.
+    /// A reminder of the meaning, as [`jmdict_types::label::short_gloss`] gives it.
     pub gloss: String,
 }
 
 impl StudiedWord {
-    fn from_entry(entry: &WordEntry, added_ms: f64) -> Self {
-        let headword = preferred_headword(entry).to_string();
-        let reading = primary_reading(entry);
+    fn from_label(label: WordLabel, added_ms: f64) -> Self {
         Self {
-            sequence: entry.sequence,
+            sequence: label.sequence,
             added_ms,
-            reading: if reading == headword {
+            reading: if label.reading == label.headword {
                 String::new()
             } else {
-                reading.to_string()
+                label.reading
             },
-            headword,
-            gloss: short_gloss(entry),
+            headword: label.headword,
+            gloss: label.gloss,
         }
     }
 }
@@ -60,15 +58,10 @@ pub async fn studied_words(
         *t = t.min(c.added_ms);
     }
     let sequences: Vec<u32> = added.keys().copied().collect();
-    let entries = if sequences.is_empty() {
-        vec![]
-    } else {
-        platform.dict.lookup_by_sequence(&sequences).await?
-    };
-    let mut words: Vec<StudiedWord> = sequences
+    let mut labels = word_labels(platform, &sequences).await?;
+    let mut words: Vec<StudiedWord> = added
         .iter()
-        .zip(entries)
-        .filter_map(|(seq, entry)| Some(StudiedWord::from_entry(&entry?, *added.get(seq)?)))
+        .filter_map(|(seq, &t)| Some(StudiedWord::from_label(labels.remove(seq)?, t)))
         .collect();
     words.sort_by(|a, b| a.added_ms.total_cmp(&b.added_ms));
     Ok(words)
@@ -77,6 +70,12 @@ pub async fn studied_words(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    use jmdict_types::WordEntry;
+
+    fn label(kanji: &[&str], reading: &str, glosses: &[&str]) -> WordLabel {
+        WordLabel::of(&entry(kanji, reading, glosses))
+    }
 
     fn entry(kanji: &[&str], reading: &str, glosses: &[&str]) -> WordEntry {
         use jmdict_types::{Gloss, KanjiElement, ReadingElement, Sense};
@@ -94,8 +93,8 @@ mod tests {
 
     #[test]
     fn studied_word_keeps_reading_and_a_short_gloss() {
-        let w = StudiedWord::from_entry(
-            &entry(
+        let w = StudiedWord::from_label(
+            label(
                 &["学校"],
                 "がっこう",
                 &["school", "academy", "college", "seminary"],
@@ -111,7 +110,7 @@ mod tests {
 
     #[test]
     fn kana_headword_has_no_separate_reading() {
-        let w = StudiedWord::from_entry(&entry(&[], "これ", &["this"]), 0.0);
+        let w = StudiedWord::from_label(label(&[], "これ", &["this"]), 0.0);
         assert_eq!(w.headword, "これ");
         assert_eq!(w.reading, "");
     }

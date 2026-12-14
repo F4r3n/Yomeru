@@ -17,6 +17,7 @@ use axum::{
 };
 use examples_types::ExampleEntry;
 use jmdict_types::ArchivedWordEntry;
+use jmdict_types::label::WordLabel;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use serde::{Deserialize, Serialize};
 
@@ -49,6 +50,14 @@ fn too_large(what: &str, got: usize, max: usize) -> ApiError {
     ApiError::BadRequest(format!("{what} too large: {got} (max {max})"))
 }
 
+fn bounded_sequences(body: LookupBySequenceBody) -> Result<Vec<u32>, ApiError> {
+    let n = body.sequences.len();
+    if n > MAX_LOOKUP_SEQUENCES {
+        return Err(too_large("sequences", n, MAX_LOOKUP_SEQUENCES));
+    }
+    Ok(body.sequences)
+}
+
 #[derive(Deserialize)]
 pub struct LookupBody {
     pub words: Vec<String>,
@@ -67,6 +76,11 @@ pub struct LookupBySequenceBody {
 #[derive(Serialize)]
 pub struct LookupBySequenceResponse {
     pub results: Vec<Option<&'static ArchivedWordEntry>>,
+}
+
+#[derive(Serialize)]
+pub struct WordLabelsResponse {
+    pub results: Vec<Option<WordLabel>>,
 }
 
 #[derive(Deserialize)]
@@ -255,14 +269,7 @@ pub async fn lookup_by_sequence_handler(
     Json(body): Json<LookupBySequenceBody>,
 ) -> Result<impl IntoResponse, ApiError> {
     rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
-    let sequences = body.sequences;
-    if sequences.len() > MAX_LOOKUP_SEQUENCES {
-        return Err(too_large(
-            "sequences",
-            sequences.len(),
-            MAX_LOOKUP_SEQUENCES,
-        ));
-    }
+    let sequences = bounded_sequences(body)?;
     let results = run_blocking("lookup_by_sequence", move || {
         Ok(sequences
             .iter()
@@ -271,6 +278,31 @@ pub async fn lookup_by_sequence_handler(
     })
     .await?;
     Ok(Json(LookupBySequenceResponse { results }))
+}
+
+/// [`lookup_by_sequence_handler`] with only what a list row shows: a deck
+/// of thousands of words in a fraction of the bytes.
+pub async fn word_labels_handler(
+    State(state): State<AppState>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Json(body): Json<LookupBySequenceBody>,
+) -> Result<impl IntoResponse, ApiError> {
+    rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
+    let sequences = bounded_sequences(body)?;
+    let results = run_blocking("word_labels", move || {
+        Ok(sequences
+            .iter()
+            .map(|&s| {
+                jmdict_core::word_label(s).unwrap_or_else(|e| {
+                    tracing::warn!("word_labels: decoding entry {s}: {e}");
+                    None
+                })
+            })
+            .collect())
+    })
+    .await?;
+    Ok(Json(WordLabelsResponse { results }))
 }
 
 pub async fn lookup_prefix_handler(
@@ -319,6 +351,25 @@ pub async fn kanji_strokes_handler(
     rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
     let strokes = kanjidic_core::strokes_for(body.kanji);
     Ok(Json(KanjiStrokesResponse { strokes }))
+}
+
+#[derive(Serialize)]
+pub struct DictVersionResponse {
+    /// See [`crate::dicts::jmdict_id`].
+    pub jmdict: Option<&'static str>,
+}
+
+/// Which dictionary this server answers from, so a client can drop labels
+/// it cached from another one.
+pub async fn dict_version_handler(
+    State(state): State<AppState>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+) -> Result<impl IntoResponse, ApiError> {
+    rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
+    Ok(Json(DictVersionResponse {
+        jmdict: crate::dicts::jmdict_id(),
+    }))
 }
 
 pub async fn kanji_parts_handler(
@@ -430,14 +481,7 @@ pub async fn grammar_by_sequence_handler(
     Json(body): Json<LookupBySequenceBody>,
 ) -> Result<impl IntoResponse, ApiError> {
     rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
-    let sequences = body.sequences;
-    if sequences.len() > MAX_LOOKUP_SEQUENCES {
-        return Err(too_large(
-            "sequences",
-            sequences.len(),
-            MAX_LOOKUP_SEQUENCES,
-        ));
-    }
+    let sequences = bounded_sequences(body)?;
     let results = run_blocking("grammar_by_sequence", move || {
         let dict = crate::dicts::grammar();
         Ok(sequences

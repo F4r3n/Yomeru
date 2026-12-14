@@ -69,7 +69,7 @@ fn ensure_dicts() {
         for i in 0..PREFIX_FILLER {
             words.push(word(100 + i, "", &format!("かな{i}"), vec![], "filler"));
         }
-        jmdict_core::init(&build_binary(&words)).expect("init jmdict");
+        crate::dicts::init_jmdict_from_bytes(&build_binary(&words)).expect("init jmdict");
 
         use kanjidic_core::test_utils::{build_with_strokes, entry, parts};
         let with_parts = |mut e: kanjidic_types::KanjiEntry, p: &[char]| {
@@ -182,6 +182,44 @@ async fn lookup_by_sequence_answers_each_number_in_request_order() {
     assert_eq!(results[0]["sequence"], 2);
     assert_eq!(results[1], Value::Null, "an unknown sequence is null");
     assert_eq!(results[2]["sequence"], 1);
+}
+
+#[tokio::test]
+async fn word_labels_answer_each_number_in_request_order() {
+    let h = harness().await;
+    let (status, body) = h
+        .post(
+            "/api/word-labels",
+            None,
+            &json!({ "sequences": [2, 999_999, 1] }),
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let results = body["results"].as_array().expect("results");
+    assert_eq!(results.len(), 3);
+    assert_eq!(results[0]["sequence"], 2);
+    assert_eq!(results[1], Value::Null, "an unknown sequence is null");
+    assert_eq!(
+        results[2],
+        json!({
+            "sequence": 1,
+            "headword": "食べる",
+            "reading": "たべる",
+            "gloss": "to eat",
+            "priority": u32::MAX,
+        })
+    );
+}
+
+#[tokio::test]
+async fn dict_version_names_the_loaded_dictionary() {
+    let h = harness().await;
+    let (status, body) = h.post("/api/dict-version", None, &json!({})).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let id = body["jmdict"]
+        .as_str()
+        .expect("an id once jmdict is loaded");
+    assert_eq!(id.len(), 64, "hex SHA-256: {id}");
 }
 
 #[tokio::test]
@@ -479,16 +517,18 @@ async fn lookup_takes_at_most_1000_words() {
 }
 
 #[tokio::test]
-async fn lookup_by_sequence_takes_at_most_20000_sequences() {
+async fn sequence_lookups_take_at_most_20000_sequences() {
     let h = harness().await;
-    assert_limit(
-        &h,
-        "/api/lookup-by-sequence",
-        json!({ "sequences": vec![1; 20_000] }),
-        json!({ "sequences": vec![1; 20_001] }),
-        "sequences too large: 20001 (max 20000)",
-    )
-    .await;
+    for path in ["/api/lookup-by-sequence", "/api/word-labels"] {
+        assert_limit(
+            &h,
+            path,
+            json!({ "sequences": vec![1; 20_000] }),
+            json!({ "sequences": vec![1; 20_001] }),
+            "sequences too large: 20001 (max 20000)",
+        )
+        .await;
+    }
 }
 
 /// The text limits count chars, not bytes: 256 kana is 768 bytes and passes.
@@ -545,6 +585,8 @@ async fn the_lookup_routes_share_one_rate_limit() {
     for (path, body) in [
         ("/api/lookup", json!({ "words": ["食べる"] })),
         ("/api/lookup-by-sequence", json!({ "sequences": [1] })),
+        ("/api/word-labels", json!({ "sequences": [1] })),
+        ("/api/dict-version", json!({})),
         ("/api/lookup-prefix", json!({ "text": "たべ" })),
         ("/api/kanji", json!({ "word": "食" })),
         ("/api/kanji-parts", json!({})),
