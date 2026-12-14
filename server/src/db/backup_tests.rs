@@ -42,8 +42,9 @@ async fn fixture_db() -> Db {
     pool
 }
 
-/// Every row of `table`, each as its columns `quote()`d and joined, sorted:
-/// compares whole tables without a struct per table.
+/// Every row of `table`, each as its non-NULL columns `quote()`d and joined,
+/// sorted: compares whole tables without a struct per table, and a nullable
+/// column added since leaves a row as it was.
 async fn rows(pool: &Db, table: &str) -> Vec<String> {
     let cols: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT name FROM pragma_table_info('{table}') ORDER BY cid"
@@ -53,9 +54,9 @@ async fn rows(pool: &Db, table: &str) -> Vec<String> {
     .unwrap();
     let row = cols
         .iter()
-        .map(|c| format!("{c} || '=' || quote({c})"))
+        .map(|c| format!("CASE WHEN {c} IS NULL THEN '' ELSE '{c}=' || quote({c}) || ' ' END"))
         .collect::<Vec<_>>()
-        .join(" || ' ' || ");
+        .join(" || ");
     let mut out: Vec<String> =
         sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT {row} FROM {table}")))
             .fetch_all(pool)

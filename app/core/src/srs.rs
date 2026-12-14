@@ -60,7 +60,11 @@ pub fn apply_review(
         rating,
         now_ms,
         settings.request_retention,
-        settings.fsrs_params.as_deref(),
+        srs_core::weights_for(
+            srs_core::WeightGroup::of_card_id(&card.id),
+            &settings.fsrs_group_params,
+            settings.fsrs_params.as_deref(),
+        ),
     );
 
     // Scale the freshly-scheduled interval by intervalScale. Stability stays as

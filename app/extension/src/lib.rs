@@ -39,7 +39,11 @@ where
         ty: &'a str,
         payload: P,
     }
-    let js_msg = serde_wasm_bindgen::to_value(&Msg { ty, payload }).map_err(|e| e.to_string())?;
+    // Maps as plain objects: the background JSON-encodes what it stores and syncs.
+    let ser = serde_wasm_bindgen::Serializer::new().serialize_maps_as_objects(true);
+    let js_msg = Msg { ty, payload }
+        .serialize(&ser)
+        .map_err(|e| e.to_string())?;
     let result = JsFuture::from(bridge::send_message(js_msg))
         .await
         .map_err(|e| format!("{e:?}"))?;

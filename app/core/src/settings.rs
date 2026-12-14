@@ -2,6 +2,8 @@
 //! saving go through the [`crate::platform::SettingsStore`]; the
 //! HTTP/localStorage implementation lives in `platform.rs`.
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 /// localStorage / browser.storage.local key under which settings serialize.
@@ -24,6 +26,10 @@ pub struct SrsSettings {
     /// FSRS weights from the server's optimizer; `None` = the defaults. Synced.
     #[serde(rename = "fsrsParams", default)]
     pub fsrs_params: Option<Vec<f64>>,
+    /// Per-group weights by `srs_core::WeightGroup::as_str`, for the groups
+    /// that remember differently; the rest use `fsrs_params`. Synced.
+    #[serde(rename = "fsrsGroupParams", default)]
+    pub fsrs_group_params: BTreeMap<String, Vec<f64>>,
     #[serde(rename = "serverUrl")]
     pub server_url: String,
     #[serde(rename = "serverEmail")]
@@ -54,6 +60,7 @@ impl Default for SrsSettings {
             max_session_cards: 20,
             request_retention: default_request_retention(),
             fsrs_params: None,
+            fsrs_group_params: BTreeMap::new(),
             server_url: String::new(),
             server_email: String::new(),
             server_token: String::new(),
@@ -121,6 +128,7 @@ mod tests {
             "maxSessionCards",
             "requestRetention",
             "fsrsParams",
+            "fsrsGroupParams",
             "serverUrl",
             "serverEmail",
             "serverToken",

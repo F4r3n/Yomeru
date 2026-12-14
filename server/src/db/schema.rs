@@ -16,7 +16,8 @@ const SETTINGS_DDL: &str = "CREATE TABLE IF NOT EXISTS settings (
              max_session_cards         INTEGER NOT NULL,
              request_retention         REAL NOT NULL,
              updated_ms                REAL NOT NULL,
-             fsrs_params               TEXT
+             fsrs_params               TEXT,
+             fsrs_group_params         TEXT
          )";
 
 /// Per-column `cards` schema. A card is keyed by `kind` + `item` +
@@ -142,12 +143,17 @@ pub(super) async fn init_schema(pool: &SqlitePool) -> anyhow::Result<()> {
             .await
             .context("init db schema")?;
     }
-    add_otp_attempts_column(pool).await?;
-    add_cards_again_count_column(pool).await?;
-    add_cards_stability_fast_column(pool).await?;
-    add_settings_fsrs_params_column(pool).await?;
+    // Columns added in place: each has a sane default, so no client has to
+    // re-upload. NULL `stability_fast` = last reviewed before FSRS-7; NULL
+    // weights = the defaults.
+    add_column(pool, "otps", "attempts", "INTEGER NOT NULL DEFAULT 0").await?;
+    add_column(pool, "cards", "again_count", "INTEGER NOT NULL DEFAULT 0").await?;
+    add_column(pool, "cards", "stability_fast", "REAL").await?;
+    add_column(pool, "settings", "fsrs_params", "TEXT").await?;
+    add_column(pool, "settings", "fsrs_group_params", "TEXT").await?;
+    // Old rows read as rev 0: no client held a cursor before delta sync.
     for table in ["cards", "deletions", "reviews"] {
-        add_rev_column(pool, table).await?;
+        add_column(pool, table, "rev", "INTEGER NOT NULL DEFAULT 0").await?;
     }
     for ddl in [
         "CREATE INDEX IF NOT EXISTS cards_by_rev ON cards (email, rev)",
@@ -238,91 +244,24 @@ async fn migrate_card_keys(pool: &SqlitePool) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Adds the delta-sync `rev` column to a table created before delta sync.
-/// Existing rows read as revision 0. That loses nothing: no client holds a
-/// cursor yet, so each one's first sync after the upgrade is a full one.
-/// No-op once present.
-async fn add_rev_column(pool: &SqlitePool, table: &str) -> anyhow::Result<()> {
-    if columns(pool, table).await?.iter().any(|c| c == "rev") {
+/// Adds `table.column` (`decl` = its type and constraints) to a database
+/// created before it existed. `CREATE TABLE IF NOT EXISTS` won't alter an
+/// existing table; no-op once present.
+async fn add_column(
+    pool: &SqlitePool,
+    table: &str,
+    column: &str,
+    decl: &str,
+) -> anyhow::Result<()> {
+    if columns(pool, table).await?.iter().any(|c| c == column) {
         return Ok(());
     }
     sqlx::query(sqlx::AssertSqlSafe(format!(
-        "ALTER TABLE {table} ADD COLUMN rev INTEGER NOT NULL DEFAULT 0"
+        "ALTER TABLE {table} ADD COLUMN {column} {decl}"
     )))
     .execute(pool)
     .await
-    .with_context(|| format!("add {table}.rev column"))?;
-    Ok(())
-}
-
-/// Adds `cards.again_count` to a database created before failure counting
-/// existed. Added in place rather than via `drop_stale_cards`: the column has
-/// a sane default, so there is no reason to make every client re-upload.
-/// No-op once present.
-async fn add_cards_again_count_column(pool: &SqlitePool) -> anyhow::Result<()> {
-    let cols: Vec<String> = sqlx::query_scalar("SELECT name FROM pragma_table_info('cards')")
-        .fetch_all(pool)
-        .await
-        .context("inspect cards columns")?;
-    if cols.iter().any(|c| c == "again_count") {
-        return Ok(());
-    }
-    sqlx::query("ALTER TABLE cards ADD COLUMN again_count INTEGER NOT NULL DEFAULT 0")
-        .execute(pool)
-        .await
-        .context("add cards.again_count column")?;
-    Ok(())
-}
-
-/// Adds `cards.stability_fast` (FSRS-7's fast trace, NULL for cards last
-/// reviewed before it) in place, like `again_count`. No-op once present.
-async fn add_cards_stability_fast_column(pool: &SqlitePool) -> anyhow::Result<()> {
-    if columns(pool, "cards")
-        .await?
-        .iter()
-        .any(|c| c == "stability_fast")
-    {
-        return Ok(());
-    }
-    sqlx::query("ALTER TABLE cards ADD COLUMN stability_fast REAL")
-        .execute(pool)
-        .await
-        .context("add cards.stability_fast column")?;
-    Ok(())
-}
-
-/// Adds `settings.fsrs_params` (JSON weights, NULL = defaults) to a database
-/// created before the optimizer. No-op once present.
-async fn add_settings_fsrs_params_column(pool: &SqlitePool) -> anyhow::Result<()> {
-    if columns(pool, "settings")
-        .await?
-        .iter()
-        .any(|c| c == "fsrs_params")
-    {
-        return Ok(());
-    }
-    sqlx::query("ALTER TABLE settings ADD COLUMN fsrs_params TEXT")
-        .execute(pool)
-        .await
-        .context("add settings.fsrs_params column")?;
-    Ok(())
-}
-
-/// Adds `otps.attempts` to a database created before failed-guess counting
-/// existed. `CREATE TABLE IF NOT EXISTS` won't alter an existing table, so the
-/// column has to be added explicitly; no-op once present.
-async fn add_otp_attempts_column(pool: &SqlitePool) -> anyhow::Result<()> {
-    let cols: Vec<String> = sqlx::query_scalar("SELECT name FROM pragma_table_info('otps')")
-        .fetch_all(pool)
-        .await
-        .context("inspect otps columns")?;
-    if cols.iter().any(|c| c == "attempts") {
-        return Ok(());
-    }
-    sqlx::query("ALTER TABLE otps ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0")
-        .execute(pool)
-        .await
-        .context("add otps.attempts column")?;
+    .with_context(|| format!("add {table}.{column} column"))?;
     Ok(())
 }
 

@@ -84,6 +84,7 @@ pub fn settings(updated_ms: f64, retention: f64) -> Settings {
         max_session_cards: 20,
         request_retention: retention,
         fsrs_params: None,
+        fsrs_group_params: None,
         updated_ms,
     }
 }

@@ -1,4 +1,7 @@
+use std::collections::BTreeMap;
+
 use dioxus::prelude::*;
+use srs_core::WeightGroup;
 
 use crate::api;
 use crate::app::{Appearance, Route};
@@ -583,16 +586,21 @@ fn ReviewSettings() -> Element {
             }
             .await;
             let status = match fitted {
-                Ok(p) => match store_fsrs_params(&platform, Some(p.params.clone())).await {
+                Ok(p) => match store_fsrs_params(
+                    &platform,
+                    Some(p.params.clone()),
+                    p.group_params.clone(),
+                )
+                .await
+                {
                     Ok(updated_ms) => {
+                        let msg = fitted_message(p.reviews, &p.group_params);
                         // The form's timestamp too, or saving it would rewind it.
                         let mut s = settings.write();
                         s.fsrs_params = Some(p.params);
+                        s.fsrs_group_params = p.group_params;
                         s.settings_updated_ms = updated_ms;
-                        (
-                            format!("Fitted to {} reviews made a day or more apart.", p.reviews),
-                            false,
-                        )
+                        (msg, false)
                     }
                     Err(e) => (format!("Couldn't save the parameters: {e}"), true),
                 },
@@ -624,10 +632,11 @@ fn ReviewSettings() -> Element {
         let platform = consume_context::<Platform>();
         fsrs_busy.set(true);
         spawn(async move {
-            let status = match store_fsrs_params(&platform, None).await {
+            let status = match store_fsrs_params(&platform, None, BTreeMap::new()).await {
                 Ok(updated_ms) => {
                     let mut s = settings.write();
                     s.fsrs_params = None;
+                    s.fsrs_group_params.clear();
                     s.settings_updated_ms = updated_ms;
                     ("Back to the default parameters.".to_string(), false)
                 }
@@ -741,12 +750,32 @@ async fn forget_sync_cursor() {
     }
 }
 
+/// Says what an optimization fitted, naming the groups that got their own
+/// weights.
+fn fitted_message(reviews: usize, groups: &BTreeMap<String, Vec<f64>>) -> String {
+    let own: Vec<&str> = WeightGroup::ALL
+        .into_iter()
+        .filter(|g| groups.contains_key(g.as_str()))
+        .map(WeightGroup::label)
+        .collect();
+    let mut msg = format!("Fitted to {reviews} reviews made a day or more apart.");
+    if !own.is_empty() {
+        msg += &format!(" Own parameters for {}.", own.join(", "));
+    }
+    msg
+}
+
 /// Saves just the FSRS weights over the stored settings, so unsaved edits in
 /// the form stay unsaved, and syncs them to the other devices. Returns the
 /// stored settings' new `settings_updated_ms`.
-async fn store_fsrs_params(platform: &Platform, w: Option<Vec<f64>>) -> Result<f64, String> {
+async fn store_fsrs_params(
+    platform: &Platform,
+    w: Option<Vec<f64>>,
+    groups: BTreeMap<String, Vec<f64>>,
+) -> Result<f64, String> {
     let mut stored = platform.settings.load_async().await?;
     stored.fsrs_params = w;
+    stored.fsrs_group_params = groups;
     platform.settings.save(stored).await?;
     platform.settings.schedule_sync();
     Ok(platform.settings.load_async().await?.settings_updated_ms)

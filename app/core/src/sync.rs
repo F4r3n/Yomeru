@@ -7,6 +7,7 @@
 //! runs a sync reports it through [`SyncRunning`] and [`record_sync_result`],
 //! which forward to the [`SyncObserver`] the UI installed.
 
+use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 use serde::{Deserialize, Serialize};
@@ -123,6 +124,10 @@ pub(crate) struct SettingsPayload {
     /// stored weights when it's absent, as from clients that predate it.
     #[serde(default)]
     pub(crate) fsrs_params: Option<Vec<f64>>,
+    /// Always sent, `{}` for none, as absent keeps the server's copy. `null`
+    /// or absent from the server reads as none.
+    #[serde(default)]
+    pub(crate) fsrs_group_params: Option<BTreeMap<String, Vec<f64>>>,
     pub(crate) updated_ms: f64,
 }
 
@@ -134,6 +139,7 @@ impl SettingsPayload {
             max_session_cards: s.max_session_cards,
             request_retention: s.request_retention,
             fsrs_params: s.fsrs_params.clone(),
+            fsrs_group_params: Some(s.fsrs_group_params.clone()),
             updated_ms: s.settings_updated_ms,
         }
     }
@@ -529,6 +535,7 @@ mod tests {
                     max_session_cards: 20,
                     request_retention: 0.9,
                     fsrs_params: None,
+                    fsrs_group_params: Some(BTreeMap::new()),
                     updated_ms: 1_756_000_000_000.0,
                 },
                 reviews: &[
@@ -574,6 +581,7 @@ mod tests {
                 max_session_cards: 20,
                 request_retention: 0.9,
                 fsrs_params: None,
+                fsrs_group_params: BTreeMap::new(),
                 server_url: "https://example.invalid".to_string(),
                 server_email: "alice@example.com".to_string(),
                 server_token: "secret".to_string(),

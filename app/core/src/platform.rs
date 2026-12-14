@@ -7,6 +7,7 @@
 //! thin shims (`yomeru_shared::dict`, `yomeru_shared::settings`, …), so its
 //! routes still see `dict::lookup(word)` etc.
 
+use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use examples_types::ExampleEntry;
@@ -597,6 +598,10 @@ pub async fn delete_account(server_url: &str, token: &str, code: &str) -> Result
 #[derive(Debug, Clone, Deserialize)]
 pub struct OptimizedParams {
     pub params: Vec<f64>,
+    /// The groups' own weights, by `srs_core::WeightGroup::as_str`. Empty
+    /// from a server that predates them.
+    #[serde(default)]
+    pub group_params: BTreeMap<String, Vec<f64>>,
     /// How many reviews they were fitted on.
     pub reviews: usize,
 }
@@ -616,9 +621,12 @@ pub async fn optimize_fsrs(server_url: &str, token: &str) -> Result<OptimizedPar
     .await?;
     match res.status {
         200 => {
-            let p: OptimizedParams = res.json()?;
+            let mut p: OptimizedParams = res.json()?;
             srs_core::valid_weights(&p.params)
                 .ok_or_else(|| format!("server sent {} weights", p.params.len()))?;
+            // A bad group set only loses that group to the global weights.
+            p.group_params
+                .retain(|_, w| srs_core::valid_weights(w).is_some());
             Ok(p)
         }
         400 => Err(res
@@ -792,6 +800,7 @@ async fn do_sync(state: &Mutex<SyncState>) -> Result<String, String> {
             merged.max_session_cards = remote.max_session_cards;
             merged.request_retention = remote.request_retention;
             merged.fsrs_params = remote.fsrs_params;
+            merged.fsrs_group_params = remote.fsrs_group_params.unwrap_or_default();
             merged.settings_updated_ms = remote.updated_ms;
             rt::kv_set(SETTINGS_KEY, &merged)?;
         }
@@ -847,7 +856,8 @@ impl SettingsStore for LocalSettings {
             || prev.interval_scale != s.interval_scale
             || prev.max_session_cards != s.max_session_cards
             || prev.request_retention != s.request_retention
-            || prev.fsrs_params != s.fsrs_params;
+            || prev.fsrs_params != s.fsrs_params
+            || prev.fsrs_group_params != s.fsrs_group_params;
         if scheduler_changed {
             s.settings_updated_ms = rt::now_ms();
         }

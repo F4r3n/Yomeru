@@ -1,6 +1,8 @@
 //! The `settings` table: each user's synced scheduler knobs, one row per
 //! email, merged last-write-wins on `updated_ms`.
 
+use std::collections::BTreeMap;
+
 use anyhow::Context;
 use serde::{Deserialize, Serialize};
 use sqlx::Row;
@@ -27,19 +29,33 @@ pub struct Settings {
         skip_serializing_if = "Option::is_none"
     )]
     pub fsrs_params: Option<Option<Vec<f64>>>,
+    /// Weights fitted per card group (`srs_core::WeightGroup::as_str`), over
+    /// `fsrs_params` for that group. Absent keeps the stored ones unless
+    /// `fsrs_params` changed (an older client's reset or fit), as they were
+    /// fitted with it; `null` reads as empty. Invalid sets are dropped.
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fsrs_group_params: Option<Option<GroupParams>>,
     pub updated_ms: f64,
 }
+
+/// Weight sets by group name.
+pub type GroupParams = BTreeMap<String, Vec<f64>>;
 
 fn default_request_retention() -> f64 {
     0.9
 }
 
 /// Tells a `null` field (`Some(None)`) from an absent one (`None`, via `default`).
-fn present<'de, D>(d: D) -> Result<Option<Option<Vec<f64>>>, D::Error>
+fn present<'de, D, T>(d: D) -> Result<Option<Option<T>>, D::Error>
 where
     D: serde::Deserializer<'de>,
+    T: Deserialize<'de>,
 {
-    Option::<Vec<f64>>::deserialize(d).map(Some)
+    Option::<T>::deserialize(d).map(Some)
 }
 
 /// Upserts a user's scheduler settings, last-write-wins: the incoming row
@@ -52,15 +68,19 @@ where
     sqlx::query(
         "INSERT INTO settings
              (email, graduation_interval_days, interval_scale, max_session_cards,
-              request_retention, updated_ms, fsrs_params)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+              request_retention, updated_ms, fsrs_params, fsrs_group_params)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?9)
          ON CONFLICT(email) DO UPDATE SET
              graduation_interval_days = excluded.graduation_interval_days,
              interval_scale = excluded.interval_scale,
              max_session_cards = excluded.max_session_cards,
              request_retention = excluded.request_retention,
              updated_ms = excluded.updated_ms,
-             fsrs_params = CASE WHEN ?8 THEN excluded.fsrs_params ELSE settings.fsrs_params END
+             fsrs_params = CASE WHEN ?8 THEN excluded.fsrs_params ELSE settings.fsrs_params END,
+             fsrs_group_params = CASE
+                 WHEN ?10 THEN excluded.fsrs_group_params
+                 WHEN ?8 AND excluded.fsrs_params IS NOT settings.fsrs_params THEN NULL
+                 ELSE settings.fsrs_group_params END
          WHERE excluded.updated_ms >= settings.updated_ms",
     )
     .bind(email)
@@ -73,6 +93,10 @@ where
         s.fsrs_params.as_ref().and_then(|w| w.as_deref()),
     )?)
     .bind(s.fsrs_params.is_some())
+    .bind(encode_group_params(
+        s.fsrs_group_params.as_ref().and_then(Option::as_ref),
+    )?)
+    .bind(s.fsrs_group_params.is_some())
     .execute(ex)
     .await
     .context("upsert settings")?;
@@ -87,7 +111,7 @@ where
 {
     let row = sqlx::query(
         "SELECT graduation_interval_days, interval_scale, max_session_cards,
-                request_retention, updated_ms, fsrs_params
+                request_retention, updated_ms, fsrs_params, fsrs_group_params
          FROM settings WHERE email = ?1",
     )
     .bind(email)
@@ -104,16 +128,37 @@ where
         fsrs_params: Some(
             r.get::<Option<String>, _>("fsrs_params")
                 .and_then(|j| serde_json::from_str::<Vec<f64>>(&j).ok())
-                .filter(|w| w.len() == crate::optimize::WEIGHT_COUNT),
+                .filter(|w| valid(w)),
+        ),
+        fsrs_group_params: Some(
+            r.get::<Option<String>, _>("fsrs_group_params")
+                .and_then(|j| serde_json::from_str::<GroupParams>(&j).ok()),
         ),
         updated_ms: r.get("updated_ms"),
     }))
 }
 
+fn valid(w: &[f64]) -> bool {
+    srs_core::valid_weights(w).is_some()
+}
+
 /// Weights as stored: JSON, or NULL when absent or not a valid weight set.
 fn encode_params(w: Option<&[f64]>) -> anyhow::Result<Option<String>> {
-    w.filter(|w| w.len() == crate::optimize::WEIGHT_COUNT && w.iter().all(|x| x.is_finite()))
+    w.filter(|w| valid(w))
         .map(|w| serde_json::to_string(w).context("encode fsrs_params"))
+        .transpose()
+}
+
+/// Group weights as stored: JSON of the valid sets, NULL when none are.
+fn encode_group_params(g: Option<&GroupParams>) -> anyhow::Result<Option<String>> {
+    let valid: GroupParams = g
+        .into_iter()
+        .flatten()
+        .filter(|(_, w)| valid(w))
+        .map(|(k, w)| (k.clone(), w.clone()))
+        .collect();
+    (!valid.is_empty())
+        .then(|| serde_json::to_string(&valid).context("encode fsrs_group_params"))
         .transpose()
 }
 

@@ -1462,6 +1462,8 @@ async fn optimize_fits_weights_to_the_synced_review_log() {
     assert_eq!(status, StatusCode::OK, "{body}");
     let params: Vec<f64> = serde_json::from_value(body["params"].clone()).unwrap();
     assert_eq!(params.len(), crate::optimize::WEIGHT_COUNT);
+    // One group, too small to test on its own.
+    assert_eq!(body["group_params"], json!({}));
     assert_eq!(body["reviews"], 60 * 4);
 }
 
@@ -1539,6 +1541,45 @@ async fn optimized_weights_sync_and_invalid_ones_are_dropped() {
         )
         .await;
     assert_eq!(body["settings"]["fsrs_params"], Value::Null);
+}
+
+#[tokio::test]
+async fn group_weights_sync_and_invalid_ones_are_dropped() {
+    let h = Harness::new().await;
+    let settings = |global: Value, groups: Option<Value>, at: f64| {
+        let mut s = json!({
+            "graduation_interval_days": 0, "interval_scale": 1.0,
+            "max_session_cards": 20, "request_retention": 0.9,
+            "fsrs_params": global, "updated_ms": at,
+        });
+        if let Some(g) = groups {
+            s["fsrs_group_params"] = g;
+        }
+        json!({ "cards": [], "settings": s })
+    };
+    let w: Vec<f64> = (0..crate::optimize::WEIGHT_COUNT)
+        .map(|i| i as f64 / 10.0)
+        .collect();
+    let mut at = T0;
+    let mut sync = async |global: Value, groups: Option<Value>| {
+        at += SECOND;
+        let (_, body) = h
+            .post("/api/sync", Some(&h.token), &settings(global, groups, at))
+            .await;
+        body["settings"]["fsrs_group_params"].clone()
+    };
+    let fitted = json!({ "kanji_writing": w });
+
+    let groups = json!({ "kanji_writing": w, "word_recall": [1.0, 2.0] });
+    assert_eq!(sync(json!(w), Some(groups)).await, fitted);
+    // A client that predates the field edits a knob: the weights stay.
+    assert_eq!(sync(json!(w), None).await, fitted);
+    // It resets the global weights: the groups' go with them.
+    assert_eq!(sync(Value::Null, None).await, Value::Null);
+
+    assert_eq!(sync(json!(w), Some(fitted.clone())).await, fitted);
+    // A reset sends none.
+    assert_eq!(sync(Value::Null, Some(json!({}))).await, Value::Null);
 }
 
 #[tokio::test]

@@ -273,6 +273,8 @@ export interface SrsSettings {
   requestRetention: number;
   /** FSRS weights from the server's optimizer; `null` = the defaults. */
   fsrsParams: number[] | null;
+  /** Per-group weights over `fsrsParams`, by group name. Carried for sync. */
+  fsrsGroupParams: Record<string, number[]>;
   /**
    * Wall-clock ms of the last *scheduler* edit on this device: the
    * last-write-wins key for settings sync. 0 = never edited here. Mirrors
@@ -290,6 +292,7 @@ export const DEFAULT_SETTINGS: SrsSettings = {
   maxSessionCards: 20,
   requestRetention: 0.9,
   fsrsParams: null,
+  fsrsGroupParams: {},
   settingsUpdatedMs: 0,
   serverUrl: "",
   serverEmail: "",

@@ -60,6 +60,7 @@ describe("settings", () => {
         maxSessionCards: 15,
         requestRetention: 0.85,
         fsrsParams: null,
+        fsrsGroupParams: {},
         settingsUpdatedMs: 0,
         serverUrl: "",
         serverEmail: "",
@@ -144,11 +145,13 @@ describe("settings", () => {
 
     it("adopts optimized weights, and their removal", async () => {
       const w = Array.from({ length: 19 }, () => 1);
-      await settings.adoptRemoteSettings({ ...remote, fsrs_params: w });
+      await settings.adoptRemoteSettings({ ...remote, fsrs_params: w, fsrs_group_params: { kanji_writing: w } });
       expect((await settings.getSettings()).fsrsParams).toEqual(w);
+      expect((await settings.getSettings()).fsrsGroupParams).toEqual({ kanji_writing: w });
 
-      await settings.adoptRemoteSettings({ ...remote, updated_ms: 3_000 });
+      await settings.adoptRemoteSettings({ ...remote, updated_ms: 3_000, fsrs_group_params: null });
       expect((await settings.getSettings()).fsrsParams).toBeNull();
+      expect((await settings.getSettings()).fsrsGroupParams).toEqual({});
     });
 
     it("sends the weights, or null for the defaults", () => {
