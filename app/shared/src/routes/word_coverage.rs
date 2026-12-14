@@ -101,6 +101,18 @@ struct Deck {
     priority: HashMap<u32, u32>,
 }
 
+/// Each word's least known direction among `cards`, staged ones left out.
+pub(crate) fn word_progress(cards: Vec<SrsCard>) -> HashMap<u32, Progress> {
+    Deck::of(cards).progress
+}
+
+/// Every word the frequency bands hold, most used first.
+pub(crate) fn all_banded_words() -> Vec<u32> {
+    (0..band_count())
+        .flat_map(|i| band(i).1.iter().copied())
+        .collect()
+}
+
 impl Deck {
     fn of(cards: Vec<SrsCard>) -> Self {
         let mut by_word: HashMap<u32, Vec<SrsCard>> = HashMap::new();

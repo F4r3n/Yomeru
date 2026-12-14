@@ -150,6 +150,19 @@ impl Heatmap {
         Self { first, counts }
     }
 
+    /// The day-by-day sum of `maps`, all built for the same day; `None`
+    /// without any.
+    pub fn sum(maps: &[Heatmap]) -> Option<Self> {
+        let (first, rest) = maps.split_first()?;
+        let mut out = first.clone();
+        for m in rest {
+            for (c, n) in out.counts.iter_mut().zip(&m.counts) {
+                *c += n;
+            }
+        }
+        Some(out)
+    }
+
     pub fn today(&self) -> NaiveDate {
         let days = self.counts.len().saturating_sub(1) as u64;
         self.first
@@ -279,6 +292,8 @@ mod tests {
         assert_eq!(h.today_count(), 1);
         let k = Heatmap::build(today, &slots, &outbox, CardKind::Kanji);
         assert_eq!(k.counts[k.counts.len() - 2..], [2, 1]);
+        let all = Heatmap::sum(&[h, k]).unwrap();
+        assert_eq!(all.counts[all.counts.len() - 2..], [8, 2]);
     }
 
     #[test]

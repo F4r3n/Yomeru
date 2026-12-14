@@ -157,16 +157,30 @@ pub(crate) fn counts<K: Eq + Hash>(all: &[K], progress: &HashMap<K, Progress>) -
     c
 }
 
+/// Each kanji's least known direction among `cards`, staged ones left out.
+pub(crate) fn kanji_progress(cards: &[SrsCard]) -> HashMap<char, Progress> {
+    let mut out: HashMap<char, Progress> = HashMap::new();
+    for c in cards.iter().filter(|c| c.status != CardStatus::Staging) {
+        if let Some(k) = c.kanji_char() {
+            let p = Progress::of(c);
+            out.entry(k).and_modify(|q| *q = (*q).min(p)).or_insert(p);
+        }
+    }
+    out
+}
+
+/// Every kanji the frequency bands hold, most frequent first.
+pub(crate) fn all_banded_kanji() -> Vec<char> {
+    (0..band_count())
+        .flat_map(|i| band(i).1.iter().copied())
+        .collect()
+}
+
 /// The Coverage tab: [`KanjiCoverage`] over the kanji being learned.
 #[component]
 pub fn KanjiCoverageTab() -> Element {
     let deck = use_kanji_deck();
-    let progress: HashMap<char, Progress> = deck
-        .cards
-        .read()
-        .iter()
-        .filter_map(|c| Some((c.kanji_char()?, Progress::of(c))))
-        .collect();
+    let progress = kanji_progress(&deck.cards.read());
     rsx! {
         KanjiDeckError { deck }
         KanjiCoverage {
@@ -358,20 +372,28 @@ pub(crate) fn BandBar(
                         title: "{cell.title}",
                         "aria-pressed": i == active,
                         onclick: move |_| onselect.call(i),
-                        div { class: "band-track coverage-bar",
-                            for (stage, n) in [
-                                ("mature", cell.counts.mature),
-                                ("young", cell.counts.young),
-                                ("learning", cell.counts.learning),
-                            ] {
-                                div {
-                                    class: "{stage}",
-                                    style: "width: {n as f64 * 100.0 / cell.counts.total.max(1) as f64}%;",
-                                }
-                            }
-                        }
+                        StageBar { class: "band-track", counts: cell.counts }
                         span { class: "band-tick", "{cell.tick}" }
                     }
+                }
+            }
+        }
+    }
+}
+
+/// `counts` as one bar, filled by stage.
+#[component]
+pub(crate) fn StageBar(#[props(default)] class: &'static str, counts: Counts) -> Element {
+    rsx! {
+        div { class: "{class} coverage-bar",
+            for (stage, n) in [
+                ("mature", counts.mature),
+                ("young", counts.young),
+                ("learning", counts.learning),
+            ] {
+                div {
+                    class: "{stage}",
+                    style: "width: {n as f64 * 100.0 / counts.total.max(1) as f64}%;",
                 }
             }
         }

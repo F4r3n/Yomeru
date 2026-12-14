@@ -7,7 +7,13 @@ use crate::srs::now_ms;
 use crate::sync::use_reload_on_sync;
 use crate::types::{CardKind, CardStatus, ReviewLog, SrsCard};
 
+use crate::app::Route;
+
+use super::kanji_coverage::{
+    Counts, CoverageSummary, StageBar, all_banded_kanji, counts, kanji_progress,
+};
 use super::review_common::TabButton;
+use super::word_coverage::{all_banded_words, word_progress};
 
 /// Time window for the upcoming-reviews forecast chart.
 #[derive(Clone, Copy, PartialEq)]
@@ -79,7 +85,11 @@ impl ForecastRange {
 /// Bucket active cards by how soon they fall due. Overdue cards (due in the
 /// past) and anything beyond the window are clamped into / excluded from the
 /// chart: overdue lands in the first bar, far-future cards are dropped.
-fn forecast_counts(cards: &[SrsCard], now: f64, range: ForecastRange) -> Vec<u32> {
+fn forecast_counts<'a>(
+    cards: impl IntoIterator<Item = &'a SrsCard>,
+    now: f64,
+    range: ForecastRange,
+) -> Vec<u32> {
     let n = range.buckets();
     let step = range.step_ms();
     let mut counts = vec![0u32; n];
@@ -103,16 +113,33 @@ fn forecast_counts(cards: &[SrsCard], now: f64, range: ForecastRange) -> Vec<u32
     counts
 }
 
+/// Active `kind` cards due by `now`.
+fn due_now(cards: &[SrsCard], kind: CardKind, now: f64) -> usize {
+    cards
+        .iter()
+        .filter(|c| c.kind() == kind && c.status == CardStatus::Active && c.due_ms <= now)
+        .count()
+}
+
+/// "20 w · 9 k · 5 g", one number per kind in [`KINDS`] order.
+fn split(n: [usize; 3]) -> String {
+    format!("{} w · {} k · {} g", n[0], n[1], n[2])
+}
+
+const KINDS: [CardKind; 3] = [CardKind::Word, CardKind::Kanji, CardKind::Grammar];
+
 #[component]
 pub fn StatsTab() -> Element {
     let mut cards = use_signal(Vec::<SrsCard>::new);
     let mut loaded = use_signal(|| false);
     let mut range = use_signal(|| ForecastRange::Day);
-    // Words, kanji and grammar are reviewed in separate sessions, so their
-    // stats are kept apart too, one tab each.
-    let mut kind = use_signal(|| CardKind::Word);
+    // One tab per kind, as they're reviewed in separate sessions; `None` is
+    // the All tab, every kind together.
+    let mut kind = use_signal(|| None::<CardKind>);
+    let mut history = use_signal(|| History::Loading);
+    let mut outbox = use_signal(Vec::<ReviewLog>::new);
 
-    let load = move || {
+    use_reload_on_sync(move || {
         spawn(async move {
             match get_all_cards().await {
                 Ok(all) => cards.set(all),
@@ -120,56 +147,124 @@ pub fn StatsTab() -> Element {
             }
             loaded.set(true);
         });
-    };
+        spawn(async move {
+            match get_outbox().await {
+                Ok(rows) => outbox.set(rows),
+                Err(e) => warn!("get_outbox in StatsTab failed: {e}"),
+            }
+            history.set(load_history().await);
+        });
+    });
 
-    use_reload_on_sync(load);
+    // Built once per load, not on each render (a range or tab switch).
+    let maps = use_memo(move || {
+        let h = history.read();
+        let slots: &[ActivitySlot] = match &*h {
+            History::Synced(slots) => slots,
+            _ => &[],
+        };
+        let today = activity::local_date(now_ms());
+        KINDS.map(|k| Heatmap::build(today, slots, &outbox.read(), k))
+    });
+    let progress = use_memo(move || {
+        let all = cards.read();
+        (
+            counts(&all_banded_kanji(), &kanji_progress(&all)),
+            counts(&all_banded_words(), &word_progress(all.clone())),
+        )
+    });
 
     let shown = *kind.read();
-    let all: Vec<SrsCard> = cards
-        .read()
+    let all_cards = cards.read();
+    let picked: Vec<&SrsCard> = all_cards
         .iter()
-        .filter(|c| c.kind() == shown)
-        .cloned()
+        .filter(|c| shown.is_none_or(|k| c.kind() == k))
         .collect();
-    let active = all
+    let active = picked
         .iter()
-        .filter(|c| matches!(c.status, CardStatus::Active))
+        .filter(|c| c.status == CardStatus::Active)
         .count();
-    let staged = all
+    let staged = picked
         .iter()
-        .filter(|c| matches!(c.status, CardStatus::Staging))
+        .filter(|c| c.status == CardStatus::Staging)
         .count();
     let now = now_ms();
-    let due_now = all
-        .iter()
-        .filter(|c| matches!(c.status, CardStatus::Active) && c.due_ms <= now)
-        .count();
+    let due = KINDS.map(|k| due_now(&all_cards, k, now));
+
+    // Review counts, from the server's log plus the outbox.
+    let h = history.read();
+    let history_ready = *h != History::Loading;
+    let maps = maps.read();
+    let map = match shown {
+        Some(k) => KINDS
+            .iter()
+            .zip(maps.iter())
+            .find(|(x, _)| **x == k)
+            .map(|(_, m)| m.clone()),
+        None => Heatmap::sum(&*maps),
+    };
+    let reviewed = maps.each_ref().map(|m| m.today_count() as usize);
+    let note = match &*h {
+        History::Failed(e) => Some(format!("Showing this device's unsynced reviews only: {e}")),
+        _ => None,
+    };
+    // The shown tab's share of per-kind numbers: one kind's, or all.
+    let of_shown = |v: [usize; 3]| -> usize {
+        KINDS
+            .iter()
+            .zip(v)
+            .filter(|(k, _)| shown.is_none_or(|s| s == **k))
+            .map(|(_, n)| n)
+            .sum()
+    };
+    let (due_shown, reviewed_shown) = (of_shown(due), of_shown(reviewed));
+    let reviewed_label = if history_ready {
+        reviewed_shown.to_string()
+    } else {
+        "…".to_string()
+    };
+
+    // Coverage, on the All tab only.
+    let progress = (shown.is_none() && *loaded.read()).then(|| *progress.read());
 
     let r = *range.read();
-    let counts = forecast_counts(&all, now, r);
-    let max = counts.iter().copied().max().unwrap_or(0).max(1);
-    let window_total: u32 = counts.iter().sum();
+    let forecast = forecast_counts(picked.iter().copied(), now, r);
+    let max = forecast.iter().copied().max().unwrap_or(0).max(1);
+    let window_total: u32 = forecast.iter().sum();
     let stride = r.tick_stride();
 
     rsx! {
         div {
             div { class: "subtabs", style: "margin-bottom: 14px;",
-                TabButton { active: shown == CardKind::Word, onclick: move |_| kind.set(CardKind::Word), label: "Words" }
-                TabButton { active: shown == CardKind::Kanji, onclick: move |_| kind.set(CardKind::Kanji), label: "Kanji" }
-                TabButton { active: shown == CardKind::Grammar, onclick: move |_| kind.set(CardKind::Grammar), label: "Grammar" }
+                TabButton { active: shown.is_none(), onclick: move |_| kind.set(None), label: "All" }
+                TabButton { active: shown == Some(CardKind::Word), onclick: move |_| kind.set(Some(CardKind::Word)), label: "Words" }
+                TabButton { active: shown == Some(CardKind::Kanji), onclick: move |_| kind.set(Some(CardKind::Kanji)), label: "Kanji" }
+                TabButton { active: shown == Some(CardKind::Grammar), onclick: move |_| kind.set(Some(CardKind::Grammar)), label: "Grammar" }
             }
 
             div { class: "stat-grid",
                 div { class: "stat-card accent",
-                    div { class: "stat-value", "{due_now}" }
+                    div { class: "stat-value", "{due_shown}" }
                     div { class: "stat-label", "Due now" }
+                    if shown.is_none() {
+                        div { class: "stat-sub", "{split(due)}" }
+                    }
                 }
                 div { class: "stat-card",
-                    div { class: "stat-value", "{active}" }
-                    div { class: "stat-label", "Active cards" }
+                    div { class: "stat-value", "{reviewed_label}" }
+                    div { class: "stat-label", "Reviewed today" }
+                    if shown.is_none() && history_ready {
+                        div { class: "stat-sub", "{split(reviewed)}" }
+                    }
+                }
+                if shown.is_some() {
+                    div { class: "stat-card",
+                        div { class: "stat-value", "{active}" }
+                        div { class: "stat-label", "Active cards" }
+                    }
                 }
                 // Kanji cards skip staging: they start active.
-                if shown != CardKind::Kanji {
+                if shown.is_some() && shown != Some(CardKind::Kanji) {
                     div { class: "stat-card warn",
                         div { class: "stat-value", "{staged}" }
                         div { class: "stat-label", "Staged" }
@@ -193,7 +288,7 @@ pub fn StatsTab() -> Element {
                     div { class: "empty", "No reviews due in the next {r.window_label()}." }
                 } else {
                     div { class: "forecast-chart",
-                        for (i, c) in counts.iter().enumerate() {
+                        for (i, c) in forecast.iter().enumerate() {
                             div { class: "forecast-bar-wrap",
                                 div { class: "forecast-tip",
                                     strong { "{c}" }
@@ -208,7 +303,7 @@ pub fn StatsTab() -> Element {
                         }
                     }
                     div { class: "forecast-axis",
-                        for i in 0..counts.len() {
+                        for i in 0..forecast.len() {
                             div { class: "tick",
                                 if i % stride == 0 { "{r.tick_label(i)}" }
                             }
@@ -221,7 +316,49 @@ pub fn StatsTab() -> Element {
                 }
             }
 
-            ReviewHeatmap { kind: shown }
+            if let (true, Some(map)) = (history_ready, map) {
+                ReviewHeatmap { map, note }
+            }
+
+            if let Some((kanji, words)) = progress {
+                CoverageProgress { kanji, words }
+            }
+        }
+    }
+}
+
+/// The server's review log, or why there's none.
+async fn load_history() -> History {
+    let s = crate::settings::load();
+    let (url, token) = (s.server_url.trim(), s.server_token.as_str());
+    if url.is_empty() || token.is_empty() {
+        return History::Local;
+    }
+    let today = activity::local_date(now_ms());
+    let since = activity::local_day_start_ms(Heatmap::first_day(today));
+    match activity::fetch_activity(url, token, since).await {
+        Ok(slots) => History::Synced(slots),
+        Err(e) => History::Failed(e),
+    }
+}
+
+/// How much of the kanji and words the coverage pages track the deck
+/// knows, each linking to its page.
+#[component]
+fn CoverageProgress(kanji: Counts, words: Counts) -> Element {
+    rsx! {
+        div { class: "stats-progress",
+            div { class: "section-title", "Progress" }
+            for (title, c, to) in [
+                (format!("Kanji · the {} most frequent", kanji.total), kanji, Route::KanjiCoverage {}),
+                (format!("Words · the {} JLPT words", words.total), words, Route::WordCoverage {}),
+            ] {
+                div { class: "stats-progress-row",
+                    CoverageSummary { title, counts: c }
+                    StageBar { counts: c }
+                    Link { class: "link", to, "See coverage →" }
+                }
+            }
         }
     }
 }
@@ -241,43 +378,9 @@ enum History {
 /// Reviews per day over the last year, GitHub-style: one column a week,
 /// Monday on top, today's week on the right.
 #[component]
-fn ReviewHeatmap(kind: CardKind) -> Element {
-    let mut history = use_signal(|| History::Loading);
-    let mut outbox = use_signal(Vec::<ReviewLog>::new);
+fn ReviewHeatmap(map: Heatmap, note: Option<String>) -> Element {
     // The tapped day, since a phone has no hover to show a cell's count.
     let mut picked = use_signal(|| None::<NaiveDate>);
-
-    use_reload_on_sync(move || {
-        spawn(async move {
-            match get_outbox().await {
-                Ok(rows) => outbox.set(rows),
-                Err(e) => warn!("get_outbox in ReviewHeatmap failed: {e}"),
-            }
-            let s = crate::settings::load();
-            let (url, token) = (s.server_url.trim(), s.server_token.as_str());
-            if url.is_empty() || token.is_empty() {
-                history.set(History::Local);
-                return;
-            }
-            let today = activity::local_date(now_ms());
-            let since = activity::local_day_start_ms(Heatmap::first_day(today));
-            history.set(match activity::fetch_activity(url, token, since).await {
-                Ok(slots) => History::Synced(slots),
-                Err(e) => History::Failed(e),
-            });
-        });
-    });
-
-    let h = history.read();
-    if *h == History::Loading {
-        return rsx! {};
-    }
-    let slots: &[ActivitySlot] = match &*h {
-        History::Synced(slots) => slots,
-        _ => &[],
-    };
-    let today = activity::local_date(now_ms());
-    let map = Heatmap::build(today, slots, &outbox.read(), kind);
     let max = map.max();
     let streaks = map.streaks();
     let total = map.total();
@@ -363,8 +466,8 @@ fn ReviewHeatmap(kind: CardKind) -> Element {
                     "More"
                 }
             }
-            if let History::Failed(e) = &*h {
-                div { class: "heatmap-note", "Showing this device's unsynced reviews only: {e}" }
+            if let Some(n) = note {
+                div { class: "heatmap-note", "{n}" }
             }
         }
     }

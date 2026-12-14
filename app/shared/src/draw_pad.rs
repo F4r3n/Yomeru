@@ -96,9 +96,20 @@ pub(crate) fn DrawPad(
 
     rsx! {
         div { class: "draw-pad-wrap",
-            // The ▶ sits beside the pad, not in it, so pointer coordinates
-            // stay the pad's.
+            // The ▶ sits above the pad's corner, off the drawing area.
             div { class: "draw-pad-box",
+                if let (Some(play), false) = (on_play, reference.is_empty()) {
+                    button {
+                        class: "draw-pad-play",
+                        title: "Play the stroke order",
+                        "aria-label": "Play the stroke order",
+                        onclick: move |_| {
+                            replay += 1;
+                            play.call(());
+                        },
+                        Icon { name: IconName::Play, size: 16 }
+                    }
+                }
                 div {
                     class,
                     onpointerdown: move |e| {
@@ -173,18 +184,6 @@ pub(crate) fn DrawPad(
                                 }
                             }
                         }
-                    }
-                }
-                if let (Some(play), false) = (on_play, reference.is_empty()) {
-                    button {
-                        class: "draw-pad-play",
-                        title: "Play the stroke order",
-                        "aria-label": "Play the stroke order",
-                        onclick: move |_| {
-                            replay += 1;
-                            play.call(());
-                        },
-                        Icon { name: IconName::Play, size: 16 }
                     }
                 }
             }
@@ -313,7 +312,7 @@ pub(crate) fn DrawPractice(kanji: char) -> Element {
                     }
                 }
             } else {
-                // The stroke order counts as a guide: pressing it then clears the pad.
+                // The stroke order shows as the guide pressed; pressing turns both off.
                 CheckControls {
                     guide_on: guide() || order(),
                     on_guide: move |_| {

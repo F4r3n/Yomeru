@@ -929,6 +929,11 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
     margin-top: 4px;
 }
 .stat-card.accent .stat-value { color: var(--accent); }
+.stat-card .stat-sub { font-size: 11px; color: var(--subtext); margin-top: 2px; white-space: nowrap; }
+.stats-progress { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.stats-progress .section-title { margin-bottom: 0; }
+.stats-progress-row { display: flex; flex-direction: column; gap: 6px; }
+.stats-progress-row .link { align-self: flex-start; padding-left: 0; font-size: 13px; }
 .stat-card.warn   .stat-value { color: var(--yellow); }
 .stat-card.danger .stat-value { color: var(--red); }
 
@@ -1497,10 +1502,9 @@ button.palette-option.active .palette-name { color: var(--accent); }
     touch-action: none; user-select: none; -webkit-user-select: none;
     cursor: crosshair;
 }
-.draw-pad-box { position: relative; }
+.draw-pad-box { display: flex; flex-direction: column; align-items: flex-end; }
 .draw-pad-play {
-    position: absolute; top: 6px; right: 6px;
-    display: inline-flex; padding: 6px; border-radius: 50%;
+    display: inline-flex; padding: 4px 6px; margin-bottom: 2px;
     background: transparent; color: var(--subtext);
 }
 .draw-pad-play:hover { color: var(--accent); }
