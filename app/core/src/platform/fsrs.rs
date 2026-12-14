@@ -34,10 +34,10 @@ enum FitStatus {
     },
 }
 
-/// Seconds between two status checks of a running fit.
+/// Time between two status checks of a running fit.
 const FIT_POLL_MS: u32 = 3_000;
-/// Status checks before giving up on a fit: ten minutes.
-const FIT_POLLS: u32 = 200;
+/// How long to wait for a fit before giving up: ten minutes.
+const FIT_TIMEOUT_MS: f64 = 10.0 * 60_000.0;
 
 /// Asks the server to fit FSRS weights to the synced review log, then waits
 /// for the fit, which runs in the background there. Sync first, so the
@@ -70,7 +70,8 @@ pub async fn optimize_fsrs(server_url: &str, token: &str) -> Result<OptimizedPar
 /// (a dropped connection on a phone) is retried, not fatal.
 async fn wait_for_fit(server_url: &str, token: &str) -> Result<OptimizedParams, String> {
     let url = join_url(server_url, "/api/fsrs/optimize/status");
-    for _ in 0..FIT_POLLS {
+    let deadline = rt::now_ms() + FIT_TIMEOUT_MS;
+    while rt::now_ms() < deadline {
         rt::sleep_ms(FIT_POLL_MS).await;
         let res = match rt::post_json(&url, &serde_json::json!({}), Some(token)).await {
             Ok(res) if res.status == 200 => res,
