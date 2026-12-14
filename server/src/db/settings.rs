@@ -118,23 +118,29 @@ where
     .fetch_optional(ex)
     .await
     .context("query get_settings")?;
-    Ok(row.map(|r| Settings {
-        graduation_interval_days: r.get("graduation_interval_days"),
-        interval_scale: r.get("interval_scale"),
-        max_session_cards: r.get("max_session_cards"),
-        request_retention: r.get("request_retention"),
+    Ok(row.map(|r| {
         // A set of another length (FSRS-5's 19, saved before FSRS-7) reads
         // as none: the clients would ignore it anyway.
-        fsrs_params: Some(
-            r.get::<Option<String>, _>("fsrs_params")
-                .and_then(|j| serde_json::from_str::<Vec<f64>>(&j).ok())
-                .filter(|w| valid(w)),
-        ),
-        fsrs_group_params: Some(
-            r.get::<Option<String>, _>("fsrs_group_params")
-                .and_then(|j| serde_json::from_str::<GroupParams>(&j).ok()),
-        ),
-        updated_ms: r.get("updated_ms"),
+        let fsrs_params = r
+            .get::<Option<String>, _>("fsrs_params")
+            .and_then(|j| serde_json::from_str::<Vec<f64>>(&j).ok())
+            .filter(|w| valid(w));
+        // Groups only refine the global set: none without it.
+        let fsrs_group_params = r
+            .get::<Option<String>, _>("fsrs_group_params")
+            .and_then(|j| serde_json::from_str::<GroupParams>(&j).ok())
+            .filter(|_| fsrs_params.is_some())
+            .map(known_valid_groups)
+            .filter(|g| !g.is_empty());
+        Settings {
+            graduation_interval_days: r.get("graduation_interval_days"),
+            interval_scale: r.get("interval_scale"),
+            max_session_cards: r.get("max_session_cards"),
+            request_retention: r.get("request_retention"),
+            fsrs_params: Some(fsrs_params),
+            fsrs_group_params: Some(fsrs_group_params),
+            updated_ms: r.get("updated_ms"),
+        }
     }))
 }
 
@@ -149,14 +155,17 @@ fn encode_params(w: Option<&[f64]>) -> anyhow::Result<Option<String>> {
         .transpose()
 }
 
-/// Group weights as stored: JSON of the valid sets, NULL when none are.
+/// The sets of `g` under a real group's key with valid weights.
+fn known_valid_groups(g: GroupParams) -> GroupParams {
+    g.into_iter()
+        .filter(|(k, w)| srs_core::WeightGroup::ALL.iter().any(|g| g.as_str() == k) && valid(w))
+        .collect()
+}
+
+/// Group weights as stored: JSON of the known, valid sets, NULL when none
+/// are.
 fn encode_group_params(g: Option<&GroupParams>) -> anyhow::Result<Option<String>> {
-    let valid: GroupParams = g
-        .into_iter()
-        .flatten()
-        .filter(|(_, w)| valid(w))
-        .map(|(k, w)| (k.clone(), w.clone()))
-        .collect();
+    let valid = known_valid_groups(g.cloned().unwrap_or_default());
     (!valid.is_empty())
         .then(|| serde_json::to_string(&valid).context("encode fsrs_group_params"))
         .transpose()
@@ -177,6 +186,34 @@ mod tests {
         let got = get_settings(&db, ALICE).await.unwrap().unwrap();
         assert_eq!(got.request_retention, 0.85);
         assert_eq!(got.updated_ms, 100.0);
+    }
+
+    #[tokio::test]
+    async fn group_weights_keep_known_valid_sets_only() {
+        let db = fresh_db().await;
+        let w = srs_core::default_weights().to_vec();
+        let mut s = settings(100.0, 0.9);
+        s.fsrs_params = Some(Some(w.clone()));
+        s.fsrs_group_params = Some(Some(GroupParams::from([
+            ("word_recall".to_string(), w.clone()),
+            ("bogus".to_string(), w.clone()),
+            ("grammar".to_string(), vec![1.0]),
+        ])));
+        upsert_settings(&db, ALICE, &s).await.unwrap();
+        let got = get_settings(&db, ALICE).await.unwrap().unwrap();
+        let groups = got.fsrs_group_params.flatten().unwrap();
+        assert_eq!(groups.keys().collect::<Vec<_>>(), ["word_recall"]);
+    }
+
+    #[tokio::test]
+    async fn group_weights_need_global_ones() {
+        let db = fresh_db().await;
+        let w = srs_core::default_weights().to_vec();
+        let mut s = settings(100.0, 0.9);
+        s.fsrs_group_params = Some(Some(GroupParams::from([("word_recall".to_string(), w)])));
+        upsert_settings(&db, ALICE, &s).await.unwrap();
+        let got = get_settings(&db, ALICE).await.unwrap().unwrap();
+        assert_eq!(got.fsrs_group_params, Some(None));
     }
 
     #[tokio::test]
