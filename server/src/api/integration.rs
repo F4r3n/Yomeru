@@ -1434,6 +1434,8 @@ async fn optimize_fits_weights_to_the_synced_review_log() {
     let h = Harness::new().await;
     let (status, _) = h.post("/api/fsrs/optimize", None, &json!({})).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
+    let (status, _) = h.post("/api/fsrs/optimize/status", None, &json!({})).await;
+    assert_eq!(status, StatusCode::UNAUTHORIZED);
 
     // Too little history: a clear 400, not defaults passed off as a fit.
     let (cards, reviews) = reviewed_deck(3);
@@ -1459,7 +1461,22 @@ async fn optimize_fits_weights_to_the_synced_review_log() {
     let (status, body) = h
         .post("/api/fsrs/optimize", Some(&h.token), &json!({}))
         .await;
-    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(status, StatusCode::ACCEPTED, "{body}");
+    assert_eq!(body["status"], "running");
+    // The fit runs in the background: poll until it's done.
+    let mut body = Value::Null;
+    for _ in 0..600 {
+        let (status, b) = h
+            .post("/api/fsrs/optimize/status", Some(&h.token), &json!({}))
+            .await;
+        assert_eq!(status, StatusCode::OK, "{b}");
+        if b["status"] != "running" {
+            body = b;
+            break;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    assert_eq!(body["status"], "done", "{body}");
     let params: Vec<f64> = serde_json::from_value(body["params"].clone()).unwrap();
     assert_eq!(params.len(), crate::optimize::WEIGHT_COUNT);
     // One group, too small to test on its own.
