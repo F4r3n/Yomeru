@@ -1755,6 +1755,10 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .grammar-patterns li::before { content: "·"; position: absolute; left: 2px; color: var(--subtext); }
 .grammar-more-link { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--accent); }
 .grammar-p { font-size: 14px; line-height: 1.65; margin: 10px 0 6px; overflow-wrap: anywhere; }
+.grammar-notes { list-style: none; font-size: 14px; line-height: 1.65; margin: 6px 0; overflow-wrap: anywhere; }
+.grammar-notes li { padding-left: 12px; position: relative; }
+.grammar-notes li + li { margin-top: 6px; }
+.grammar-notes li::before { content: "·"; position: absolute; left: 2px; color: var(--subtext); }
 
 /* ── Table polish ────────────────────────────────────────────────── */
 tbody tr:hover { background: color-mix(in srgb, var(--card) 50%, transparent); }

@@ -6,8 +6,9 @@ doesn't repeat theirs.
 Without the ZIP: fields, unique ids and patterns, one {…} mark per example,
 every Tatoeba example word for word as in examples.utf (id, Japanese and
 English), and related ids not written yet (a to-do list, not an error).
-Length limits (meaning, explanation, notes, example length) print as
-warnings: trim the entry, they don't fail the check.
+Length limits on meaning and example length print as LONG warnings: trim
+those. Explanation and notes have no limit; past a high mark they print as
+WORDY, a hint to look for repetition, never a reason to cut a fact.
 
 With the ZIP: for each entry, any run of 8+ English words that our
 meaning, explanation, notes or own translations share with bee's entries
@@ -29,9 +30,11 @@ ROOT = Path(__file__).resolve().parents[3]
 REQUIRED = ["id", "seq", "pattern", "forms", "jlpt", "rank", "meaning", "formation",
             "explanation", "related", "examples"]
 LEVELS = {"N5", "N4", "N3", "N2", "N1"}
-# The limits SKILL.md sets: chars of meaning, words of explanation and
-# notes (a Japanese run counts as one word), chars of an example's Japanese.
-MAX_MEANING, MAX_WORDS, MAX_EXAMPLE = 60, 80, 26
+# The limits SKILL.md sets: chars of meaning, chars of an example's Japanese.
+MAX_MEANING, MAX_EXAMPLE = 60, 26
+# Advisory marks, in words (a Japanese run counts as one): an explanation or
+# a one-paragraph notes field, and one note of a list.
+WORDY_TEXT, WORDY_NOTE = 150, 60
 # Overlap thresholds: English words in a row shared with the same pattern's
 # entries; Japanese chars in a row shared with any entry, and the share of
 # our sentence they make. Below these, shared runs are stock phrases
@@ -166,8 +169,8 @@ def validate(points):
         if not isinstance(p.get("rank"), int) or p.get("rank") < 1:
             errors.append(f"{name}: rank must be a positive number (Bunpro's order)")
         examples = p.get("examples", [])
-        if not 2 <= len(examples) <= 5:
-            errors.append(f"{name}: wants 5 examples (2–3 until extended), has {len(examples)}")
+        if not 2 <= len(examples) <= 8:
+            errors.append(f"{name}: wants 5–8 examples (2–3 until extended), has {len(examples)}")
         keys = set()
         for ex in examples:
             ja = ex.get("ja", "")
@@ -216,24 +219,37 @@ def validate(points):
     return errors, missing
 
 
+def notes_of(p):
+    """An entry's notes as a list: one string is a single note."""
+    notes = p.get("notes", [])
+    return [notes] if isinstance(notes, str) else notes
+
+
 def word_count(text):
     return len(re.findall(r"[A-Za-z0-9'’-]+|[぀-ヿ一-鿿]+", text))
 
 
 def lengths(points):
+    """(kind, message) pairs: LONG for a limit, WORDY for a hint."""
     warnings = []
     for p in points:
         name = p.get("id", "?")
         if len(p.get("meaning", "")) > MAX_MEANING:
-            warnings.append(f"{name}: meaning over {MAX_MEANING} chars")
-        for field in ("explanation", "notes"):
-            n = word_count(p.get(field, ""))
-            if n > MAX_WORDS:
-                warnings.append(f"{name}: {field} has {n} words (max {MAX_WORDS})")
+            warnings.append(("LONG", f"{name}: meaning over {MAX_MEANING} chars"))
+        texts = [("explanation", p.get("explanation", ""), WORDY_TEXT)]
+        notes = p.get("notes", "")
+        if isinstance(notes, str):
+            texts.append(("notes", notes, WORDY_TEXT))
+        else:
+            texts += [(f"note {note[:30]}…", note, WORDY_NOTE) for note in notes]
+        for field, text, mark in texts:
+            n = word_count(text)
+            if n > mark:
+                warnings.append(("WORDY", f"{name}: {field} has {n} words"))
         for ex in p.get("examples", []):
             plain = ex.get("ja", "").replace("{", "").replace("}", "")
             if len(plain) > MAX_EXAMPLE:
-                warnings.append(f"{name}: example over {MAX_EXAMPLE} chars: {plain}")
+                warnings.append(("LONG", f"{name}: example over {MAX_EXAMPLE} chars: {plain}"))
     return warnings
 
 
@@ -258,7 +274,7 @@ def overlap(points, zip_path):
     ours_ja = {}
     for p in points:
         ja = [re.sub(r"[{}\s]", "", e["ja"]) for e in p["examples"] if e.get("source") == "yomeru"]
-        ja += re.findall(r"[぀-ヿ一-鿿、。…〜]{10,}", p["explanation"] + p.get("notes", ""))
+        ja += re.findall(r"[぀-ヿ一-鿿、。…〜]{10,}", " ".join([p["explanation"], *notes_of(p)]))
         ours_ja[p["id"]] = ja
     candidates, their_ja = shared_candidates(
         [j for js in ours_ja.values() for j in js], all_ja)
@@ -267,7 +283,7 @@ def overlap(points, zip_path):
         text = " ".join(theirs[p["id"]])
         their_words = words(text)
         grams = {tuple(their_words[i:i + EN_RUN]) for i in range(len(their_words) - EN_RUN + 1)}
-        ours = " ".join([p["meaning"], p["explanation"], p.get("notes", "")]
+        ours = " ".join([p["meaning"], p["explanation"], *notes_of(p)]
                         # Tatoeba's translations are CC BY and may appear anywhere.
                         + [e.get("en", "") for e in p["examples"] if "tatoeba" not in e])
         ow = words(ours)
@@ -309,8 +325,8 @@ def main():
     errors += check_seqs(points, data.get("next_seq"))
     for e in errors:
         print("ERROR", e)
-    for w in lengths(points):
-        print("LONG", w)
+    for kind, w in lengths(points):
+        print(kind, w)
     by_level = {}
     for p in points:
         by_level[p.get("jlpt")] = by_level.get(p.get("jlpt"), 0) + 1

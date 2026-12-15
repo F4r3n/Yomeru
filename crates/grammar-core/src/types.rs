@@ -94,8 +94,9 @@ pub struct GrammarEntry {
     pub formation: Vec<String>,
     /// What it does and when to use it, a short paragraph.
     pub explanation: String,
-    /// Nuances, pitfalls, look-alikes; may be empty.
-    pub notes: String,
+    /// Nuances, pitfalls, look-alikes, one fact each; may be empty. One
+    /// note shows as a paragraph, several as a list.
+    pub notes: Vec<String>,
     /// Patterns worth comparing, with the headword to show and search.
     pub related: Vec<Related>,
     /// Ids of the entries sharing a spelling with this one; a lookup shows

@@ -1,6 +1,6 @@
 ---
 name: grammar-points
-description: Write Yomeru's own grammar dictionary entries into data/grammar.toml (pattern, meaning, formation, explanation, notes, examples from Tatoeba or our own), fact-checked against bee-san's grammar dictionary without copying it. Trigger when the user asks to write, add, continue, fill, review or fix grammar points or grammar entries, asks for the next batch (e.g. "next N5 batch"), or names grammar patterns to cover.
+description: Write Yomeru's own grammar dictionary entries into data/grammar.toml (pattern, meaning, formation, explanation, notes, examples from Tatoeba or our own), fact-checked against bee-san's grammar dictionary without copying it. Trigger when the user asks to write, add, continue, fill, review or fix grammar points or grammar entries, asks for the next batch (e.g. "next N5 batch"), or names grammar patterns to cover. To verify existing points one at a time (check against bee, add an example), use grammar-verify instead.
 ---
 
 # Grammar points
@@ -119,7 +119,9 @@ re-sends its whole history on every call. Work in this order:
    phrases, and to IMABI's sentences entirely (it writes furigana inline,
    食はんたべ, so nothing matches): if you notice you borrowed an example
    or a turn of phrase while reading, replace it yourself.
-   It also prints `LONG` warnings for the length limits below: trim those.
+   It also prints `LONG` warnings for the meaning and example limits below:
+   trim those. `WORDY` only hints at an unusually long text: look for
+   repetition, never cut a fact for it.
 7. **Review**, before reporting: print the batch's entries compactly
    (pattern, meaning, formation, explanation, notes, examples) and read
    every one as a learner would. The check only covers form; this step
@@ -250,11 +252,16 @@ a Read first, and the file is thousands of lines. Instead:
   でもいい`); a short example in parentheses when the attachment isn't
   obvious. Write each line yourself: the notation is a convention, their
   lines are theirs. Use the same notation in explanations and notes.
-- **explanation**: 2–4 sentences, about 80 words at most: what it does,
-  when it's used, one tiny in-line example with its translation.
-- **notes**: optional, about 80 words at most: pitfalls, register, and the
-  look-alikes to tell apart (ようにする vs ようになる vs ことにする), each
-  contrast in a few words.
+- **explanation**: what it does, when it's used, one tiny in-line
+  example with its translation. Usually 2–4 sentences; no word limit,
+  so never drop a fact or squeeze the prose to fit one.
+- **notes**: optional: pitfalls, form details, register, and the
+  look-alikes to tell apart (ようにする vs ようになる vs ことにする). A list
+  of notes, one fact each, shown as bullets, as many as the point needs,
+  each a one-line string (`notes = ["…", "…"]`). Older entries hold one
+  paragraph (`notes = """…"""`); convert one to a list when you edit its
+  notes. Explain a term the first time it appears ("the short form" →
+  what it is).
 - **related**: ids of patterns worth comparing, written or not yet (the
   check lists the unwritten ones as a to-do).
 - **hover**: leave it out (true) unless the pattern would pop up inside
@@ -301,8 +308,8 @@ a Read first, and the file is thousands of lines. Instead:
   only: inside a word, found only when a gloss of the word's first
   sense holds one of the phrases (かける: "start to", "start *ing", "about to"…, so
   食べかける yes, 出かける and 話しかける no). After `after`.
-- **examples**: 5 (entries written before 2026-11-18 have 2–3 until an
-  examples batch extends them), under ~26 chars of Japanese, at the
+- **examples**: 5, up to 8 after a grammar-verify pass (entries written
+  before 2026-11-18 have 2–3 until an examples batch extends them), under ~26 chars of Japanese, at the
   entry's level or below in vocabulary; the `{…}` mark covers the pattern
   as conjugated. Production cards show one at random: the English and the
   `meaning` line, and the learner writes the Japanese. So each English

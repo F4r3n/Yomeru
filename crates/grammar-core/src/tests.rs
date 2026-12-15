@@ -74,8 +74,18 @@ fn sample() -> String {
             &["ようにします"],
             r#"related = ["you-ni-naru", "not-written"]"#,
         ),
-        point("you-ni-naru", "ようになる", &[], ""),
-        point("you-ni-purpose", "ように", &[], ""),
+        point(
+            "you-ni-naru",
+            "ようになる",
+            &[],
+            "notes = [\"  First note. \", \"\", \"Second note.\"]",
+        ),
+        point(
+            "you-ni-purpose",
+            "ように",
+            &[],
+            "notes = \"\"\"\nOne \\\nparagraph.\"\"\"",
+        ),
         point("te-yokatta", "てよかった", &[], "").replace(
             "en = \"Ours.\"",
             "en = \"Ours.\", also = [\"よかったです。\"]",
@@ -129,7 +139,11 @@ fn compiles_every_field() {
     assert_eq!(e.forms, ["ようにします"]);
     assert_eq!(e.jlpt, Jlpt::N4);
     assert_eq!(e.explanation, "What you-ni-suru does. Second line.");
-    assert_eq!(e.notes, "");
+    assert!(e.notes.is_empty());
+    let naru = dict.by_id(PointId::YouNiNaru).unwrap();
+    assert_eq!(naru.notes, ["First note.", "Second note."]);
+    let purpose = dict.by_id(PointId::YouNiPurpose).unwrap();
+    assert_eq!(purpose.notes, ["One paragraph."]);
     assert!(e.hover);
     assert_eq!(e.related.len(), 1);
     assert_eq!(e.related[0].id, PointId::YouNiNaru);

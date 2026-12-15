@@ -120,12 +120,7 @@ pub fn GrammarEntryCard(
                     }
                 }
                 p { class: "grammar-p", "{entry.explanation}" }
-                if !entry.notes.is_empty() {
-                    div { class: "grammar-section",
-                        div { class: "grammar-section-title", "Notes" }
-                        p { class: "grammar-p", "{entry.notes}" }
-                    }
-                }
+                GrammarNotes { notes: entry.notes.clone() }
             }
             if !entry.examples.is_empty() {
                 div { class: if is_open { "grammar-section" } else { "" },
@@ -234,12 +229,7 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
                 }
             }
             p { class: "grammar-p", "{entry.explanation}" }
-            if !entry.notes.is_empty() {
-                div { class: "grammar-section",
-                    div { class: "grammar-section-title", "Notes" }
-                    p { class: "grammar-p", "{entry.notes}" }
-                }
-            }
+            GrammarNotes { notes: entry.notes.clone() }
             if !entry.examples.is_empty() {
                 div { class: "grammar-section",
                     div { class: "grammar-section-title", "Examples" }
@@ -250,6 +240,28 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
                 div { class: "grammar-see",
                     span { class: "muted", "Compare" }
                     span { lang: "ja", "{related}" }
+                }
+            }
+        }
+    }
+}
+
+/// The notes section: one note as a paragraph, several as a list.
+#[component]
+fn GrammarNotes(notes: Vec<String>) -> Element {
+    rsx! {
+        if let [note] = notes.as_slice() {
+            div { class: "grammar-section",
+                div { class: "grammar-section-title", "Notes" }
+                p { class: "grammar-p", "{note}" }
+            }
+        } else if !notes.is_empty() {
+            div { class: "grammar-section",
+                div { class: "grammar-section-title", "Notes" }
+                ul { class: "grammar-notes",
+                    for (i, note) in notes.iter().enumerate() {
+                        li { key: "{i}", "{note}" }
+                    }
                 }
             }
         }

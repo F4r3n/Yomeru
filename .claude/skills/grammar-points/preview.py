@@ -118,7 +118,9 @@ article:target { border-color: var(--accent); }
 
 p.text { margin: 0; max-width: 68ch; }
 .notes { background: var(--surface); border-radius: 8px; padding: 12px 14px; max-width: 72ch; }
-.notes p { margin: 0; }
+.notes p, .notes ul { margin: 0; }
+.notes ul { padding-left: 1.2em; }
+.notes li + li { margin-top: 6px; }
 
 .examples { display: flex; flex-direction: column; gap: 12px; }
 .ex { border-left: 2px solid var(--border); padding-left: 12px; }
@@ -241,8 +243,14 @@ def article(p, by_id, bee):
         "</div></div>",
         f'<div class="section"><div class="label">How it works</div><p class="text">{esc(p["explanation"].strip())}</p></div>',
     ]
-    if p.get("notes"):
-        parts.append(f'<div class="section"><div class="label">Watch out</div><div class="notes"><p>{esc(p["notes"].strip())}</p></div></div>')
+    notes = p.get("notes", [])
+    notes = [notes] if isinstance(notes, str) else notes
+    notes = [n.strip() for n in notes if n.strip()]
+    if len(notes) == 1:
+        parts.append(f'<div class="section"><div class="label">Watch out</div><div class="notes"><p>{esc(notes[0])}</p></div></div>')
+    elif notes:
+        items = "".join(f"<li>{esc(n)}</li>" for n in notes)
+        parts.append(f'<div class="section"><div class="label">Watch out</div><div class="notes"><ul>{items}</ul></div></div>')
     parts.append('<div class="section"><div class="label">Examples</div><div class="examples">')
     parts += [example(e) for e in p["examples"]]
     parts.append("</div></div>")

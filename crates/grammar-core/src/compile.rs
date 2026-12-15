@@ -43,7 +43,7 @@ struct Point {
     formation: Vec<String>,
     explanation: String,
     #[serde(default)]
-    notes: String,
+    notes: RawNotes,
     #[serde(default)]
     related: Vec<String>,
     #[serde(default)]
@@ -100,6 +100,36 @@ struct Point {
 enum RawCheck {
     Word(String),
     Inflection { inflection: Vec<String> },
+}
+
+/// `notes = """…"""` for one paragraph, or `notes = ["…", "…"]` for a
+/// list of short notes.
+#[derive(Deserialize)]
+#[serde(untagged)]
+enum RawNotes {
+    One(String),
+    Many(Vec<String>),
+}
+
+impl Default for RawNotes {
+    fn default() -> Self {
+        Self::Many(Vec::new())
+    }
+}
+
+impl RawNotes {
+    fn into_vec(self) -> Vec<String> {
+        let notes = match self {
+            Self::One(note) => vec![note],
+            Self::Many(notes) => notes,
+        };
+        notes
+            .iter()
+            .map(|n| n.trim())
+            .filter(|n| !n.is_empty())
+            .map(str::to_owned)
+            .collect()
+    }
 }
 
 fn yes() -> bool {
@@ -367,7 +397,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             meaning: p.meaning,
             formation: p.formation,
             explanation: p.explanation.trim().to_owned(),
-            notes: p.notes.trim().to_owned(),
+            notes: p.notes.into_vec(),
             related,
             homographs,
             examples,
