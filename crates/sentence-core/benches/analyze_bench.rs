@@ -2,7 +2,9 @@
 //! the candidates alone (`lattice`), both readings from them
 //! (`segment_and_hand`), and the grammar on those readings (`grammar`).
 //! On short Tanaka sentences (`examples.utf`) and on news paragraphs near
-//! the server's 256-char limit (`data/grammar-news*.txt`). Needs a
+//! the server's 256-char limit (`data/grammar-news*.txt`), each warm
+//! (looped, timed per set) and cold (`_cold`: caches emptied before each
+//! sentence, as on a server between requests; timed per sentence). Needs a
 //! `jmdict-types/full` build of the dictionary at `JMDICT_BIN`; skips
 //! without one.
 //!
@@ -20,7 +22,7 @@
 #[path = "../tests/common/mod.rs"]
 mod common;
 
-use criterion::{Criterion, Throughput, criterion_group, criterion_main};
+use criterion::{BatchSize, Bencher, Criterion, Throughput, criterion_group, criterion_main};
 use grammar_core::GrammarDict;
 use jmdict_core::segment;
 use sentence_core::Analyzer;
@@ -33,6 +35,36 @@ const STEP: usize = 701;
 
 /// The shortest paragraph benched, in chars.
 const PARAGRAPH_CHARS: usize = 200;
+
+/// Read between sentences in the cold sets: twice the benching machine's
+/// L3 (16 MiB on a Ryzen 7 2700X), so the dictionary starts out of cache
+/// as on a server between sparse requests.
+const EVICT_BYTES: usize = 32 << 20;
+
+/// Pushes the caches' contents out by reading a buffer larger than them.
+fn evict() {
+    static BUF: OnceLock<Vec<u8>> = OnceLock::new();
+    let buf = BUF.get_or_init(|| (0..EVICT_BYTES).map(|i| i as u8).collect());
+    let sum = buf.iter().step_by(64).fold(0u8, |a, &b| a.wrapping_add(b));
+    black_box(sum);
+}
+
+/// `f` on one sentence per iteration, the sentences in turn, each from
+/// cold caches: the eviction is the untimed setup. One per batch, or the
+/// setups would all run first and only the first sentence start cold.
+fn cold<T>(b: &mut Bencher<'_>, sentences: &[String], mut f: impl FnMut(usize, &str) -> T) {
+    let mut next = 0;
+    b.iter_batched(
+        || {
+            let i = next % sentences.len();
+            next += 1;
+            evict();
+            i
+        },
+        |i| f(i, &sentences[i]),
+        BatchSize::PerIteration,
+    );
+}
 
 fn dict() -> Option<&'static GrammarDict> {
     static DICT: OnceLock<Option<GrammarDict>> = OnceLock::new();
@@ -74,6 +106,27 @@ fn bench_set(c: &mut Criterion, analyzer: &Analyzer<'_>, name: &str, sentences: 
             for (s, (learned, hand)) in sentences.iter().zip(&readings) {
                 black_box(analyzer.analyze_segmented(black_box(s), learned.clone(), hand));
             }
+        })
+    });
+    g.finish();
+    // The same from cold caches: the server's case.
+    // Timed per sentence, not per set.
+    let mut g = c.benchmark_group(format!("{name}_cold"));
+    g.throughput(Throughput::Elements(1));
+    g.sample_size(10);
+    g.bench_function("analyze", |b| {
+        cold(b, sentences, |_, s| analyzer.analyze(s))
+    });
+    g.bench_function("lattice", |b| {
+        cold(b, sentences, |_, s| segment::lattice_size(s))
+    });
+    g.bench_function("segment_and_hand", |b| {
+        cold(b, sentences, |_, s| segment::segment_and_hand(s))
+    });
+    g.bench_function("grammar", |b| {
+        cold(b, sentences, |i, s| {
+            let (learned, hand) = &readings[i];
+            analyzer.analyze_segmented(s, learned.clone(), hand)
         })
     });
     g.finish();
