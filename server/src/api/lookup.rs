@@ -8,6 +8,7 @@
 
 use std::net::SocketAddr;
 use std::sync::OnceLock;
+use std::time::Instant;
 
 use axum::{
     body::Bytes,
@@ -20,6 +21,7 @@ use jmdict_types::ArchivedWordEntry;
 use jmdict_types::label::WordLabel;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use serde::{Deserialize, Serialize};
+use tracing::info;
 
 use super::{ApiError, rate_limit, run_blocking};
 use crate::AppState;
@@ -589,45 +591,69 @@ pub async fn sentence_breakdown_handler(
     if text.chars().count() > MAX_QUERY_CHARS {
         return Err(too_large("text", text.chars().count(), MAX_QUERY_CHARS));
     }
-    let response = run_blocking("sentence_breakdown", move || {
-        let word = |w: jmdict_core::segment::Word| BreakdownWord {
-            start: w.start,
-            len: w.len,
-            reasons: sentence_core::reason_names(w.reasons),
-            base: w.base,
-            entry: w.entry,
-        };
-        // Without the grammar dictionary, the words alone; without JMdict,
-        // nothing (the analyzer would read every char as an unknown word).
-        let analyzer = crate::dicts::analyzer().filter(|_| jmdict_core::dictionary::is_loaded());
-        let Some(analyzer) = analyzer else {
-            let words = if jmdict_core::dictionary::is_loaded() {
-                jmdict_core::segment::segment(&text)
-            } else {
-                Vec::new()
-            };
-            return Ok(SentenceBreakdownResponse {
-                words: words.into_iter().map(word).collect(),
-                grammar: Vec::new(),
-                phrases: Vec::new(),
-            });
-        };
-        let b = analyzer.analyze(&text);
-        Ok(SentenceBreakdownResponse {
-            words: b.words.into_iter().map(word).collect(),
-            phrases: b.phrases.into_iter().map(word).collect(),
-            grammar: b
-                .grammar
-                .into_iter()
-                .map(|m| BreakdownGrammar {
-                    start: m.start,
-                    len: m.len,
-                    pieces: m.pieces,
-                    entries: m.entries,
-                })
-                .collect(),
-        })
+    // Timed in parts for the log: on a one-core host, the wait for the
+    // blocking thread, the analysis and the JSON compete for the same core.
+    let received = Instant::now();
+    let json = run_blocking("sentence_breakdown", move || {
+        let queued = received.elapsed();
+        let started = Instant::now();
+        let response = sentence_breakdown(&text);
+        let analyzed = started.elapsed();
+        let started = Instant::now();
+        let json = serde_json::to_vec(&response)?;
+        info!(
+            chars = text.chars().count(),
+            words = response.words.len(),
+            grammar = response.grammar.len(),
+            bytes = json.len(),
+            queued_us = queued.as_micros(),
+            analyze_us = analyzed.as_micros(),
+            serialize_us = started.elapsed().as_micros(),
+            "sentence breakdown"
+        );
+        Ok(Bytes::from(json))
     })
     .await?;
-    Ok(Json(response))
+    Ok(json_bytes(json))
+}
+
+/// The breakdown of `text`. Without the grammar dictionary, the words
+/// alone; without JMdict, nothing (the analyzer would read every char as an
+/// unknown word).
+fn sentence_breakdown(text: &str) -> SentenceBreakdownResponse {
+    let word = |w: jmdict_core::segment::Word| BreakdownWord {
+        start: w.start,
+        len: w.len,
+        reasons: sentence_core::reason_names(w.reasons),
+        base: w.base,
+        entry: w.entry,
+    };
+    let analyzer = crate::dicts::analyzer().filter(|_| jmdict_core::dictionary::is_loaded());
+    let Some(analyzer) = analyzer else {
+        let words = if jmdict_core::dictionary::is_loaded() {
+            jmdict_core::segment::segment(text)
+        } else {
+            Vec::new()
+        };
+        return SentenceBreakdownResponse {
+            words: words.into_iter().map(word).collect(),
+            grammar: Vec::new(),
+            phrases: Vec::new(),
+        };
+    };
+    let b = analyzer.analyze(text);
+    SentenceBreakdownResponse {
+        words: b.words.into_iter().map(word).collect(),
+        phrases: b.phrases.into_iter().map(word).collect(),
+        grammar: b
+            .grammar
+            .into_iter()
+            .map(|m| BreakdownGrammar {
+                start: m.start,
+                len: m.len,
+                pieces: m.pieces,
+                entries: m.entries,
+            })
+            .collect(),
+    }
 }
