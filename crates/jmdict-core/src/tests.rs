@@ -792,3 +792,26 @@ fn a_potential_gives_way_to_a_verb_spelled_the_same() {
         Some("切り抜ける".to_owned())
     );
 }
+
+#[test]
+fn training_names_the_features_it_moves() {
+    use crate::segment::learned::{Boundary, Example, Model, Settings};
+    use Boundary::{Forbidden, Required};
+    ensure_test_dict();
+    // The hand costs read 田中 as a name: say it is 田 / 中.
+    let examples = [Example {
+        sentence: "田中さんは".to_owned(),
+        bounds: vec![Required, Required, Required, Forbidden, Required, Required],
+    }];
+    let settings = Settings {
+        epochs: 1,
+        step: 100.0,
+    };
+    let mut wrong = 0;
+    let tsv = Model::train(&examples, &settings, |e| wrong += e.wrong).to_tsv();
+    assert_eq!(wrong, 1);
+    let names: Vec<&str> = tsv.lines().filter_map(|l| l.split('\t').nth(2)).collect();
+    assert_eq!(names.len(), tsv.lines().count());
+    assert!(names.iter().all(|n| !n.is_empty()), "{tsv}");
+    assert!(names.contains(&"START → Noun"), "{tsv}");
+}

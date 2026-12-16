@@ -22,8 +22,6 @@
 // Positions and indices all come from the lattice built on the same chars:
 // an out-of-range one is a bug in it.
 #![allow(clippy::indexing_slicing)]
-// Feature names, for the training report only.
-#![cfg_attr(not(feature = "train"), allow(dead_code))]
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -189,9 +187,16 @@ struct Info {
     class: usize,
     /// The state it leaves (a する noun with する is a verb).
     next_state: usize,
+    /// Its function word's key, if it is one: its own last feature, and
+    /// what its pairs read.
     lex: Option<u64>,
-    /// Its own features.
-    unigram: Vec<u64>,
+    script: u64,
+    /// Its length, up to 4.
+    len: u64,
+    conjugated: bool,
+    freq: u64,
+    /// Bit `i` set when the node has flag `FLAGS[i]`.
+    flags: u8,
     /// Hand cost (without connections).
     base: f64,
 }
@@ -218,26 +223,99 @@ fn flags(node: &Node) -> [bool; 7] {
     ]
 }
 
+/// A feature, by what its key is made of: decoding reads its key, training
+/// also its name. A function word goes by its `T_LEX` key.
+#[derive(Clone, Copy)]
+enum Feat {
+    Class(usize),
+    Script(usize, u64),
+    Len(usize, u64),
+    Conj(usize, bool),
+    Freq(usize, u64),
+    Flag(usize),
+    Word(u64),
+    Pair(usize, usize),
+    PairLeftLex(u64, usize),
+    PairRightLex(usize, u64),
+    PairLex(u64, u64),
+    End(usize),
+    EndLex(u64),
+}
+
+impl Feat {
+    fn key(self) -> u64 {
+        let s = |s: usize| s as u64;
+        match self {
+            Self::Class(c) => key(T_CLASS, &[s(c)]),
+            Self::Script(c, v) => key(T_SCRIPT, &[s(c), v]),
+            Self::Len(c, v) => key(T_LEN, &[s(c), v]),
+            Self::Conj(c, v) => key(T_CONJ, &[s(c), u64::from(v)]),
+            Self::Freq(c, v) => key(T_FREQ, &[s(c), v]),
+            Self::Flag(i) => key(T_FLAG, &[s(i)]),
+            Self::Word(l) => l,
+            Self::Pair(p, c) => key(T_PAIR, &[s(p), s(c)]),
+            Self::PairLeftLex(l, c) => key(T_PAIR_LEFT_LEX, &[l, s(c)]),
+            Self::PairRightLex(p, r) => key(T_PAIR_RIGHT_LEX, &[s(p), r]),
+            Self::PairLex(l, r) => key(T_PAIR_LEX, &[l, r]),
+            Self::End(p) => key(T_END, &[s(p)]),
+            Self::EndLex(l) => key(T_END_LEX, &[l]),
+        }
+    }
+
+    /// Its name for the report; `word` names a function word by its key.
+    fn name(self, word: impl Fn(u64) -> String) -> String {
+        match self {
+            Self::Class(c) => format!("class {}", state_name(c)),
+            Self::Script(c, v) => format!(
+                "{} script {}",
+                state_name(c),
+                ["kana", "katakana", "kanji", "mixed"][v as usize]
+            ),
+            Self::Len(c, v) => format!("{} len {v}", state_name(c)),
+            Self::Conj(c, v) => format!("{} conjugated {v}", state_name(c)),
+            Self::Freq(c, v) => format!("{} freq band {v}", state_name(c)),
+            Self::Flag(i) => format!("flag {}", FLAGS[i]),
+            Self::Word(l) => format!("word {}", word(l)),
+            Self::Pair(p, c) => format!("{} → {}", state_name(p), state_name(c)),
+            Self::PairLeftLex(l, c) => format!("{} → {}", word(l), state_name(c)),
+            Self::PairRightLex(p, r) => format!("{} → {}", state_name(p), word(r)),
+            Self::PairLex(l, r) => format!("{} → {}", word(l), word(r)),
+            Self::End(p) => format!("{} → END", state_name(p)),
+            Self::EndLex(l) => format!("{} → END", word(l)),
+        }
+    }
+}
+
+impl Info {
+    /// Its own features, in the order their weights are summed: the sum
+    /// must not change with how they are kept.
+    fn features(&self) -> impl Iterator<Item = Feat> + '_ {
+        let c = self.class;
+        let flags = (0..FLAGS.len())
+            .filter(|&i| self.flags & (1 << i) != 0)
+            .map(Feat::Flag);
+        [
+            Feat::Class(c),
+            Feat::Script(c, self.script),
+            Feat::Len(c, self.len),
+            Feat::Conj(c, self.conjugated),
+            Feat::Freq(c, self.freq),
+        ]
+        .into_iter()
+        .chain(flags)
+        .chain(self.lex.map(Feat::Word))
+    }
+}
+
 fn info(chars: &[char], start: usize, idx: usize, node: &Node) -> Info {
     let surface = chars.get(start..start + node.len).unwrap_or_default();
     let class = state(node.class);
-    let c = class as u64;
-    // Five keys, a flag's each, and the lexical one: sized once.
-    let mut unigram = Vec::with_capacity(5 + FLAGS.len() + 1);
-    unigram.extend([
-        key(T_CLASS, &[c]),
-        key(T_SCRIPT, &[c, script(surface)]),
-        key(T_LEN, &[c, node.len.min(4) as u64]),
-        key(T_CONJ, &[c, u64::from(!node.reasons.is_empty())]),
-        key(T_FREQ, &[c, freq_band(node.freq)]),
-    ]);
-    for (i, on) in flags(node).into_iter().enumerate() {
-        if on {
-            unigram.push(key(T_FLAG, &[i as u64]));
-        }
-    }
-    let lex = lexical(node, surface).then(|| key(T_LEX, &[c, hash_str(&node.base)]));
-    unigram.extend(lex);
+    let flags = flags(node)
+        .into_iter()
+        .enumerate()
+        .filter(|&(_, on)| on)
+        .fold(0u8, |bits, (i, _)| bits | 1 << i);
+    let lex = lexical(node, surface).then(|| key(T_LEX, &[class as u64, hash_str(&node.base)]));
     let next_state = if node.reasons.contains(Reason::SuruStem) {
         state(Class::Verb)
     } else {
@@ -249,7 +327,11 @@ fn info(chars: &[char], start: usize, idx: usize, node: &Node) -> Info {
         class,
         next_state,
         lex,
-        unigram,
+        script: script(surface),
+        len: node.len.min(4) as u64,
+        conjugated: !node.reasons.is_empty(),
+        freq: freq_band(node.freq),
+        flags,
         base: f64::from(node.cost),
     }
 }
@@ -263,52 +345,6 @@ fn state_name(s: usize) -> String {
     }
 }
 
-fn lex_name(node: &Node) -> String {
-    format!("{}:{:?}", node.base, node.class)
-}
-
-/// The names of a node's unigram features, as [`info`] makes them.
-fn unigram_names(chars: &[char], start: usize, node: &Node) -> Vec<(u64, String)> {
-    let surface = chars.get(start..start + node.len).unwrap_or_default();
-    let class = state(node.class);
-    let c = class as u64;
-    let cn = state_name(class);
-    let mut out = vec![
-        (key(T_CLASS, &[c]), format!("class {cn}")),
-        (
-            key(T_SCRIPT, &[c, script(surface)]),
-            format!(
-                "{cn} script {}",
-                ["kana", "katakana", "kanji", "mixed"][script(surface) as usize]
-            ),
-        ),
-        (
-            key(T_LEN, &[c, node.len.min(4) as u64]),
-            format!("{cn} len {}", node.len.min(4)),
-        ),
-        (
-            key(T_CONJ, &[c, u64::from(!node.reasons.is_empty())]),
-            format!("{cn} conjugated {}", !node.reasons.is_empty()),
-        ),
-        (
-            key(T_FREQ, &[c, freq_band(node.freq)]),
-            format!("{cn} freq band {}", freq_band(node.freq)),
-        ),
-    ];
-    for (i, on) in flags(node).into_iter().enumerate() {
-        if on {
-            out.push((key(T_FLAG, &[i as u64]), format!("flag {}", FLAGS[i])));
-        }
-    }
-    if lexical(node, surface) {
-        out.push((
-            key(T_LEX, &[c, hash_str(&node.base)]),
-            format!("word {}", lex_name(node)),
-        ));
-    }
-    out
-}
-
 /// What the previous step leaves: a state, and the function word read if
 /// it was one.
 #[derive(Clone, Copy)]
@@ -317,16 +353,24 @@ struct Prev {
     lex: Option<u64>,
 }
 
-fn pair_keys(prev: Prev, cur: &Info, out: &mut Vec<u64>) {
-    let (p, c) = (prev.state as u64, cur.class as u64);
-    out.push(key(T_PAIR, &[p, c]));
+/// The state a char no word holds leaves.
+fn gap_state(c: char) -> usize {
+    if c.is_ascii_digit() || ('０'..='９').contains(&c) {
+        AFTER_NUMBER
+    } else {
+        START
+    }
+}
+
+fn pair_features(prev: Prev, cur: &Info, mut f: impl FnMut(Feat)) {
+    f(Feat::Pair(prev.state, cur.class));
     if let Some(l) = prev.lex {
-        out.push(key(T_PAIR_LEFT_LEX, &[l, c]));
+        f(Feat::PairLeftLex(l, cur.class));
     }
     if let Some(r) = cur.lex {
-        out.push(key(T_PAIR_RIGHT_LEX, &[p, r]));
+        f(Feat::PairRightLex(prev.state, r));
         if let Some(l) = prev.lex {
-            out.push(key(T_PAIR_LEX, &[l, r]));
+            f(Feat::PairLex(l, r));
         }
     }
 }
@@ -335,10 +379,10 @@ fn same_prev(a: Prev, b: Prev) -> bool {
     a.state == b.state && a.lex == b.lex
 }
 
-fn end_keys(prev: Prev, out: &mut Vec<u64>) {
-    out.push(key(T_END, &[prev.state as u64]));
+fn end_features(prev: Prev, mut f: impl FnMut(Feat)) {
+    f(Feat::End(prev.state));
     if let Some(l) = prev.lex {
-        out.push(key(T_END_LEX, &[l]));
+        f(Feat::EndLex(l));
     }
 }
 
@@ -449,7 +493,7 @@ impl Lattice {
             .iter()
             .map(|i| {
                 let w = if learned {
-                    i.unigram.iter().map(|k| model.weight(*k)).sum()
+                    i.features().map(|f| model.weight(f.key())).sum()
                 } else {
                     0.0
                 };
@@ -467,11 +511,7 @@ impl Lattice {
                     .enumerate()
                     .min_by(|a, b| tie_break((a.1.cost, a.1.prev), (b.1.cost, b.1.prev)))
                     .map(|(i, b)| (i, *b))?;
-                let next = if c.is_ascii_digit() || ('０'..='９').contains(&c) {
-                    AFTER_NUMBER
-                } else {
-                    START
-                };
+                let next = gap_state(c);
                 ways[at + 1].push(Best {
                     cost: best.cost,
                     step: Step::Gap,
@@ -498,7 +538,7 @@ impl Lattice {
                     };
                     let pair = if learned {
                         keys.clear();
-                        pair_keys(way.prev, info, &mut keys);
+                        pair_features(way.prev, info, |f| keys.push(f.key()));
                         keys.iter().map(|k| model.weight(*k)).sum()
                     } else {
                         0.0
@@ -540,7 +580,7 @@ impl Lattice {
             .enumerate()
             .map(|(i, w)| {
                 keys.clear();
-                end_keys(w.prev, &mut keys);
+                end_features(w.prev, |f| keys.push(f.key()));
                 (
                     i,
                     w.cost + keys.iter().map(|k| model.weight(*k)).sum::<f64>(),
@@ -565,82 +605,57 @@ impl Lattice {
         Some(path)
     }
 
-    /// The features of `path` with their counts, named.
-    fn path_features(&self, path: &[usize]) -> HashMap<u64, (f64, String)> {
-        let mut out: HashMap<u64, (f64, String)> = HashMap::new();
-        let mut add = |k: u64, name: String| {
-            out.entry(k).or_insert((0.0, name)).0 += 1.0;
+    /// The features of `path` with their counts. A feature `names` lacks
+    /// is named into it.
+    fn path_features(&self, path: &[usize], names: &mut HashMap<u64, String>) -> HashMap<u64, f64> {
+        let mut out: HashMap<u64, f64> = HashMap::new();
+        // The function words read so far, by key: what their names come from.
+        let mut words: HashMap<u64, usize> = HashMap::new();
+        let mut add = |f: Feat, words: &HashMap<u64, usize>| {
+            let k = f.key();
+            *out.entry(k).or_default() += 1.0;
+            names.entry(k).or_insert_with(|| {
+                f.name(|l| {
+                    words.get(&l).map_or_else(String::new, |&ii| {
+                        let node = self.node(&self.infos[ii]);
+                        format!("{}:{:?}", node.base, node.class)
+                    })
+                })
+            });
         };
         let mut prev = Prev {
             state: START,
             lex: None,
         };
-        let mut prev_name = "START".to_owned();
         let mut prev_end = 0;
         for &ii in path {
             let info = &self.infos[ii];
-            let node = self.node(info);
-            // Chars no word holds between the two: the state they leave.
-            if info.start > prev_end {
-                let gap = &self.chars[prev_end..info.start];
-                let digit = gap
-                    .last()
-                    .is_some_and(|c| c.is_ascii_digit() || ('０'..='９').contains(c));
+            if let Some(&c) = self.chars[prev_end..info.start].last() {
                 prev = Prev {
-                    state: if digit { AFTER_NUMBER } else { START },
+                    state: gap_state(c),
                     lex: None,
                 };
-                prev_name = state_name(prev.state);
             }
-            for (k, name) in unigram_names(&self.chars, info.start, node) {
-                add(k, name);
+            if let Some(l) = info.lex {
+                words.entry(l).or_insert(ii);
             }
-            let cur_name = state_name(info.class);
-            let cur_lex = info.lex.map(|_| lex_name(node));
-            add(
-                key(T_PAIR, &[prev.state as u64, info.class as u64]),
-                format!("{prev_name} → {cur_name}"),
-            );
-            if let Some(l) = prev.lex {
-                add(
-                    key(T_PAIR_LEFT_LEX, &[l, info.class as u64]),
-                    format!("{prev_name} → {cur_name}"),
-                );
+            for f in info.features() {
+                add(f, &words);
             }
-            if let (Some(r), Some(rn)) = (info.lex, &cur_lex) {
-                add(
-                    key(T_PAIR_RIGHT_LEX, &[prev.state as u64, r]),
-                    format!("{} → {rn}", state_name(prev.state)),
-                );
-                if let Some(l) = prev.lex {
-                    add(key(T_PAIR_LEX, &[l, r]), format!("{prev_name} → {rn}"));
-                }
-            }
+            pair_features(prev, info, |f| add(f, &words));
             prev = Prev {
                 state: info.next_state,
                 lex: info.lex,
             };
-            prev_name = cur_lex.unwrap_or_else(|| state_name(info.next_state));
-            prev_end = info.start + node.len;
+            prev_end = info.start + self.node(info).len;
         }
-        if self.chars.len() > prev_end {
-            let digit = self
-                .chars
-                .last()
-                .is_some_and(|c| c.is_ascii_digit() || ('０'..='９').contains(c));
+        if let Some(&c) = self.chars[prev_end..].last() {
             prev = Prev {
-                state: if digit { AFTER_NUMBER } else { START },
+                state: gap_state(c),
                 lex: None,
             };
-            prev_name = state_name(prev.state);
         }
-        add(
-            key(T_END, &[prev.state as u64]),
-            format!("{} → END", state_name(prev.state)),
-        );
-        if let Some(l) = prev.lex {
-            add(key(T_END_LEX, &[l]), format!("{prev_name} → END"));
-        }
+        end_features(prev, |f| add(f, &words));
         out
     }
 
@@ -845,17 +860,15 @@ impl Model {
                         None => unreachable += 1,
                         Some(gold) => {
                             wrong += 1;
-                            let fg = lattice.path_features(&gold);
-                            let fp = lattice.path_features(&pred);
+                            let fg = lattice.path_features(&gold, &mut model.names);
+                            let fp = lattice.path_features(&pred, &mut model.names);
                             // Lower cost is better: make the gold cheaper.
                             let mut delta: HashMap<u64, f64> = HashMap::new();
-                            for (k, (n, name)) in fg {
+                            for (k, n) in fg {
                                 *delta.entry(k).or_default() -= n;
-                                model.names.entry(k).or_insert(name);
                             }
-                            for (k, (n, name)) in fp {
+                            for (k, n) in fp {
                                 *delta.entry(k).or_default() += n;
-                                model.names.entry(k).or_insert(name);
                             }
                             for (k, d) in delta {
                                 if d != 0.0 {
