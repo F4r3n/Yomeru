@@ -23,6 +23,11 @@ fn is_kanji(c: char) -> bool {
     matches!(c, '\u{3400}'..='\u{4DBF}' | '\u{4E00}'..='\u{9FFF}' | '々')
 }
 
+/// How many bytes `a` and `b` start with in common.
+fn shared_len(a: &str, b: &str) -> usize {
+    a.bytes().zip(b.bytes()).take_while(|(x, y)| x == y).count()
+}
+
 /// A ます-stem after お: kanji then at most three kana, or two or three
 /// kana alone (before する, see the caller), the last an i- or e-row sound (待ち, 出かけ, かけ).
 fn is_verb_stem(stem: &str) -> bool {
@@ -325,13 +330,21 @@ impl GrammarDict {
             let Some(surface) = text.get(..end) else {
                 continue;
             };
-            // No key starts like this prefix, and no rule rewrites its
-            // ending: none of its forms can be a key.
-            if end > reach && !deinflect::can_deinflect(surface) {
+            // Every form keeps the start the rules can't reach: when no key
+            // starts like that (or like the whole prefix, when no rule
+            // applies), none of its forms can be a key.
+            let kept = chars
+                .checked_sub(deinflect::stripped_chars(surface))
+                .and_then(|n| boundaries.get(n));
+            if kept.is_some_and(|&kept| kept > reach) {
                 continue;
             }
             // No pattern is a する noun: 以上にしろ (以上にする) isn't 以上に.
             for form in deinflector.run_without(surface, deinflect::Reason::SuruStem) {
+                // A form sharing more of `text` than any key does isn't one.
+                if shared_len(form, text) > reach {
+                    continue;
+                }
                 if let Some(g) = self.fst.get(form) {
                     let entries: Vec<Arc<GrammarEntry>> = self
                         .group(g)

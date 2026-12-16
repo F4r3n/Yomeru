@@ -1235,6 +1235,17 @@ pub fn segment_and_hand(sentence: &str) -> (Vec<Word>, Vec<Word>) {
     learned::builtin().segment_and_hand(sentence, &Costs::default())
 }
 
+/// How many candidates the lattice weighs over `sentence`: for timing
+/// their generation alone.
+#[doc(hidden)]
+pub fn lattice_size(sentence: &str) -> usize {
+    let chars: Vec<char> = sentence.chars().collect();
+    lattice_nodes(&chars, &Costs::default())
+        .iter()
+        .map(Vec::len)
+        .sum()
+}
+
 /// The cheapest path through `nodes` (the candidates at each char of
 /// `chars`) at the hand costs alone.
 fn hand_decode(chars: &[char], nodes: &[Vec<Node>], costs: &Costs) -> Vec<Word> {

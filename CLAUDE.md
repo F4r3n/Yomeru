@@ -42,9 +42,14 @@ cargo bench -p deinflect -p japanese-utils
 # Run jmdict-core benchmarks (requires test-utils feature)
 cargo bench -p jmdict-core --features test-utils
 
-# Sentence breakdown (Analyzer::analyze and both segmenters) on 200 Tanaka
-# sentences; needs a full jmdict.bin
+# Sentence breakdown (Analyzer::analyze and its stages: lattice,
+# segment_and_hand, grammar) on 200 Tanaka sentences (`short`) and ~200-char
+# news paragraphs (`long`); needs a full jmdict.bin
 JMDICT_BIN=~/.cache/yomeru-sentence/jmdict-full.bin cargo bench -p sentence-core
+
+# Breakdown output unchanged by a speed-up/refactor: record a local snapshot
+# first (SENTENCE_GOLDEN_UPDATE=1), then compare after the change
+JMDICT_BIN=~/.cache/yomeru-sentence/jmdict-full.bin cargo test --release -p sentence-core --test golden -- --ignored
 
 # Build extension TypeScript/Svelte (requires node + npm)
 cargo xtask build-js

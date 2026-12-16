@@ -201,10 +201,12 @@ impl Analyzer<'_> {
             // A command ends its sentence, or is quoted (自作せよと, 来い
             // よ): 含め、 and 刺され、 mid-sentence are stems.
             let end = w.start + w.len;
+            // Two chars hold the longest of the quote's words (って).
+            let next: String = chars.iter().skip(end).take(2).collect();
             let commands = chars.get(end).is_none_or(|c| "。！？!?」…』".contains(*c))
                 || ["と", "って", "よ", "や", "ね"]
                     .iter()
-                    .any(|k| chars.iter().skip(end).collect::<String>().starts_with(k));
+                    .any(|k| next.starts_with(k));
             if reasons.contains(Reason::Imperative) && !commands {
                 reasons = reasons
                     .iter()

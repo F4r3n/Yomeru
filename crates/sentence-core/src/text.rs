@@ -108,8 +108,9 @@ pub(crate) struct Text<'s> {
     pub(crate) word_start: Vec<bool>,
     /// `word_end[p]`: a word ends at char `p`.
     pub(crate) word_end: Vec<bool>,
-    /// `in_word[p]`: char `p` belongs to a word.
-    pub(crate) in_word: Vec<bool>,
+    /// `holder[p]`: the index of the word char `p` belongs to, if any.
+    /// Words don't overlap, so it is at most one.
+    holder: Vec<Option<usize>>,
     /// `soft[p]`: char `p` is inside a word that is a compound there,
     /// both sides dictionary words (泳ぎ|方, 科学|的, 乗り|込んだ): a
     /// pattern for a compound's part (方, 的, 込む) may start or end
@@ -130,12 +131,12 @@ impl<'s> Text<'s> {
             .collect();
         let mut edge = vec![true; n + 1];
         let mut starts = vec![true; n + 1];
-        let mut in_word = vec![false; n];
-        for w in words {
+        let mut holder = vec![None; n];
+        for (i, w) in words.iter().enumerate() {
             let end = w.start + w.len;
             for p in w.start..end {
-                if let Some(slot) = in_word.get_mut(p) {
-                    *slot = true;
+                if let Some(slot) = holder.get_mut(p) {
+                    *slot = Some(i);
                 }
                 if p > w.start {
                     for v in [&mut edge, &mut starts] {
@@ -228,7 +229,7 @@ impl<'s> Text<'s> {
                 }
                 v
             },
-            in_word,
+            holder,
             word_starts: words.iter().map(|w| w.start).collect(),
         }
     }
@@ -242,7 +243,17 @@ impl<'s> Text<'s> {
     }
 
     pub(crate) fn in_word(&self, p: usize) -> bool {
-        self.in_word.get(p).copied().unwrap_or(false)
+        self.holder.get(p).is_some_and(Option::is_some)
+    }
+
+    /// The word of `words` (the ones this text was read with) that char
+    /// `p` belongs to.
+    pub(crate) fn holder<'w>(&self, words: &'w [Word], p: usize) -> Option<&'w Word> {
+        self.holder
+            .get(p)
+            .copied()
+            .flatten()
+            .and_then(|i| words.get(i))
     }
 
     pub(crate) fn soft(&self, p: usize) -> bool {

@@ -84,6 +84,15 @@ impl SuffixTrie {
     /// `out` (cleared first).
     pub(crate) fn matches(&self, word: &str, out: &mut Vec<u16>) {
         out.clear();
+        self.each_match(word, |r| out.push(r));
+        // The walk finds short suffixes first; the rule list's own order is
+        // what decides the order of the candidates.
+        out.sort_unstable();
+    }
+
+    /// `f` on each rule whose suffix `word` ends with, shortest suffix
+    /// first.
+    pub(crate) fn each_match(&self, word: &str, mut f: impl FnMut(u16)) {
         let mut at = 0usize;
         for c in word.chars().rev() {
             let Some(next) = self.child(at, c) else {
@@ -91,12 +100,9 @@ impl SuffixTrie {
             };
             at = next;
             if let Some(node) = self.nodes.get(at) {
-                out.extend_from_slice(&node.rules);
+                node.rules.iter().copied().for_each(&mut f);
             }
         }
-        // The walk finds short suffixes first; the rule list's own order is
-        // what decides the order of the candidates.
-        out.sort_unstable();
     }
 }
 

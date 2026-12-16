@@ -15,9 +15,9 @@ impl Analyzer<'_> {
             let inside = soft_start && !text.soft_start(start);
             // The last kana of a plain verb (食べ|る), where a point holding
             // it starts (るところだ, ることがある): the end of the verb.
-            let tail_end = words
-                .iter()
-                .find(|w| {
+            let tail_end = text
+                .holder(words, start)
+                .filter(|w| {
                     w.start < start
                         && start + 1 == w.start + w.len
                         && w.class == Class::Verb
@@ -44,7 +44,7 @@ impl Analyzer<'_> {
                         .chars
                         .get(p + 1)
                         .is_some_and(|c| ['て', 'で', 'た', 'だ'].contains(c))
-                    && words.iter().any(|w| {
+                    && text.holder(words, p).is_some_and(|w| {
                         w.start < p
                             && p + 1 < w.start + w.len
                             && ((matches!(w.class, Class::Verb | Class::Auxiliary)
@@ -64,7 +64,7 @@ impl Analyzer<'_> {
             // is where the word's kana start: only a point after an
             // adjective's stem or a suffix goes there (寒|がる), not かい.
             let okurigana = soft_start
-                && words.iter().any(|w| {
+                && text.holder(words, start).is_some_and(|w| {
                     w.start < start && start < w.start + w.len && w.class == Class::Adjective
                 })
                 && text.soft_start(start)
@@ -78,7 +78,9 @@ impl Analyzer<'_> {
                     .get(start)
                     .is_some_and(|&c| japanese_utils::is_kana(c));
             // The word starting here, for a prefix point ending inside it.
-            let word_here = words.iter().find(|w| w.start == start && w.len >= 2);
+            let word_here = text
+                .holder(words, start)
+                .filter(|w| w.start == start && w.len >= 2);
             let Some(rest) = text.from(start) else {
                 continue;
             };
@@ -130,6 +132,22 @@ impl Analyzer<'_> {
             // it comes after: a shorter match there would be a piece of it
             // (の of よいのか once のか is out).
             let refused = Cell::new(0);
+            // Whether the word starting here, cut at an end, leaves a rest
+            // no likely word reads: worked out once per end.
+            let unread_rest: std::cell::RefCell<Vec<(usize, bool)>> = Default::default();
+            let rest_unread = |w: &Word, end: usize| {
+                if let Some(&(_, unread)) = unread_rest.borrow().iter().find(|(e, _)| *e == end) {
+                    return unread;
+                }
+                let rest = text.slice(end, w.start + w.len).unwrap_or_default();
+                let n = rest.chars().count();
+                let unread = !segment::candidates_at(rest, 0, &segment::Costs::default())
+                    .iter()
+                    // A likely one: not わなかった as 悪い's.
+                    .any(|c| c.len == n && c.class != Class::Unknown && c.cost <= 2000);
+                unread_rest.borrow_mut().push((end, unread));
+                unread
+            };
             // A one-kanji point that goes after a word (中, 前, 的) isn't
             // the first kanji of a longer word (中心部), unless the word is
             // an expression holding it (姿を消す).
@@ -146,10 +164,13 @@ impl Analyzer<'_> {
                     && !prefix
                     && text.word_start(start)
                     && !text.word_end(start + 1)
-                    && words.iter().find(|w| w.start == start).is_some_and(|w| {
-                        w.entry
-                            .is_none_or(|e| !segment::classes(e).contains(Class::Expression))
-                    })
+                    && text
+                        .holder(words, start)
+                        .filter(|w| w.start == start)
+                        .is_some_and(|w| {
+                            w.entry
+                                .is_none_or(|e| !segment::classes(e).contains(Class::Expression))
+                        })
             };
             // Spellings that belong to another word: が + できる isn't がする
             // (準備ができたら), くれ is くれる's command, never くる's
@@ -479,7 +500,7 @@ impl Analyzer<'_> {
                 // A clause-ending point before a particle is the noun it
                 // spells: 試験の結果が出た.
                 let before_particle = e.no_particle
-                    && words.iter().any(|w| {
+                    && text.holder(words, end).is_some_and(|w| {
                         w.start == end
                             && w.class == Class::Particle
                             && ["が", "を", "は", "も", "に", "の", "と", "で", "へ", "まで"]
@@ -505,7 +526,7 @@ impl Analyzer<'_> {
                 // 通り過ぎた isn't "as"), but for a prefix point.
                 let compound_head = !e.prefix
                     && text.soft(end)
-                    && words.iter().any(|w| {
+                    && text.holder(words, start).is_some_and(|w| {
                         w.start == start
                             && end < w.start + w.len
                             && w.class == Class::Verb
@@ -522,7 +543,7 @@ impl Analyzer<'_> {
                 // ends in 抜ける, not 抜く's potential).
                 let matched_here = text.slice(start, end).unwrap_or_default();
                 let not_its_ending = !e.keys().any(|k| k == matched_here)
-                    && words.iter().any(|w| {
+                    && text.holder(words, start).is_some_and(|w| {
                         w.entry.is_some()
                             && w.start < start
                             && start < w.start + w.stem
@@ -542,9 +563,9 @@ impl Analyzer<'_> {
                 // `inside_glosses` only where the word's first sense says
                 // it (食べかける "to start eating", not 出かける "to go
                 // out", whose later "to be about to leave" is rare).
-                let holder = words
-                    .iter()
-                    .find(|w| w.start < start && start < w.start + w.len && w.entry.is_some());
+                let holder = text
+                    .holder(words, start)
+                    .filter(|w| w.start < start && start < w.start + w.len && w.entry.is_some());
                 if holder
                     .and_then(|w| w.entry)
                     .is_some_and(|entry| !said_inside(e, entry))
@@ -591,7 +612,7 @@ impl Analyzer<'_> {
                                 .is_some_and(|(_, l)| l == n)
                                 || (!t.ends_with('っ') && !segment::masu_stem_verbs(t).is_empty()))
                     };
-                    let in_stem = words.iter().any(|w| {
+                    let in_stem = text.holder(words, start).is_some_and(|w| {
                         content(w)
                             && w.class != Class::Verb
                             && (w.start < start
@@ -615,7 +636,7 @@ impl Analyzer<'_> {
                                         .any(|e| segment::classes(e).contains(Class::Verb))
                             })
                     };
-                    let kana_word = words.iter().any(|w| {
+                    let kana_word = text.holder(words, start).is_some_and(|w| {
                         let head = text.slice(w.start, start).unwrap_or_default();
                         w.entry.is_some()
                             && matches!(w.class, Class::Adverb | Class::Adjective)
@@ -690,15 +711,11 @@ impl Analyzer<'_> {
                 // The rest a word of its own reads as that word's split
                 // (時間さえ|ない, a 冴えない misread).
                 if !e.prefix
-                    && words.iter().any(|w| {
-                        w.start == start && end < w.start + w.len && !w.reasons.is_empty() && {
-                            let rest = text.slice(end, w.start + w.len).unwrap_or_default();
-                            let n = rest.chars().count();
-                            !segment::candidates_at(rest, 0, &segment::Costs::default())
-                                .iter()
-                                // A likely one: not わなかった as 悪い's.
-                                .any(|c| c.len == n && c.class != Class::Unknown && c.cost <= 2000)
-                        }
+                    && text.holder(words, start).is_some_and(|w| {
+                        w.start == start
+                            && end < w.start + w.len
+                            && !w.reasons.is_empty()
+                            && rest_unread(w, end)
                     })
                 {
                     return false;
@@ -706,7 +723,7 @@ impl Analyzer<'_> {
                 // A verb's stem before its own ます is no point (あり of
                 // あります).
                 if text.chars.get(end) == Some(&'ま')
-                    && words.iter().any(|w| {
+                    && text.holder(words, end).is_some_and(|w| {
                         w.start < end && end < w.start + w.len && w.reasons.contains(Reason::Polite)
                     })
                 {

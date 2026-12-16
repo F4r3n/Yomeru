@@ -254,6 +254,58 @@ impl Deinflector {
     }
 }
 
+/// The most chars off the end of `text` that its [`Deinflector`] forms
+/// replace: every form starts with the rest of `text`. 0 when no rule
+/// applies, and `text` is its only form. A caller looking forms up in a
+/// dictionary can skip a text whose kept start no key shares.
+pub fn stripped_chars(text: &str) -> usize {
+    let reach = chain_reach();
+    let mut most = 0;
+    suffix_trie::rules_trie().each_match(text, |r| {
+        most = most.max(reach.get(usize::from(r)).copied().unwrap_or(usize::MAX));
+    });
+    most
+}
+
+/// For each rule, the most input chars a chain of rules starting with it
+/// takes off. The rules' `after`, `skip` and the adverbial exception are
+/// left out: they only stop chains, so each stays a bound.
+fn chain_reach() -> &'static [usize] {
+    static REACH: std::sync::OnceLock<Vec<usize>> = std::sync::OnceLock::new();
+    REACH.get_or_init(|| {
+        RULES
+            .iter()
+            .map(|first| {
+                // Each chain as the input chars it took off and what it
+                // wrote in their place.
+                let mut chains =
+                    vec![(first.suffix_in.chars().count(), first.suffix_out.to_owned())];
+                let mut most = chains.iter().map(|c| c.0).max().unwrap_or(0);
+                for _ in 1..MAX_DEPTH {
+                    let mut next: Vec<(usize, String)> = Vec::new();
+                    for (taken, written) in &chains {
+                        for r in RULES {
+                            let chain = if let Some(kept) = written.strip_suffix(r.suffix_in) {
+                                (*taken, format!("{kept}{}", r.suffix_out))
+                            } else if let Some(more) = r.suffix_in.strip_suffix(written.as_str()) {
+                                (taken + more.chars().count(), r.suffix_out.to_owned())
+                            } else {
+                                continue;
+                            };
+                            if !next.contains(&chain) {
+                                next.push(chain);
+                            }
+                        }
+                    }
+                    most = next.iter().map(|c| c.0).fold(most, usize::max);
+                    chains = next;
+                }
+                most
+            })
+            .collect()
+    })
+}
+
 /// `buf[start..end]`, or "" for a range that isn't one (never, by
 /// construction).
 fn slice(buf: &str, start: u32, end: u32) -> &str {
@@ -266,6 +318,33 @@ mod tests {
 
     fn forms(text: &str) -> Vec<String> {
         deinflect(text).into_iter().map(|d| d.text).collect()
+    }
+
+    #[test]
+    fn every_form_keeps_all_but_the_stripped_end() {
+        assert_eq!(stripped_chars("本"), 0);
+        assert!(
+            stripped_chars("行きませんでした") >= 7,
+            "ませんでした takes 7"
+        );
+        for w in [
+            "食べさせられなかった",
+            "書かれてました",
+            "行きませんでした",
+            "させられたくなかったら",
+            "見られていませんでした",
+            "読まされちゃった",
+            "高くない",
+            "して",
+            "来い",
+        ] {
+            let chars: Vec<char> = w.chars().collect();
+            let n = stripped_chars(w);
+            let kept: String = chars[..chars.len().saturating_sub(n)].iter().collect();
+            for f in forms(w) {
+                assert!(f.starts_with(&kept), "{w} → {f}: not starting with {kept}");
+            }
+        }
     }
 
     #[test]

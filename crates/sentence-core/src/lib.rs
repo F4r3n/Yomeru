@@ -236,18 +236,30 @@ impl<'a> Analyzer<'a> {
 
     /// The words of `sentence` and the grammar they make up.
     pub fn analyze(&self, sentence: &str) -> Breakdown {
+        let (learned, hand) = segment::segment_and_hand(sentence);
+        self.analyze_segmented(sentence, learned, &hand)
+    }
+
+    /// [`Self::analyze`] past the segmentation, given its two readings
+    /// ([`segment::segment_and_hand`]): for timing the grammar alone.
+    #[doc(hidden)]
+    pub fn analyze_segmented(
+        &self,
+        sentence: &str,
+        learned: Vec<Word>,
+        hand: &[Word],
+    ) -> Breakdown {
         let chars: Vec<char> = sentence.chars().collect();
         // The grammar is read on the words a learner sees: a phrase JMdict
         // lists whole (家を出る) split, so its particle is a point too.
-        let (learned, hand) = segment::segment_and_hand(sentence);
-        let (words, phrases) = split_phrases(&chars, learned, &hand);
+        let (words, phrases) = split_phrases(&chars, learned, hand);
         let text = Text::new(sentence, &words);
         let mut grammar = self.text_matches(&text, &words);
         // A verb form inside a conjugated word is what the word's
         // conjugation says, not what its text spells: 開催された is
         // passive, though れた also spells potential's ending.
         for m in &mut grammar {
-            let in_conjugated = words.iter().any(|w| {
+            let in_conjugated = text.holder(&words, m.start).is_some_and(|w| {
                 w.entry.is_some()
                     && !w.reasons.is_empty()
                     && w.start <= m.start
