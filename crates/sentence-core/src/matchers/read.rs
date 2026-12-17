@@ -189,3 +189,38 @@ fn adjective_head(head: &str, ending: &str) -> bool {
                     .iter()
                     .any(|e| segment::classes(e).contains(Class::NaAdjective))))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The span the form `reasons` shows on in word `i` of `sentence`.
+    fn form(sentence: &str, i: usize, reasons: &[Reason]) -> Option<(usize, usize)> {
+        let words = crate::tests::dict_words(sentence);
+        let text = Text::new(sentence, &words);
+        reads_form(&text, &words, i, Reasons::of(reasons))
+    }
+
+    #[test]
+    fn the_te_join_shows_on_the_te_alone() {
+        assert_eq!(form("食べて行く", 0, &[Reason::TeForm]), Some((2, 1)));
+        // A request ending the sentence joins nothing.
+        assert_eq!(form("食べて。", 0, &[Reason::TeForm]), None);
+        assert_eq!(form("食べてよ", 0, &[Reason::TeForm]), None);
+    }
+
+    #[test]
+    fn the_adverb_shows_on_the_word_or_with_its_ni() {
+        assert_eq!(form("高く走る", 0, &[Reason::Adverbial]), Some((0, 2)));
+        assert_eq!(form("静かに走る", 0, &[Reason::Adverbial]), Some((0, 3)));
+        // Before なる it is "become", not "…ly"; before の no adverb.
+        assert_eq!(form("高くなる", 0, &[Reason::Adverbial]), None);
+        assert_eq!(form("高くの本", 0, &[Reason::Adverbial]), None);
+    }
+
+    #[test]
+    fn the_sa_noun_shows_on_the_word() {
+        assert_eq!(form("高さ", 0, &[Reason::Nominalization]), Some((0, 2)));
+        assert_eq!(form("本", 0, &[Reason::Nominalization]), None);
+    }
+}

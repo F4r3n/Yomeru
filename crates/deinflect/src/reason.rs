@@ -212,6 +212,14 @@ mod tests {
     }
 
     #[test]
+    fn without_drops_one_reason() {
+        let both = Reasons::of(&[Reason::Past, Reason::Negative]);
+        assert_eq!(both.without(Reason::Past), Reasons::of(&[Reason::Negative]));
+        assert_eq!(both.without(Reason::Polite), both);
+        assert!(Reasons::EMPTY.without(Reason::Past).is_empty());
+    }
+
+    #[test]
     fn set_operations() {
         let np = Reasons::of(&[Reason::Negative, Reason::Past]);
         assert!(np.contains(Reason::Past));

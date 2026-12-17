@@ -329,3 +329,21 @@ impl PatternStart<'_> {
                 })
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn word_helpers_read_the_dictionary() {
+        crate::tests::dict();
+        // もう doesn't conjugate; 食べる does; nothing is spelled ぬぬ.
+        assert!(fixed_word("もう"));
+        assert!(!fixed_word("食べる") && !fixed_word("ぬぬ"));
+        // A word, or a verb's stem, but not a stem cut at っ.
+        assert!(is_word("本") && is_word("食べ") && is_word("泳いだ"));
+        assert!(!is_word("") && !is_word("ぴっ"));
+        assert!(verb_form("し") && verb_form("食べ") && verb_form("食べた"));
+        assert!(!verb_form("本"));
+    }
+}

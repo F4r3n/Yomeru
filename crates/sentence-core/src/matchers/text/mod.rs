@@ -303,3 +303,63 @@ fn drop_nested(found: Vec<GrammarMatch>, text: &Text<'_>, words: &[Word]) -> Vec
         .filter_map(|(m, k)| k.then_some(m))
         .collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn text_of<'s>(sentence: &'s str, words: &[Word]) -> Text<'s> {
+        Text::new(sentence, words)
+    }
+
+    #[test]
+    fn a_sound_change_is_the_kana_before_the_verbs_ending() {
+        let s = "本を泳いだ";
+        let words = crate::tests::dict_words(s);
+        let text = text_of(s, &words);
+        assert!(sound_change(&text, &words, 3));
+        assert!(!sound_change(&text, &words, 2) && !sound_change(&text, &words, 4));
+    }
+
+    #[test]
+    fn a_plain_verbs_last_kana_ends_it() {
+        let s = "食べる時";
+        let words = crate::tests::dict_words(s);
+        let text = text_of(s, &words);
+        assert_eq!(verb_tail_end(&text, &words, 2), Some(3));
+        assert_eq!(verb_tail_end(&text, &words, 1), None);
+        assert_eq!(verb_tail_end(&text, &words, 3), None);
+    }
+
+    #[test]
+    fn a_match_inside_a_longer_one_is_dropped_unless_shown() {
+        let s = "もうのも";
+        let words = crate::tests::dict_words(s);
+        let text = text_of(s, &words);
+        let point = |id| crate::tests::dict().by_id(id).unwrap();
+        let m = |start, len, ids: &[PointId]| {
+            GrammarMatch::new(
+                start,
+                len,
+                ids.iter().map(|&i| point(i)).collect(),
+                MatchKind::Text,
+            )
+        };
+        let spans = |found: Vec<GrammarMatch>| -> Vec<(usize, usize)> {
+            found.iter().map(|m| (m.start, m.len)).collect()
+        };
+        // The same point inside itself, and a particle inside a point.
+        let found = vec![
+            m(0, 3, &[PointId::Mou]),
+            m(1, 2, &[PointId::Mou]),
+            m(1, 1, &[PointId::MoParticle]),
+        ];
+        assert_eq!(spans(drop_nested(found, &text, &words)), [(0, 3)]);
+        // の ending a point its pattern doesn't spell shows.
+        let found = vec![m(0, 3, &[PointId::Mou]), m(2, 1, &[PointId::NoParticle])];
+        assert_eq!(spans(drop_nested(found, &text, &words)), [(0, 3), (2, 1)]);
+        // Apart, both stay.
+        let found = vec![m(0, 2, &[PointId::Mou]), m(3, 1, &[PointId::MoParticle])];
+        assert_eq!(spans(drop_nested(found, &text, &words)), [(0, 2), (3, 1)]);
+    }
+}

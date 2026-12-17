@@ -9,7 +9,7 @@ use jmdict_types::PartOfSpeech as P;
 
 use crate::{Analyzer, MatchKind, PointId};
 
-fn dict() -> &'static GrammarDict {
+pub(crate) fn dict() -> &'static GrammarDict {
     static GRAMMAR: OnceLock<GrammarDict> = OnceLock::new();
     GRAMMAR.get_or_init(|| {
         jmdict_core::init(&build_binary(&[
@@ -852,4 +852,69 @@ fn ga_hitsuyou_isnt_hitsuyou_to_suru() {
             .iter()
             .any(|(_, ids, _)| ids.contains(&"hitsuyou-ga-aru".to_owned()))
     );
+}
+
+/// The fixture's words of `sentence`.
+pub(crate) fn dict_words(sentence: &str) -> Vec<jmdict_core::segment::Word> {
+    dict();
+    jmdict_core::segment::segment(sentence)
+}
+
+#[test]
+fn a_match_knows_its_end_and_its_points() {
+    let mou = dict().by_id(PointId::Mou).unwrap();
+    let mo = dict().by_id(PointId::MoParticle).unwrap();
+    let m = crate::GrammarMatch::new(2, 3, vec![mou.clone()], MatchKind::Text);
+    assert_eq!((m.end(), m.pieces.clone()), (5, vec![(2, 3)]));
+    assert!(m.has(PointId::Mou) && !m.has(PointId::MoParticle));
+    let both = crate::GrammarMatch::new(0, 1, vec![mo.clone(), mou], MatchKind::Text);
+    let other = crate::GrammarMatch::new(0, 1, vec![mo], MatchKind::Text);
+    assert!(m.shares_point(&both) && both.shares_point(&m));
+    assert!(!m.shares_point(&other));
+}
+
+#[test]
+fn a_words_text_is_cut_from_the_sentence() {
+    let sentence = "本を食べる";
+    let words = dict_words(sentence);
+    let chars: Vec<char> = sentence.chars().collect();
+    let text = crate::text::Text::new(sentence, &words);
+    let texts: Vec<String> = words.iter().map(|w| crate::surface(&chars, w)).collect();
+    assert_eq!(texts, ["本", "を", "食べる"]);
+    assert!(words.iter().zip(&texts).all(|(w, t)| text.word(w) == t));
+}
+
+#[test]
+fn text_reads_around_a_position() {
+    let text = crate::text::Text::new("本を食べる", &[]);
+    assert!(text.before_is(2, "本を") && text.before_is(2, "を"));
+    assert!(!text.before_is(1, "本を") && !text.before_is(2, "本"));
+    assert!(text.starts_at(2, "食べ") && text.starts_at(5, ""));
+    assert!(!text.starts_at(2, "を") && !text.starts_at(9, ""));
+}
+
+#[test]
+fn an_entry_is_spelled_in_kanji_or_kana() {
+    dict();
+    let eat = jmdict_core::lookup("食べる")[0];
+    assert!(crate::entry::spelled(eat, "食べる") && crate::entry::spelled(eat, "たべる"));
+    assert!(!crate::entry::spelled(eat, "食べ"));
+    // 時 is とき and the suffix どき.
+    assert_eq!(crate::entry::entries_spelled("時").count(), 2);
+    assert_eq!(crate::entry::entries_spelled("ない時").count(), 0);
+}
+
+#[test]
+fn the_first_gloss_is_searched_lowercase() {
+    dict();
+    let swap = jmdict_core::lookup("交換")[0];
+    assert!(crate::entry::first_gloss_has(swap, &["make ", "swap"]));
+    assert!(!crate::entry::first_gloss_has(swap, &["make "]));
+}
+
+#[test]
+fn a_little_more_isnt_already() {
+    assert!(ids("もう食べた").contains(&"mou".to_owned()));
+    // The whole ちょっと, past the 2 chars the check once read.
+    assert!(!ids("もうちょっと食べた").contains(&"mou".to_owned()));
 }

@@ -262,3 +262,91 @@ impl Analyzer<'_> {
         entries
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A word of `len` chars from 0, with the stem and attach chars given.
+    fn verb(base: &str, len: usize, stem: usize, attach: usize) -> Word {
+        Word {
+            start: 0,
+            len,
+            entry: None,
+            base: base.to_owned(),
+            reasons: Reasons::EMPTY,
+            class: Class::Verb,
+            stem,
+            attach,
+            phrase: false,
+        }
+    }
+
+    fn chars(s: &str) -> Vec<char> {
+        s.chars().collect()
+    }
+
+    #[test]
+    fn a_godan_verb_has_its_e_row_and_a_row_partners() {
+        assert_eq!(e_row_verb("続く").as_deref(), Some("続ける"));
+        assert_eq!(e_row_verb("片づく").as_deref(), Some("片づける"));
+        assert_eq!(e_row_verb("見"), None);
+        assert_eq!(e_row_verb(""), None);
+        assert_eq!(u_row_verb("刺さる").as_deref(), Some("刺す"));
+        assert_eq!(u_row_verb("抜かる").as_deref(), Some("抜く"));
+        // Nothing before the a-row kana, or no a-row kana.
+        assert_eq!(u_row_verb("さる"), None);
+        assert_eq!(u_row_verb("食べる"), None);
+        assert!(a_row('か') && a_row('わ') && !a_row('き'));
+    }
+
+    #[test]
+    fn a_command_ends_its_sentence_or_is_quoted() {
+        for s in ["来い", "来い。", "来いよ", "来いって", "来いと"] {
+            assert!(ends_command(&chars(s), 2), "{s}");
+        }
+        assert!(!ends_command(&chars("含め、た"), 2));
+        assert!(!ends_command(&chars("来いた"), 2));
+    }
+
+    #[test]
+    fn an_object_is_a_wo_in_the_same_clause() {
+        let has = |s: &str| {
+            let words = crate::tests::dict_words(s);
+            let eat = words.iter().find(|w| w.base == "食べる").unwrap();
+            has_object(&chars(s), &words, eat)
+        };
+        assert!(has("本を食べる"));
+        assert!(!has("本を、食べる"));
+        assert!(!has("本は食べる"));
+    }
+
+    #[test]
+    fn the_ending_starts_where_the_form_changes_the_verb() {
+        // 泳|げます: the form changes ぐ.
+        assert_eq!(
+            ending_start(&chars("泳げます"), &verb("泳ぐ", 4, 1, 2), None),
+            1
+        );
+        // 盗ま|れた: ま is the a-row kana the verb keeps.
+        assert_eq!(
+            ending_start(&chars("盗まれた"), &verb("盗む", 4, 1, 2), None),
+            2
+        );
+        // する changes whole.
+        assert_eq!(
+            ending_start(&chars("しろ"), &verb("する", 2, 0, 0), None),
+            0
+        );
+        // 働か|せた: past what the causative shares with 働く, and its か.
+        assert_eq!(
+            ending_start(&chars("働かせた"), &verb("働かせる", 4, 3, 3), Some(1)),
+            2
+        );
+        // Never the whole word.
+        assert_eq!(
+            ending_start(&chars("見た"), &verb("見る", 2, 5, 5), None),
+            1
+        );
+    }
+}
