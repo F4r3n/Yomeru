@@ -162,6 +162,11 @@ impl Reasons {
         Reasons(self.0 | other.0)
     }
 
+    /// `self` less `reason`.
+    pub const fn without(self, reason: Reason) -> Reasons {
+        Reasons(self.0 & !reason.bit())
+    }
+
     pub const fn contains(self, reason: Reason) -> bool {
         self.0 & reason.bit() != 0
     }

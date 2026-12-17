@@ -16,12 +16,14 @@
 //!   deinflection, for the points whose answer check names a form.
 
 mod check;
+mod entry;
 mod head;
 mod matchers;
 mod rules;
 mod text;
 
 use deinflect::{Reason, Reasons};
+use entry::*;
 use grammar_core::{After, AnswerCheck, GrammarDict, GrammarEntry, Inflection};
 use head::*;
 use jmdict_core::segment::{self, Class, Word};
@@ -64,6 +66,22 @@ pub struct GrammarMatch {
 }
 
 impl GrammarMatch {
+    /// A match of one piece.
+    pub(crate) fn new(
+        start: usize,
+        len: usize,
+        entries: Vec<Arc<GrammarEntry>>,
+        kind: MatchKind,
+    ) -> Self {
+        Self {
+            start,
+            len,
+            entries,
+            pieces: vec![(start, len)],
+            kind,
+        }
+    }
+
     /// Where the match ends, in chars.
     pub fn end(&self) -> usize {
         self.start + self.len

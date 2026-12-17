@@ -143,16 +143,7 @@ pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) 
         "exchange", "replac", "swap", "compar", "differ", "similar", "resembl", "mix", "combin",
         "match", "marry", "consult",
     ];
-    let with = |w: &Word| {
-        w.entry.is_some_and(|e| {
-            e.senses.first().is_some_and(|sense| {
-                sense.glosses.iter().any(|g| {
-                    let g = g.text.as_str().to_lowercase();
-                    WITH.iter().any(|k| g.contains(k))
-                })
-            })
-        })
-    };
+    let with = |w: &Word| w.entry.is_some_and(|e| first_gloss_has(e, &WITH));
     let verb_at = |at: usize| {
         words.iter().any(|w| {
             // 主張している reads as the noun 主張 and its する.
@@ -422,13 +413,7 @@ impl Analyzer<'_> {
                     &[PointId::KaParticle, PointId::QuestionKa][..],
                 ),
             ] {
-                added.push(GrammarMatch {
-                    start,
-                    len,
-                    entries: entries(ids),
-                    pieces: vec![(start, len)],
-                    kind: MatchKind::Text,
-                });
+                added.push(GrammarMatch::new(start, len, entries(ids), MatchKind::Text));
             }
         }
         grammar.retain(|m| !m.entries.is_empty());
@@ -640,13 +625,12 @@ impl Analyzer<'_> {
                         .iter()
                         .any(|m| m.start <= at && at < m.start + m.len)
                 {
-                    grammar.push(GrammarMatch {
-                        start: at,
-                        len: 1,
-                        entries: vec![koro.clone()],
-                        pieces: vec![(at, 1)],
-                        kind: MatchKind::Text,
-                    });
+                    grammar.push(GrammarMatch::new(
+                        at,
+                        1,
+                        vec![koro.clone()],
+                        MatchKind::Text,
+                    ));
                 }
             }
         }

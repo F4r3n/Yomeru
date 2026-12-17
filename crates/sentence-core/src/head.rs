@@ -177,10 +177,6 @@ pub(crate) fn is_numeral(c: char) -> bool {
 impl Head<'_> {
     /// Whether this is a word of `kind`.
     pub(crate) fn is(&self, kind: After) -> bool {
-        let spelled = |e: &jmdict_core::segment::Entry, t: &str| {
-            e.kanji_forms.iter().any(|k| k.text.as_str() == t)
-                || e.reading_forms.iter().any(|r| r.text.as_str() == t)
-        };
         match (self, kind) {
             // Nothing before it in its clause: the sentence's start, or
             // punctuation (では、始めましょう).

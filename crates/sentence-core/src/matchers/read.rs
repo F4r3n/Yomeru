@@ -17,13 +17,12 @@ impl Analyzer<'_> {
                 {
                     Some(m) if !m.has(e.id) => m.entries.push(e.clone()),
                     Some(_) => {}
-                    None => out.push(GrammarMatch {
+                    None => out.push(GrammarMatch::new(
                         start,
                         len,
-                        entries: vec![e.clone()],
-                        pieces: vec![(start, len)],
-                        kind: MatchKind::Conjugation,
-                    }),
+                        vec![e.clone()],
+                        MatchKind::Conjugation,
+                    )),
                 }
             }
         }
@@ -99,11 +98,9 @@ fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> 
 /// Whether the dictionary lists `spelled` as an adverb or a conjunction
 /// of its own, not a verb (極めて, 加えて).
 fn listed_as_adverb(spelled: &str) -> bool {
-    jmdict_core::lookup(spelled).iter().any(|e| {
+    entries_spelled(spelled).any(|e| {
         let classes = segment::classes(e);
-        (e.kanji_forms.iter().any(|f| f.text.as_str() == spelled)
-            || e.reading_forms.iter().any(|f| f.text.as_str() == spelled))
-            && !classes.contains(Class::Verb)
+        !classes.contains(Class::Verb)
             && classes
                 .iter()
                 .any(|c| matches!(c, Class::Adverb | Class::Conjunction))

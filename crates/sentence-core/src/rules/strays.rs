@@ -169,13 +169,7 @@ impl Analyzer<'_> {
                 && !grammar.iter().any(|m| m.start == i + 1)
                 && let Some(e) = entry(PointId::ToQuote)
             {
-                added.push(GrammarMatch {
-                    start: i + 1,
-                    len: 1,
-                    entries: vec![e],
-                    pieces: vec![(i + 1, 1)],
-                    kind: MatchKind::Text,
-                });
+                added.push(GrammarMatch::new(i + 1, 1, vec![e], MatchKind::Text));
             }
         }
         for m in grammar.iter_mut() {
@@ -232,13 +226,12 @@ impl Analyzer<'_> {
                 })
                 && let (Some(no), Some(desu)) = (entry(PointId::NoParticle), entry(PointId::Desu))
             {
-                added.push(GrammarMatch {
-                    start: m.start + 1,
-                    len: m.len - 1,
-                    entries: vec![desu],
-                    pieces: vec![(m.start + 1, m.len - 1)],
-                    kind: MatchKind::Text,
-                });
+                added.push(GrammarMatch::new(
+                    m.start + 1,
+                    m.len - 1,
+                    vec![desu],
+                    MatchKind::Text,
+                ));
                 m.len = 1;
                 m.pieces = vec![(m.start, 1)];
                 m.entries = vec![no];
@@ -270,13 +263,7 @@ impl Analyzer<'_> {
                 && ends(end)
             {
                 if let Some(e) = entry(PointId::TeKudasai) {
-                    added.push(GrammarMatch {
-                        start: end - 2,
-                        len: 1,
-                        entries: vec![e],
-                        pieces: vec![(end - 2, 1)],
-                        kind: MatchKind::Text,
-                    });
+                    added.push(GrammarMatch::new(end - 2, 1, vec![e], MatchKind::Text));
                 }
                 m.entries.clear();
                 continue;
@@ -290,13 +277,7 @@ impl Analyzer<'_> {
                     .all(|e| e.id.as_str().starts_with("ni-") && e.pattern.ends_with('て'))
             {
                 if let Some(e) = entry(PointId::NiParticle) {
-                    added.push(GrammarMatch {
-                        start: m.start,
-                        len: 1,
-                        entries: vec![e],
-                        pieces: vec![(m.start, 1)],
-                        kind: MatchKind::Text,
-                    });
+                    added.push(GrammarMatch::new(m.start, 1, vec![e], MatchKind::Text));
                 }
                 m.entries.clear();
                 continue;
@@ -640,13 +621,7 @@ impl Analyzer<'_> {
                 })
                 && let Some(e) = entry(PointId::Passive)
             {
-                added.push(GrammarMatch {
-                    start: w.start,
-                    len: 2,
-                    entries: vec![e],
-                    pieces: vec![(w.start, 2)],
-                    kind: MatchKind::Text,
-                });
+                added.push(GrammarMatch::new(w.start, 2, vec![e], MatchKind::Text));
             }
             for &(reason, id, endings) in &ENDINGS {
                 // ていった is ていく's: no ている in it.
@@ -693,13 +668,7 @@ impl Analyzer<'_> {
                         && m.entries.iter().any(|e| kin.contains(&e.id))
                 });
                 if !shown && let Some(e) = entry(id) {
-                    added.push(GrammarMatch {
-                        start,
-                        len,
-                        entries: vec![e],
-                        pieces: vec![(start, len)],
-                        kind: MatchKind::Text,
-                    });
+                    added.push(GrammarMatch::new(start, len, vec![e], MatchKind::Text));
                 }
             }
         }
@@ -726,13 +695,7 @@ impl Analyzer<'_> {
             if !grammar.iter().any(|m| m.start == start && m.len == 1)
                 && let Some(e) = entry(id)
             {
-                added.push(GrammarMatch {
-                    start,
-                    len: 1,
-                    entries: vec![e],
-                    pieces: vec![(start, 1)],
-                    kind: MatchKind::Text,
-                });
+                added.push(GrammarMatch::new(start, 1, vec![e], MatchKind::Text));
             }
         }
         grammar.extend(added);

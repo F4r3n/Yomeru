@@ -694,10 +694,7 @@ impl Analyzer<'_> {
                         })
                     };
                     // One spelled `k` at least, and all of them fixed.
-                    let mut spelled = entries.iter().filter(|x| {
-                        x.kanji_forms.iter().any(|f| f.text.as_str() == k)
-                            || x.reading_forms.iter().any(|f| f.text.as_str() == k)
-                    });
+                    let mut spelled = entries.iter().filter(|x| spelled(x, k));
                     spelled.next().is_some_and(fixed) && spelled.all(fixed)
                 };
                 if conjugated && e.keys().all(fixed_word) {
@@ -795,13 +792,7 @@ impl Analyzer<'_> {
                 {
                     entries.retain(|e| e.keys().any(|k| k == matched));
                 }
-                found.push(GrammarMatch {
-                    start,
-                    len,
-                    entries,
-                    pieces: vec![(start, len)],
-                    kind: MatchKind::Text,
-                });
+                found.push(GrammarMatch::new(start, len, entries, MatchKind::Text));
             }
         }
         // てもいい holds the particle も; only the pattern is worth showing.
