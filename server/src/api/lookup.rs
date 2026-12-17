@@ -21,7 +21,7 @@ use jmdict_types::ArchivedWordEntry;
 use jmdict_types::label::WordLabel;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use serde::{Deserialize, Serialize};
-use tracing::info;
+use tracing::debug;
 
 use super::{ApiError, rate_limit, run_blocking};
 use crate::AppState;
@@ -591,8 +591,9 @@ pub async fn sentence_breakdown_handler(
     if text.chars().count() > MAX_QUERY_CHARS {
         return Err(too_large("text", text.chars().count(), MAX_QUERY_CHARS));
     }
-    // Timed in parts for the log: on a one-core host, the wait for the
-    // blocking thread, the analysis and the JSON compete for the same core.
+    // Timed in parts for the debug log: on a two-core host, the wait for
+    // the blocking thread, the analysis and the JSON compete for the cores.
+    // RUST_LOG=info,yomeru_server::api::lookup=debug shows it.
     let received = Instant::now();
     let json = run_blocking("sentence_breakdown", move || {
         let queued = received.elapsed();
@@ -601,7 +602,7 @@ pub async fn sentence_breakdown_handler(
         let analyzed = started.elapsed();
         let started = Instant::now();
         let json = serde_json::to_vec(&response)?;
-        info!(
+        debug!(
             chars = text.chars().count(),
             words = response.words.len(),
             grammar = response.grammar.len(),
