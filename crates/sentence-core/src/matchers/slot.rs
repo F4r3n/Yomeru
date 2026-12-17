@@ -52,64 +52,54 @@ impl Slot {
             max_chars,
         }
     }
+
+    /// This slot's matches in `text`.
+    fn matches<'a>(&'a self, text: &'a Text<'_>) -> impl Iterator<Item = GrammarMatch> + 'a {
+        // A first piece followed by others is matched as written: none in
+        // the sentence, no match.
+        let absent = matches!(self.pieces.as_slice(),
+            [first, _, ..] if !text.sentence.contains(first.as_str()));
+        (0..text.len())
+            .filter(move |&start| !absent && text.can_start(start))
+            .filter_map(|start| text.slots_at(start, &self.pieces, self.commas))
+            .filter(|spans| {
+                spans
+                    .iter()
+                    .zip(spans.iter().skip(1))
+                    .all(|(a, b)| b.0.saturating_sub(a.0 + a.1) <= self.max_chars)
+            })
+            .filter_map(|spans| {
+                let (&(start, _), &(last, n)) = (spans.first()?, spans.last()?);
+                Some(GrammarMatch {
+                    start,
+                    len: last + n - start,
+                    entries: self.entries.clone(),
+                    pieces: spans,
+                    kind: MatchKind::Slots,
+                })
+            })
+    }
 }
 
 impl Analyzer<'_> {
     pub(crate) fn slot_matches(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
-        let mut out = Vec::new();
-        for slot in &self.slots {
-            let Slot {
-                pieces,
-                entries,
-                commas,
-                max_chars,
-            } = slot;
-            // A first piece followed by others is matched as written: none
-            // in the sentence, no match.
-            if pieces.len() > 1
-                && pieces
-                    .first()
-                    .is_some_and(|first| !text.sentence.contains(first.as_str()))
-            {
-                continue;
-            }
-            for start in 0..text.len() {
-                if !text.can_start(start) {
-                    continue;
-                }
-                if let Some(spans) = text.slots_at(start, pieces, *commas)
-                    && spans.windows(2).all(|w| match w {
-                        [a, b] => b.0.saturating_sub(a.0 + a.1) <= *max_chars,
-                        _ => true,
-                    })
-                    && let (Some(&first), Some(&last)) = (spans.first(), spans.last())
-                {
-                    out.push(GrammarMatch {
-                        start: first.0,
-                        len: last.0 + last.1 - first.0,
-                        entries: entries.clone(),
-                        pieces: spans,
-                        kind: MatchKind::Slots,
-                    });
-                }
-            }
-        }
+        let found: Vec<GrammarMatch> = self.slots.iter().flat_map(|s| s.matches(text)).collect();
         // A point's keys nest (ければ〜ほど, れば〜ほど, ば〜ほど): of its
         // matches ending together, one starting inside another's first
         // piece is that one's.
-        let nested = |m: &GrammarMatch| {
-            out.iter().any(|o| {
+        let inner = |m: &GrammarMatch| {
+            found.iter().any(|o| {
                 o.start < m.start
-                    && o.start + o.len == m.start + m.len
+                    && o.end() == m.end()
                     && o.pieces.first().is_some_and(|&(s, n)| m.start < s + n)
-                    && o.entries
-                        .iter()
-                        .any(|e| m.entries.iter().any(|x| x.id == e.id))
+                    && o.shares_point(m)
             })
         };
-        let keep: Vec<bool> = out.iter().map(|m| !nested(m)).collect();
-        let mut keep = keep.into_iter();
-        out.retain(|_| keep.next().unwrap_or(true));
-        out
+        let keep: Vec<bool> = found.iter().map(|m| !inner(m)).collect();
+        found
+            .into_iter()
+            .zip(keep)
+            .filter_map(|(m, k)| k.then_some(m))
+            .collect()
     }
 }

@@ -38,7 +38,7 @@ impl Analyzer<'_> {
                 .get(at)
                 .is_none_or(|c| "。、！？!?」』…ねなー〜っ".contains(*c))
         };
-        let text_of = |w: &Word| -> String { chars.iter().skip(w.start).take(w.len).collect() };
+        let text_of = |w: &Word| surface(chars, w);
         let before = |at: usize| words.iter().find(|w| w.start + w.len == at && w.len > 0);
         let inside_word = |at: usize| {
             words.iter().any(|w| {

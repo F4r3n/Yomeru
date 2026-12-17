@@ -96,7 +96,7 @@ pub(crate) fn ends_here(chars: &[char], words: &[Word], at: usize, comma: bool) 
         return true;
     }
     words.iter().find(|w| w.start == at).is_some_and(|w| {
-        let t: String = chars.iter().skip(w.start).take(w.len).collect();
+        let t = surface(chars, w);
         ["よ", "ね", "さ", "な", "かな", "かしら", "よね"].contains(&t.as_str())
             && ends_here(chars, words, w.start + w.len, comma)
     })

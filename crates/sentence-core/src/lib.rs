@@ -63,6 +63,23 @@ pub struct GrammarMatch {
     pub kind: MatchKind,
 }
 
+impl GrammarMatch {
+    /// Where the match ends, in chars.
+    pub fn end(&self) -> usize {
+        self.start + self.len
+    }
+
+    /// Whether the match spells point `id`.
+    pub fn has(&self, id: PointId) -> bool {
+        self.entries.iter().any(|e| e.id == id)
+    }
+
+    /// Whether both matches spell one of the same points.
+    pub fn shares_point(&self, other: &GrammarMatch) -> bool {
+        self.entries.iter().any(|e| other.has(e.id))
+    }
+}
+
 /// The points shown inside a longer point that ends with them (see
 /// `text_matches`): ます, ている, ていた, ていく, てくる, たい, ば, なさい
 /// and the particles の, に, は, か.
@@ -91,6 +108,15 @@ const MAX_PHRASE_CONTEXT: usize = 12;
 /// itself several words (のせいで, やってみる) shows the hand words in it.
 /// With `expressions`, an expression both read whole shows its words too
 /// where grammar crosses them ([`Analyzer::expression_words`]).
+/// The text of `w` in `chars`.
+pub(crate) fn surface(chars: &[char], w: &Word) -> String {
+    chars
+        .get(w.start..w.start + w.len)
+        .unwrap_or_default()
+        .iter()
+        .collect()
+}
+
 fn split_phrases(
     expressions: Option<&Analyzer<'_>>,
     chars: &[char],
@@ -100,7 +126,7 @@ fn split_phrases(
     let mut out = Vec::with_capacity(words.len());
     let mut phrases = Vec::new();
     for w in words {
-        let surface: String = chars.iter().skip(w.start).take(w.len).collect();
+        let surface = surface(chars, &w);
         // What follows, to the end of the clause.
         let after: String = chars
             .iter()
@@ -328,15 +354,11 @@ impl<'a> Analyzer<'a> {
         grammar.retain(|m| !m.entries.is_empty());
         // A conjugation the text matching already found (させられた as
         // causative-passive's pattern) isn't shown twice.
-        let mut conjugations = self.conjugation_matches(&text.chars, &words);
+        let mut conjugations = self.conjugation_matches(&text, &words);
         conjugations.retain(|c| {
-            !grammar.iter().any(|m| {
-                c.start < m.start + m.len
-                    && m.start < c.start + c.len
-                    && c.entries
-                        .iter()
-                        .any(|e| m.entries.iter().any(|x| x.id == e.id))
-            })
+            !grammar
+                .iter()
+                .any(|m| c.start < m.end() && m.start < c.end() && c.shares_point(m))
         });
         // A point spelled as written holds its command, volitional,
         // potential, past or negative form: the しろ of 雨にしろ, the ろう
@@ -384,7 +406,7 @@ impl<'a> Analyzer<'a> {
         // A word that is a point of its own (まったく) isn't also read
         // off its form, nor a て a longer point holds (てあげる, くて).
         let reads: Vec<GrammarMatch> = self
-            .read_matches(&text.chars, &words)
+            .read_matches(&text, &words)
             .into_iter()
             .filter(|r| {
                 !grammar.iter().any(|m| {

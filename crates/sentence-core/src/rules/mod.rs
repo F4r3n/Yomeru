@@ -292,7 +292,7 @@ pub(crate) fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<G
         }
         let head = head_before(&text.chars, words, m.start);
         let end = m.start + m.len;
-        let matched: String = text.chars.iter().skip(m.start).take(m.len).collect();
+        let matched = text.slice(m.start, end).unwrap_or_default();
         // Where a と quotes, it isn't "and" or "with" too.
         if m.entries.iter().any(|e| e.quote) {
             m.entries.retain(|e| e.quote);
@@ -570,8 +570,7 @@ impl Analyzer<'_> {
         // The word before `at`, and whether it is an amount (三日, 数ヶ月) or
         // a time (三時, 来週).
         let before = |at: usize| words.iter().find(|w| w.start + w.len == at && w.len > 0);
-        let text_of =
-            |w: &Word| -> String { text.chars.iter().skip(w.start).take(w.len).collect() };
+        let text_of = |w: &Word| text.word(w);
         let amount = |at: usize| {
             before(at).is_some_and(|w| text_of(w).chars().next().is_some_and(numeral))
                 || (at > 0 && text.chars.get(at - 1).is_some_and(|c| c.is_numeric()))
@@ -580,7 +579,7 @@ impl Analyzer<'_> {
             amount(at)
                 || before(at).is_some_and(|w| {
                     let t = text_of(w);
-                    TIMES.contains(&t.as_str()) || t.ends_with(['時', '日', '月', '年', '週', '分'])
+                    TIMES.contains(&t) || t.ends_with(['時', '日', '月', '年', '週', '分'])
                 })
         };
         let go_after = self.dict.by_id(PointId::GoAfter);

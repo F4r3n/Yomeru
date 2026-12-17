@@ -3,26 +3,19 @@
 use crate::*;
 
 impl Analyzer<'_> {
-    /// The points read off a word's form ([`reads_form`]), on the whole
-    /// word.
-    pub(crate) fn read_matches(&self, chars: &[char], words: &[Word]) -> Vec<GrammarMatch> {
+    /// The points read off a word's form ([`reads_form`]).
+    pub(crate) fn read_matches(&self, text: &Text<'_>, words: &[Word]) -> Vec<GrammarMatch> {
         let mut out: Vec<GrammarMatch> = Vec::new();
-        for (i, w) in words.iter().enumerate() {
+        for i in 0..words.len() {
             for (r, e) in &self.reads {
-                let Some(len) = reads_form(chars, words, i, *r) else {
+                let Some((start, len)) = reads_form(text, words, i, *r) else {
                     continue;
-                };
-                // The て join shows on the て or で alone (読ん|で).
-                let (start, len) = if *r == Reasons::of(&[Reason::TeForm]) {
-                    (w.start + len - 1, 1)
-                } else {
-                    (w.start, len)
                 };
                 match out
                     .iter_mut()
                     .find(|m| (m.start, m.len) == (start, len) && m.kind == MatchKind::Conjugation)
                 {
-                    Some(m) if !m.entries.iter().any(|x| x.id == e.id) => m.entries.push(e.clone()),
+                    Some(m) if !m.has(e.id) => m.entries.push(e.clone()),
                     Some(_) => {}
                     None => out.push(GrammarMatch {
                         start,
@@ -38,143 +31,164 @@ impl Analyzer<'_> {
     }
 }
 
-/// Whether word `i` shows the form `reasons` stand for, and if so how many
-/// chars the form covers from the word's start: the whole word (速く,
-/// 高さ), or the word and the に after it (静か|に, the な adjective's
-/// adverb). Besides the reasons the lattice gave the word, a word the
-/// dictionary has whole (速く, 高さ, 便利さ) counts by its head: an い
-/// adjective less its い, or for さ a な adjective.
-pub(crate) fn reads_form(
-    chars: &[char],
+/// Whether word `i` shows the form `reasons` stand for, and if so the
+/// `(start, len)` in chars it shows on. Besides the reasons the lattice
+/// gave the word, a word the dictionary has whole (速く, 高さ, 便利さ)
+/// counts by its head.
+fn reads_form(
+    text: &Text<'_>,
     words: &[Word],
     i: usize,
     reasons: Reasons,
-) -> Option<usize> {
+) -> Option<(usize, usize)> {
     let w = words.get(i)?;
     w.entry?;
-    let only = |r: Reason| reasons == Reasons::of(&[r]);
-    // Before なる or する the adverb form goes with it: 高くなる,
-    // 得なくなる, 容易になる are "become …", not "…ly".
-    // なり of 得なくなり is a word of its own, but なる's stem too.
-    let becomes = |j: usize, at: usize| {
-        // 見える too: 元気に見える "looks well" is に見える.
-        let verb = |base: &str| ["なる", "成る", "為る", "する", "見える"].contains(&base);
-        words.get(j).is_some_and(|v| {
-            v.start == at
-                && (verb(&v.base)
-                    || segment::masu_stem_verbs(&v.base).iter().any(|e| {
-                        e.kanji_forms.iter().any(|k| verb(k.text.as_str()))
-                            || e.reading_forms.iter().any(|r| verb(r.text.as_str()))
-                    }))
+    match reasons {
+        r if r == Reasons::of(&[Reason::TeForm]) => te_join(text, words, i),
+        r if r == Reasons::of(&[Reason::Adverbial]) => adverb(words, i),
+        r if r == Reasons::of(&[Reason::Nominalization]) => sa_noun(w),
+        _ => w.reasons.contains_all(reasons).then_some((w.start, w.len)),
+    }
+}
+
+/// The て join, of a verb or a する noun (結婚して), on the て or で alone
+/// (読ん|で): the verb goes on to more of the sentence (past a comma:
+/// 終わって、春が), not a request ending it (待って。, 聞いてよ).
+fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> {
+    let chars = &text.chars;
+    let w = words.get(i)?;
+    let end = w.start + w.len;
+    // A て form the dictionary lists as an adverb or a conjunction of
+    // its own (極めて重要, 加えて、, 喜んで貸す) is that word, not a join,
+    // unless the verb takes an object (頂点を極めて, 塩を加えて) or ends
+    // a clause it doesn't open (合格を喜んで、, 彼は喜んで、). する's
+    // own して stays a join.
+    let clause = chars
+        .get(..w.start)
+        .and_then(|b| b.iter().rposition(|c| "、。！？「」".contains(*c)))
+        .map_or(0, |p| p + 1);
+    let before = words.iter().take(i).filter(|v| v.start >= clause);
+    // Its own object is right before it: in トラックを過って横転させ,
+    // the を is 横転させる's.
+    let verb_use = i
+        .checked_sub(1)
+        .and_then(|j| words.get(j))
+        .is_some_and(|v| {
+            v.class == Class::Particle && v.base == "を" && v.start + v.len == w.start
         })
-    };
-    if only(Reason::Adverbial) && becomes(i + 1, w.start + w.len) {
+        || (chars.get(end) == Some(&'、') && before.count() > 0);
+    if w.base != "する" && !verb_use && listed_as_adverb(text.word(w)) {
+        return None;
+    }
+    // Past a comma or digits the lattice leaves out (歩いて１時間).
+    let next = end
+        + chars
+            .iter()
+            .skip(end)
+            .take_while(|c| **c == '、' || c.is_numeric())
+            .count();
+    let te = Reasons::of(&[Reason::TeForm]);
+    let suru_te = Reasons::of(&[Reason::TeForm, Reason::SuruStem]);
+    ((w.reasons == te || w.reasons == suru_te)
+        && words
+            .get(i + 1)
+            .is_some_and(|n| n.start == next && !["よ", "ね", "な"].contains(&n.base.as_str())))
+    .then_some((end - 1, 1))
+}
+
+/// Whether the dictionary lists `spelled` as an adverb or a conjunction
+/// of its own, not a verb (極めて, 加えて).
+fn listed_as_adverb(spelled: &str) -> bool {
+    jmdict_core::lookup(spelled).iter().any(|e| {
+        let classes = segment::classes(e);
+        (e.kanji_forms.iter().any(|f| f.text.as_str() == spelled)
+            || e.reading_forms.iter().any(|f| f.text.as_str() == spelled))
+            && !classes.contains(Class::Verb)
+            && classes
+                .iter()
+                .any(|c| matches!(c, Class::Adverb | Class::Conjunction))
+    })
+}
+
+/// The く adverb (速く), on the word, or the な adjective's に adverb
+/// (静か|に), on the word and the に.
+fn adverb(words: &[Word], i: usize) -> Option<(usize, usize)> {
+    let w = words.get(i)?;
+    if becomes(words, i + 1, w.start + w.len) {
         return None;
     }
     // The adverb describes the verb or adjective after it: not before の
     // or から (多くの人, 古くからの), nor before a comma or the end, where
     // く joins clauses (顔は青白く、…).
-    if only(Reason::Adverbial)
-        && words.get(i + 1).is_none_or(|n| {
-            n.start != w.start + w.len || ["の", "から", "まで"].contains(&n.base.as_str())
-        })
-    {
+    if words.get(i + 1).is_none_or(|n| {
+        n.start != w.start + w.len || ["の", "から", "まで"].contains(&n.base.as_str())
+    }) {
         return None;
     }
-    // The て join, of a verb or a する noun (結婚して): the verb goes on to
-    // more of the sentence (past a comma: 終わって、春が), not a request ending it (待って。, 聞いてよ).
-    if only(Reason::TeForm) {
-        let end = w.start + w.len;
-        // A て form the dictionary lists as an adverb or a conjunction of
-        // its own (極めて重要, 加えて、, 喜んで貸す) is that word, not a join,
-        // unless the verb takes an object (頂点を極めて, 塩を加えて) or ends
-        // a clause it doesn't open (合格を喜んで、, 彼は喜んで、). する's
-        // own して stays a join.
-        let clause = chars
-            .get(..w.start)
-            .and_then(|b| b.iter().rposition(|c| "、。！？「」".contains(*c)))
-            .map_or(0, |p| p + 1);
-        let before = words.iter().take(i).filter(|v| v.start >= clause);
-        // Its own object is right before it: in トラックを過って横転させ,
-        // the を is 横転させる's.
-        let verb_use = i
-            .checked_sub(1)
-            .and_then(|j| words.get(j))
-            .is_some_and(|v| {
-                v.class == Class::Particle && v.base == "を" && v.start + v.len == w.start
-            })
-            || (chars.get(end) == Some(&'、') && before.count() > 0);
-        let spelled: String = chars.iter().skip(w.start).take(w.len).collect();
-        if w.base != "する"
-            && !verb_use
-            && jmdict_core::lookup(&spelled).iter().any(|e| {
-                let classes = segment::classes(e);
-                (e.kanji_forms.iter().any(|f| f.text.as_str() == spelled)
-                    || e.reading_forms.iter().any(|f| f.text.as_str() == spelled))
-                    && !classes.contains(Class::Verb)
-                    && classes
-                        .iter()
-                        .any(|c| matches!(c, Class::Adverb | Class::Conjunction))
-            })
-        {
-            return None;
-        }
-        // Past a comma or digits the lattice leaves out (歩いて１時間).
-        let next = end
-            + chars
-                .iter()
-                .skip(end)
-                .take_while(|c| **c == '、' || c.is_numeric())
-                .count();
-        let te = Reasons::of(&[Reason::TeForm, Reason::SuruStem]);
-        return ((w.reasons == reasons || w.reasons == te)
-            && words.get(i + 1).is_some_and(|n| {
-                n.start == next && !["よ", "ね", "な"].contains(&n.base.as_str())
-            }))
-        .then_some(w.len);
+    if w.reasons.contains(Reason::Adverbial) {
+        return Some((w.start, w.len));
     }
-    if w.reasons.contains_all(reasons) {
-        return Some(w.len);
+    // An adverb of its own (まったく, 全く) isn't an adjective's form,
+    // though its head spells one (全い); one that is a noun too (多く,
+    // 遠く) is.
+    let adverb_only = w.entry.is_some_and(|e| {
+        let c = segment::classes(e);
+        c.contains(Class::Adverb) && !c.contains(Class::Noun)
+    });
+    if w.reasons.is_empty()
+        && !adverb_only
+        && let Some(head) = w.base.strip_suffix('く')
+        && adjective_head(head, "く")
+    {
+        return Some((w.start, w.len));
     }
-    let head_is = |head: &str, ending: &str| -> bool {
-        !head.is_empty()
-            && (jmdict_core::lookup(&format!("{head}い"))
-                .iter()
-                .any(|e| segment::classes(e).contains(Class::Adjective))
-                || (ending == "さ"
-                    && jmdict_core::lookup(head)
-                        .iter()
-                        .any(|e| segment::classes(e).contains(Class::NaAdjective))))
-    };
-    if only(Reason::Adverbial) {
-        // An adverb of its own (まったく, 全く) isn't an adjective's form,
-        // though its head spells one (全い); one that is a noun too (多く,
-        // 遠く) is.
-        let adverb_only = w.entry.is_some_and(|e| {
-            let c = segment::classes(e);
-            c.contains(Class::Adverb) && !c.contains(Class::Noun)
-        });
-        if w.reasons.is_empty()
-            && !adverb_only
-            && let Some(head) = w.base.strip_suffix('く')
-            && head_is(head, "く")
-        {
-            return Some(w.len);
-        }
-        let next = words.get(i + 1)?;
-        // そのように, どのように: ように's, not an adverb.
-        let na = w.reasons.is_empty()
-            && !w.base.ends_with("よう")
-            && w.entry.is_some_and(segment::na_adjective_first)
-            && next.start == w.start + w.len
-            && next.class == Class::Particle
-            && next.base == "に";
-        // Not the に of になる, にする: 容易になった is "became easy".
-        return (na && !becomes(i + 2, next.start + next.len)).then_some(w.len + next.len);
+    let next = words.get(i + 1)?;
+    // そのように, どのように: ように's, not an adverb.
+    let na = w.reasons.is_empty()
+        && !w.base.ends_with("よう")
+        && w.entry.is_some_and(segment::na_adjective_first)
+        && next.start == w.start + w.len
+        && next.class == Class::Particle
+        && next.base == "に";
+    // Not the に of になる, にする: 容易になった is "became easy".
+    (na && !becomes(words, i + 2, next.start + next.len)).then_some((w.start, w.len + next.len))
+}
+
+/// The さ noun (高さ, 便利さ), on the word.
+fn sa_noun(w: &Word) -> Option<(usize, usize)> {
+    if w.reasons.contains(Reason::Nominalization) {
+        return Some((w.start, w.len));
     }
-    if only(Reason::Nominalization) && w.reasons.is_empty() {
-        let head = w.base.strip_suffix('さ')?;
-        return head_is(head, "さ").then_some(w.len);
-    }
-    None
+    let head = w.base.strip_suffix('さ').filter(|_| w.reasons.is_empty())?;
+    adjective_head(head, "さ").then_some((w.start, w.len))
+}
+
+/// Whether word `j` starts at `at` and is なる or する (or their stem):
+/// before them the adverb form goes with the verb, 高くなる, 得なくなる,
+/// 容易になる are "become …", not "…ly".
+fn becomes(words: &[Word], j: usize, at: usize) -> bool {
+    // 見える too: 元気に見える "looks well" is に見える.
+    let verb = |base: &str| ["なる", "成る", "為る", "する", "見える"].contains(&base);
+    // なり of 得なくなり is a word of its own, but なる's stem too.
+    words.get(j).is_some_and(|v| {
+        v.start == at
+            && (verb(&v.base)
+                || segment::masu_stem_verbs(&v.base).iter().any(|e| {
+                    e.kanji_forms.iter().any(|k| verb(k.text.as_str()))
+                        || e.reading_forms.iter().any(|r| verb(r.text.as_str()))
+                }))
+    })
+}
+
+/// Whether `head` + い is an い adjective, or for the さ noun, `head` a な
+/// adjective.
+fn adjective_head(head: &str, ending: &str) -> bool {
+    !head.is_empty()
+        && (jmdict_core::lookup(&format!("{head}い"))
+            .iter()
+            .any(|e| segment::classes(e).contains(Class::Adjective))
+            || (ending == "さ"
+                && jmdict_core::lookup(head)
+                    .iter()
+                    .any(|e| segment::classes(e).contains(Class::NaAdjective))))
 }

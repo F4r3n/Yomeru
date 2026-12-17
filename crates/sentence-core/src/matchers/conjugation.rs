@@ -147,7 +147,8 @@ impl Analyzer<'_> {
     /// The conjugation points of each conjugated word, on its ending. A
     /// causative-passive word shows that point, not causative and passive
     /// besides.
-    pub(crate) fn conjugation_matches(&self, chars: &[char], words: &[Word]) -> Vec<GrammarMatch> {
+    pub(crate) fn conjugation_matches(&self, text: &Text<'_>, words: &[Word]) -> Vec<GrammarMatch> {
+        let chars = &text.chars;
         let mut out = Vec::new();
         let mut deinflector = deinflect::Deinflector::default();
         for w in words {
@@ -179,9 +180,9 @@ impl Analyzer<'_> {
                 reasons = reasons.iter().filter(|r| *r != Reason::Potential).collect();
             }
             // あえて: the adverb 敢えて, not あう's potential.
-            let surface: String = chars.iter().skip(w.start).take(w.len).collect();
+            let surface = text.word(w);
             if reasons.contains(Reason::Potential)
-                && jmdict_core::lookup(&surface).iter().any(|e| {
+                && jmdict_core::lookup(surface).iter().any(|e| {
                     segment::classes(e).contains(Class::Adverb)
                         && (e.kanji_forms.iter().any(|f| f.text.as_str() == surface)
                             || e.reading_forms.iter().any(|f| f.text.as_str() == surface))

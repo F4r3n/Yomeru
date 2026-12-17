@@ -173,7 +173,7 @@ impl<'s> Text<'s> {
         // には, では and にも are one word, but their に, で, は and も are
         // particles each (では "well then" opens a clause: 交渉では is で|は).
         for w in words {
-            let text: String = chars.iter().skip(w.start).take(w.len).collect();
+            let text = surface(&chars, w);
             let inner = if w.len == 3
                 && (text.starts_with("です") || text.starts_with("ます"))
                 && text.ends_with(['か', 'よ', 'ね'])
@@ -296,6 +296,11 @@ impl<'s> Text<'s> {
     pub(crate) fn slice(&self, start: usize, end: usize) -> Option<&'s str> {
         self.sentence
             .get(*self.bytes.get(start)?..*self.bytes.get(end)?)
+    }
+
+    /// The text of `w`.
+    pub(crate) fn word(&self, w: &Word) -> &'s str {
+        self.slice(w.start, w.start + w.len).unwrap_or_default()
     }
 
     /// Ends a sentence or a bracketed part, or a clause (、) unless
