@@ -170,6 +170,28 @@ fn build_test_binary() -> Vec<u8> {
             make_entry(33, "良い", "よい", vec![PartOfSpeech::Adjective], "good"),
             &["ichi1", "nf08"],
         ),
+        // Sharing a spelling as common in both: 礎 is the headword of the
+        // later entry only (本 of ほん, not of もと).
+        with_kanji(
+            make_entry(34, "基", "もとい", vec![PartOfSpeech::Noun], "basis"),
+            &[("基", true), ("礎", true)],
+        ),
+        with_kanji(
+            make_entry(
+                35,
+                "礎",
+                "いしずえ",
+                vec![PartOfSpeech::Noun],
+                "cornerstone",
+            ),
+            &[("礎", true)],
+        ),
+        // The same untagged: 香 says nothing of which is commoner.
+        with_kanji(
+            make_entry(36, "香り", "かおり", vec![PartOfSpeech::Noun], "scent"),
+            &[("香り", true), ("香", false)],
+        ),
+        make_entry(37, "香", "きょう", vec![PartOfSpeech::Noun], "lance"),
     ];
     build_binary(&entries)
 }
@@ -183,6 +205,23 @@ fn with_kana_sense(mut e: jmdict_types::WordEntry, noh: bool) -> jmdict_types::W
         fields: if noh { vec![Field::Noh] } else { vec![] },
         ..Sense::default()
     });
+    e
+}
+
+/// `e` with `forms` as its kanji spellings, each tagged ichi1 or not.
+fn with_kanji(mut e: jmdict_types::WordEntry, forms: &[(&str, bool)]) -> jmdict_types::WordEntry {
+    e.kanji_forms = forms
+        .iter()
+        .map(|&(text, common)| jmdict_types::KanjiElement {
+            text: text.to_owned(),
+            info: vec![],
+            priorities: if common {
+                jmdict_types::Freq::from_tag("ichi1").into_iter().collect()
+            } else {
+                vec![]
+            },
+        })
+        .collect();
     e
 }
 
@@ -219,6 +258,16 @@ fn shared_reading_lists_the_commonest_entry_first() {
     assert_eq!(lookup("よい")[0].headword(), "良い");
     let (entries, _) = lookup_longest_match("よい。", 20).unwrap();
     assert_eq!(entries[0].headword(), "良い");
+}
+
+#[test]
+fn a_tie_goes_to_the_entry_a_common_spelling_heads() {
+    ensure_test_dict();
+    assert_eq!(lookup("礎")[0].headword(), "礎");
+    let words = crate::segment::segment("礎");
+    assert_eq!(words[0].entry.unwrap().headword(), "礎");
+    // Untagged, the order stays JMdict's.
+    assert_eq!(lookup("香")[0].headword(), "香り");
 }
 
 #[test]

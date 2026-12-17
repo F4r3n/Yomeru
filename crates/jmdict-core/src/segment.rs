@@ -15,6 +15,7 @@ use jmdict_types::{
 };
 
 use crate::dictionary::{FstWalk, get_entry, get_entry_group};
+use crate::lookup::spelling_place;
 
 pub mod learned;
 
@@ -642,6 +643,26 @@ struct Node {
     freq: i32,
 }
 
+/// The entries spelled `form`, in JMdict order but for the ones it is a
+/// common headword of first ([`spelling_place`]): of two equally likely
+/// nodes the first is read, and 本 is ほん's headword, もと's second
+/// spelling.
+fn group_entries(
+    group: u64,
+    form: &str,
+) -> Option<impl Iterator<Item = &'static ArchivedWordEntry>> {
+    let indices = get_entry_group(group)?;
+    // Only a kanji spelling has an order to set ([`spelling_place`]).
+    let sort = indices.len() >= 2 && form.chars().any(japanese_utils::is_kanji);
+    let one = (!sort).then(|| indices.iter().filter_map(|&i| get_entry(i)));
+    let many = sort.then(|| {
+        let mut entries: Vec<_> = indices.iter().filter_map(|&i| get_entry(i)).collect();
+        entries.sort_by_key(|e| spelling_place(e, form));
+        entries
+    });
+    Some(one.into_iter().flatten().chain(many.into_iter().flatten()))
+}
+
 /// The candidates for one dictionary form of `surface`, one per class its
 /// senses have.
 fn push_nodes(
@@ -858,13 +879,13 @@ fn candidates(
             if short_ru && extra.ichidan && extra.reasons == Reasons::of(&[Reason::Negative]) {
                 continue;
             }
-            let Some(indices) = walk.get(&window, &extra.form).and_then(get_entry_group) else {
+            let Some(entries) = walk
+                .get(&window, &extra.form)
+                .and_then(|g| group_entries(g, &extra.form))
+            else {
                 continue;
             };
-            let entries = indices
-                .iter()
-                .filter_map(|&i| get_entry(i))
-                .filter(|e| extra.fits(e));
+            let entries = entries.filter(|e| extra.fits(e));
             let from = out.len();
             push_nodes(
                 costs,
@@ -886,13 +907,10 @@ fn candidates(
         }
         if walk.reaches(byte_end) || deinflect::can_deinflect(surface) {
             for (form, reasons) in deinflector.run_with_reasons(surface) {
-                let Some(group) = walk.get(&window, form) else {
+                let Some(entries) = walk.get(&window, form).and_then(|g| group_entries(g, form))
+                else {
                     continue;
                 };
-                let Some(indices) = get_entry_group(group) else {
-                    continue;
-                };
-                let entries = indices.iter().filter_map(|&i| get_entry(i));
                 push_nodes(costs, &mut out, entries, surface, len, form, reasons);
             }
         }
@@ -933,10 +951,9 @@ fn candidates(
             if form == stem_form || reasons.is_empty() || !ichidan_like.contains_all(reasons) {
                 continue;
             }
-            let Some(indices) = walk.get(&window, form).and_then(get_entry_group) else {
+            let Some(entries) = walk.get(&window, form).and_then(|g| group_entries(g, form)) else {
                 continue;
             };
-            let entries = indices.iter().filter_map(|&i| get_entry(i));
             let from = out.len();
             push_nodes(
                 costs,
@@ -1157,11 +1174,7 @@ pub fn split_phrase(surface: &str, after: &str) -> Option<Vec<Word>> {
         phrase: 100_000,
         ..Costs::default()
     };
-    let n = surface.chars().count();
-    let mut words = segment_with(&format!("{surface}{after}"), &costs);
-    words.retain(|w| w.start < n);
-    let whole = words.iter().map(|w| w.len).sum::<usize>() == n
-        && words.last().is_some_and(|w| w.start + w.len == n);
+    let (words, _) = split_with(surface, after, &costs)?;
     let at = phrase_particles(surface);
     let chars: Vec<char> = surface.chars().collect();
     // A particle, or one of the kana expressions opening on one (とは,
@@ -1176,8 +1189,65 @@ pub fn split_phrase(surface: &str, after: &str) -> Option<Vec<Word>> {
                 _ => false,
             }
     });
-    (whole && particle && words.len() >= 2 && words.iter().all(|w| w.entry.is_some() && !w.phrase))
-        .then_some(words)
+    particle.then_some(words)
+}
+
+/// The most a word of [`split_expression`] may cost where it stands.
+const LIKELY_WORD_COST: i32 = 2000;
+
+/// The words of an expression both [`segment`] and [`segment_with`] read
+/// whole, as the lattice reads it with no expression to take:
+/// 早ければ|早い|ほど|いい for 早ければ早いほどいい. `None` unless they are
+/// two known words or more, one of them conjugated (where grammar hides in
+/// a set phrase), each a likely reading where it stands: not で as 出る's
+/// stem in でないと. `after` as for [`split_phrase`].
+pub fn split_expression(surface: &str, after: &str) -> Option<Vec<Word>> {
+    let costs = Costs {
+        phrase: 100_000,
+        expression: 100_000,
+        ..Costs::default()
+    };
+    let (words, nodes) = split_with(surface, after, &costs)?;
+    if words.iter().all(|w| w.reasons.is_empty()) {
+        return None;
+    }
+    // The word itself, at its cost with expressions allowed: いった as
+    // 言う's, not 要る's, which the same length and class would let by.
+    let likely = |w: &Word| {
+        nodes.get(w.start).is_some_and(|here| {
+            here.iter().any(|n| {
+                let cost = n.cost
+                    - if n.class == Class::Expression {
+                        costs.expression
+                    } else {
+                        0
+                    };
+                n.len == w.len
+                    && n.class == w.class
+                    && n.reasons == w.reasons
+                    && n.entry
+                        .zip(w.entry)
+                        .is_some_and(|(a, b)| std::ptr::eq(a, b))
+                    && cost <= LIKELY_WORD_COST
+            })
+        })
+    };
+    words.iter().all(likely).then_some(words)
+}
+
+/// The words of `surface` (followed by `after`) at `costs`, when they tile
+/// it, are two or more, and are all known words that aren't phrases; with
+/// the lattice they were read on.
+fn split_with(surface: &str, after: &str, costs: &Costs) -> Option<(Vec<Word>, Vec<Vec<Node>>)> {
+    let n = surface.chars().count();
+    let chars: Vec<char> = surface.chars().chain(after.chars()).collect();
+    let nodes = lattice_nodes(&chars, costs);
+    let mut words = hand_decode(&chars, &nodes, costs);
+    words.retain(|w| w.start < n);
+    let whole = words.iter().map(|w| w.len).sum::<usize>() == n
+        && words.last().is_some_and(|w| w.start + w.len == n);
+    (whole && words.len() >= 2 && words.iter().all(|w| w.entry.is_some() && !w.phrase))
+        .then_some((words, nodes))
 }
 
 /// The candidates at each char of `chars`; none where no word can start.

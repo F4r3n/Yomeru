@@ -72,6 +72,12 @@ A candidate gets one node per class its senses have (`Class`: particle,
 noun, verb, auxiliary, suffix…). The class is what the next word connects
 to.
 
+Of two nodes that cost the same, the first is read. A kanji spelling's
+entries come in JMdict order, but those it is a common headword of first
+(`spelling_place`): 本 (ichi1 in both) is ほん, not もと, whose headword is
+元. An untagged spelling keeps JMdict order (香 stays かおり, not the shogi
+piece きょう). The popup's `lookup` breaks its ties the same way.
+
 Punctuation, digits and Latin letters end words. They aren't listed as
 words, but they reset the lattice state: past punctuation is the start of
 a clause, and past digits is `AFTER_NUMBER` (counters attach there as they
@@ -172,6 +178,15 @@ does (のせいで, やってみろ, 久しぶりに), which would hide the gram
 inside them. A word whose dictionary form is several words (a JMdict
 expression, or one the hand costs split) shows the hand costs' words
 inside it the same way: の|せい|で, with のせいで kept as a phrase.
+
+An expression both readings keep whole (早ければ早いほどいい) is split
+with `segment::split_expression`, which reads it with expressions made
+dear: 早ければ|早い|ほど|いい, so ば〜ほど is found. It is kept only when
+the expression isn't a point itself (によると, ですか, こういった as
+こういう), one of its words is conjugated, each word is a likely reading
+where it stands (not で as 出る's stem in でないと), and a point read on
+the expression alone crosses its words (`Analyzer::expression_words`).
+Most expressions stay whole: their grammar is the expression.
 
 ## 2. Grammar points (`sentence-core`)
 

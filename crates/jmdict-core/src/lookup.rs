@@ -104,8 +104,10 @@ fn entries_of(group_idx: u64, key: &str) -> Option<Vec<&'static ArchivedWordEntr
 }
 
 /// Sort key for how common `key` is as a spelling of `e`: lower is commoner.
-/// Groups are in ent_seq order, which put 宵 before 良い for よい.
-fn commonness(e: &ArchivedWordEntry, key: &str) -> (u8, u8) {
+/// Groups are in ent_seq order, which put 宵 before 良い for よい. Equally
+/// common, the entry `key` is an earlier spelling of goes first
+/// ([`spelling_place`]).
+fn commonness(e: &ArchivedWordEntry, key: &str) -> (u8, u8, usize) {
     let kanji = e.kanji_forms.iter().filter(|k| k.text.as_str() == key);
     let readings = e.reading_forms.iter().filter(|r| r.text.as_str() == key);
     let tags = kanji
@@ -119,7 +121,36 @@ fn commonness(e: &ArchivedWordEntry, key: &str) -> (u8, u8) {
             tier = tier.min(if f.value == 1 { 0 } else { 1 });
         }
     }
-    (tier, nf)
+    (tier, nf, spelling_place(e, key))
+}
+
+/// Where `key` comes among `e`'s spellings of its kind, when JMdict tags it
+/// as common: 0 for its headword (本 of ほん), 1 for its second (本 of もと,
+/// after 元). An untagged spelling says nothing of how common it is (香 is
+/// the headword of the shogi piece きょう, not of かおり): it ranks last, as
+/// does a kana one, which the lattice's costs tell apart (and whose groups,
+/// は, い, are long to scan).
+pub(crate) fn spelling_place(e: &ArchivedWordEntry, key: &str) -> usize {
+    if !key.chars().any(japanese_utils::is_kanji) {
+        return usize::MAX;
+    }
+    let kanji = e
+        .kanji_forms
+        .iter()
+        .enumerate()
+        .find(|(_, k)| k.text.as_str() == key)
+        .map(|(i, k)| (i, !k.priorities.is_empty()));
+    let reading = || {
+        e.reading_forms
+            .iter()
+            .enumerate()
+            .find(|(_, r)| r.text.as_str() == key)
+            .map(|(i, r)| (i, !r.priorities.is_empty()))
+    };
+    match kanji.or_else(reading) {
+        Some((i, true)) => i,
+        _ => usize::MAX,
+    }
 }
 
 /// Prefix search: find entries whose headword *starts with* `text`.

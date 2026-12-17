@@ -89,7 +89,14 @@ const MAX_PHRASE_CONTEXT: usize = 12;
 /// the phrases split. `hand` is the sentence as the hand costs read it
 /// ([`segment::segment_with`]): a word [`segment`] keeps whole that is
 /// itself several words (のせいで, やってみる) shows the hand words in it.
-fn split_phrases(chars: &[char], words: Vec<Word>, hand: &[Word]) -> (Vec<Word>, Vec<Word>) {
+/// With `expressions`, an expression both read whole shows its words too
+/// where grammar crosses them ([`Analyzer::expression_words`]).
+fn split_phrases(
+    expressions: Option<&Analyzer<'_>>,
+    chars: &[char],
+    words: Vec<Word>,
+    hand: &[Word],
+) -> (Vec<Word>, Vec<Word>) {
     let mut out = Vec::with_capacity(words.len());
     let mut phrases = Vec::new();
     for w in words {
@@ -101,21 +108,28 @@ fn split_phrases(chars: &[char], words: Vec<Word>, hand: &[Word]) -> (Vec<Word>,
             .take(MAX_PHRASE_CONTEXT)
             .take_while(|&&c| !matches!(c, '、' | '。' | '，' | '．' | '！' | '？'))
             .collect();
-        // A conjugated phrase keeps its conjugation on its last word: 気が
-        // して isn't 気|が|して with the particle して.
+        let placed = |parts: Vec<Word>| -> Vec<Word> {
+            parts
+                .into_iter()
+                .map(|p| Word {
+                    start: w.start + p.start,
+                    ..p
+                })
+                .collect()
+        };
         let split = if w.phrase {
-            segment::split_phrase(&surface, &after).map(|parts| {
-                parts
-                    .into_iter()
-                    .map(|p| Word {
-                        start: w.start + p.start,
-                        ..p
-                    })
-                    .collect()
+            segment::split_phrase(&surface, &after).map(placed)
+        } else if w.class == Class::Expression {
+            hand_words(&w, hand).or_else(|| {
+                expressions
+                    .and_then(|a| a.expression_words(&w, &surface))
+                    .map(placed)
             })
         } else {
             hand_words(&w, hand)
         };
+        // A conjugated phrase keeps its conjugation on its last word: 気が
+        // して isn't 気|が|して with the particle して.
         let split = split.filter(|parts: &Vec<Word>| {
             w.reasons.is_empty() || parts.last().is_some_and(|p| p.reasons == w.reasons)
         });
@@ -249,10 +263,51 @@ impl<'a> Analyzer<'a> {
         learned: Vec<Word>,
         hand: &[Word],
     ) -> Breakdown {
+        self.read(sentence, learned, hand, true)
+    }
+
+    /// The words of expression `w`, written `surface`, that both readings
+    /// keep whole (早ければ早いほどいい), so the grammar in it is found
+    /// (ば〜ほど): when it isn't a point itself, as written or conjugated
+    /// (によると, ですか, こういった), and a point read on it alone crosses
+    /// its words (not こう of こう|いった). Positions within `surface`.
+    fn expression_words(&self, w: &Word, surface: &str) -> Option<Vec<Word>> {
+        // Cheapest first: most expressions are points spelled as written.
+        if !self.dict.lookup(surface).is_empty() || !self.dict.lookup(&w.base).is_empty() {
+            return None;
+        }
+        let parts = segment::split_expression(surface, "")?;
+        if self
+            .dict
+            .matches_at(surface, MAX_PATTERN_CHARS)
+            .iter()
+            .any(|&(_, n)| n == w.len)
+        {
+            return None;
+        }
+        let alone = self.read(surface, parts.clone(), &parts, false);
+        let crossed = parts.iter().skip(1).any(|p| {
+            alone
+                .grammar
+                .iter()
+                .any(|m| m.start < p.start && p.start < m.start + m.len)
+        });
+        crossed.then_some(parts)
+    }
+
+    /// [`Self::analyze_segmented`]; splitting expressions too if
+    /// `expressions` ([`split_phrases`]).
+    fn read(
+        &self,
+        sentence: &str,
+        learned: Vec<Word>,
+        hand: &[Word],
+        expressions: bool,
+    ) -> Breakdown {
         let chars: Vec<char> = sentence.chars().collect();
         // The grammar is read on the words a learner sees: a phrase JMdict
         // lists whole (家を出る) split, so its particle is a point too.
-        let (words, phrases) = split_phrases(&chars, learned, hand);
+        let (words, phrases) = split_phrases(expressions.then_some(self), &chars, learned, hand);
         let text = Text::new(sentence, &words);
         let mut grammar = self.text_matches(&text, &words);
         // A verb form inside a conjugated word is what the word's
