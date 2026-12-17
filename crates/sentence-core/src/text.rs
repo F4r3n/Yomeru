@@ -293,6 +293,17 @@ impl<'s> Text<'s> {
         self.sentence.get(*self.bytes.get(p)?..)
     }
 
+    /// Whether the text before `p` ends with `w`.
+    pub(crate) fn before_is(&self, p: usize, w: &str) -> bool {
+        let n = w.chars().count();
+        p >= n && self.slice(p - n, p) == Some(w)
+    }
+
+    /// Whether the text from `p` starts with `w`.
+    pub(crate) fn starts_at(&self, p: usize, w: &str) -> bool {
+        self.from(p).is_some_and(|r| r.starts_with(w))
+    }
+
     pub(crate) fn slice(&self, start: usize, end: usize) -> Option<&'s str> {
         self.sentence
             .get(*self.bytes.get(start)?..*self.bytes.get(end)?)

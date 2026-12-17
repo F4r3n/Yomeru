@@ -1,0 +1,331 @@
+//! Whether a point the grammar dictionary spells at a position is read
+//! there: each rule a check of its own.
+
+use super::*;
+
+/// Whether no entry spelled `k` conjugates, one at least: つく isn't the
+/// adverb つい's.
+fn fixed_word(k: &str) -> bool {
+    let fixed = |x: &&segment::Entry| {
+        !segment::classes(x).iter().any(|c| {
+            matches!(
+                c,
+                Class::Verb | Class::Adjective | Class::Auxiliary | Class::Expression
+            )
+        })
+    };
+    let entries = jmdict_core::lookup(k);
+    let mut spelled = entries.iter().filter(|x| spelled(x, k));
+    spelled.next().is_some_and(fixed) && spelled.all(fixed)
+}
+
+/// A content word, not an expression holding particles (には, これにより,
+/// そのような).
+fn content(w: &Word) -> bool {
+    w.entry.is_some()
+        && matches!(
+            w.class,
+            Class::Noun | Class::NaAdjective | Class::Verb | Class::Adjective | Class::Adverb
+        )
+}
+
+/// Whether `t` is a word, conjugated or a verb's stem (書き|方, 太り|気味,
+/// 驚いた|ことに) too.
+fn is_word(t: &str) -> bool {
+    let n = t.chars().count();
+    n > 0
+        && (jmdict_core::lookup_longest_match(t, n).is_some_and(|(_, l)| l == n)
+            || (!t.ends_with('っ') && !segment::masu_stem_verbs(t).is_empty()))
+}
+
+/// Whether `t` is a verb's form: its stem, or a conjugation (あった, やり).
+fn verb_form(t: &str) -> bool {
+    t == "し"
+        || !segment::masu_stem_verbs(t).is_empty()
+        || deinflect::deinflect(t).iter().any(|f| {
+            f.text != t
+                && jmdict_core::lookup(&f.text)
+                    .iter()
+                    .any(|e| segment::classes(e).contains(Class::Verb))
+        })
+}
+
+impl PatternStart<'_> {
+    /// Whether `e`, `len` chars from here, is read here.
+    pub(super) fn keep(&self, e: &GrammarEntry, len: usize) -> bool {
+        let end = self.pos + len;
+        let matched = self.text.slice(self.pos, end).unwrap_or_default();
+        if self.after_number(e, len)
+            || self.compound_head(e, end)
+            || self.not_its_ending(e, end, matched)
+            || self.not_said_inside(e)
+            || self.in_own_stem(e, end)
+            // An adjective's own suffix (熱っぽい, 未練がましい) goes there too.
+            || (self.okurigana && !e.suffix && !e.after.contains(&After::AdjectiveStem))
+            || self.conjugated_misread(e, end, matched)
+            || self.cuts_conjugated_word(e, end)
+            || self.before_own_masu(end)
+            || (self.own_ending && len == 1 && e.pattern != "て")
+            || !self.affix(e, len)
+        {
+            return false;
+        }
+        let fits = self.ends_right(e, end, matched)
+            && !self.before_suru(e, end)
+            && !self.quote_mismatch(e, end)
+            && !self.before_particle(e, end)
+            && !self.kanji_inside_word(e, matched)
+            && !self.misspelled(e, matched);
+        // A point that names what it comes after isn't found elsewhere:
+        // then the text's other forms of that length are tried (いないとして
+        // is とする's, not として "as").
+        if fits && !fits_after(e, &self.head, matched) {
+            if self.fits_text(len) {
+                self.refused.set(self.refused.get().max(len));
+            }
+            return false;
+        }
+        fits
+    }
+
+    /// One kanji right after a number is its counter (時 of ８時, not
+    /// toki), unless the point goes after an amount (its `after`, or a
+    /// formation "Number + 代").
+    fn after_number(&self, e: &GrammarEntry, len: usize) -> bool {
+        let (chars, start) = (&self.text.chars, self.pos);
+        len == 1
+            && start > 0
+            && chars
+                .get(start)
+                .is_some_and(|&c| japanese_utils::is_kanji(c))
+            && chars.get(start - 1).is_some_and(|&c| is_numeral(c))
+            && !e.after.contains(&After::Amount)
+            && !e.formation.iter().any(|f| f.starts_with("Number"))
+    }
+
+    /// A compound verb's first half, a verb's ます-stem, is that verb, not
+    /// a point spelled the same (通り of 通り抜けた, 通り過ぎた isn't "as"),
+    /// but for a prefix point.
+    fn compound_head(&self, e: &GrammarEntry, end: usize) -> bool {
+        let (text, start) = (self.text, self.pos);
+        !e.prefix
+            && text.soft(end)
+            && text.holder(self.words, start).is_some_and(|w| {
+                w.start == start
+                    && end < w.start + w.len
+                    && w.class == Class::Verb
+                    && w.entry.is_some()
+            })
+            && !segment::masu_stem_verbs(text.slice(start, end).unwrap_or_default()).is_empty()
+    }
+
+    /// A compound's second half, conjugated, is the compound's own ending:
+    /// the point is there only if the word the dictionary lists whole ends
+    /// in it (走り抜く ends in 抜く; 通り抜ける ends in 抜ける, not 抜く's
+    /// potential).
+    fn not_its_ending(&self, e: &GrammarEntry, end: usize, matched: &str) -> bool {
+        let (text, start) = (self.text, self.pos);
+        !e.keys().any(|k| k == matched)
+            && text.holder(self.words, start).is_some_and(|w| {
+                w.entry.is_some()
+                    && w.start < start
+                    && start < w.start + w.stem
+                    && end <= w.start + w.len
+                    && !e.keys().any(|k| w.base.ends_with(k))
+                    // After a ます-stem: a compound verb (not 取っ of
+                    // 取ってくれた, read as 取って来る's).
+                    && !segment::masu_stem_verbs(text.slice(w.start, start).unwrap_or_default())
+                        .is_empty()
+            })
+    }
+
+    /// Inside a word the dictionary lists whole, a point with
+    /// `inside_glosses` only where the word's first sense says it
+    /// (食べかける "to start eating", not 出かける "to go out", whose later
+    /// "to be about to leave" is rare).
+    fn not_said_inside(&self, e: &GrammarEntry) -> bool {
+        let start = self.pos;
+        self.text
+            .holder(self.words, start)
+            .filter(|w| w.start < start && start < w.start + w.len)
+            .and_then(|w| w.entry)
+            .is_some_and(|entry| !said_inside(e, entry))
+    }
+
+    /// Nor, without `inside_glosses` or an affix flag, a point that takes
+    /// chars of a word's own stem, the part its dictionary form shares:
+    /// らしい of すばらしい, たり of ぴったり, 込む of 見込まれる, あり of
+    /// あり金, 通り of 通り過ぎた, 立て of 立てさせる. Its conjugated ending
+    /// (燃え|ている) is open.
+    fn in_own_stem(&self, e: &GrammarEntry, end: usize) -> bool {
+        e.inside_glosses.is_empty()
+            && !e.suffix
+            && !e.prefix
+            && (self.in_stem() || self.in_kana_word(end))
+    }
+
+    /// Where `w`'s stem, the part its dictionary form shares, ends.
+    fn stem_end(&self, w: &Word) -> usize {
+        w.start
+            + self
+                .text
+                .word(w)
+                .chars()
+                .zip(w.base.chars())
+                .take_while(|(a, b)| a == b)
+                .count()
+    }
+
+    /// Whether here is inside a content word's stem, after a head no word
+    /// reads (すばら, ぴっ), unlike 私|たち, 子供|らしい.
+    fn in_stem(&self) -> bool {
+        let (text, start) = (self.text, self.pos);
+        text.holder(self.words, start).is_some_and(|w| {
+            content(w)
+                && w.class != Class::Verb
+                && w.start < start
+                && start < self.stem_end(w)
+                && !is_word(text.slice(w.start, start).unwrap_or_default())
+        })
+    }
+
+    /// An adverb or adjective written in kana only hides no point in its
+    /// stem, whatever its later chars spell (うっ|すら, あ|えて, なん|とか),
+    /// unless what comes before is a demonstrative (その|ような), a verb's
+    /// form (あった|ら, やり|かねない) or ends in の (いつもの|ように).
+    fn in_kana_word(&self, end: usize) -> bool {
+        let (text, start) = (self.text, self.pos);
+        text.holder(self.words, start).is_some_and(|w| {
+            let before = text.slice(w.start, start).unwrap_or_default();
+            w.entry.is_some()
+                && matches!(w.class, Class::Adverb | Class::Adjective)
+                && w.start < start
+                && end <= self.stem_end(w)
+                && text
+                    .word(w)
+                    .chars()
+                    .all(|c| ('ぁ'..='ゖ').contains(&c))
+                && !before.ends_with('の')
+                && text.chars.get(start) != Some(&'の')
+                && !(before.chars().count() == 2
+                    && ["こ", "そ", "あ", "ど"].iter().any(|d| before.starts_with(d)))
+                // どうし|たら: any end of it.
+                && !before.char_indices().any(|(i, _)| {
+                    let t = &before[i..];
+                    (t == "し" || t.chars().count() > 1) && verb_form(t)
+                })
+        })
+    }
+
+    /// A point read conjugated is neither a word's form that doesn't
+    /// conjugate ([`fixed_word`]) nor a run of particles: なよ, split な|よ,
+    /// isn't なる's.
+    fn conjugated_misread(&self, e: &GrammarEntry, end: usize, matched: &str) -> bool {
+        let start = self.pos;
+        // The words under the point are all particles, one at least.
+        let particles_only = || {
+            let particle = |w: &Word| w.class == Class::Particle && w.reasons.is_empty();
+            let mut over = self
+                .words
+                .iter()
+                .filter(|w| w.start < end && start < w.start + w.len);
+            over.next().is_some_and(particle) && over.all(particle)
+        };
+        !e.keys().any(|k| k == matched) && (e.keys().all(fixed_word) || particles_only())
+    }
+
+    /// Nor is the start of a conjugated word, stopping inside it (かな of
+    /// かなわなかった), but for a prefix point. The rest a word of its own
+    /// reads as that word's split (時間さえ|ない, a 冴えない misread).
+    fn cuts_conjugated_word(&self, e: &GrammarEntry, end: usize) -> bool {
+        let start = self.pos;
+        !e.prefix
+            && self.text.holder(self.words, start).is_some_and(|w| {
+                w.start == start
+                    && end < w.start + w.len
+                    && !w.reasons.is_empty()
+                    && self.rest_unread(w, end)
+            })
+    }
+
+    /// A verb's stem before its own ます is no point (あり of あります).
+    fn before_own_masu(&self, end: usize) -> bool {
+        self.text.chars.get(end) == Some(&'ま')
+            && self.text.holder(self.words, end).is_some_and(|w| {
+                w.start < end && end < w.start + w.len && w.reasons.contains(Reason::Polite)
+            })
+    }
+
+    /// Whether a point ending at `end` ends as it should: 、 closes a
+    /// clause the の ends, but 雨にしろ、 goes on. A sentence's last word is
+    /// written as is: といって、 isn't the hearsay という.
+    fn ends_right(&self, e: &GrammarEntry, end: usize, matched: &str) -> bool {
+        let (chars, words) = (&self.text.chars, self.words);
+        (!e.ends || (ends_here(chars, words, end, true) && e.keys().any(|k| k == matched)))
+            && !(e.continues && ends_here(chars, words, end, false))
+    }
+
+    /// Whether `e`'s に or と ending at `end` is にする's, になる's or
+    /// とする's.
+    fn before_suru(&self, e: &GrammarEntry, end: usize) -> bool {
+        e.no_suru
+            && end > 0
+            && self
+                .text
+                .chars
+                .get(end - 1)
+                .is_some_and(|c| ['に', 'と'].contains(c))
+            && self.words.iter().any(|w| {
+                (w.start == end && ["する", "為る", "なる", "成る"].contains(&w.base.as_str()))
+                    // Or the particle read with it: として (とする).
+                    || (w.start + 1 == end
+                        && ["にする", "になる", "とする", "となる"].contains(&w.base.as_str()))
+            })
+    }
+
+    /// A と before a verb of saying or thinking quotes; the と of a quote
+    /// is found only there (not 話す: 友達と話す is "with").
+    fn quote_mismatch(&self, e: &GrammarEntry, end: usize) -> bool {
+        let (chars, words) = (&self.text.chars, self.words);
+        (e.no_quote && quotes_at(chars, words, end, true))
+            || (e.quote && !quotes_at(chars, words, end, false))
+    }
+
+    /// A clause-ending point before a particle is the noun it spells:
+    /// 試験の結果が出た.
+    fn before_particle(&self, e: &GrammarEntry, end: usize) -> bool {
+        e.no_particle
+            && self.text.holder(self.words, end).is_some_and(|w| {
+                w.start == end
+                    && w.class == Class::Particle
+                    && ["が", "を", "は", "も", "に", "の", "と", "で", "へ", "まで"]
+                        .contains(&w.base.as_str())
+            })
+    }
+
+    /// A one-kanji point that goes after a word (中, 前, 的) isn't the
+    /// first kanji of a longer word (中心部), unless the word is an
+    /// expression holding it (姿を消す).
+    fn kanji_inside_word(&self, e: &GrammarEntry, matched: &str) -> bool {
+        let (text, start) = (self.text, self.pos);
+        let mut chars = matched.chars();
+        let (Some(c), None) = (chars.next(), chars.next()) else {
+            return false;
+        };
+        let prefix = e.prefix
+            || e.formation
+                .iter()
+                .any(|f| e.keys().any(|k| f.starts_with(k)));
+        japanese_utils::is_kanji(c)
+            && !prefix
+            && text.word_start(start)
+            && !text.word_end(start + 1)
+            && text
+                .holder(self.words, start)
+                .filter(|w| w.start == start)
+                .is_some_and(|w| {
+                    w.entry
+                        .is_none_or(|e| !segment::classes(e).contains(Class::Expression))
+                })
+    }
+}
