@@ -1063,8 +1063,6 @@
 が ga-particle
 ければ ba
 ければ多いほど ba-hodo
-れば多いほど ba-hodo
-ば多いほど ba-hodo
 だ desu
 
 # 261314

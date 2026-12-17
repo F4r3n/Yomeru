@@ -263,7 +263,7 @@
 彼は両親の知らない内に家出をした。
 は wa-particle
 の no-particle
-内に uchi-ni
+ない内に nai-uchi-ni
 を wo-particle
 
 # 279487

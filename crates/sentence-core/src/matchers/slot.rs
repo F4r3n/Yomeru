@@ -94,6 +94,22 @@ impl Analyzer<'_> {
                 }
             }
         }
+        // A point's keys nest (ければ〜ほど, れば〜ほど, ば〜ほど): of its
+        // matches ending together, one starting inside another's first
+        // piece is that one's.
+        let nested = |m: &GrammarMatch| {
+            out.iter().any(|o| {
+                o.start < m.start
+                    && o.start + o.len == m.start + m.len
+                    && o.pieces.first().is_some_and(|&(s, n)| m.start < s + n)
+                    && o.entries
+                        .iter()
+                        .any(|e| m.entries.iter().any(|x| x.id == e.id))
+            })
+        };
+        let keep: Vec<bool> = out.iter().map(|m| !nested(m)).collect();
+        let mut keep = keep.into_iter();
+        out.retain(|_| keep.next().unwrap_or(true));
         out
     }
 }
