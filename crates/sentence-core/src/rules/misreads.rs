@@ -61,11 +61,7 @@ fn as_or_how(head: &Head<'_>) -> bool {
 
 /// Whether a negative comes from `from` to the clause's end.
 fn negative_after(chars: &[char], from: usize) -> bool {
-    let rest: String = chars
-        .iter()
-        .skip(from)
-        .take_while(|c| !"、。，．！？!?".contains(**c))
-        .collect();
+    let rest = clause_from(chars, from);
     ["ない", "ません", "なかった", "ず", "ぬ"]
         .iter()
         .any(|n| rest.contains(n))

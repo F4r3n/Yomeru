@@ -6,6 +6,26 @@ use crate::*;
 /// The shortest word part [`soft_edges`] splits off, in chars.
 pub(crate) const MIN_COMPOUND_CHARS: usize = 3;
 
+/// Ends a clause: a comma or a sentence's end.
+pub(crate) const CLAUSE_END: &str = "、。，．！？!?";
+
+/// Ends a sentence, or the quote it closes.
+pub(crate) const SENTENCE_END: &str = "。！？!?」』…";
+
+/// The text from `from` to the clause's end.
+pub(crate) fn clause_from(chars: &[char], from: usize) -> String {
+    chars
+        .iter()
+        .skip(from)
+        .take_while(|c| !CLAUSE_END.contains(**c))
+        .collect()
+}
+
+/// Whether a sentence ends at `at`: the text's end or [`SENTENCE_END`].
+pub(crate) fn ends_sentence(chars: &[char], at: usize) -> bool {
+    chars.get(at).is_none_or(|c| SENTENCE_END.contains(*c))
+}
+
 /// [`Text::soft`]: where a word of [`MIN_COMPOUND_CHARS`] or more splits
 /// into a dictionary word, as written or conjugated (乗り → 乗る), and text
 /// a dictionary word starts. Only within the word's stem, before its

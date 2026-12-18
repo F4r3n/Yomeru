@@ -92,7 +92,7 @@ fn masen_ka_asks(text: &Text<'_>, words: &[Word], at: usize) -> bool {
 /// Whether a request ends at `after`: the sentence ends there, or after
 /// ね, よ or くれ.
 fn request_ends(chars: &[char], after: usize) -> bool {
-    let ends = |at: usize| chars.get(at).is_none_or(|c| "。！？!?」』…".contains(*c));
+    let ends = |at: usize| ends_sentence(chars, at);
     let tail: String = chars.iter().skip(after).take(2).collect();
     ends(after)
         || (["ね", "よ"].iter().any(|t| tail.starts_with(t)) && ends(after + 1))

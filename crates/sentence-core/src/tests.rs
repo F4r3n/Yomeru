@@ -918,3 +918,20 @@ fn a_little_more_isnt_already() {
     // The whole ちょっと, past the 2 chars the check once read.
     assert!(!ids("もうちょっと食べた").contains(&"mou".to_owned()));
 }
+
+#[test]
+fn a_clause_runs_to_a_comma_or_a_sentences_end() {
+    let chars: Vec<char> = "本を食べ、高い，本。".chars().collect();
+    assert_eq!(crate::text::clause_from(&chars, 0), "本を食べ");
+    assert_eq!(crate::text::clause_from(&chars, 5), "高い");
+    assert_eq!(crate::text::clause_from(&chars, 8), "本");
+    assert_eq!(crate::text::clause_from(&chars, 20), "");
+}
+
+#[test]
+fn a_sentence_ends_at_its_mark_a_closing_quote_or_the_text() {
+    let chars: Vec<char> = "本。本』本、".chars().collect();
+    assert!(crate::text::ends_sentence(&chars, 1) && crate::text::ends_sentence(&chars, 3));
+    assert!(crate::text::ends_sentence(&chars, 6));
+    assert!(!crate::text::ends_sentence(&chars, 0) && !crate::text::ends_sentence(&chars, 5));
+}

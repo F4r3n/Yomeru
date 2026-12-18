@@ -131,7 +131,7 @@ fn has_object(chars: &[char], words: &[Word], w: &Word) -> bool {
 fn ends_command(chars: &[char], end: usize) -> bool {
     // Two chars hold the longest of the quote's words (って).
     let next: String = chars.iter().skip(end).take(2).collect();
-    chars.get(end).is_none_or(|c| "。！？!?」…』".contains(*c))
+    ends_sentence(chars, end)
         || ["と", "って", "よ", "や", "ね"]
             .iter()
             .any(|k| next.starts_with(k))

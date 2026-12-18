@@ -50,9 +50,8 @@ impl Analyzer<'_> {
 /// Whether じゃない at `start..end` asks "isn't it?": it ends the sentence,
 /// before ？ or after an adjective or verb.
 fn isnt_it(text: &Text<'_>, words: &[Word], start: usize, end: usize) -> bool {
-    let next = text.chars.get(end);
-    next.is_none_or(|c| "。！？!?」…".contains(*c))
-        && (next.is_some_and(|c| "？?".contains(*c))
+    ends_sentence(&text.chars, end)
+        && (text.chars.get(end).is_some_and(|c| "？?".contains(*c))
             || words.iter().any(|w| {
                 w.start + w.len == start && matches!(w.class, Class::Adjective | Class::Verb)
             }))

@@ -261,12 +261,7 @@ impl Around<'_> {
     /// 第2課は, 13人は…メンバーだ.
     fn at_least(&self, spot: &Spot<'_>) -> bool {
         let number = self.before(spot.start).map_or(spot.start, |w| w.start);
-        let clause: String = self
-            .chars
-            .iter()
-            .skip(spot.end)
-            .take_while(|c| !"、。！？".contains(**c))
-            .collect();
+        let clause = clause_from(self.chars, spot.end);
         let ordinal = self
             .chars
             .iter()

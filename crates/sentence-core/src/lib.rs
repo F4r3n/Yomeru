@@ -528,12 +528,7 @@ impl<'a> Analyzer<'a> {
             }) {
                 return false;
             }
-            let clause: String = text
-                .chars
-                .iter()
-                .skip(m.start + m.len)
-                .take_while(|c| !"、。，．！？!?".contains(**c))
-                .collect();
+            let clause = clause_from(&text.chars, m.start + m.len);
             if (clause.contains("ない") || clause.contains("ません"))
                 && let Some(e) = &not_yet
             {
