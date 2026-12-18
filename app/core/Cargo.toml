@@ -43,6 +43,8 @@ serde-wasm-bindgen = "0.6"
 
 # Native glue: Android and host tests. See `src/rt.rs` and `src/native/`.
 [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# Moves with server's libsqlite3-sys (one sqlite3 per workspace): held at
+# 0.43 until sqlx accepts libsqlite3-sys 0.41.
 rusqlite = { version = "0.43", features = ["bundled"] }
 # Blocking HTTP on tokio's blocking pool (see `rt::post`): lighter than
 # reqwest's hyper stack. rustls on ring with Mozilla's roots built in: no
