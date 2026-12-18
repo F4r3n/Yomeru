@@ -1,3 +1,7 @@
+// Browser-only: on any other target the crate is empty, so a host build of
+// the workspace skips it (its futures aren't Send off wasm32).
+#![cfg(target_arch = "wasm32")]
+
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};

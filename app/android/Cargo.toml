@@ -16,6 +16,8 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 name = "yomeru"
 path = "src/main.rs"
 
-[dependencies]
+# Android only: on the host, Dioxus mobile is dioxus-desktop, which links
+# libxdo and, merged into a workspace build, into every app built with it.
+[target.'cfg(target_os = "android")'.dependencies]
 dioxus = { version = "0.7.10", features = ["mobile"] }
 yomeru-shared = { path = "../shared" }
