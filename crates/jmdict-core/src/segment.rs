@@ -93,6 +93,22 @@ fn state(c: Class) -> usize {
     CLASSES.iter().position(|&k| k == c).unwrap_or(START)
 }
 
+/// The state a char no word holds leaves: past digits, a counter may
+/// follow as after a noun.
+fn gap_state(c: char) -> usize {
+    if c.is_ascii_digit() || ('０'..='９').contains(&c) {
+        AFTER_NUMBER
+    } else {
+        START
+    }
+}
+
+/// The run of chars a word can hold from the start of `rest`.
+fn word_run(rest: &[char]) -> &[char] {
+    let len = rest.iter().take_while(|&&c| wordy(c)).count();
+    rest.get(..len).unwrap_or_default()
+}
+
 /// A char a word can hold. Punctuation, digits and Latin letters end words.
 fn wordy(c: char) -> bool {
     japanese_utils::is_kanji(c)
@@ -134,8 +150,7 @@ pub struct Candidate {
 pub fn candidates_at(sentence: &str, at: usize, costs: &Costs) -> Vec<Candidate> {
     let chars: Vec<char> = sentence.chars().collect();
     let rest = chars.get(at..).unwrap_or_default();
-    let run_len = rest.iter().take_while(|&&c| wordy(c)).count();
-    let run = rest.get(..run_len).unwrap_or_default();
+    let run = word_run(rest);
     if run.is_empty() {
         return Vec::new();
     }

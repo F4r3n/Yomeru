@@ -4,105 +4,101 @@ use jmdict_types::{ArchivedFreqKind, ArchivedWordEntry};
 
 use super::*;
 
-/// What each trait of a reading costs; lower is likelier. Every word pays
-/// `word`, so fewer, longer words win unless they are rarer. Tuned against
-/// the corpus by `tests/segmentation.rs` (`SEG_COSTS` overrides them).
-#[derive(Debug, Clone)]
-pub struct Costs {
-    pub word: i32,
+/// Declares [`Costs`]: each cost once, with its doc and default.
+macro_rules! costs {
+    ($($(#[$doc:meta])* $name:ident: $default:expr,)*) => {
+        /// What each trait of a reading costs; lower is likelier. Every word pays
+        /// `word`, so fewer, longer words win unless they are rarer. Tuned against
+        /// the corpus by `tests/segmentation.rs` (`SEG_COSTS` overrides them).
+        #[derive(Debug, Clone)]
+        pub struct Costs {
+            $($(#[$doc])* pub $name: i32,)*
+        }
+
+        impl Default for Costs {
+            fn default() -> Self {
+                Self { $($name: $default,)* }
+            }
+        }
+
+        impl Costs {
+            /// The cost named `name`, for [`Costs::with`].
+            fn named(&mut self, name: &str) -> Option<&mut i32> {
+                match name {
+                    $(stringify!($name) => Some(&mut self.$name),)*
+                    _ => None,
+                }
+            }
+        }
+    };
+}
+
+costs! {
+    /// What every word pays: fewer, longer words are likelier.
+    word: 1000,
     /// Per sense before the one a class comes from: 歯 (noun) is は's later
     /// reading, after the particle.
-    pub later_sense: i32,
+    later_sense: 100,
     /// The form read has a frequency tag, but not a top one: news2, ichi2,
     /// gai2, or the rarest nf band (nf48; nf01 costs a 48th of it).
-    pub some_freq: i32,
+    some_freq: 500,
     /// The form read has no frequency tag.
-    pub no_freq: i32,
+    no_freq: 1200,
     /// Kana text read as a word usually written in kanji: は as 歯.
-    pub kana_for_kanji: i32,
+    kana_for_kanji: 1000,
     /// A lone kana that isn't a particle, auxiliary or affix.
-    pub lone_kana: i32,
+    lone_kana: 1500,
     /// One char no word covers.
-    pub unknown_char: i32,
+    unknown_char: 4000,
     /// A katakana run no word covers, read as one name or loanword.
-    pub unknown_katakana: i32,
+    unknown_katakana: 2500,
     /// Kanji no word covers before an honorific, read as one name (田中さん).
-    pub unknown_name: i32,
+    unknown_name: 1500,
     /// An expression (それは, という): a breakdown would rather show its
     /// words, and the grammar layer names the pattern.
-    pub expression: i32,
+    expression: 0,
     /// An expression of kanji and particles, a phrase its words make up
     /// (と言う, 雨が降る): one word in JMdict, words to a learner.
-    pub phrase: i32,
+    phrase: 700,
     /// A conjunction or interjection inside a clause: では after a noun is
     /// で|は.
-    pub mid_conjunction: i32,
+    mid_conjunction: 600,
     /// A clause opening on a particle, auxiliary or suffix.
-    pub clause_open: i32,
-    pub particle_particle: i32,
+    clause_open: 800,
+    /// A particle right after another, but の (などの, からの).
+    particle_particle: 100,
     /// A word right after an interjection, with no punctuation between:
     /// 今日は家で is 今日|は, not the greeting.
-    pub after_interjection: i32,
+    after_interjection: 1200,
     /// Two nouns side by side: often one compound read in two.
-    pub noun_noun: i32,
+    noun_noun: 300,
     /// An affix not where it attaches: a suffix after anything but a noun,
     /// a prefix before anything but a noun.
-    pub stray_affix: i32,
+    stray_affix: 700,
     /// Text that is none of the entry's spellings, found only because the
     /// index folds kana: があ for ガー.
-    pub kana_mismatch: i32,
+    kana_mismatch: 1500,
     /// A kana content word without a top frequency tag opening on a
     /// particle's kana right after a noun or particle: は|どう read as
     /// 波動, は|めった, が|あ. (とても, もう are common: no cost.)
-    pub particle_head: i32,
+    particle_head: 1000,
     /// The share, in percent, of the frequency cost one-kana particles and
     /// auxiliaries pay: JMdict tags few of them (ん, ぬ), common as they
     /// are.
-    pub function_freq_percent: i32,
+    function_freq_percent: 50,
     /// A verb form only the lattice reads (the bare ます-stem, ん, ねば):
     /// where a noun is written the same (休み), the noun is likelier.
-    pub extra_form: i32,
+    extra_form: 600,
     /// An imperative that doesn't end its sentence (see [`mid_imperative`]).
-    pub mid_imperative: i32,
+    mid_imperative: 500,
     /// A conjugated form spelled in kana of a verb written in kanji: it
     /// ties with a plain kana word of the same span, which is likelier
     /// (さっそう is 颯爽, not 察す's volitional).
-    pub conjugated_kana: i32,
+    conjugated_kana: 100,
     /// A verb's potential where another verb is spelled the same in a form
     /// of its own: 切り抜けた is 切り抜ける's past more than 切り抜く's
     /// potential.
-    pub shadowed_potential: i32,
-}
-
-impl Default for Costs {
-    fn default() -> Self {
-        Self {
-            word: 1000,
-            later_sense: 100,
-            some_freq: 500,
-            no_freq: 1200,
-            kana_for_kanji: 1000,
-            lone_kana: 1500,
-            unknown_char: 4000,
-            unknown_katakana: 2500,
-            unknown_name: 1500,
-            expression: 0,
-            phrase: 700,
-            mid_conjunction: 600,
-            clause_open: 800,
-            particle_particle: 100,
-            after_interjection: 1200,
-            noun_noun: 300,
-            stray_affix: 700,
-            kana_mismatch: 1500,
-            particle_head: 1000,
-            function_freq_percent: 50,
-            extra_form: 600,
-            mid_imperative: 500,
-            conjugated_kana: 100,
-            shadowed_potential: 100,
-        }
-    }
+    shadowed_potential: 100,
 }
 
 impl Costs {
@@ -113,34 +109,9 @@ impl Costs {
                 .split_once('=')
                 .ok_or_else(|| format!("not name=value: {pair}"))?;
             let v: i32 = v.trim().parse().map_err(|e| format!("{pair}: {e}"))?;
-            let slot = match k.trim() {
-                "word" => &mut self.word,
-                "later_sense" => &mut self.later_sense,
-                "some_freq" => &mut self.some_freq,
-                "no_freq" => &mut self.no_freq,
-                "kana_for_kanji" => &mut self.kana_for_kanji,
-                "lone_kana" => &mut self.lone_kana,
-                "unknown_char" => &mut self.unknown_char,
-                "unknown_katakana" => &mut self.unknown_katakana,
-                "unknown_name" => &mut self.unknown_name,
-                "expression" => &mut self.expression,
-                "phrase" => &mut self.phrase,
-                "mid_conjunction" => &mut self.mid_conjunction,
-                "clause_open" => &mut self.clause_open,
-                "particle_particle" => &mut self.particle_particle,
-                "after_interjection" => &mut self.after_interjection,
-                "noun_noun" => &mut self.noun_noun,
-                "stray_affix" => &mut self.stray_affix,
-                "kana_mismatch" => &mut self.kana_mismatch,
-                "particle_head" => &mut self.particle_head,
-                "function_freq_percent" => &mut self.function_freq_percent,
-                "extra_form" => &mut self.extra_form,
-                "conjugated_kana" => &mut self.conjugated_kana,
-                "shadowed_potential" => &mut self.shadowed_potential,
-                "mid_imperative" => &mut self.mid_imperative,
-                other => return Err(format!("no cost named {other}")),
-            };
-            *slot = v;
+            *self
+                .named(k.trim())
+                .ok_or_else(|| format!("no cost named {}", k.trim()))? = v;
         }
         Ok(self)
     }

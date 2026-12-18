@@ -28,30 +28,39 @@ pub fn transitive(e: &ArchivedWordEntry) -> bool {
         .any(|p| matches!(p, P::VerbTransitive))
 }
 
-/// Whether `e` is an ichidan verb and no other kind of verb.
-pub(super) fn ichidan_only(e: &ArchivedWordEntry) -> bool {
-    let mut ichidan = false;
+/// The kinds of verb `e`'s senses are.
+#[derive(Clone, Copy, Default)]
+pub(super) struct VerbKind {
+    pub(super) godan: bool,
+    pub(super) ichidan: bool,
+    /// Another kind of verb: する, くる….
+    pub(super) other: bool,
+}
+
+pub(super) fn verb_kind(e: &ArchivedWordEntry) -> VerbKind {
+    let mut kind = VerbKind::default();
     for p in e.senses.iter().flat_map(|s| s.pos.iter()) {
-        if matches!(p, P::VerbIchidan | P::VerbIchidanS) {
-            ichidan = true;
+        if godan_row(p).is_some() {
+            kind.godan = true;
+        } else if matches!(p, P::VerbIchidan | P::VerbIchidanS) {
+            kind.ichidan = true;
         } else if p.class() == Some(Class::Verb) {
-            return false;
+            kind.other = true;
         }
     }
-    ichidan
+    kind
+}
+
+/// Whether `e` is an ichidan verb and no other kind of verb.
+pub(super) fn ichidan_only(e: &ArchivedWordEntry) -> bool {
+    let kind = verb_kind(e);
+    kind.ichidan && !kind.godan && !kind.other
 }
 
 /// Whether `e` is a godan verb and no other kind.
 pub(super) fn godan_only(e: &ArchivedWordEntry) -> bool {
-    let mut godan = false;
-    for p in e.senses.iter().flat_map(|s| s.pos.iter()) {
-        if godan_row(p).is_some() {
-            godan = true;
-        } else if p.class() == Some(Class::Verb) {
-            return false;
-        }
-    }
-    godan
+    let kind = verb_kind(e);
+    kind.godan && !kind.ichidan && !kind.other
 }
 
 /// The classes of `e`'s senses, worked out when `jmdict.bin` was built.
@@ -77,7 +86,22 @@ pub(super) fn godan_row(p: &P) -> Option<&'static str> {
     })
 }
 
-pub(super) fn form_is_reading(e: &ArchivedWordEntry, form: &str) -> bool {
+/// Whether `form` is one of `e`'s kanji spellings.
+pub(super) fn kanji_form(e: &ArchivedWordEntry, form: &str) -> bool {
+    e.kanji_forms.iter().any(|k| k.text.as_str() == form)
+}
+
+/// Whether `form` is one of `e`'s readings.
+pub(super) fn reading_form(e: &ArchivedWordEntry, form: &str) -> bool {
     e.reading_forms.iter().any(|r| r.text.as_str() == form)
-        && !e.kanji_forms.iter().any(|k| k.text.as_str() == form)
+}
+
+/// Whether `form` is one of `e`'s spellings, kanji or kana.
+pub(super) fn spelled(e: &ArchivedWordEntry, form: &str) -> bool {
+    kanji_form(e, form) || reading_form(e, form)
+}
+
+/// Whether `form` is a reading of `e` and none of its kanji spellings.
+pub(super) fn form_is_reading(e: &ArchivedWordEntry, form: &str) -> bool {
+    reading_form(e, form) && !kanji_form(e, form)
 }

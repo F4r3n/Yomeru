@@ -91,8 +91,7 @@ pub(super) fn push_nodes(
         });
         let kana_for_kanji =
             kana && !e.kanji_forms.is_empty() && !usually_kana && form_is_reading(e, form);
-        let spelled = e.kanji_forms.iter().any(|k| k.text.as_str() == form)
-            || e.reading_forms.iter().any(|r| r.text.as_str() == form);
+        let spelled = spelled(e, form);
         let freq = costs.freq(e, form);
         let entry_classes = classes(e);
         let expression = entry_classes.contains(Class::Expression);
@@ -450,8 +449,7 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
             nodes.push(Vec::new());
             continue;
         }
-        let run_len = rest.iter().take_while(|&&c| wordy(c)).count();
-        let run = rest.get(..run_len).unwrap_or_default();
+        let run = word_run(rest);
         let mut here = candidates(costs, run, &mut walk, &mut deinflector);
         mid_imperative(costs, &mut here, rest);
         nodes.push(here);

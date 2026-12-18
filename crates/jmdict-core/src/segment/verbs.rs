@@ -114,8 +114,7 @@ pub fn masu_stem_verbs(head: &str) -> Vec<&'static ArchivedWordEntry> {
         }
         let form = extra.form.as_str();
         for e in crate::lookup(form) {
-            let spelled = e.kanji_forms.iter().any(|k| k.text.as_str() == form)
-                || e.reading_forms.iter().any(|r| r.text.as_str() == form);
+            let spelled = spelled(e, form);
             let kind = extra.fits(e);
             // A kana stem of a verb written in kanji is likelier a word of
             // its own: うち isn't 打つ's, とおり 通る's.
@@ -208,19 +207,10 @@ pub(super) fn verb_fits(
     surface: &str,
     reasons: Reasons,
 ) -> bool {
-    let mut rows = Vec::new();
-    let mut ichidan = false;
-    for p in e.senses.iter().flat_map(|s| s.pos.iter()) {
-        match godan_row(p) {
-            Some(row) => rows.push(row),
-            None if matches!(p, P::VerbIchidan | P::VerbIchidanS) => ichidan = true,
-            // Another verb type (する, くる…): no check.
-            None if p.class() == Some(Class::Verb) => return true,
-            None => {}
-        }
-    }
-    if rows.is_empty() == !ichidan {
-        // Not a verb, or both godan and ichidan: no check.
+    let kind = verb_kind(e);
+    // Another verb type (する, くる…), not a verb, or both godan and
+    // ichidan: no check.
+    if kind.other || kind.godan == kind.ichidan {
         return true;
     }
     let Some((last, _)) = base.char_indices().next_back() else {
@@ -232,12 +222,16 @@ pub(super) fn verb_fits(
         // stem: nothing to check.
         return true;
     };
-    if ichidan {
+    if kind.ichidan {
         return match next {
             'っ' | 'り' => false,
             'ん' => reasons == Reasons::of(&[Reason::Negative]),
             _ => true,
         };
     }
-    rows.iter().any(|row| row.contains(next))
+    e.senses
+        .iter()
+        .flat_map(|s| s.pos.iter())
+        .filter_map(godan_row)
+        .any(|row| row.contains(next))
 }

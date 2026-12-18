@@ -2,6 +2,9 @@
 
 use super::*;
 
+/// A cost no reading pays to stay whole: the lattice splits it if it can.
+const NO_WHOLE: i32 = 100_000;
+
 /// Where a phrase's particles may be, in chars: one opening it or right
 /// after a kanji, with more after it (not the と of 長いこと).
 pub(super) fn phrase_particles(surface: &str) -> Vec<usize> {
@@ -31,7 +34,7 @@ pub(super) fn phrase_particles(surface: &str) -> Vec<usize> {
 /// particle して.
 pub fn split_phrase(surface: &str, after: &str) -> Option<Vec<Word>> {
     let costs = Costs {
-        phrase: 100_000,
+        phrase: NO_WHOLE,
         ..Costs::default()
     };
     let (words, _) = split_with(surface, after, &costs)?;
@@ -63,8 +66,8 @@ pub(super) const LIKELY_WORD_COST: i32 = 2000;
 /// stem in でないと. `after` as for [`split_phrase`].
 pub fn split_expression(surface: &str, after: &str) -> Option<Vec<Word>> {
     let costs = Costs {
-        phrase: 100_000,
-        expression: 100_000,
+        phrase: NO_WHOLE,
+        expression: NO_WHOLE,
         ..Costs::default()
     };
     let (words, nodes) = split_with(surface, after, &costs)?;

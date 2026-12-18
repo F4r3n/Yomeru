@@ -57,11 +57,7 @@ pub(super) fn hand_decode(chars: &[char], nodes: &[Vec<Node>], costs: &Costs) ->
                 continue;
             };
             if !wordy(c) {
-                let next = if c.is_ascii_digit() || ('０'..='９').contains(&c) {
-                    AFTER_NUMBER
-                } else {
-                    START
-                };
+                let next = gap_state(c);
                 let step = Best {
                     cost: here.cost,
                     from: (at, st),

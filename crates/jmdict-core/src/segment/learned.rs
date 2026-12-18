@@ -29,8 +29,8 @@ use std::fmt::Write as _;
 use deinflect::Reason;
 
 use super::{
-    AFTER_NUMBER, CLASSES, Class, Costs, Node, START, Word, hand_decode, lattice_nodes, state,
-    word_of, wordy,
+    AFTER_NUMBER, CLASSES, Class, Costs, Node, START, Word, gap_state, hand_decode, lattice_nodes,
+    state, word_of, wordy,
 };
 
 /// Hashes a `u64` feature key as itself: [`key`] already mixes its bits,
@@ -351,15 +351,6 @@ fn state_name(s: usize) -> String {
 struct Prev {
     state: usize,
     lex: Option<u64>,
-}
-
-/// The state a char no word holds leaves.
-fn gap_state(c: char) -> usize {
-    if c.is_ascii_digit() || ('０'..='９').contains(&c) {
-        AFTER_NUMBER
-    } else {
-        START
-    }
 }
 
 fn pair_features(prev: Prev, cur: &Info, mut f: impl FnMut(Feat)) {
