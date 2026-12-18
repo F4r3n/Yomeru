@@ -683,7 +683,7 @@ fn a_slot_is_no_longer_than_its_examples_show() {
 
 /// No dictionary for the plain search: no word longer than a char,
 /// nothing a verb.
-struct NoWords;
+pub(crate) struct NoWords;
 impl grammar_core::Vocabulary for NoWords {
     fn is_verb(&self, _: &str) -> bool {
         false
