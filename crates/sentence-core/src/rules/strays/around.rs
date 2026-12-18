@@ -1,0 +1,292 @@
+//! What the stray rules read around a match: the words before and over a
+//! position, and the matches that rule others out.
+
+use crate::*;
+
+/// The sentence, its words and the points found, as the stray rules read
+/// them.
+pub(super) struct Around<'a> {
+    pub(super) text: &'a Text<'a>,
+    pub(super) words: &'a [Word],
+    pub(super) chars: &'a [char],
+    dict: &'a GrammarDict,
+    /// Where ば〜ほど matches lie: their ほど isn't ほど〜ない's.
+    ba_hodo: Vec<(usize, usize)>,
+    /// Where a さ noun ends (美しさ): its さ isn't the particle さ.
+    sa_noun_ends: Vec<usize>,
+}
+
+/// A match the rules look at, with the text it spells and the word before
+/// it.
+pub(super) struct Spot<'a> {
+    pub(super) start: usize,
+    pub(super) len: usize,
+    pub(super) end: usize,
+    pub(super) spelled: &'a str,
+    /// The text of the word ending at `start`, or "".
+    pub(super) prev: &'a str,
+}
+
+impl<'a> Around<'a> {
+    pub(super) fn new(
+        text: &'a Text<'a>,
+        words: &'a [Word],
+        dict: &'a GrammarDict,
+        grammar: &[GrammarMatch],
+    ) -> Self {
+        let ba_hodo = grammar
+            .iter()
+            .filter(|m| m.has(PointId::BaHodo))
+            .map(|m| (m.start, m.len))
+            .collect();
+        let sa_noun_ends = grammar
+            .iter()
+            .filter(|m| m.has(PointId::SaNoun))
+            .map(GrammarMatch::end)
+            .collect();
+        Self {
+            text,
+            words,
+            chars: &text.chars,
+            dict,
+            ba_hodo,
+            sa_noun_ends,
+        }
+    }
+
+    pub(super) fn spot(&self, m: &GrammarMatch) -> Spot<'a> {
+        Spot {
+            start: m.start,
+            len: m.len,
+            end: m.end(),
+            spelled: self.text.slice(m.start, m.end()).unwrap_or_default(),
+            prev: self
+                .before(m.start)
+                .map(|w| self.text.word(w))
+                .unwrap_or_default(),
+        }
+    }
+
+    pub(super) fn entry(&self, id: PointId) -> Option<Arc<GrammarEntry>> {
+        self.dict.by_id(id)
+    }
+
+    /// Whether the char at `at` ends what comes before it: a sentence's
+    /// end, punctuation, or a sentence-ending particle.
+    pub(super) fn ends(&self, at: usize) -> bool {
+        self.chars
+            .get(at)
+            .is_none_or(|c| "。、！？!?」』…ねなー〜っ".contains(*c))
+    }
+
+    pub(super) fn char_is(&self, at: usize, c: char) -> bool {
+        self.chars.get(at) == Some(&c)
+    }
+
+    /// Whether the char before `at` is `c`.
+    pub(super) fn after_char(&self, at: usize, c: char) -> bool {
+        at > 0 && self.char_is(at - 1, c)
+    }
+
+    /// The word ending at `at`.
+    pub(super) fn before(&self, at: usize) -> Option<&'a Word> {
+        self.words
+            .iter()
+            .find(|w| w.start + w.len == at && w.len > 0)
+    }
+
+    /// The word holding `at`.
+    pub(super) fn word_at(&self, at: usize) -> Option<&'a Word> {
+        self.words
+            .iter()
+            .find(|w| w.start <= at && at < w.start + w.len)
+    }
+
+    /// Whether `at` is inside a dictionary word that isn't conjugated.
+    pub(super) fn inside_word(&self, at: usize) -> bool {
+        self.words.iter().any(|w| {
+            w.reasons.is_empty() && w.entry.is_some() && w.start < at && at < w.start + w.len
+        })
+    }
+
+    /// Whether the word ending at `at` is an amount (５年, 何人).
+    pub(super) fn amount(&self, at: usize) -> bool {
+        self.before(at).is_some_and(|w| {
+            self.text
+                .word(w)
+                .chars()
+                .next()
+                .is_some_and(|c| c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c))
+        })
+    }
+
+    /// XとYの間: whether `at` is the 間 of "between".
+    pub(super) fn between(&self, at: usize) -> bool {
+        self.after_char(at, 'の')
+            && self
+                .before(at - 1)
+                .is_some_and(|w| self.after_char(w.start, 'と'))
+    }
+
+    /// Whether `start..end` overlaps a ば〜ほど match.
+    pub(super) fn in_ba_hodo(&self, start: usize, end: usize) -> bool {
+        self.ba_hodo.iter().any(|&(s, l)| s < end && start < s + l)
+    }
+
+    pub(super) fn sa_noun_ends_at(&self, end: usize) -> bool {
+        self.sa_noun_ends.contains(&end)
+    }
+
+    /// A point that stops inside an adverb (もし of こと|も|しばしば) or
+    /// is half of a doubled adverb (すら of すらすら, とき of ときどき);
+    /// short points only. Other words often hold grammar whole (予想以上,
+    /// 取りたて), so a point may cross their edges.
+    pub(super) fn crosses_adverb(&self, m: &GrammarMatch) -> bool {
+        let end = m.end();
+        m.kind == MatchKind::Text
+            && m.len <= 3
+            && !m
+                .entries
+                .iter()
+                .any(|e| e.suffix || e.prefix || !e.inside_glosses.is_empty())
+            && self.words.iter().any(|w| {
+                let w_end = w.start + w.len;
+                w.entry.is_some()
+                    && w.reasons.is_empty()
+                    && w.class == Class::Adverb
+                    && ((m.start < w.start && w.start < end && end < w_end)
+                        || (w.start == m.start
+                            && w.len % 2 == 0
+                            && end == w.start + w.len / 2
+                            && doubled(self.chars, w.start, end, w_end)))
+            })
+    }
+}
+
+/// Whether `t` is a question word (何, 誰, どこ…).
+pub(super) fn question(t: &str) -> bool {
+    [
+        "何",
+        "誰",
+        "どこ",
+        "何処",
+        "いつ",
+        "どれ",
+        "どちら",
+        "どっち",
+        "なに",
+    ]
+    .contains(&t)
+}
+
+/// Whether `start..mid` comes again at `mid..end`, its first kana maybe voiced (ときどき).
+fn doubled(chars: &[char], start: usize, mid: usize, end: usize) -> bool {
+    const VOICED: &str = "がぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽ";
+    const PLAIN: &str = "かきくけこさしすせそたちつてとはひふへほはひふへほ";
+    let plain = |c: char| {
+        VOICED
+            .chars()
+            .position(|v| v == c)
+            .and_then(|i| PLAIN.chars().nth(i))
+            .unwrap_or(c)
+    };
+    let (Some(a), Some(b)) = (chars.get(start..mid), chars.get(mid..end)) else {
+        return false;
+    };
+    a.first().map(|&c| plain(c)) == b.first().map(|&c| plain(c)) && a.get(1..) == b.get(1..)
+}
+
+/// Runs `f` on the stray rules' view of `s`, with `grammar` found.
+#[cfg(test)]
+pub(super) fn around_with<T>(
+    s: &str,
+    grammar: &[GrammarMatch],
+    f: impl FnOnce(&Around<'_>) -> T,
+) -> T {
+    let words = crate::tests::dict_words(s);
+    let text = Text::new(s, &words);
+    f(&Around::new(&text, &words, crate::tests::dict(), grammar))
+}
+
+/// [`around_with`] with no points found.
+#[cfg(test)]
+pub(super) fn around<T>(s: &str, f: impl FnOnce(&Around<'_>) -> T) -> T {
+    around_with(s, &[], f)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn chars(s: &str) -> Vec<char> {
+        s.chars().collect()
+    }
+
+    #[test]
+    fn a_doubled_word_repeats_maybe_voiced() {
+        assert!(doubled(&chars("ときどき"), 0, 2, 4));
+        assert!(doubled(&chars("すらすら"), 0, 2, 4));
+        assert!(doubled(&chars("ほぼ"), 0, 1, 2));
+        assert!(!doubled(&chars("ときどう"), 0, 2, 4));
+        assert!(!doubled(&chars("とき"), 0, 2, 4));
+    }
+
+    #[test]
+    fn question_words_are_listed() {
+        assert!(question("何") && question("どちら"));
+        assert!(!question("本") && !question(""));
+    }
+
+    #[test]
+    fn a_position_ends_at_punctuation_or_the_end() {
+        around("本よ。", |a| {
+            assert!(a.ends(2) && a.ends(3) && a.ends(9));
+            assert!(!a.ends(0) && !a.ends(1));
+        });
+    }
+
+    #[test]
+    fn the_words_around_a_position() {
+        around("本を食べる", |a| {
+            assert_eq!(a.before(1).map(|w| w.base.as_str()), Some("本"));
+            assert!(a.before(0).is_none());
+            assert_eq!(a.word_at(3).map(|w| w.base.as_str()), Some("食べる"));
+            assert!(a.word_at(5).is_none());
+            assert!(a.after_char(1, '本') && !a.after_char(0, '本'));
+        });
+        // Inside 学校, a word as written; not inside a conjugated one.
+        around("学校", |a| assert!(a.inside_word(1) && !a.inside_word(0)));
+        around("食べた", |a| assert!(!a.inside_word(1)));
+    }
+
+    #[test]
+    fn an_amount_starts_with_a_numeral() {
+        around("何か", |a| assert!(a.amount(1)));
+        around("本か", |a| assert!(!a.amount(1)));
+    }
+
+    #[test]
+    fn between_is_the_aida_of_x_to_y_no() {
+        around("本と学校の間", |a| assert!(a.between(5)));
+        around("学校の間", |a| assert!(!a.between(3)));
+    }
+
+    #[test]
+    fn a_spot_reads_its_text_and_the_word_before() {
+        around("本を食べる", |a| {
+            let mo = crate::tests::dict().by_id(PointId::WoParticle).unwrap();
+            let m = GrammarMatch::new(1, 1, vec![mo], MatchKind::Text);
+            let spot = a.spot(&m);
+            assert_eq!((spot.spelled, spot.prev, spot.end), ("を", "本", 2));
+        });
+    }
+
+    #[test]
+    fn a_short_point_doesnt_cross_into_an_adverb() {
+        let point = |id| crate::tests::dict().by_id(id).unwrap();
+        let toki = || GrammarMatch::new(0, 2, vec![point(PointId::Toki)], MatchKind::Text);
+        // とき of ときどき: half of a doubled adverb.
+        around("ときどき", |a| assert!(a.crosses_adverb(&toki())));
+        around("ときの本", |a| assert!(!a.crosses_adverb(&toki())));
+    }
+}

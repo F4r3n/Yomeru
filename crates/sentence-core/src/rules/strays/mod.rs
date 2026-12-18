@@ -1,0 +1,90 @@
+//! Points found where they make no sense: one rule per kind.
+
+mod around;
+mod endings;
+mod keep;
+mod reread;
+
+use crate::*;
+use around::{Around, question};
+
+impl Analyzer<'_> {
+    /// Matches the words around them rule out, each seen in real text:
+    /// - a point starting inside a dictionary word that isn't conjugated:
+    ///   ないと of さもないと, に行く of いくらか, さ of 難しさ, と of ええと;
+    /// - よ that ends nothing (よ of よくない), つい before て/た (ついてる),
+    ///   でも after a question word (何でも "anything"), ように after その,
+    ///   この, あの, どの ("in that way"), を元に before 戻す ("back"),
+    ///   第一 before a kanji (第一四半期), あれ、 opening a sentence ("hey"),
+    ///   ことに after の (僕のことに), the く adverb after an amount (５年
+    ///   近く "nearly");
+    /// - ほど〜ない over ば〜ほど's ほど (急げば急ぐほど);
+    /// - か after a question word is "some-" (何枚か, どちらか);
+    /// - にして that isn't "only at", "in an instant" or "both" (before 、)
+    ///   is にする's (席にしてください);
+    /// - てよ of a request (聞いてよ) is the て-form and よ, not a command
+    ///   of ている;
+    /// - に〜て points (に応じて, に対して) as a finished verb ending the
+    ///   sentence are the verb (招待に応じた "accepted"); a point ending
+    ///   inside an unconjugated word (によろ of によろしく); 間 of XとYの間
+    ///   ("between"); あげる inside another verb (持ち上げる); 真 on a word
+    ///   not read ま… (真実); がする after no sense noun (彼がしたこと);
+    ///   ようにする after この, その… ("in this way"); が必要 before
+    ///   とする (必要とする "to require");
+    /// - と right after a closing quote mark quotes (「…」と彼は言う).
+    pub(crate) fn drop_strays(
+        &self,
+        text: &Text<'_>,
+        words: &[Word],
+        grammar: &mut Vec<GrammarMatch>,
+    ) {
+        let around = Around::new(text, words, self.dict, grammar);
+        grammar.retain(|m| !around.crosses_adverb(m));
+        let mut added = around.quote_marks(grammar);
+        // The particle a dropped point opened (が of がした), to show alone.
+        let mut particle: Vec<(usize, PointId)> = Vec::new();
+        for m in grammar.iter_mut() {
+            let spot = around.spot(m);
+            if around.reread(m, &spot, &mut added) {
+                continue;
+            }
+            m.entries
+                .retain(|e| around.keeps(&spot, e.id, &mut particle));
+        }
+        grammar.retain(|m| !m.entries.is_empty());
+        around.hidden_endings(grammar, &mut added);
+        particle.extend(split_demo(text, words, grammar));
+        for (start, id) in particle {
+            if !grammar.iter().any(|m| m.start == start && m.len == 1)
+                && let Some(e) = around.entry(id)
+            {
+                added.push(GrammarMatch::new(start, 1, vec![e], MatchKind::Text));
+            }
+        }
+        grammar.extend(added);
+    }
+}
+
+/// でも the breakdown reads as で + も (地域でも被害が, see the text
+/// matcher's "demo") and no point holds: its two particles. Not after a
+/// question word: 誰でも, どちらでも are "any".
+fn split_demo(text: &Text<'_>, words: &[Word], grammar: &[GrammarMatch]) -> Vec<(usize, PointId)> {
+    let mut particle = Vec::new();
+    for w in words {
+        let after_question = words
+            .iter()
+            .find(|v| v.start + v.len == w.start)
+            .is_some_and(|v| question(text.word(v)));
+        if w.class == Class::Particle
+            && text.word(w) == "でも"
+            && !after_question
+            && !grammar
+                .iter()
+                .any(|m| !m.entries.is_empty() && m.start <= w.start && w.start < m.end())
+        {
+            particle.push((w.start, PointId::DeParticle));
+            particle.push((w.start + 1, PointId::MoParticle));
+        }
+    }
+    particle
+}

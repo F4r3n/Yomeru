@@ -1,0 +1,450 @@
+//! Points of a match the words around it rule out, one rule per point.
+
+use super::around::{Around, Spot, question};
+use crate::*;
+
+/// Nouns of a sense: がする after them is "there is a smell, a sound…".
+const SENSES: [&str; 20] = [
+    "音",
+    "おと",
+    "におい",
+    "匂い",
+    "臭い",
+    "香り",
+    "味",
+    "気",
+    "感じ",
+    "声",
+    "予感",
+    "寒気",
+    "吐き気",
+    "めまい",
+    "頭痛",
+    "痛み",
+    "揺れ",
+    "響き",
+    "心地",
+    "感触",
+];
+
+/// Nouns of a time or event that don't take する.
+const EVENTS: [&str; 22] = [
+    "授業",
+    "試合",
+    "会議",
+    "休み",
+    "食",
+    "ご飯",
+    "ごはん",
+    "式",
+    "パーティー",
+    "正月",
+    "週末",
+    "年末",
+    "夏",
+    "冬",
+    "春",
+    "秋",
+    "朝",
+    "夜",
+    "時",
+    "日",
+    "祭り",
+    "戦",
+];
+
+/// この, その, あの, どの.
+const KOSOADO_NO: [&str; 4] = ["その", "この", "あの", "どの"];
+
+impl Around<'_> {
+    /// Whether the point `id` of the match at `spot` stays. A point a rule
+    /// drops may leave its particle to show alone (が of がした): pushed on
+    /// `particle`.
+    pub(super) fn keeps(
+        &self,
+        spot: &Spot<'_>,
+        id: PointId,
+        particle: &mut Vec<(usize, PointId)>,
+    ) -> bool {
+        let (start, end, spelled, prev) = (spot.start, spot.end, spot.spelled, spot.prev);
+        match id {
+            PointId::SaParticle => !self.inside_word(start) && !self.sa_noun_ends_at(end),
+            PointId::NaiTo | PointId::NiIku | PointId::ToConditional => !self.inside_word(start),
+            PointId::Yo => self.ends(end),
+            // 私たちが必要とするもの: 必要とする "to require", with no がある (not 必要となる).
+            PointId::HitsuyouGaAru => {
+                let keep = !(spelled.ends_with("必要")
+                    && self.char_is(end, 'と')
+                    && self
+                        .chars
+                        .get(end + 1)
+                        .is_some_and(|c| "すしさせ".contains(*c)));
+                if !keep && spelled.starts_with('が') {
+                    particle.push((start, PointId::GaParticle));
+                }
+                keep
+            }
+            PointId::Tsui => !self
+                .chars
+                .get(end)
+                .is_some_and(|c| ['て', 'た'].contains(c)),
+            PointId::Demo => !question(prev),
+            PointId::YouNiPurpose | PointId::YouNiSuru => {
+                !(start >= 2
+                    && KOSOADO_NO.contains(&self.text.slice(start - 2, start).unwrap_or_default()))
+            }
+            PointId::WoMotoNi => !self.char_is(end, '戻'),
+            PointId::Daiichi => {
+                spelled != "第一"
+                    || !self
+                        .chars
+                        .get(end)
+                        .is_some_and(|&c| japanese_utils::is_kanji(c))
+            }
+            // への, からの… end in の (not 以前からある).
+            PointId::ParticlePlusNo => spelled.ends_with('の'),
+            PointId::KoSoADo => self.kosoado(spot),
+            PointId::KotoNiEmotion => !self.after_char(start, 'の'),
+            // そんなこと, このこと: the noun "thing", nothing nominalized.
+            PointId::KotoNominalizer | PointId::KotoWaGa => {
+                !["そんな", "こんな", "あんな", "どんな"].contains(&prev)
+                    && !KOSOADO_NO.contains(&prev)
+            }
+            // 人間だけに "only to people": だけ and に; "precisely
+            // because" follows a clause or comes before 、 (静かなだけに, 店だけに、).
+            PointId::DakeNi => {
+                self.char_is(end, '、')
+                    || !self.before(start).is_some_and(|w| {
+                        w.reasons.is_empty() && matches!(w.class, Class::Noun | Class::Unknown)
+                    })
+            }
+            // それには, それにも: それ and に, not "besides".
+            PointId::Soreni => !self
+                .chars
+                .get(end)
+                .is_some_and(|c| ['は', 'も'].contains(c)),
+            // 今週末に: the end of a time word; 末に "after (much)"
+            // follows の or a past verb (努力の末に, 考えた末に).
+            PointId::SueNi => {
+                spelled.starts_with(['の', 'た'])
+                    || start == 0
+                    || matches!(self.chars.get(start - 1), Some('の' | 'た' | 'だ'))
+            }
+            // 腹を立てた: 立てる, not 〜たて "freshly".
+            PointId::Tate => {
+                !(spelled == "立て"
+                    && self
+                        .chars
+                        .get(end)
+                        .is_some_and(|c| "たてるまらず".contains(*c)))
+            }
+            // 準備をはじめた: the verb "begin".
+            PointId::WoHajime => {
+                let keep = !self
+                    .chars
+                    .get(end)
+                    .is_some_and(|c| "たてまるよ".contains(*c));
+                if !keep {
+                    particle.push((start, PointId::WoParticle));
+                }
+                keep
+            }
+            // 何でもありません: "it's nothing".
+            PointId::DeAru => !(spelled.starts_with("でも") && self.after_char(start, '何')),
+            // 君だって "even you": the question only ends a clause.
+            PointId::DatteQuestion => self.ends(end) || self.char_is(end, '？'),
+            // 堂々とした: a "-ly" word's と, not とする "assume".
+            PointId::ToSuru => !self.before(start).is_some_and(|w| w.class == Class::Adverb),
+            PointId::KotoDaAdvice => self.advice(spot),
+            // 亡くなった, 重なった, 単なる: なる inside another word.
+            PointId::Naru => !self.words.iter().any(|w| {
+                w.start < start
+                    && start < w.start + w.len
+                    && (w.class == Class::Prenominal
+                        || ["亡くなる", "重なる", "連なる", "異なる", "生る"]
+                            .contains(&w.base.as_str()))
+            }),
+            PointId::NumberWa => self.at_least(spot),
+            PointId::KuAdverb => self.adverb(spot),
+            // 帰れるよう, いただけますよう, 遅れないよう: "so that"; the
+            // volitional よう only follows a stem (食べよう).
+            PointId::Volitional => {
+                !(spelled == "よう"
+                    && start > 0
+                    && (self
+                        .chars
+                        .get(start - 1)
+                        .is_some_and(|c| ['る', 'す'].contains(c))
+                        || self.text.slice(start.saturating_sub(2), start) == Some("ない")))
+            }
+            // 計画していたもの。: news prose's "it is a case of", not
+            // the casual "because" (だって寒いもの).
+            PointId::MonoReason => {
+                !(spelled == "もの"
+                    && !self
+                        .text
+                        .slice(0, start)
+                        .is_some_and(|t| t.contains("だって"))
+                    && self.words.iter().any(|w| {
+                        w.class == Class::Particle
+                            && ["を", "が"].contains(&w.base.as_str())
+                            && w.start < start
+                    }))
+            }
+            PointId::HodoNai => !self.in_ba_hodo(start, end),
+            PointId::Aida | PointId::AidaNi => self.during(spot, particle),
+            PointId::Ageru => !self.word_at(start).is_some_and(|w| {
+                w.start < start && !["あげる", "上げる"].contains(&w.base.as_str())
+            }),
+            PointId::MaeNi => self.before_event(start),
+            // 召し上がる: one verb.
+            PointId::Agaru => !self
+                .word_at(start)
+                .is_some_and(|w| w.start < start && w.base.starts_with('召')),
+            // といけない, てはいけない: "must not", not "can go".
+            PointId::PotentialForm => {
+                !(start >= 2
+                    && self.text.slice(start - 1, start + 3) == Some("いけない")
+                    && matches!(self.chars.get(start - 2), Some('と' | 'は' | 'ゃ')))
+            }
+            // 真実: 真 of a word not read ま….
+            PointId::MaPrefix => !self.word_at(start).is_some_and(|w| {
+                w.start == start
+                    && w.entry.is_some_and(|x| {
+                        x.reading_forms
+                            .first()
+                            .is_some_and(|r| !r.text.starts_with('ま'))
+                    })
+            }),
+            PointId::GaSuru => {
+                let keep = SENSES.iter().any(|n| {
+                    let k = n.chars().count();
+                    start >= k && self.text.slice(start - k, start) == Some(n)
+                });
+                if !keep {
+                    particle.push((start, PointId::GaParticle));
+                }
+                keep
+            }
+            // Running into the middle of another word (によろ of によろしく).
+            PointId::NiYotte => !self.words.iter().any(|w| {
+                w.entry.is_some() && start < w.start && w.start < end && end < w.start + w.len
+            }),
+            _ => true,
+        }
+    }
+
+    /// あれ、 opening a sentence is "hey"; それどころか is one word.
+    fn kosoado(&self, spot: &Spot<'_>) -> bool {
+        !(spot.spelled == "あれ" && spot.start == 0 && self.char_is(spot.end, '、'))
+            && !self.word_at(spot.start).is_some_and(|w| {
+                w.start == spot.start
+                    && w.len > spot.len
+                    && w.entry.is_some()
+                    && w.reasons.is_empty()
+                    && w.class == Class::Conjunction
+            })
+    }
+
+    /// 無駄なことだ, 思いついたことだ, ことだと思う: "it is a … thing",
+    /// not advice.
+    fn advice(&self, spot: &Spot<'_>) -> bool {
+        !(self.after_char(spot.start, 'な')
+            || self
+                .before(spot.start)
+                .is_some_and(|w| w.reasons.contains(Reason::Past))
+            || self.after_char(spot.start, 'た')
+            || self.char_is(spot.end, 'と'))
+    }
+
+    /// 二回は歯をみがく, 100人は出席した: "at least". Not a topic: 300系は、,
+    /// 第2課は, 13人は…メンバーだ.
+    fn at_least(&self, spot: &Spot<'_>) -> bool {
+        let number = self.before(spot.start).map_or(spot.start, |w| w.start);
+        let clause: String = self
+            .chars
+            .iter()
+            .skip(spot.end)
+            .take_while(|c| !"、。！？".contains(**c))
+            .collect();
+        let ordinal = self
+            .chars
+            .iter()
+            .take(number)
+            .rev()
+            .find(|c| !c.is_numeric())
+            .is_some_and(|c| *c == '第');
+        let copula_ends = ["だ", "である", "です", "だという", "だった"]
+            .iter()
+            .any(|k| {
+                clause.strip_suffix(k).is_some_and(|rest| {
+                    rest.chars()
+                        .last()
+                        .is_some_and(|c| !('ぁ'..='ゖ').contains(&c))
+                })
+            });
+        !(self.char_is(spot.end, '、') || ordinal || copula_ends)
+    }
+
+    /// The く adverb, but not after an amount, nor an adjective's negative
+    /// (楽しくありません, 少なくない), nor the nouns 近く, 遠く (駅近く,
+    /// ５年近く, 遠くへ).
+    fn adverb(&self, spot: &Spot<'_>) -> bool {
+        let next = self.text.slice(spot.end, spot.end + 3).unwrap_or_default();
+        let negative = spot.spelled.ends_with('く')
+            && ["ない", "なかっ", "なく", "あり", "はな", "もな"]
+                .iter()
+                .any(|k| next.starts_with(k));
+        let near_far = ["近く", "遠く"].contains(&spot.spelled)
+            && (self.before(spot.start).is_some_and(|w| {
+                matches!(w.class, Class::Noun | Class::Suffix)
+                    || (w.start > 0 && self.chars.get(w.start - 1).is_some_and(|c| c.is_numeric()))
+            }) || ["へ", "に", "の", "で", "から", "まで", "を"]
+                .iter()
+                .any(|k| next.starts_with(k)));
+        !self.amount(spot.start) && !negative && !near_far
+    }
+
+    /// 間 "while", but not of "between" (XとYの間: its の shows alone) or a
+    /// length of time (一時間).
+    fn during(&self, spot: &Spot<'_>, particle: &mut Vec<(usize, PointId)>) -> bool {
+        let at = if spot.spelled.starts_with('の') {
+            spot.start + 1
+        } else {
+            spot.start
+        };
+        let amount_word = self.word_at(spot.start).is_some_and(|w| {
+            w.start < spot.start
+                && self
+                    .chars
+                    .get(w.start)
+                    .is_some_and(|c| c.is_numeric() || "一二三四五六七八九十何数".contains(*c))
+        });
+        let between = self.between(at);
+        if between && spot.spelled.starts_with('の') {
+            particle.push((spot.start, PointId::NoParticle));
+        }
+        !between && !amount_word
+    }
+
+    /// Xの前に is "before" for an event (食事の前に, 授業の前に) and "in
+    /// front of" for a place or thing (映画館の前に).
+    fn before_event(&self, start: usize) -> bool {
+        !self.after_char(start, 'の')
+            || self.before(start - 1).is_some_and(|w| {
+                let t = self.text.word(w);
+                (w.reasons.is_empty() && w.entry.is_some_and(segment::takes_suru))
+                    || EVENTS.iter().any(|e| t.ends_with(e))
+            })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::around::around;
+    use super::*;
+
+    fn point(id: PointId) -> Arc<GrammarEntry> {
+        crate::tests::dict().by_id(id).unwrap()
+    }
+
+    /// Whether `id` stays on a match of `start..start + len` in `s`, and
+    /// the particles its drop leaves.
+    fn keeps(s: &str, start: usize, len: usize, id: PointId) -> (bool, Vec<(usize, PointId)>) {
+        around(s, |a| keeps_in(a, start, len, id))
+    }
+
+    fn keeps_in(
+        a: &Around<'_>,
+        start: usize,
+        len: usize,
+        id: PointId,
+    ) -> (bool, Vec<(usize, PointId)>) {
+        let m = GrammarMatch::new(start, len, vec![point(PointId::Mou)], MatchKind::Text);
+        let mut particle = Vec::new();
+        let keep = a.keeps(&a.spot(&m), id, &mut particle);
+        (keep, particle)
+    }
+
+    #[test]
+    fn yo_ends_something() {
+        assert!(keeps("本よ", 1, 1, PointId::Yo).0);
+        assert!(keeps("本よ。", 1, 1, PointId::Yo).0);
+        assert!(!keeps("本よく", 1, 1, PointId::Yo).0);
+    }
+
+    #[test]
+    fn a_point_inside_a_word_as_written_is_dropped() {
+        // A point starting at 校 of 学校.
+        assert!(!keeps("学校", 1, 1, PointId::NaiTo).0);
+        assert!(keeps("本と", 1, 1, PointId::ToConditional).0);
+    }
+
+    #[test]
+    fn a_noun_before_dake_ni_is_only() {
+        assert!(!keeps("本だけに", 1, 3, PointId::DakeNi).0);
+        assert!(keeps("本だけに、", 1, 3, PointId::DakeNi).0);
+        assert!(keeps("高いだけに", 2, 3, PointId::DakeNi).0);
+    }
+
+    #[test]
+    fn the_ku_adverb_isnt_an_amounts_or_a_negatives() {
+        assert!(keeps("高く走る", 0, 2, PointId::KuAdverb).0);
+        assert!(!keeps("高くない。", 0, 2, PointId::KuAdverb).0);
+        assert!(!keeps("高くありません", 0, 2, PointId::KuAdverb).0);
+        // 近く after a noun is "near".
+        assert!(!keeps("学校近く", 2, 2, PointId::KuAdverb).0);
+        assert!(!keeps("近くへ行く", 0, 2, PointId::KuAdverb).0);
+    }
+
+    #[test]
+    fn number_wa_is_a_topic_before_a_comma_after_dai_or_before_da() {
+        assert!(keeps("三十分は食べる", 3, 1, PointId::NumberWa).0);
+        assert!(!keeps("三十分は、食べる", 3, 1, PointId::NumberWa).0);
+        assert!(!keeps("三十分は本だ", 3, 1, PointId::NumberWa).0);
+        assert!(!keeps("第3分は食べる", 3, 1, PointId::NumberWa).0);
+    }
+
+    #[test]
+    fn aida_of_between_leaves_its_no() {
+        // 本と学校の間: the の shows alone.
+        let (keep, particle) = keeps("本と学校の間", 4, 2, PointId::Aida);
+        assert!(!keep);
+        assert_eq!(particle, [(4, PointId::NoParticle)]);
+        assert!(keeps("学校の間", 2, 2, PointId::Aida).0);
+    }
+
+    #[test]
+    fn ga_suru_after_no_sense_noun_leaves_its_ga() {
+        let (keep, particle) = keeps("本がする", 1, 3, PointId::GaSuru);
+        assert!(!keep);
+        assert_eq!(particle, [(1, PointId::GaParticle)]);
+        assert!(keeps("音がする", 1, 3, PointId::GaSuru).0);
+    }
+
+    #[test]
+    fn hitsuyou_before_to_suru_is_to_require() {
+        let (keep, particle) = keeps("本が必要とする", 1, 3, PointId::HitsuyouGaAru);
+        assert!(!keep);
+        assert_eq!(particle, [(1, PointId::GaParticle)]);
+        assert!(keeps("本が必要となる", 1, 3, PointId::HitsuyouGaAru).0);
+    }
+
+    #[test]
+    fn mae_ni_after_no_is_before_an_event() {
+        assert!(keeps("食べる前に", 3, 2, PointId::MaeNi).0);
+        assert!(keeps("散歩の前に", 3, 2, PointId::MaeNi).0);
+        assert!(keeps("時の前に", 2, 2, PointId::MaeNi).0);
+        assert!(!keeps("学校の前に", 3, 2, PointId::MaeNi).0);
+    }
+
+    #[test]
+    fn koto_after_a_verb_nominalizes() {
+        assert!(keeps("食べること", 3, 2, PointId::KotoNominalizer).0);
+    }
+
+    #[test]
+    fn a_point_this_file_has_no_rule_for_stays() {
+        assert!(keeps("本", 0, 1, PointId::Mou).0);
+    }
+}
