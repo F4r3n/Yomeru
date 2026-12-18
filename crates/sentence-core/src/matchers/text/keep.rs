@@ -204,7 +204,7 @@ impl PatternStart<'_> {
                 && text
                     .word(w)
                     .chars()
-                    .all(|c| ('ぁ'..='ゖ').contains(&c))
+                    .all(kana_letter)
                 && !before.ends_with('の')
                 && text.chars.get(start) != Some(&'の')
                 && !(before.chars().count() == 2

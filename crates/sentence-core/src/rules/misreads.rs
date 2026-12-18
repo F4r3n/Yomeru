@@ -70,10 +70,7 @@ fn negative_after(chars: &[char], from: usize) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn chars(s: &str) -> Vec<char> {
-        s.chars().collect()
-    }
+    use crate::tests::chars;
 
     #[test]
     fn a_negative_counts_up_to_the_clauses_end() {

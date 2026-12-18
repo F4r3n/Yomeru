@@ -90,9 +90,7 @@ impl<'a> Around<'a> {
 
     /// The word ending at `at`.
     pub(super) fn before(&self, at: usize) -> Option<&'a Word> {
-        self.words
-            .iter()
-            .find(|w| w.start + w.len == at && w.len > 0)
+        word_ending_at(self.words, at)
     }
 
     /// The word holding `at`.
@@ -111,13 +109,8 @@ impl<'a> Around<'a> {
 
     /// Whether the word ending at `at` is an amount (５年, 何人).
     pub(super) fn amount(&self, at: usize) -> bool {
-        self.before(at).is_some_and(|w| {
-            self.text
-                .word(w)
-                .chars()
-                .next()
-                .is_some_and(|c| c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c))
-        })
+        self.before(at)
+            .is_some_and(|w| self.text.word(w).chars().next().is_some_and(numeral))
     }
 
     /// XとYの間: whether `at` is the 間 of "between".
@@ -217,10 +210,7 @@ pub(super) fn around<T>(s: &str, f: impl FnOnce(&Around<'_>) -> T) -> T {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn chars(s: &str) -> Vec<char> {
-        s.chars().collect()
-    }
+    use crate::tests::chars;
 
     #[test]
     fn a_doubled_word_repeats_maybe_voiced() {

@@ -935,3 +935,46 @@ fn a_sentence_ends_at_its_mark_a_closing_quote_or_the_text() {
     assert!(crate::text::ends_sentence(&chars, 6));
     assert!(!crate::text::ends_sentence(&chars, 0) && !crate::text::ends_sentence(&chars, 5));
 }
+
+/// The fixture's point `id`.
+pub(crate) fn entry(id: PointId) -> std::sync::Arc<grammar_core::GrammarEntry> {
+    dict().by_id(id).unwrap()
+}
+
+pub(crate) fn chars(s: &str) -> Vec<char> {
+    s.chars().collect()
+}
+
+/// Runs `f` on `s` as the matcher reads it, with the fixture's words.
+pub(crate) fn with_words<T>(
+    s: &str,
+    f: impl FnOnce(&crate::text::Text<'_>, &[jmdict_core::segment::Word]) -> T,
+) -> T {
+    let words = dict_words(s);
+    f(&crate::text::Text::new(s, &words), &words)
+}
+
+#[test]
+fn an_amount_starts_with_a_digit_or_a_numeral_kanji() {
+    use crate::text::numeral;
+    assert!(numeral('3') && numeral('３') && numeral('百') && numeral('数'));
+    assert!(!numeral('本') && !numeral('つ'));
+}
+
+#[test]
+fn a_kana_letter_isnt_a_mark() {
+    use crate::text::kana_letter;
+    assert!(kana_letter('ぁ') && kana_letter('ん') && kana_letter('ゖ'));
+    assert!(!kana_letter('ゝ') && !kana_letter('ア') && !kana_letter('本'));
+}
+
+#[test]
+fn the_word_ending_at_a_position() {
+    let words = dict_words("本を食べる");
+    let at = |p| crate::text::word_ending_at(&words, p).map(|w| w.base.as_str());
+    assert_eq!(
+        (at(1), at(2), at(5)),
+        (Some("本"), Some("を"), Some("食べる"))
+    );
+    assert_eq!((at(0), at(3)), (None, None));
+}

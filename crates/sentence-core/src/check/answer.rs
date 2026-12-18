@@ -5,6 +5,7 @@ use grammar_core::{After, GrammarDict, GrammarEntry, Verdict, Vocabulary};
 use jmdict_core::segment::{self, Class, Word};
 
 use super::{has_slot, in_order, plain_trusted};
+use crate::text::kana_letter;
 use crate::{Breakdown, MatchKind, said_inside};
 
 /// What holds a key the plain search is trusted for.
@@ -171,9 +172,7 @@ impl<'a> Answer<'a> {
             Holder::Phrase(_) => p + n == h.end() && !e.after.contains(&After::Amount),
             Holder::Point { on_edges } if n >= 2 => !on_edges || (self.edge(p) && self.edge(p + n)),
             Holder::Point { .. } => {
-                self.lone(p)
-                    && e.after.is_empty()
-                    && key.chars().all(|c| ('ぁ'..='ゖ').contains(&c))
+                self.lone(p) && e.after.is_empty() && key.chars().all(kana_letter)
             }
             Holder::Word => true,
         }
@@ -265,12 +264,8 @@ impl<'a> Answer<'a> {
 mod tests {
     use super::*;
     use crate::Analyzer;
+    use crate::tests::entry;
     use grammar_core::PointId;
-    use std::sync::Arc;
-
-    fn point(id: PointId) -> Arc<GrammarEntry> {
-        crate::tests::dict().by_id(id).unwrap()
-    }
 
     /// Runs `f` on the check's view of `text`.
     fn answer<T>(text: &str, f: impl FnOnce(&Answer<'_>) -> T) -> T {
@@ -297,13 +292,13 @@ mod tests {
     #[test]
     fn a_phrase_trusts_a_key_past_its_start_or_ending_it() {
         answer("雨が降る", |a| {
-            let e = point(PointId::WoParticle);
+            let e = entry(PointId::WoParticle);
             let h = holding(0, 4, Holder::Phrase("雨が降る"));
             // A one-char key only at the phrase's end, and not for a
             // point after an amount.
             assert!(!a.trusts(h, 1, &e, "が"));
             assert!(a.trusts(h, 3, &e, "る"));
-            assert!(!a.trusts(h, 3, &point(PointId::NumberWa), "る"));
+            assert!(!a.trusts(h, 3, &entry(PointId::NumberWa), "る"));
             // Two chars: anywhere past its start, or the whole base.
             assert!(a.trusts(h, 1, &e, "が降"));
             assert!(!a.trusts(h, 0, &e, "雨が"));
@@ -314,7 +309,7 @@ mod tests {
     #[test]
     fn a_point_trusts_a_short_key_only_as_a_kana_word() {
         answer("本を食べる", |a| {
-            let wo = point(PointId::WoParticle);
+            let wo = entry(PointId::WoParticle);
             let text = holding(0, 5, Holder::Point { on_edges: true });
             assert!(a.trusts(text, 1, &wo, "を"));
             assert!(!a.trusts(text, 0, &wo, "本"));
@@ -330,7 +325,7 @@ mod tests {
     #[test]
     fn a_span_ends_and_begins_on_the_breakdowns_edges() {
         answer("本を食べる", |a| {
-            let e = point(PointId::WoParticle);
+            let e = entry(PointId::WoParticle);
             assert!(a.ends_well(0, 2) && a.begins_well(1, &e));
             // A char into the next word.
             assert!(a.ends_well(1, 3));
@@ -343,8 +338,8 @@ mod tests {
     #[test]
     fn the_breakdowns_own_point_is_used() {
         answer("本を食べる", |a| {
-            assert!(a.uses(&point(PointId::WoParticle), &crate::tests::NoWords));
-            assert!(!a.uses(&point(PointId::Mou), &crate::tests::NoWords));
+            assert!(a.uses(&entry(PointId::WoParticle), &crate::tests::NoWords));
+            assert!(!a.uses(&entry(PointId::Mou), &crate::tests::NoWords));
         });
     }
 }

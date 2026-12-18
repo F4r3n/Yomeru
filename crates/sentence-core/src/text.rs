@@ -26,6 +26,21 @@ pub(crate) fn ends_sentence(chars: &[char], at: usize) -> bool {
     chars.get(at).is_none_or(|c| SENTENCE_END.contains(*c))
 }
 
+/// A digit or a numeral kanji: what an amount starts with (三日, 数ヶ月).
+pub(crate) fn numeral(c: char) -> bool {
+    c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c)
+}
+
+/// A hiragana letter (ぁ to ゖ), not an iteration or voicing mark.
+pub(crate) fn kana_letter(c: char) -> bool {
+    ('ぁ'..='ゖ').contains(&c)
+}
+
+/// The word ending at `at`.
+pub(crate) fn word_ending_at(words: &[Word], at: usize) -> Option<&Word> {
+    words.iter().find(|w| w.start + w.len == at && w.len > 0)
+}
+
 /// [`Text::soft`]: where a word of [`MIN_COMPOUND_CHARS`] or more splits
 /// into a dictionary word, as written or conjugated (乗り → 乗る), and text
 /// a dictionary word starts. Only within the word's stem, before its

@@ -161,10 +161,7 @@ impl Around<'_> {
     ) -> bool {
         if !(spot.spelled.starts_with('に')
             && spot.spelled.ends_with('た')
-            && self
-                .chars
-                .get(spot.end)
-                .is_none_or(|c| "。！？!?".contains(*c))
+            && ends_sentence(self.chars, spot.end)
             && m.entries
                 .iter()
                 .all(|e| e.id.as_str().starts_with("ni-") && e.pattern.ends_with('て')))
@@ -192,10 +189,7 @@ impl Around<'_> {
 mod tests {
     use super::super::around::around;
     use super::*;
-
-    fn point(id: PointId) -> Arc<GrammarEntry> {
-        crate::tests::dict().by_id(id).unwrap()
-    }
+    use crate::tests::entry;
 
     fn ids(m: &GrammarMatch) -> Vec<PointId> {
         m.entries.iter().map(|e| e.id).collect()
@@ -211,7 +205,7 @@ mod tests {
                 (3, vec![PointId::ToQuote])
             );
             // Already a point there.
-            let there = GrammarMatch::new(3, 1, vec![point(PointId::ToQuote)], MatchKind::Text);
+            let there = GrammarMatch::new(3, 1, vec![entry(PointId::ToQuote)], MatchKind::Text);
             assert!(a.quote_marks(&[there]).is_empty());
         });
         around("本と言う", |a| assert!(a.quote_marks(&[]).is_empty()));
@@ -223,7 +217,7 @@ mod tests {
             let mut m = GrammarMatch::new(
                 3,
                 1,
-                vec![point(PointId::ToConditional), point(PointId::ToQuote)],
+                vec![entry(PointId::ToConditional), entry(PointId::ToQuote)],
                 MatchKind::Text,
             );
             let spot = a.spot(&m);
@@ -238,7 +232,7 @@ mod tests {
             let mut m = GrammarMatch::new(
                 1,
                 1,
-                vec![point(PointId::ToConditional), point(PointId::ToQuote)],
+                vec![entry(PointId::ToConditional), entry(PointId::ToQuote)],
                 MatchKind::Text,
             );
             let spot = a.spot(&m);
@@ -250,7 +244,7 @@ mod tests {
     #[test]
     fn setting_a_point_the_dictionary_lacks_changes_nothing() {
         around("本", |a| {
-            let mut m = GrammarMatch::new(0, 1, vec![point(PointId::Mou)], MatchKind::Text);
+            let mut m = GrammarMatch::new(0, 1, vec![entry(PointId::Mou)], MatchKind::Text);
             // The fixture has no ても.
             assert!(!a.set(&mut m, PointId::Temo));
             assert_eq!(ids(&m), [PointId::Mou]);

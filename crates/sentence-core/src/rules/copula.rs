@@ -111,11 +111,7 @@ fn topic_names(chars: &[char], words: &[Word], at: usize) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn with_words<T>(s: &str, f: impl FnOnce(&Text<'_>, &[Word]) -> T) -> T {
-        let words = crate::tests::dict_words(s);
-        f(&Text::new(s, &words), &words)
-    }
+    use crate::tests::with_words;
 
     #[test]
     fn a_noun_the_topic_names_takes_the_copulas_de() {

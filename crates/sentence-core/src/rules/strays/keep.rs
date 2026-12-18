@@ -272,11 +272,9 @@ impl Around<'_> {
         let copula_ends = ["だ", "である", "です", "だという", "だった"]
             .iter()
             .any(|k| {
-                clause.strip_suffix(k).is_some_and(|rest| {
-                    rest.chars()
-                        .last()
-                        .is_some_and(|c| !('ぁ'..='ゖ').contains(&c))
-                })
+                clause
+                    .strip_suffix(k)
+                    .is_some_and(|rest| rest.chars().last().is_some_and(|c| !kana_letter(c)))
             });
         !(self.char_is(spot.end, '、') || ordinal || copula_ends)
     }
@@ -310,11 +308,7 @@ impl Around<'_> {
             spot.start
         };
         let amount_word = self.word_at(spot.start).is_some_and(|w| {
-            w.start < spot.start
-                && self
-                    .chars
-                    .get(w.start)
-                    .is_some_and(|c| c.is_numeric() || "一二三四五六七八九十何数".contains(*c))
+            w.start < spot.start && self.chars.get(w.start).is_some_and(|&c| numeral(c))
         });
         let between = self.between(at);
         if between && spot.spelled.starts_with('の') {
@@ -339,10 +333,7 @@ impl Around<'_> {
 mod tests {
     use super::super::around::around;
     use super::*;
-
-    fn point(id: PointId) -> Arc<GrammarEntry> {
-        crate::tests::dict().by_id(id).unwrap()
-    }
+    use crate::tests::entry;
 
     /// Whether `id` stays on a match of `start..start + len` in `s`, and
     /// the particles its drop leaves.
@@ -356,7 +347,7 @@ mod tests {
         len: usize,
         id: PointId,
     ) -> (bool, Vec<(usize, PointId)>) {
-        let m = GrammarMatch::new(start, len, vec![point(PointId::Mou)], MatchKind::Text);
+        let m = GrammarMatch::new(start, len, vec![entry(PointId::Mou)], MatchKind::Text);
         let mut particle = Vec::new();
         let keep = a.keeps(&a.spot(&m), id, &mut particle);
         (keep, particle)

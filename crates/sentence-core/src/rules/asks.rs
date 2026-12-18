@@ -102,10 +102,7 @@ fn request_ends(chars: &[char], after: usize) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn chars(s: &str) -> Vec<char> {
-        s.chars().collect()
-    }
+    use crate::tests::chars;
 
     #[test]
     fn a_request_ends_the_sentence_maybe_after_ne_yo_kure() {

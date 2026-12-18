@@ -76,26 +76,16 @@ impl Analyzer<'_> {
     }
 }
 
-/// A digit or a numeral kanji: what an amount starts with.
-fn numeral(c: char) -> bool {
-    c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c)
-}
-
-/// The word ending at `at`.
-fn before(words: &[Word], at: usize) -> Option<&Word> {
-    words.iter().find(|w| w.start + w.len == at && w.len > 0)
-}
-
 /// Whether an amount ends at `at` (三日, 数ヶ月, 15).
 fn amount(text: &Text<'_>, words: &[Word], at: usize) -> bool {
-    before(words, at).is_some_and(|w| text.word(w).chars().next().is_some_and(numeral))
+    word_ending_at(words, at).is_some_and(|w| text.word(w).chars().next().is_some_and(numeral))
         || (at > 0 && text.chars.get(at - 1).is_some_and(|c| c.is_numeric()))
 }
 
 /// Whether a time or an amount ends at `at` (三時, 来週).
 fn time(text: &Text<'_>, words: &[Word], at: usize) -> bool {
     amount(text, words, at)
-        || before(words, at).is_some_and(|w| {
+        || word_ending_at(words, at).is_some_and(|w| {
             let t = text.word(w);
             TIMES.contains(&t) || t.ends_with(['時', '日', '月', '年', '週', '分'])
         })
@@ -104,7 +94,7 @@ fn time(text: &Text<'_>, words: &[Word], at: usize) -> bool {
 /// 15日間: whether 間 at `at` follows a counted time, the length.
 fn counted(text: &Text<'_>, words: &[Word], at: usize) -> bool {
     amount(text, words, at)
-        || before(words, at).is_some_and(|w| {
+        || word_ending_at(words, at).is_some_and(|w| {
             w.start > 0 && text.chars.get(w.start - 1).is_some_and(|c| numeral(*c))
         })
 }
@@ -123,11 +113,7 @@ fn after_noun_or_amount(text: &Text<'_>, words: &[Word], at: usize) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn with_words<T>(s: &str, f: impl FnOnce(&Text<'_>, &[Word]) -> T) -> T {
-        let words = crate::tests::dict_words(s);
-        f(&Text::new(s, &words), &words)
-    }
+    use crate::tests::with_words;
 
     #[test]
     fn an_amount_is_a_numeral_word_or_digits() {

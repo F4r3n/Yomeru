@@ -114,11 +114,7 @@ fn in_order(text: &[char], pieces: &[Vec<char>]) -> bool {
 mod tests {
     use super::*;
     use crate::MatchKind;
-    use std::sync::Arc;
-
-    fn point(id: PointId) -> Arc<GrammarEntry> {
-        crate::tests::dict().by_id(id).unwrap()
-    }
+    use crate::tests::entry;
 
     fn pieces(t: &[&str]) -> Vec<Vec<char>> {
         t.iter().map(|p| p.chars().collect()).collect()
@@ -137,15 +133,15 @@ mod tests {
 
     #[test]
     fn a_slot_is_inside_the_pattern() {
-        assert!(has_slot(&point(PointId::ShikaNai)));
-        assert!(!has_slot(&point(PointId::TeMoIi)));
+        assert!(has_slot(&entry(PointId::ShikaNai)));
+        assert!(!has_slot(&entry(PointId::TeMoIi)));
     }
 
     #[test]
     fn the_plain_search_is_trusted_for_long_patterns() {
         // てもいい: four chars, a pattern; を: one.
-        assert!(plain_trusted(&point(PointId::TeMoIi)));
-        assert!(!plain_trusted(&point(PointId::WoParticle)));
+        assert!(plain_trusted(&entry(PointId::TeMoIi)));
+        assert!(!plain_trusted(&entry(PointId::WoParticle)));
     }
 
     #[test]
@@ -154,7 +150,7 @@ mod tests {
             GrammarMatch::new(
                 start,
                 len,
-                ids.iter().map(|&i| point(i)).collect(),
+                ids.iter().map(|&i| entry(i)).collect(),
                 MatchKind::Text,
             )
         };

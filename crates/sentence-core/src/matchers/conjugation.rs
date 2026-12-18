@@ -266,6 +266,7 @@ impl Analyzer<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::tests::chars;
 
     /// A word of `len` chars from 0, with the stem and attach chars given.
     fn verb(base: &str, len: usize, stem: usize, attach: usize) -> Word {
@@ -280,10 +281,6 @@ mod tests {
             attach,
             phrase: false,
         }
-    }
-
-    fn chars(s: &str) -> Vec<char> {
-        s.chars().collect()
     }
 
     #[test]
