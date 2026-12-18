@@ -46,10 +46,15 @@ pub fn launch_with(platform: Platform) {
     launch_builder(platform).launch(App);
 }
 
-/// [`launch_with`], plus a platform-specific Dioxus config: the Android app
-/// passes its mobile `Config`, carrying [`startup_head`].
-pub fn launch_with_config(platform: Platform, config: impl dioxus::core::LaunchConfig) {
-    launch_builder(platform).with_cfg(config).launch(App);
+/// [`launch_with`], plus a platform-specific Dioxus config and root: the
+/// Android app passes its mobile `Config`, carrying [`startup_head`], and a
+/// root around [`App`] that reports the app's lifecycle.
+pub fn launch_with_config(
+    platform: Platform,
+    config: impl dioxus::core::LaunchConfig,
+    root: fn() -> dioxus::prelude::Element,
+) {
+    launch_builder(platform).with_cfg(config).launch(root);
 }
 
 pub use app::startup_head;

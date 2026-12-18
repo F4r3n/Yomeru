@@ -169,3 +169,64 @@ pub fn schedule_sync() {
 pub async fn sync_now() -> Result<String, String> {
     yomeru_core::sync::sync_now(&consume_context::<Platform>()).await
 }
+
+/// Least time between two syncs on coming back to the app, so quick app
+/// switches don't each send one.
+const RETURN_SYNC_COOLDOWN_MS: f64 = 30_000.0;
+
+/// Syncs when the app comes back to the foreground. On Android the process
+/// outlives being backgrounded, so the startup sync alone leaves stale data.
+pub fn use_sync_on_return() {
+    let returns = use_return_count();
+    // Counts from startup, which syncs on its own.
+    let last = use_hook(|| std::rc::Rc::new(std::cell::Cell::new(crate::rt::now_ms())));
+    use_effect(move || {
+        if returns() == 0 {
+            return;
+        }
+        let now = crate::rt::now_ms();
+        if now - last.get() < RETURN_SYNC_COOLDOWN_MS {
+            return;
+        }
+        last.set(now);
+        spawn(async move {
+            match sync_now().await {
+                Ok(_) => bump_sync_generation(),
+                Err(e) => log::debug!("[yomeru] return sync skipped: {e}"),
+            }
+        });
+    });
+}
+
+/// How many times the page became visible again.
+#[cfg(target_arch = "wasm32")]
+fn use_return_count() -> Signal<u32> {
+    let mut returns = use_signal(|| 0);
+    use_hook(move || {
+        let doc = web_sys::window().and_then(|w| w.document())?;
+        let target = doc.clone();
+        Some(std::rc::Rc::new(gloo_events::EventListener::new(
+            &target,
+            "visibilitychange",
+            move |_| {
+                if !doc.hidden() {
+                    returns += 1;
+                }
+            },
+        )))
+    });
+    returns
+}
+
+/// How many times the app came back to the foreground, counted by the app
+/// crate's root (Android: on each `onResume`). Natively, shared has no
+/// renderer to ask.
+#[derive(Clone, Copy)]
+pub struct AppReturns(pub Signal<u32>);
+
+/// [`AppReturns`] if the root provides it; a count that never moves if not.
+#[cfg(not(target_arch = "wasm32"))]
+fn use_return_count() -> Signal<u32> {
+    let fallback = use_signal(|| 0);
+    try_consume_context::<AppReturns>().map_or(fallback, |r| r.0)
+}

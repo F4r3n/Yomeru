@@ -4,7 +4,8 @@ use std::sync::Arc;
 
 use dioxus::prelude::*;
 use yomeru_shared::local_dict::{DictAssets, LocalDict};
-use yomeru_shared::{launch_with_config, platform_with_dict, startup_head};
+use yomeru_shared::sync::AppReturns;
+use yomeru_shared::{launch_with_config, platform_with_dict, startup_head, App};
 
 // The dictionaries ship inside the APK, so lookups work offline. The files
 // are hard-linked into assets/dict/ from extension/data/ by
@@ -41,5 +42,18 @@ pub fn launch() {
     // The stylesheet and the saved theme go into the page's <head>, so its
     // first frame is already styled: no white buttons fading in at start-up.
     let config = dioxus::mobile::Config::new().with_custom_head(startup_head() + KEEP_TEXT_MENU);
-    launch_with_config(platform_with_dict(Arc::new(dict)), config);
+    launch_with_config(platform_with_dict(Arc::new(dict)), config, Root);
+}
+
+/// [`App`], told each time Android resumes the activity: the process outlives
+/// being backgrounded, so coming back is when to sync.
+#[component]
+fn Root() -> Element {
+    let mut returns = use_context_provider(|| AppReturns(Signal::new(0))).0;
+    dioxus::mobile::use_wry_event_handler(move |event, _| {
+        if let dioxus::mobile::tao::event::Event::Resumed = event {
+            returns += 1;
+        }
+    });
+    rsx! { App {} }
 }

@@ -137,6 +137,7 @@ pub fn App() -> Element {
             Err(e) => log::debug!("[yomeru] startup sync skipped: {e}"),
         }
     });
+    crate::sync::use_sync_on_return();
 
     // Set the title and inject the global stylesheet via direct DOM calls.
     // Dioxus' `document::Title`/`Link`/`Style` components route through its web
