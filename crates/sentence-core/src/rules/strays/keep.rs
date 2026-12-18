@@ -290,7 +290,8 @@ impl Around<'_> {
     /// (楽しくありません, 少なくない), nor the nouns 近く, 遠く (駅近く,
     /// ５年近く, 遠くへ).
     fn adverb(&self, spot: &Spot<'_>) -> bool {
-        let next = self.text.slice(spot.end, spot.end + 3).unwrap_or_default();
+        // The rest of the text: a 3-char window misses 高くない ending it.
+        let next = self.text.from(spot.end).unwrap_or_default();
         let negative = spot.spelled.ends_with('く')
             && ["ない", "なかっ", "なく", "あり", "はな", "もな"]
                 .iter()
@@ -395,6 +396,15 @@ mod tests {
         // 近く after a noun is "near".
         assert!(!keeps("学校近く", 2, 2, PointId::KuAdverb).0);
         assert!(!keeps("近くへ行く", 0, 2, PointId::KuAdverb).0);
+    }
+
+    #[test]
+    fn the_ku_adverb_check_reads_to_the_texts_end() {
+        // Fewer than 3 chars left after the く.
+        assert!(!keeps("高くない", 0, 2, PointId::KuAdverb).0);
+        assert!(!keeps("近くへ", 0, 2, PointId::KuAdverb).0);
+        assert!(!keeps("近くに", 0, 2, PointId::KuAdverb).0);
+        assert!(keeps("高く", 0, 2, PointId::KuAdverb).0);
     }
 
     #[test]
