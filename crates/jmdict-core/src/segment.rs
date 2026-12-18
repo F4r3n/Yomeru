@@ -13,6 +13,7 @@ use jmdict_types::ArchivedWordEntry;
 
 use crate::dictionary::FstWalk;
 
+mod candidates;
 mod costs;
 mod decode;
 mod entries;
@@ -26,6 +27,7 @@ pub use entries::{classes, na_adjective_first, takes_suru, transitive};
 pub use split::{split_expression, split_phrase};
 pub use verbs::masu_stem_verbs;
 
+use candidates::*;
 use decode::*;
 use entries::*;
 use nodes::*;

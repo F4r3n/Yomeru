@@ -80,7 +80,82 @@ pub(super) fn push_nodes(
         {
             continue;
         }
+        let read = EntryReading::new(costs, e, surface, form, kana);
         let mut seen: Vec<Class> = Vec::new();
+        for (rank, class) in sense_classes(e, form) {
+            if seen.contains(&class)
+                || (!reasons.is_empty() && !conjugates(class, e, reasons, form, surface))
+            {
+                continue;
+            }
+            seen.push(class);
+            let lone = lone_kana
+                && !matches!(
+                    class,
+                    Class::Particle | Class::Auxiliary | Class::Suffix | Class::Prefix
+                );
+            let function = len == 1 && matches!(class, Class::Particle | Class::Auxiliary);
+            let paid_freq = if function {
+                read.freq * costs.function_freq_percent / 100
+            } else {
+                read.freq
+            };
+            out.push(Node {
+                len,
+                cost: read.cost(costs, class, rank, paid_freq, lone, !reasons.is_empty()),
+                class,
+                entry: Some(e),
+                base: form.to_owned(),
+                reasons,
+                particle_head: particle_head && content(class) && read.freq > 0,
+                kana_head: particle_head
+                    && content(class)
+                    && class != Class::Expression
+                    && read.kana_for_kanji,
+                kanji_expression: read.kanji_expression,
+                phrase: read.phrase,
+                freq: paid_freq,
+            });
+        }
+    }
+}
+
+/// Each class `e`'s senses have, with the sense's rank. `vs` (merged with
+/// する's own `vs-i`) tags a noun taking する: 破滅 is no verb, so はめった
+/// isn't it conjugated as one; its する forms come through the SuruStem
+/// rule.
+fn sense_classes<'e>(
+    e: &'e ArchivedWordEntry,
+    form: &'e str,
+) -> impl Iterator<Item = (usize, Class)> + 'e {
+    e.senses.iter().enumerate().flat_map(move |(rank, s)| {
+        s.pos
+            .iter()
+            .filter(move |p| {
+                !matches!(p, P::VerbSuru) || form.ends_with("する") || form.ends_with("ずる")
+            })
+            .filter_map(ArchivedPartOfSpeech::class)
+            .map(move |class| (rank, class))
+    })
+}
+
+/// What a node reads off its entry and spelling, the same for each class
+/// it takes.
+struct EntryReading {
+    /// Kana text read as a word usually written in kanji: は as 歯.
+    kana_for_kanji: bool,
+    /// `form` is one of the entry's spellings, not found by folded kana.
+    spelled: bool,
+    /// The frequency cost of `form`.
+    freq: i32,
+    /// See [`Node::phrase`].
+    phrase: bool,
+    /// See [`Node::kanji_expression`].
+    kanji_expression: bool,
+}
+
+impl EntryReading {
+    fn new(costs: &Costs, e: &ArchivedWordEntry, surface: &str, form: &str, kana: bool) -> Self {
         // Not for a field's term (the Noh シテ of 仕手): the word isn't kana
         // in everyday writing for it.
         let usually_kana = e.senses.iter().any(|s| {
@@ -89,85 +164,59 @@ pub(super) fn push_nodes(
                     .iter()
                     .any(|m| matches!(m, ArchivedMisc::UsuallyKana))
         });
-        let kana_for_kanji =
-            kana && !e.kanji_forms.is_empty() && !usually_kana && form_is_reading(e, form);
-        let spelled = spelled(e, form);
-        let freq = costs.freq(e, form);
         let entry_classes = classes(e);
         let expression = entry_classes.contains(Class::Expression);
-        // A phrase JMdict lists whole, kanji and particle (と言う, 雨が降る,
-        // 時には): the breakdown would rather show its words, and the
-        // grammar layer names the pattern. Kana ones (じゃない, ほうがいい)
-        // stay whole.
-        // A conjunction too: と言った "and yet" is と|言った to a learner.
-        let phrase = (expression || entry_classes.contains(Class::Conjunction))
-            && surface.chars().any(japanese_utils::is_kanji)
-            && !phrase_particles(surface).is_empty();
-        let kanji_expression = surface.starts_with(japanese_utils::is_kanji)
-            && expression
-            && entry_classes.contains(Class::Verb);
-        let base_cost = costs.word + if spelled { 0 } else { costs.kana_mismatch };
-        for (rank, s) in e.senses.iter().enumerate() {
-            // `vs` (merged with する's own `vs-i`) tags a noun taking する:
-            // 破滅 is no verb, so はめった isn't it conjugated as one. Its
-            // する forms come through the SuruStem rule.
-            let pos = s.pos.iter().filter(|p| {
-                !matches!(p, P::VerbSuru) || form.ends_with("する") || form.ends_with("ずる")
-            });
-            for class in pos.filter_map(ArchivedPartOfSpeech::class) {
-                if seen.contains(&class)
-                    || (!reasons.is_empty() && !conjugates(class, e, reasons, form, surface))
-                {
-                    continue;
-                }
-                seen.push(class);
-                let lone = lone_kana
-                    && !matches!(
-                        class,
-                        Class::Particle | Class::Auxiliary | Class::Suffix | Class::Prefix
-                    );
-                let function = len == 1 && matches!(class, Class::Particle | Class::Auxiliary);
-                let paid_freq = if function {
-                    freq * costs.function_freq_percent / 100
-                } else {
-                    freq
-                };
-                out.push(Node {
-                    len,
-                    cost: base_cost
-                        + paid_freq
-                        + costs.later_sense * (rank.min(3) as i32)
-                        + if lone { costs.lone_kana } else { 0 }
-                        // Function words are written in kana anyway: the
-                        // particle の has 乃 and 之 too.
-                        + if kana_for_kanji && content(class) {
-                            costs.kana_for_kanji
-                        } else {
-                            0
-                        }
-                        + if kana_for_kanji && !reasons.is_empty() && content(class) {
-                            costs.conjugated_kana
-                        } else {
-                            0
-                        }
-                        + if class == Class::Expression { costs.expression } else { 0 }
-                        + if phrase { costs.phrase } else { 0 },
-                    class,
-                    entry: Some(e),
-                    base: form.to_owned(),
-                    reasons,
-                    particle_head: particle_head && content(class) && freq > 0,
-                    kana_head: particle_head
-                        && content(class)
-                        && class != Class::Expression
-                        && kana_for_kanji,
-                    kanji_expression,
-                    phrase,
-                    freq: paid_freq,
-                });
-            }
+        Self {
+            kana_for_kanji: kana
+                && !e.kanji_forms.is_empty()
+                && !usually_kana
+                && form_is_reading(e, form),
+            spelled: spelled(e, form),
+            freq: costs.freq(e, form),
+            // A phrase JMdict lists whole, kanji and particle (と言う, 雨が降る,
+            // 時には): the breakdown would rather show its words, and the
+            // grammar layer names the pattern. Kana ones (じゃない, ほうがいい)
+            // stay whole.
+            // A conjunction too: と言った "and yet" is と|言った to a learner.
+            phrase: (expression || entry_classes.contains(Class::Conjunction))
+                && surface.chars().any(japanese_utils::is_kanji)
+                && !phrase_particles(surface).is_empty(),
+            kanji_expression: surface.starts_with(japanese_utils::is_kanji)
+                && expression
+                && entry_classes.contains(Class::Verb),
         }
     }
+
+    /// The cost of reading the entry as `class`, from its sense of `rank`,
+    /// paying `paid_freq` for its frequency; `lone` for a lone kana that
+    /// isn't a function word, `conjugated` for a form of it.
+    fn cost(
+        &self,
+        costs: &Costs,
+        class: Class,
+        rank: usize,
+        paid_freq: i32,
+        lone: bool,
+        conjugated: bool,
+    ) -> i32 {
+        // Function words are written in kana anyway: the particle の has
+        // 乃 and 之 too.
+        let kana_for_kanji = self.kana_for_kanji && content(class);
+        costs.word
+            + paid_freq
+            + costs.later_sense * (rank.min(3) as i32)
+            + pay(!self.spelled, costs.kana_mismatch)
+            + pay(lone, costs.lone_kana)
+            + pay(kana_for_kanji, costs.kana_for_kanji)
+            + pay(kana_for_kanji && conjugated, costs.conjugated_kana)
+            + pay(class == Class::Expression, costs.expression)
+            + pay(self.phrase, costs.phrase)
+    }
+}
+
+/// `cost` when `yes`, else nothing.
+fn pay(yes: bool, cost: i32) -> i32 {
+    if yes { cost } else { 0 }
 }
 
 /// A word with a meaning of its own, as opposed to a function word.
@@ -201,224 +250,6 @@ pub(super) fn mid_imperative(costs: &Costs, nodes: &mut [Node], rest: &[char]) {
             n.cost += costs.mid_imperative;
         }
     }
-}
-
-/// Every candidate word at the start of `run`, the rest of a run of word
-/// chars.
-pub(super) fn candidates(
-    costs: &Costs,
-    run: &[char],
-    walk: &mut FstWalk,
-    deinflector: &mut deinflect::Deinflector,
-) -> Vec<Node> {
-    let window: String = run.iter().take(MAX_WORD_CHARS).collect();
-    // Byte offset past each prefix of the window, by its length in chars.
-    let ends: Vec<usize> = window
-        .char_indices()
-        .map(|(i, c)| i + c.len_utf8())
-        .collect();
-    walk.walk(&window);
-    let mut out = Vec::new();
-    // `surface` + る for the conjugated-stem reading, one buffer for all.
-    let mut stem_form = String::new();
-    for (i, &byte_end) in ends.iter().enumerate().rev() {
-        let len = i + 1;
-        let Some(surface) = window.get(..byte_end) else {
-            continue;
-        };
-        // A godan verb's a-row stem stands alone before ざる (書か|ざるを得
-        // ない): the stem of its ん negative.
-        let before_zaru = run.get(len..).is_some_and(|r| r.starts_with(&['ざ', 'る']));
-        // A common noun spelled the same in kana (とき as 時, not 解く's
-        // stem) is likelier still than its kana costs it.
-        let kana_noun = || {
-            surface.chars().all(japanese_utils::is_kana)
-                && walk
-                    .get(&window, surface)
-                    .and_then(get_entry_group)
-                    .is_some_and(|indices| {
-                        indices.iter().filter_map(|&i| get_entry(i)).any(|e| {
-                            classes(e).contains(Class::Noun)
-                                && (costs.freq(e, surface) == 0
-                                    || e.kanji_forms
-                                        .iter()
-                                        .any(|k| costs.freq(e, k.text.as_str()) == 0))
-                        })
-                    })
-        };
-        // Worked out for the first extra form read, if any.
-        let mut kana_noun_cost: Option<i32> = None;
-        let mut forms = extra_forms(surface, |n| walk.reaches(n));
-        if before_zaru {
-            forms.extend(
-                extra_forms(&format!("{surface}ん"), |_| true)
-                    .into_iter()
-                    .filter(|f| !f.ichidan),
-            );
-        }
-        // An ichidan verb's ん before の, な, だ or じ is its る said short
-        // (食べんの, 見んな, 食べんじゃない), not its negative.
-        let short_ru = surface.ends_with('ん')
-            && run
-                .get(len)
-                .is_some_and(|c| matches!(c, 'の' | 'な' | 'だ' | 'じ'));
-        for extra in forms {
-            if short_ru && extra.ichidan && extra.reasons == Reasons::of(&[Reason::Negative]) {
-                continue;
-            }
-            let Some(entries) = walk
-                .get(&window, &extra.form)
-                .and_then(|g| group_entries(g, &extra.form))
-            else {
-                continue;
-            };
-            let entries = entries.filter(|e| extra.fits(e));
-            let from = out.len();
-            push_nodes(
-                costs,
-                &mut out,
-                entries,
-                surface,
-                len,
-                &extra.form,
-                extra.reasons,
-            );
-            if out.len() > from {
-                let extra = *kana_noun_cost.get_or_insert_with(|| {
-                    costs.extra_form + if kana_noun() { costs.kana_for_kanji } else { 0 }
-                });
-                for n in out.get_mut(from..).into_iter().flatten() {
-                    n.cost += extra;
-                }
-            }
-        }
-        if walk.reaches(byte_end) || deinflect::can_deinflect(surface) {
-            for (form, reasons) in deinflector.run_with_reasons(surface) {
-                let Some(entries) = walk.get(&window, form).and_then(|g| group_entries(g, form))
-                else {
-                    continue;
-                };
-                push_nodes(costs, &mut out, entries, surface, len, form, reasons);
-            }
-        }
-        // The stem of a conjugated verb, which conjugates like an ichidan
-        // one: 言われ (言われる, 言う's passive), 食べさせ. Written Japanese
-        // ends clauses on it (…とも言われ、).
-        // After the plain readings, which win for the same entry (止まれ is
-        // 止まる's imperative before the stem of its potential), and only
-        // the forms that make such a verb.
-        // Such a stem ends on an e-row kana (言われ, 書け, 食べさせ), or is
-        // でき (する's potential): skip the deinflection for any other.
-        if !surface.chars().next_back().is_some_and(|c| {
-            matches!(
-                c,
-                'え' | 'け'
-                    | 'げ'
-                    | 'せ'
-                    | 'ぜ'
-                    | 'て'
-                    | 'で'
-                    | 'ね'
-                    | 'へ'
-                    | 'べ'
-                    | 'ぺ'
-                    | 'め'
-                    | 'れ'
-                    | 'き'
-            )
-        }) {
-            continue;
-        }
-        let masu = Reasons::of(&[Reason::MasuStem]);
-        let ichidan_like = Reasons::of(&[Reason::Passive, Reason::Potential, Reason::Causative]);
-        stem_form.clear();
-        stem_form.push_str(surface);
-        stem_form.push('る');
-        for (form, reasons) in deinflector.run_with_reasons(&stem_form) {
-            if form == stem_form || reasons.is_empty() || !ichidan_like.contains_all(reasons) {
-                continue;
-            }
-            let Some(entries) = walk.get(&window, form).and_then(|g| group_entries(g, form)) else {
-                continue;
-            };
-            let from = out.len();
-            push_nodes(
-                costs,
-                &mut out,
-                entries,
-                surface,
-                len,
-                form,
-                reasons.union(masu),
-            );
-            for n in out.get_mut(from..).into_iter().flatten() {
-                n.cost += costs.extra_form;
-            }
-        }
-    }
-    // A potential shadowed by a verb of its own spelled the same, no more
-    // than `shadowed_potential` likelier: it loses to that verb, and only
-    // to it (おもえない, kana for 思える, stays 思う's).
-    // Only potentials change here, and only other readings are read: by
-    // index, so `out` is read while one of its nodes changes.
-    for i in 0..out.len() {
-        let Some(n) = out.get(i) else { continue };
-        if n.class != Class::Verb || !n.reasons.contains(Reason::Potential) {
-            continue;
-        }
-        let (len, cost) = (n.len, n.cost);
-        let own = out
-            .iter()
-            .filter(|o| {
-                o.len == len
-                    && o.class == Class::Verb
-                    && o.entry.is_some()
-                    && !o.reasons.contains(Reason::Potential)
-            })
-            .map(|o| o.cost)
-            .min();
-        if let Some(own) = own
-            && own >= cost
-            && own - cost < costs.shadowed_potential
-            && let Some(n) = out.get_mut(i)
-        {
-            n.cost = own + 1;
-        }
-    }
-    // Text no word covers still has to be read: one char, or a whole
-    // katakana run as one unknown word.
-    let katakana = run
-        .iter()
-        .take_while(|&&c| japanese_utils::is_katakana(c))
-        .count();
-    if katakana > 1 && !out.iter().any(|n| n.len == katakana) {
-        out.push(unknown(run, katakana, costs.unknown_katakana));
-    }
-    // 2 to 4 kanji no word covers before an honorific: a name (田中さん).
-    const HONORIFICS: [&str; 8] = ["さん", "さま", "くん", "ちゃん", "様", "君", "氏", "先生"];
-    for len in 2..=4 {
-        if !run
-            .get(..len)
-            .is_some_and(|r| r.iter().all(|&c| japanese_utils::is_kanji(c)))
-        {
-            break;
-        }
-        let rest: String = run.iter().skip(len).take(3).collect();
-        // Past two kanji, not when a common word of two or more opens it
-        // (午後|田中さん); one kanji can't tell 夜|加藤 from 加奈子.
-        let common_head = len > 2
-            && out
-                .iter()
-                .any(|n| (2..len).contains(&n.len) && n.entry.is_some() && n.cost <= costs.word);
-        if HONORIFICS.iter().any(|h| rest.starts_with(h))
-            && !common_head
-            && !out.iter().any(|n| n.len == len)
-        {
-            out.push(unknown(run, len, costs.unknown_name));
-        }
-    }
-    out.push(unknown(run, 1, costs.unknown_char));
-    out
 }
 
 /// The first `len` chars of `run` as a word no entry covers.
