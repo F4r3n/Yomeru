@@ -21,12 +21,13 @@ impl Analyzer<'_> {
             if !think && !m.has(PointId::ToSuru) {
                 continue;
             }
+            // としない, としなかった: "won't".
+            let negative = text
+                .slice(m.start, m.end())
+                .is_some_and(|t| t.starts_with("としな"));
             let read = if think {
                 &mean_to
-            } else if text
-                .slice(m.start, m.end())
-                .is_some_and(|t| t.starts_with("としな"))
-            {
+            } else if negative {
                 &wont
             } else {
                 &try_to
