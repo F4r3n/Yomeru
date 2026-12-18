@@ -286,3 +286,111 @@ fn unknown_nodes(costs: &Costs, run: &[char], out: &mut Vec<Node>) {
     }
     out.push(unknown(run, 1, costs.unknown_char));
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn chars(s: &str) -> Vec<char> {
+        s.chars().collect()
+    }
+
+    /// A verb node of `len` chars costing `cost`, for `e` if given.
+    fn verb(len: usize, cost: i32, reasons: &[Reason], e: Option<&str>) -> Node {
+        Node {
+            class: Class::Verb,
+            reasons: Reasons::of(reasons),
+            entry: e.map(test_entry),
+            ..unknown(&['本'], len, cost)
+        }
+    }
+
+    fn read(s: &str) -> Vec<Node> {
+        crate::tests::ensure_test_dict();
+        let mut walk = FstWalk::default();
+        let mut deinflector = Deinflector::default();
+        candidates(&Costs::default(), &chars(s), &mut walk, &mut deinflector)
+    }
+
+    #[test]
+    fn a_verb_stem_ends_on_an_e_row_kana_or_ki() {
+        assert!("れけべせき".chars().all(ends_verb_stem));
+        assert!(!"るかいん".chars().any(ends_verb_stem));
+    }
+
+    #[test]
+    fn a_cost_is_added_from_an_index_on() {
+        let mut nodes = vec![verb(1, 10, &[], None), verb(2, 20, &[], None)];
+        add_cost(&mut nodes, 1, 5);
+        assert_eq!((nodes[0].cost, nodes[1].cost), (10, 25));
+        add_cost(&mut nodes, 9, 5);
+        assert_eq!(nodes[1].cost, 25);
+    }
+
+    #[test]
+    fn a_potential_shadowed_by_its_own_verb_loses() {
+        let costs = Costs::default();
+        let can = [Reason::Potential];
+        // Within shadowed_potential of the verb: just past it.
+        let mut nodes = vec![
+            verb(3, 100, &can, None),
+            verb(3, 150, &[], Some("切り抜ける")),
+        ];
+        shade_potentials(&costs, &mut nodes);
+        assert_eq!(nodes[0].cost, 151);
+        // Likelier by more, or no verb of its own: it stays.
+        let far = 100 + costs.shadowed_potential;
+        let mut nodes = vec![
+            verb(3, 100, &can, None),
+            verb(3, far, &[], Some("切り抜ける")),
+        ];
+        shade_potentials(&costs, &mut nodes);
+        assert_eq!(nodes[0].cost, 100);
+        let mut nodes = vec![
+            verb(3, 100, &can, None),
+            verb(2, 120, &[], Some("切り抜ける")),
+        ];
+        shade_potentials(&costs, &mut nodes);
+        assert_eq!(nodes[0].cost, 100);
+    }
+
+    #[test]
+    fn text_no_word_covers_is_a_char_a_katakana_run_or_a_name() {
+        let costs = Costs::default();
+        let unknowns = |s: &str, out: &mut Vec<Node>| {
+            unknown_nodes(&costs, &chars(s), out);
+            out.iter().map(|n| (n.len, n.cost)).collect::<Vec<_>>()
+        };
+        assert_eq!(
+            unknowns("カタカナ", &mut Vec::new()),
+            [(4, costs.unknown_katakana), (1, costs.unknown_char)]
+        );
+        assert_eq!(
+            unknowns("田中さん", &mut Vec::new()),
+            [(2, costs.unknown_name), (1, costs.unknown_char)]
+        );
+        // A word of that length already there.
+        let mut out = vec![verb(2, 0, &[], None)];
+        assert_eq!(unknowns("田中さん", &mut out).len(), 2);
+        assert_eq!(unknowns("本", &mut Vec::new()), [(1, costs.unknown_char)]);
+    }
+
+    #[test]
+    fn the_candidates_hold_deinflected_and_extra_forms() {
+        let costs = Costs::default();
+        let found = read("飲んだ");
+        assert!(
+            found
+                .iter()
+                .any(|n| n.len == 3 && n.base == "飲む" && n.reasons.contains(Reason::Past))
+        );
+        // 知り, the ます-stem, pays extra_form.
+        let found = read("知り");
+        let stem = found
+            .iter()
+            .find(|n| n.base == "知る" && n.len == 2)
+            .unwrap();
+        assert!(stem.cost >= costs.word + costs.extra_form);
+        assert!(found.iter().any(|n| n.entry.is_none() && n.len == 1));
+    }
+}

@@ -117,3 +117,38 @@ pub(super) fn spelled(e: &ArchivedWordEntry, form: &str) -> bool {
 pub(super) fn form_is_reading(e: &ArchivedWordEntry, form: &str) -> bool {
     reading_form(e, form) && !kanji_form(e, form)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_verbs_kind_is_read_off_its_senses() {
+        let drink = test_entry("飲む");
+        let eat = test_entry("食べる");
+        assert!(godan_only(drink) && !ichidan_only(drink));
+        assert!(ichidan_only(eat) && !godan_only(eat));
+        // する is another kind; a noun is no verb.
+        let study = verb_kind(test_entry("勉強する"));
+        assert!(study.other && !study.godan && !study.ichidan);
+        let book = test_entry("本");
+        assert!(!godan_only(book) && !ichidan_only(book));
+    }
+
+    #[test]
+    fn a_form_is_a_kanji_spelling_or_a_reading() {
+        let book = test_entry("本");
+        assert!(kanji_form(book, "本") && !kanji_form(book, "ほん"));
+        assert!(reading_form(book, "ほん") && !reading_form(book, "本"));
+        assert!(spelled(book, "本") && spelled(book, "ほん") && !spelled(book, "ぼん"));
+        assert!(form_is_reading(book, "ほん") && !form_is_reading(book, "本"));
+    }
+
+    #[test]
+    fn suru_and_classes() {
+        assert!(takes_suru(test_entry("破滅")) && !takes_suru(test_entry("本")));
+        assert!(classes(test_entry("本")).contains(Class::Noun));
+        // The fixture tags no sense `uk`.
+        assert!(!usually_kana(test_entry("本")));
+    }
+}

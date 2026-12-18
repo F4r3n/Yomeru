@@ -116,3 +116,17 @@ pub(super) fn split_with(
     (whole && words.len() >= 2 && words.iter().all(|w| w.entry.is_some() && !w.phrase))
         .then_some((words, nodes))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_phrases_particle_opens_it_or_follows_a_kanji() {
+        assert_eq!(phrase_particles("雨が降る"), [1]);
+        assert_eq!(phrase_particles("と言う"), [0]);
+        // Not after kana, nor ending it.
+        assert!(phrase_particles("長いこと").is_empty());
+        assert!(phrase_particles("本が").is_empty());
+    }
+}

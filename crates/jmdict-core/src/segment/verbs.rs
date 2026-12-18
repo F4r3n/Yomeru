@@ -230,3 +230,109 @@ pub(super) fn verb_fits(
         .filter_map(godan_row)
         .any(|row| row.contains(next))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The forms `extra_forms` reads `surface` as, everything reachable.
+    fn forms(surface: &str) -> Vec<(String, Reasons, bool)> {
+        extra_forms(surface, |_| true)
+            .into_iter()
+            .map(|f| (f.form, f.reasons, f.ichidan))
+            .collect()
+    }
+
+    #[test]
+    fn a_masu_stem_reads_as_a_godan_and_an_ichidan_verb() {
+        let masu = Reasons::of(&[Reason::MasuStem]);
+        assert_eq!(
+            forms("知り"),
+            [
+                ("知る".to_owned(), masu, false),
+                ("知りる".to_owned(), masu, true)
+            ]
+        );
+        // An a-row kana is no ます-stem.
+        assert!(forms("泣か").iter().all(|f| f.2));
+    }
+
+    #[test]
+    fn n_and_neba_are_negatives() {
+        let not = Reasons::of(&[Reason::Negative]);
+        assert!(forms("泣かん").contains(&("泣く".to_owned(), not, false)));
+        assert!(forms("食べん").contains(&("食べる".to_owned(), not, true)));
+        let unless = Reasons::of(&[Reason::Negative, Reason::Conditional]);
+        assert!(forms("書かねば").contains(&("書く".to_owned(), unless, false)));
+    }
+
+    #[test]
+    fn an_unreachable_form_is_skipped() {
+        assert!(extra_forms("知り", |_| false).is_empty());
+    }
+
+    #[test]
+    fn a_masu_stem_names_its_verbs() {
+        let bases = |head: &str| -> Vec<String> {
+            crate::tests::ensure_test_dict();
+            masu_stem_verbs(head)
+                .iter()
+                .map(|e| e.headword().to_owned())
+                .collect()
+        };
+        assert_eq!(bases("知り"), ["知る"]);
+        assert_eq!(bases("食べ"), ["食べる"]);
+        assert!(bases("本").is_empty());
+    }
+
+    #[test]
+    fn a_verb_goes_on_from_its_stem_in_its_row() {
+        let past = Reasons::of(&[Reason::Past]);
+        let not = Reasons::of(&[Reason::Negative]);
+        let stretch = test_entry("張る");
+        assert!(verb_fits(stretch, "張る", "張らない", not));
+        // はない isn't 張る's: its negative is はらない.
+        assert!(!verb_fits(stretch, "張る", "張ない", not));
+        let eat = test_entry("食べる");
+        assert!(!verb_fits(eat, "食べる", "食べった", past));
+        assert!(verb_fits(eat, "食べる", "食べん", not));
+        assert!(!verb_fits(eat, "食べる", "食べん", past));
+        // Spelled apart from its base: nothing to check.
+        assert!(verb_fits(test_entry("有る"), "有る", "ない", not));
+    }
+
+    #[test]
+    fn only_a_word_that_conjugates_is_read_conjugated() {
+        let suru = Reasons::of(&[Reason::SuruStem]);
+        assert!(conjugates(
+            Class::Noun,
+            test_entry("破滅"),
+            suru,
+            "破滅",
+            "破滅して"
+        ));
+        assert!(!conjugates(
+            Class::Noun,
+            test_entry("本"),
+            suru,
+            "本",
+            "本して"
+        ));
+        // A verb of state has no potential.
+        let can = Reasons::of(&[Reason::Potential]);
+        assert!(!conjugates(
+            Class::Verb,
+            test_entry("有る"),
+            can,
+            "有る",
+            "有れる"
+        ));
+        assert!(!conjugates(
+            Class::Particle,
+            test_entry("が"),
+            can,
+            "が",
+            "が"
+        ));
+    }
+}

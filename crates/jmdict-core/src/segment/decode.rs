@@ -148,3 +148,76 @@ pub(super) fn stem_len(surface: &[char], node: &Node) -> (usize, usize) {
         (node.class == Class::Verb && godan_only(e)) || node.reasons.contains(Reason::SuruStem);
     (shared, (shared + usize::from(row_kana)).min(len))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use deinflect::Reasons;
+
+    fn chars(s: &str) -> Vec<char> {
+        s.chars().collect()
+    }
+
+    #[test]
+    fn the_stem_is_what_the_text_shares_with_its_base() {
+        let node = |base: &str, class, reasons: &[Reason]| Node {
+            class,
+            entry: Some(test_entry(base)),
+            base: base.to_owned(),
+            reasons: Reasons::of(reasons),
+            ..unknown(&['本'], 3, 0)
+        };
+        // 飲|んだ, and a godan verb's row kana before grammar: 飲ん|だ.
+        assert_eq!(
+            stem_len(
+                &chars("飲んだ"),
+                &node("飲む", Class::Verb, &[Reason::Past])
+            ),
+            (1, 2)
+        );
+        // 勉強し|た: a noun's する.
+        assert_eq!(
+            stem_len(
+                &chars("勉強した"),
+                &node("勉強", Class::Noun, &[Reason::SuruStem])
+            ),
+            (2, 3)
+        );
+        // Not conjugated: the whole word.
+        assert_eq!(
+            stem_len(&chars("本"), &node("本", Class::Noun, &[])),
+            (1, 1)
+        );
+    }
+
+    #[test]
+    fn the_table_keeps_the_cheaper_way() {
+        let way = |cost| Best {
+            cost,
+            from: (0, START),
+            node: None,
+        };
+        let mut table = Table(vec![[None; STATES]; 2]);
+        table.relax(1, START, way(5));
+        table.relax(1, START, way(9));
+        assert_eq!(table.get(1, START).map(|b| b.cost), Some(5));
+        table.relax(1, START, way(2));
+        assert_eq!(table.get(1, START).map(|b| b.cost), Some(2));
+        // Out of the table: nothing.
+        table.relax(7, START, way(0));
+        assert!(table.get(7, START).is_none());
+    }
+
+    #[test]
+    fn the_hand_costs_read_a_conjugated_verb_whole() {
+        crate::tests::ensure_test_dict();
+        let words = segment_with("飲んだ", &Costs::default());
+        assert_eq!(words.len(), 1);
+        let w = &words[0];
+        assert_eq!(
+            (w.base.as_str(), w.len, w.stem, w.attach),
+            ("飲む", 3, 1, 2)
+        );
+        assert!(w.reasons.contains(Reason::Past));
+    }
+}

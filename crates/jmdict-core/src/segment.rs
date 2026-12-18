@@ -204,3 +204,39 @@ pub fn lattice_size(sentence: &str) -> usize {
         .map(Vec::len)
         .sum()
 }
+
+/// The test dictionary's first entry spelled `form`.
+#[cfg(test)]
+fn test_entry(form: &str) -> &'static ArchivedWordEntry {
+    crate::tests::ensure_test_dict();
+    crate::lookup(form)
+        .into_iter()
+        .next()
+        .unwrap_or_else(|| panic!("no entry {form}"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn digits_leave_the_after_number_state() {
+        assert_eq!(gap_state('3'), AFTER_NUMBER);
+        assert_eq!(gap_state('３'), AFTER_NUMBER);
+        assert_eq!((gap_state('、'), gap_state('a')), (START, START));
+    }
+
+    #[test]
+    fn a_word_run_stops_at_punctuation_digits_and_latin() {
+        let chars: Vec<char> = "本を々、3本abc".chars().collect();
+        assert_eq!(word_run(&chars), ['本', 'を', '々']);
+        assert!(word_run(chars.get(3..).unwrap()).is_empty());
+        assert!(word_run(&[]).is_empty());
+    }
+
+    #[test]
+    fn a_class_is_its_state() {
+        assert_eq!(state(Class::Noun), 1);
+        assert_eq!(state(Class::Unknown), CLASSES.len() - 1);
+    }
+}

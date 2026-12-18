@@ -10,7 +10,7 @@ mod reference;
 
 static INIT: OnceCell<()> = OnceCell::new();
 
-fn ensure_test_dict() {
+pub(crate) fn ensure_test_dict() {
     INIT.get_or_init(|| {
         let bytes = build_test_binary();
         init_for_testing(&bytes).expect("failed to init test dict");

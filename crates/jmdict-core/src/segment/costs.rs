@@ -180,3 +180,52 @@ impl Costs {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_spec_sets_costs_by_name() {
+        let costs = Costs::default()
+            .with("word=5, shadowed_potential = 7,")
+            .unwrap();
+        assert_eq!((costs.word, costs.shadowed_potential), (5, 7));
+        assert_eq!(costs.phrase, Costs::default().phrase);
+        assert!(Costs::default().with("").is_ok());
+    }
+
+    #[test]
+    fn a_bad_spec_says_why() {
+        let err = |spec: &str| Costs::default().with(spec).unwrap_err();
+        assert_eq!(err("nope=1"), "no cost named nope");
+        assert_eq!(err("word"), "not name=value: word");
+        assert!(err("word=x").starts_with("word=x: "));
+    }
+
+    #[test]
+    fn a_form_with_no_frequency_tag_pays_no_freq() {
+        let costs = Costs::default();
+        assert_eq!(costs.freq(test_entry("本"), "本"), costs.no_freq);
+    }
+
+    #[test]
+    fn connections_cost_by_the_classes_met() {
+        let costs = Costs::default();
+        let node = |class: Class| Node {
+            class,
+            ..unknown(&['本'], 1, 0)
+        };
+        assert_eq!(
+            costs.connection(START, &node(Class::Particle)),
+            costs.clause_open
+        );
+        let noun = state(Class::Noun);
+        assert_eq!(costs.connection(noun, &node(Class::Noun)), costs.noun_noun);
+        assert_eq!(costs.connection(noun, &node(Class::Suffix)), 0);
+        assert_eq!(
+            costs.connection(state(Class::Verb), &node(Class::Suffix)),
+            costs.stray_affix
+        );
+    }
+}

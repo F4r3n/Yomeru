@@ -277,3 +277,63 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
     }
     nodes
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_suru_nouns_vs_isnt_a_verb_of_its_own() {
+        let ruin = test_entry("破滅");
+        let classes: Vec<Class> = sense_classes(ruin, "破滅").map(|(_, c)| c).collect();
+        assert_eq!(classes, [Class::Noun]);
+    }
+
+    #[test]
+    fn kana_for_a_kanji_word_pays_for_it() {
+        let costs = Costs::default();
+        let book = test_entry("本");
+        let kana = EntryReading::new(&costs, book, "ほん", "ほん", true);
+        let kanji = EntryReading::new(&costs, book, "本", "本", false);
+        assert!(kana.kana_for_kanji && !kanji.kana_for_kanji);
+        assert!(kana.spelled && kanji.spelled && !kanji.phrase);
+        let cost = |r: &EntryReading, class| r.cost(&costs, class, 0, 0, false, false);
+        assert_eq!(cost(&kanji, Class::Noun), costs.word);
+        assert_eq!(cost(&kana, Class::Noun), costs.word + costs.kana_for_kanji);
+        // A function word is written in kana anyway.
+        assert_eq!(cost(&kana, Class::Particle), costs.word);
+        // A later sense, and a lone kana.
+        assert_eq!(
+            kanji.cost(&costs, Class::Noun, 5, 0, true, false),
+            costs.word + 3 * costs.later_sense + costs.lone_kana
+        );
+    }
+
+    #[test]
+    fn an_entry_is_read_once_per_length() {
+        let costs = Costs::default();
+        let book = test_entry("本");
+        let mut out = Vec::new();
+        push_nodes(&costs, &mut out, [book], "本", 1, "本", Reasons::EMPTY);
+        push_nodes(&costs, &mut out, [book], "本", 1, "本", Reasons::EMPTY);
+        assert_eq!(out.len(), 1);
+        assert_eq!(
+            (out[0].class, out[0].cost),
+            (Class::Noun, costs.word + costs.no_freq)
+        );
+    }
+
+    #[test]
+    fn an_imperative_mid_sentence_pays() {
+        let costs = Costs::default();
+        let rest: Vec<char> = "止まれ本".chars().collect();
+        let node = |len| Node {
+            reasons: Reasons::of(&[Reason::Imperative]),
+            ..unknown(&rest, len, 0)
+        };
+        let mut nodes = [node(3), node(4)];
+        mid_imperative(&costs, &mut nodes, &rest);
+        assert_eq!((nodes[0].cost, nodes[1].cost), (costs.mid_imperative, 0));
+        assert_eq!((pay(true, 7), pay(false, 7)), (7, 0));
+    }
+}
