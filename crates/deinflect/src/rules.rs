@@ -164,6 +164,11 @@ pub static RULES: &[Rule] = &[
     rule!("んだ", "む", Past),
     rule!("った", "る", Past),
     rule!("った", "う", Past),
+    // Kansai's ウ音便: 買うた, 言うて; もろた (もらった), わろた.
+    rule!("うた", "う", Past),
+    rule!("うて", "う", TeForm),
+    rule!("ろた", "らう", Past),
+    rule!("ろて", "らう", TeForm),
     // ── Godan: polite (i-stem + ます) ─────────────────────────────────────
     rule!("きます", "く", Polite),
     rule!("ぎます", "ぐ", Polite),
@@ -332,6 +337,7 @@ pub static RULES: &[Rule] = &[
     rule!("かった", "い", Past),
     rule!("くて", "い", TeForm),
     rule!("ければ", "い", Conditional),
+    rule!("かろう", "い", Presumptive),
     rule!("く", "い", Adverbial),
     rule!("さ", "い", Nominalization),
     // ── Suru verbs ────────────────────────────────────────────────────────

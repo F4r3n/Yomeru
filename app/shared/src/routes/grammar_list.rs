@@ -1,6 +1,7 @@
-//! The grammar of a JLPT level, in study order (Bunpro's), to pick from:
-//! a row per point with its place in the deck, the point's full card on a
-//! tap, and "Add next 3" for the first points not in the deck yet.
+//! The grammar of a JLPT level, in study order (Bunpro's), or of Kansai
+//! dialect or slang, to pick from: a row per point with its place in the
+//! deck, the point's full card on a tap, and "Add next 3" for the first
+//! points not in the deck yet.
 
 use std::collections::{HashMap, HashSet};
 
@@ -8,7 +9,7 @@ use dioxus::prelude::*;
 
 use crate::app::Route;
 use crate::dict::{grammar_by_seq, grammar_level};
-use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt};
+use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt, Variety};
 use crate::idb::{get_all_cards, put_cards};
 use crate::romaji::PreparedQuery;
 use crate::routes::kanji_coverage::{BandBar, BandCell, CoverageSummary, Progress, counts};
@@ -21,9 +22,53 @@ use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
 /// Points "Add next" stages at once.
 const ADD_NEXT: usize = 3;
 
-/// The level shown, kept for a trip to the word search and back. The Grammar
+/// A tab of the page: a level's standard grammar, or a variety's.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Tab {
+    Level(Jlpt),
+    Variety(Variety),
+}
+
+impl Tab {
+    /// Every tab, in the bar's order: the levels, then the registers.
+    const ALL: [Tab; 7] = [
+        Tab::Level(Jlpt::N5),
+        Tab::Level(Jlpt::N4),
+        Tab::Level(Jlpt::N3),
+        Tab::Level(Jlpt::N2),
+        Tab::Level(Jlpt::N1),
+        Tab::Variety(Variety::Kansai),
+        Tab::Variety(Variety::Slang),
+    ];
+
+    fn holds(self, p: &GrammarSummary) -> bool {
+        match self {
+            Tab::Level(l) => p.variety.is_none() && p.jlpt == l,
+            Tab::Variety(r) => p.variety == Some(r),
+        }
+    }
+
+    fn title(self) -> String {
+        match self {
+            Tab::Level(l) => format!("JLPT {l} grammar, in study order"),
+            Tab::Variety(Variety::Kansai) => "Kansai dialect, in study order".to_owned(),
+            Tab::Variety(Variety::Slang) => "Slang and rough speech, in study order".to_owned(),
+        }
+    }
+}
+
+impl std::fmt::Display for Tab {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Tab::Level(l) => l.fmt(f),
+            Tab::Variety(r) => r.fmt(f),
+        }
+    }
+}
+
+/// The tab shown, kept for a trip to the word search and back. The Grammar
 /// review's empty state sets it to N5 before coming here.
-pub(crate) static LEVEL: GlobalSignal<Jlpt> = Signal::global(|| Jlpt::N5);
+pub(crate) static LEVEL: GlobalSignal<Tab> = Signal::global(|| Tab::Level(Jlpt::N5));
 /// The rows open, by `seq`, also kept for that trip.
 static OPEN: GlobalSignal<HashSet<u32>> = Signal::global(HashSet::new);
 
@@ -67,8 +112,7 @@ fn matches(p: &GrammarSummary, q: &PreparedQuery<'_>) -> bool {
 
 /// A row of the list.
 struct Row {
-    level: Jlpt,
-    /// The point's place in its level's study order, from 1.
+    /// The point's place in its tab's study order, from 1.
     n: usize,
     point: GrammarSummary,
     status: Option<CardStatus>,
@@ -76,9 +120,10 @@ struct Row {
 
 #[component]
 pub fn GrammarListPage() -> Element {
-    let level = *LEVEL.read();
-    // Every level's points, loaded once: a search looks in all of them.
-    let mut points = use_signal(HashMap::<Jlpt, Vec<GrammarSummary>>::new);
+    let tab = *LEVEL.read();
+    // Every point, level by level in study order, loaded once: a search
+    // looks in all of them.
+    let mut points = use_signal(Vec::<GrammarSummary>::new);
     let mut deck = use_signal(Deck::default);
     let mut loading = use_signal(|| true);
     let mut err = use_signal(|| Option::<String>::None);
@@ -100,12 +145,10 @@ pub fn GrammarListPage() -> Element {
 
     use_hook(move || {
         spawn(async move {
-            let mut all = HashMap::new();
+            let mut all = Vec::new();
             for l in Jlpt::ALL {
                 match grammar_level(l).await {
-                    Ok(p) => {
-                        all.insert(l, p);
-                    }
+                    Ok(p) => all.extend(p),
                     Err(e) => {
                         err.set(Some(e));
                         break;
@@ -157,10 +200,8 @@ pub fn GrammarListPage() -> Element {
         let d = deck.read();
         points
             .read()
-            .get(&level)
-            .into_iter()
-            .flatten()
-            .filter(|p| !d.status.contains_key(&p.seq))
+            .iter()
+            .filter(|p| tab.holds(p) && !d.status.contains_key(&p.seq))
             .take(ADD_NEXT)
             .map(|p| p.seq)
             .collect()
@@ -202,36 +243,31 @@ pub fn GrammarListPage() -> Element {
     let q = filter.read().trim().to_lowercase();
     let query = PreparedQuery::new(&q);
     let hide = *hide_in_deck.read();
-    // A search looks in every level; otherwise the level picked is listed.
+    // A search looks in every tab; otherwise the tab picked is listed.
     let searching = !query.is_empty();
     let all = points.read();
     let d = deck.read();
-    let this_level = all.get(&level).map(Vec::as_slice).unwrap_or_default();
-    let total = this_level.len();
-    let level_counts: Vec<_> = Jlpt::ALL
+    let total = all.iter().filter(|p| tab.holds(p)).count();
+    let tab_counts: Vec<_> = Tab::ALL
         .iter()
-        .map(|l| {
-            let seqs: Vec<u32> = all.get(l).into_iter().flatten().map(|p| p.seq).collect();
+        .map(|t| {
+            let seqs: Vec<u32> = all.iter().filter(|p| t.holds(p)).map(|p| p.seq).collect();
             counts(&seqs, &d.progress)
         })
         .collect();
-    let c = level_counts
-        .get(Jlpt::ALL.iter().position(|&l| l == level).unwrap_or(0))
-        .copied()
-        .unwrap_or_default();
-    let shown: Vec<Row> = Jlpt::ALL
+    let active = Tab::ALL.iter().position(|&t| t == tab).unwrap_or(0);
+    let c = tab_counts.get(active).copied().unwrap_or_default();
+    let shown: Vec<Row> = Tab::ALL
         .iter()
-        .filter(|&&l| searching || l == level)
-        .flat_map(|l| {
-            all.get(l)
-                .into_iter()
-                .flatten()
+        .filter(|&&t| searching || t == tab)
+        .flat_map(|&t| {
+            all.iter()
+                .filter(move |p| t.holds(p))
                 .enumerate()
-                .map(move |(i, p)| (*l, i + 1, p))
+                .map(|(i, p)| (i + 1, p))
         })
-        .filter(|(_, _, p)| matches(p, &query))
-        .map(|(l, n, p)| Row {
-            level: l,
+        .filter(|(_, p)| matches(p, &query))
+        .map(|(n, p)| Row {
             n,
             point: p.clone(),
             status: d.status.get(&p.seq).copied(),
@@ -247,19 +283,19 @@ pub fn GrammarListPage() -> Element {
         div {
             div { class: "coverage grammar-list-head",
                 BandBar {
-                    cells: Jlpt::ALL
+                    cells: Tab::ALL
                         .iter()
-                        .zip(&level_counts)
-                        .map(|(l, &gc)| BandCell {
-                            tick: l.to_string(),
-                            title: format!("{l}: {}/{} mature", gc.mature, gc.total),
+                        .zip(&tab_counts)
+                        .map(|(t, &gc)| BandCell {
+                            tick: t.to_string(),
+                            title: format!("{t}: {}/{} mature", gc.mature, gc.total),
                             counts: gc,
                         })
                         .collect(),
-                    active: Jlpt::ALL.iter().position(|&l| l == level).unwrap_or(0),
+                    active,
                     onselect: move |i: usize| {
-                        if let Some(&l) = Jlpt::ALL.get(i) {
-                            *LEVEL.write() = l;
+                        if let Some(&t) = Tab::ALL.get(i) {
+                            *LEVEL.write() = t;
                         }
                         OPEN.write().clear();
                     },
@@ -267,7 +303,7 @@ pub fn GrammarListPage() -> Element {
                 if searching {
                     span { class: "muted grammar-list-progress", "Searching every level" }
                 } else if !*loading.read() && total > 0 {
-                    CoverageSummary { title: format!("JLPT {level} grammar, in study order"), counts: c }
+                    CoverageSummary { title: tab.title(), counts: c }
                 }
             }
             div { class: "toolbar",
@@ -290,7 +326,7 @@ pub fn GrammarListPage() -> Element {
                 button {
                     class: "primary",
                     disabled: next.is_empty() || *adding.read(),
-                    title: "Stage the first points of this level that aren't in your deck yet",
+                    title: "Stage the first points of this list that aren't in your deck yet",
                     onclick: on_add_next,
                     if next.is_empty() { "All in your deck" } else { "+ Add next {next.len()}" }
                 }
@@ -303,19 +339,19 @@ pub fn GrammarListPage() -> Element {
             } else if shown.is_empty() {
                 div { class: "empty-state",
                     div { class: "helper",
-                        if searching || total > 0 { "Nothing matches." } else { "No grammar points at this level yet." }
+                        if searching || total > 0 { "Nothing matches." } else { "No grammar points here yet." }
                     }
                 }
             } else {
                 div { class: "grammar-list",
-                    for Row { level: l, n, point: p, status } in shown {
+                    for Row { n, point: p, status } in shown {
                         div { key: "{p.seq}", class: "grammar-list-item",
                             div {
                                 class: "word-row grammar-list-row clickable",
                                 onclick: move |_| toggle(p.seq),
                                 span { class: "n", "{n}" }
                                 if searching {
-                                    span { class: "freq-badge", "{l}" }
+                                    span { class: "freq-badge", "{p.badge()}" }
                                 }
                                 span { class: "w", lang: "ja", "{p.pattern}" }
                                 if !p.reading.is_empty() {

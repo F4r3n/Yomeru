@@ -706,7 +706,7 @@ fn GrammarList(
                                                             span { class: "pattern-covers", lang: "ja", {entry.covers.join("・")} }
                                                         }
                                                     }
-                                                    span { class: "freq-badge", "{entry.jlpt}" }
+                                                    span { class: "freq-badge", "{entry.badge()}" }
                                                     if unsure {
                                                         span {
                                                             class: "unsure-badge",

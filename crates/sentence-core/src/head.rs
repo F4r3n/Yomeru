@@ -335,8 +335,10 @@ pub(crate) fn fits_after(e: &GrammarEntry, head: &Head<'_>, matched: &str) -> bo
     e.after.is_empty()
         || e.after.iter().any(|&k| head.is(k))
         // The copula a noun takes before a predicate's ending (休みなの,
-        // 雨だから, 学生ですから), or opening a sentence (だから、…).
+        // 雨だから, 学生ですから), or opening a sentence (だから、…); not
+        // a dialect point (Kansai で of おい|で).
         || (e.after.contains(&After::Predicate)
+            && e.variety.is_none()
             && matched.starts_with(['な', 'だ', 'で'])
             && (head.is_noun() || matches!(head, Head::Nothing)))
         // A form holding its verb: あり of ありえない, 泣く of 泣くに泣けない.

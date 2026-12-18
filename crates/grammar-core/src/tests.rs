@@ -4,7 +4,7 @@
 
 use crate::PointId;
 use crate::types::{Span, parse_marked, plain};
-use crate::{AnswerCheck, GrammarDict, Inflection, Jlpt, compile};
+use crate::{AnswerCheck, GrammarDict, GrammarSummary, Inflection, Jlpt, Variety, compile};
 
 /// A `grammar.toml` of `points`: each `seq = @` numbered in order from 1,
 /// and `next_seq` above them all.
@@ -385,6 +385,27 @@ fn refuses_bad_or_other_version_bytes() {
     bytes[4] = crate::FORMAT_VERSION;
     bytes.truncate(bytes.len() - 3);
     assert!(GrammarDict::from_bytes(&bytes).is_err());
+}
+
+#[test]
+fn a_variety_replaces_the_level_on_the_badge() {
+    let src = format!(
+        "{}{}",
+        point("aida", "あいだ", &[], ""),
+        point("ue-ni", "うえに", &[], "")
+    )
+    .replace(
+        "jlpt = \"N4\"\nrank = 1\nmeaning = \"meaning of ue-ni\"",
+        "jlpt = \"N4\"\nrank = 1\nmeaning = \"meaning of ue-ni\"\nvariety = \"kansai\"",
+    );
+    let d = GrammarDict::from_bytes(&compile(&numbered(&src)).unwrap().bytes).unwrap();
+    let kansai = d.by_id(PointId::UeNi).unwrap();
+    assert_eq!(kansai.variety, Some(Variety::Kansai));
+    assert_eq!(kansai.badge(), "Kansai");
+    assert_eq!(GrammarSummary::from(&*kansai).badge(), "Kansai");
+    assert_eq!(d.by_id(PointId::Aida).unwrap().badge(), "N4");
+    let bad = src.replace("\"kansai\"", "\"osaka\"");
+    assert!(compile(&numbered(&bad)).is_err());
 }
 
 #[test]

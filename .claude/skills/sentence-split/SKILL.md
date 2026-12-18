@@ -170,6 +170,15 @@ Segmentation:
 - 置いたらいいか as 置いた|ら|いい|か (still, 2026-12-09); やっつけておいで
   as おい|で; 行くってば as 行|くって. (上手だし and 今なお read right now.)
 - 乗り違えた: JMdict has no 乗り違える, so it is 乗り|違えた.
+- Kansai (2026-12-19): 行か|へん, 飲まな|あかん read now
+  (`extra_form_nodes`); ウ音便 past and te-form
+  (買うた, もろた) are deinflect rules; Kansai で / や skip commas and
+  digits (`ends_right`) and don't take the copula's noun exception
+  (`fits_after`: おい|で). Still open: 行かなあかんで (噛んで wins:
+  行|かなあ|かんで), せえへん is a JMdict entry so へん isn't shown in it,
+  言うて|たで, 早よ before せ (早|よせ), bare ちゃう shown as てしまう.
+  The irregular stems (せえ|へん, 来え|へん, けえ, 見い|ひん, せな|あかん)
+  were read once and dropped as too rare for their code.
 
 Grammar points (breakdown):
 - Names (2026-12-09): kanji before an honorific read as one name

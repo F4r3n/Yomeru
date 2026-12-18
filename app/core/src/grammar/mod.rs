@@ -5,7 +5,8 @@
 
 pub use grammar_core::types::{bare_formation, plain};
 pub use grammar_core::{
-    AnswerCheck, Example, GrammarEntry, GrammarSummary, Jlpt, PointId, Related, Rich, Span, Verdict,
+    AnswerCheck, Example, GrammarEntry, GrammarSummary, Jlpt, PointId, Related, Rich, Span,
+    Variety, Verdict,
 };
 
 mod compare;

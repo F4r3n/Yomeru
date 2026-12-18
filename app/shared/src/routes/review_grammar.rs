@@ -487,7 +487,8 @@ pub(crate) fn GrammarReview() -> Element {
                     }
                     button { class: "primary",
                         onclick: move |_| {
-                            *crate::routes::grammar_list::LEVEL.write() = Jlpt::N5;
+                            *crate::routes::grammar_list::LEVEL.write() =
+                                crate::routes::grammar_list::Tab::Level(Jlpt::N5);
                             navigator().push(crate::app::Route::GrammarList {});
                         },
                         "Start with N5 grammar"
@@ -564,7 +565,7 @@ pub(crate) fn GrammarReview() -> Element {
                     UndoButton { disabled: in_flight, on_undo: move |_| undo() }
                 }
                 if show_back_v {
-                    span { class: "freq-badge", "{point.jlpt}" }
+                    span { class: "freq-badge", "{point.badge()}" }
                 }
             }
         }

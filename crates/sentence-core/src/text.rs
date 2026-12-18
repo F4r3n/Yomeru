@@ -115,8 +115,18 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
                 || masu_stem_of(&head)
                     .iter()
                     .any(|v| !jmdict_core::lookup(v).is_empty());
+            // An い adjective's tail leaves no stray kana: やや|こしい isn't 腰 + い.
+            let i_adjective = w.class == Class::Adjective && w.base.ends_with('い');
+            let tail_reads = |n: usize| {
+                let rest = tail.chars().skip(n).collect::<Vec<_>>();
+                rest.is_empty()
+                    || rest.len() >= 2
+                    || rest.iter().any(|&c| japanese_utils::is_kanji(c))
+            };
             if whole_head
-                && tail_match().is_some()
+                && tail_match()
+                    .as_ref()
+                    .is_some_and(|(_, n)| !i_adjective || tail_reads(*n))
                 && let Some(slot) = soft.get_mut(w.start + cut)
             {
                 *slot = true;

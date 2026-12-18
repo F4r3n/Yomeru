@@ -61,10 +61,12 @@ pub enum Reason {
     /// read as a verb; the sentence lattice (jmdict-core) tries it where
     /// a verb is likely.
     MasuStem,
+    /// かろう (高かろう, なかろう): an adjective's written だろう.
+    Presumptive,
 }
 
 impl Reason {
-    pub const ALL: [Reason; 28] = [
+    pub const ALL: [Reason; 29] = [
         Self::Negative,
         Self::Past,
         Self::Polite,
@@ -93,6 +95,7 @@ impl Reason {
         Self::Nominalization,
         Self::SuruStem,
         Self::MasuStem,
+        Self::Presumptive,
     ];
 
     /// The reason's name in data files, kebab-case: `te-form`,
@@ -127,6 +130,7 @@ impl Reason {
             Self::Nominalization => "nominalization",
             Self::SuruStem => "suru-stem",
             Self::MasuStem => "masu-stem",
+            Self::Presumptive => "presumptive",
         }
     }
 

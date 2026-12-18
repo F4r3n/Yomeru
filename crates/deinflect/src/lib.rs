@@ -479,6 +479,22 @@ mod tests {
     }
 
     #[test]
+    fn adjective_presumptive() {
+        assert!(reasons("高かろう", "高い").contains(Reason::Presumptive));
+        assert!(reasons("なかろう", "ない").contains(Reason::Presumptive));
+        let r = reasons("高くなかろう", "高い");
+        assert!(r.contains(Reason::Negative) && r.contains(Reason::Presumptive));
+    }
+
+    #[test]
+    fn kansai_u_onbin() {
+        assert!(reasons("買うた", "買う").contains(Reason::Past));
+        assert!(reasons("言うて", "言う").contains(Reason::TeForm));
+        assert!(reasons("もろた", "もらう").contains(Reason::Past));
+        assert!(reasons("わろて", "わらう").contains(Reason::TeForm));
+    }
+
+    #[test]
     fn suru_verb() {
         assert!(forms("勉強した").contains(&"勉強する".to_owned()));
     }

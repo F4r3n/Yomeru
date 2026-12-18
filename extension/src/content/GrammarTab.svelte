@@ -63,8 +63,8 @@
                         <span class="jp-grammar-covers">{entry.covers.join("・")}</span>
                     {/if}
                 </span>
-                {#if entry.jlpt}
-                    <span class="jp-freq">{entry.jlpt}</span>
+                {#if entry.variety || entry.jlpt}
+                    <span class="jp-freq">{entry.variety ?? entry.jlpt}</span>
                 {/if}
             </div>
             {#if entry.meaning}

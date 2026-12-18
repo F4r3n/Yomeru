@@ -164,6 +164,18 @@ impl PatternStart<'_> {
             && (self.in_stem() || self.in_kana_word(end))
     }
 
+    /// A verb's a-row stem read alone as its negative (行か|へん), no
+    /// ending of its own after the stem.
+    fn bare_negative_stem(&self, w: &Word) -> bool {
+        w.reasons == Reasons::of(&[Reason::Negative])
+            && self
+                .text
+                .word(w)
+                .chars()
+                .next_back()
+                .is_some_and(|c| "わかがさたなばまら".contains(c))
+    }
+
     /// Where `w`'s stem, the part its dictionary form shares, ends.
     fn stem_end(&self, w: &Word) -> usize {
         w.start
@@ -177,15 +189,17 @@ impl PatternStart<'_> {
     }
 
     /// Whether here is inside a content word's stem, after a head no word
-    /// reads (すばら, ぴっ), unlike 私|たち, 子供|らしい.
+    /// reads (すばら, ぴっ), unlike 私|たち, 子供|らしい. A verb's only when
+    /// it is a bare negative stem: から of 分から|へん.
     fn in_stem(&self) -> bool {
         let (text, start) = (self.text, self.pos);
         text.holder(self.words, start).is_some_and(|w| {
+            let bare = self.bare_negative_stem(w);
             content(w)
-                && w.class != Class::Verb
+                && (w.class != Class::Verb || bare)
                 && w.start < start
                 && start < self.stem_end(w)
-                && !is_word(text.slice(w.start, start).unwrap_or_default())
+                && (bare || !is_word(text.slice(w.start, start).unwrap_or_default()))
         })
     }
 
@@ -258,10 +272,20 @@ impl PatternStart<'_> {
 
     /// Whether a point ending at `end` ends as it should: 、 closes a
     /// clause the の ends, but 雨にしろ、 goes on. A sentence's last word is
-    /// written as is: といって、 isn't the hearsay という.
+    /// written as is: といって、 isn't the hearsay という. A dialect point
+    /// ends only a sentence: Kansai や, で spell the particles of 市民や、,
+    /// 穏やかで、 and 合計で2兆.
     fn ends_right(&self, e: &GrammarEntry, end: usize, matched: &str) -> bool {
         let (chars, words) = (&self.text.chars, self.words);
-        (!e.ends || (ends_here(chars, words, end, true) && e.keys().any(|k| k == matched)))
+        let standard = e.variety.is_none();
+        let sentence_end = standard
+            || chars
+                .get(end)
+                .is_none_or(|&c| japanese_utils::is_japanese(c) || !c.is_alphanumeric());
+        (!e.ends
+            || (sentence_end
+                && ends_here(chars, words, end, standard)
+                && e.keys().any(|k| k == matched)))
             && !(e.continues && ends_here(chars, words, end, false))
     }
 

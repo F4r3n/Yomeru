@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[3]
 REQUIRED = ["id", "seq", "pattern", "forms", "jlpt", "rank", "meaning", "formation",
             "explanation", "related", "examples"]
 LEVELS = {"N5", "N4", "N3", "N2", "N1"}
+VARIETIES = {"kansai", "slang"}
 # The limits SKILL.md sets: chars of meaning, chars of an example's Japanese.
 MAX_MEANING, MAX_EXAMPLE = 60, 26
 # Advisory marks, in words (a Japanese run counts as one): an explanation or
@@ -65,6 +66,7 @@ READS = {
     "potential", "causative", "imperative", "volitional", "desiderative", "progressive",
     "completion", "try-doing", "te-oku", "te-aru", "te-kuru", "te-iku", "te-hoshii", "nasai",
     "literary", "without-doing", "adverbial", "nominalization", "suru-stem", "masu-stem",
+    "presumptive",
 }
 
 
@@ -166,6 +168,8 @@ def validate(points):
             errors.append(f"{name}: reads is a list of {sorted(READS)}")
         if p.get("jlpt") not in LEVELS:
             errors.append(f"{name}: jlpt must be one of N5…N1")
+        if "variety" in p and p["variety"] not in VARIETIES:
+            errors.append(f"{name}: variety must be one of {sorted(VARIETIES)}")
         if not isinstance(p.get("rank"), int) or p.get("rank") < 1:
             errors.append(f"{name}: rank must be a positive number (Bunpro's order)")
         examples = p.get("examples", [])

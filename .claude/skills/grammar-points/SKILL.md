@@ -39,7 +39,9 @@ comments or commit messages.
   ```
 - Scripts, in this skill's folder (run with `python3 -I`):
   - `bee.py list ZIP --levels N5 --count 40`: points not covered yet.
-    Rows listed in `~/.cache/yomeru-grammar/reviewed.toml` are hidden:
+    `--levels none`: the rows bee gives no level, where Bunpro's
+    Non-JLPT points hide (かろう, ぞ, やがる).
+    Rows listed in `reviewed.toml` (this folder) are hidden:
     bee headwords already covered by one of ours under another spelling
     (`"にして①" = "ni-shite"`) or left out on purpose (`"ガン" = "out:
     slang"`). `--reviewed` shows only those, with their note; an unknown
@@ -95,6 +97,12 @@ re-sends its whole history on every call. Work in this order:
    the basic use at the Bunpro level, and leave the later point for its own
    level. Bee also has no rows for some basics (に, と, や, possessive の):
    write those at their textbook level and say so in the report.
+   Bee leaves some real points without a level, so no `--levels N5…N1`
+   list shows them: `bee.py list ZIP --levels none` lists those with a
+   Bunpro entry (`[Bunpro Non-JLPT]` first) or a structure line. After
+   the last level, go through it like the other levels' leftovers. A
+   Bunpro Non-JLPT point takes the usual textbook level, as one Bunpro
+   lacks (がいい and かろう: N2, rank 759), listed in the report.
 2. **Write each entry from your own knowledge first**, before any fact
    sheet: meaning, formation, explanation, notes, related.
 3. **Examples.** `tatoeba.py` with a regex that catches the conjugated
@@ -232,6 +240,12 @@ a Read first, and the file is thousands of lines. Instead:
   a bee row can carry the card of another use of the word (the に row's card
   is frequency に, N4; the くらい row's is extent, N3), and that tag doesn't
   move the basic entry.
+- **variety**: right after `jlpt`, only for speech outside standard
+  Japanese: `"kansai"` (dialect: や, へん, ねん) or `"slang"` (slang and
+  rough speech: やがる, むず). The Grammar page lists them in tabs of their
+  own, and the badge says Kansai or Slang instead of the level. `jlpt` and
+  `rank` still order the tab: those of the standard form the point stands
+  for (ねん takes のだ's).
 - **rank**: the point's place in its level's study order, which the app's
   Grammar page lists by (then by `seq`). Bunpro's number for the earliest
   Bunpro point the entry covers: `python3 -I bunpro.py <pattern>` (or

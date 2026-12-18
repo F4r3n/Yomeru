@@ -11,7 +11,7 @@ use serde::Deserialize;
 use crate::PointId;
 use crate::format;
 use crate::types::{
-    After, AnswerCheck, Example, GrammarEntry, Inflection, Jlpt, Related, parse_marked,
+    After, AnswerCheck, Example, GrammarEntry, Inflection, Jlpt, Related, Variety, parse_marked,
 };
 
 #[derive(Deserialize)]
@@ -37,6 +37,9 @@ struct Point {
     #[serde(default)]
     forms: Vec<String>,
     jlpt: Jlpt,
+    /// Kansai or slang, listed apart from the levels.
+    #[serde(default)]
+    variety: Option<Variety>,
     /// Place in the level's study order.
     rank: u32,
     meaning: String,
@@ -393,6 +396,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             covers: p.covers,
             forms: p.forms,
             jlpt: p.jlpt,
+            variety: p.variety,
             rank: p.rank,
             meaning: p.meaning,
             formation: p.formation,

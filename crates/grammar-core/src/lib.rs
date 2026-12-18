@@ -24,7 +24,7 @@ pub use format::FORMAT_VERSION;
 pub use id::{PointId, UnknownPoint};
 pub use types::{
     After, AnswerCheck, Example, GrammarEntry, GrammarSummary, Inflection, Jlpt, Related, Rich,
-    Span,
+    Span, Variety,
 };
 
 /// The points the breakdown often reads wrong on text it has never seen:

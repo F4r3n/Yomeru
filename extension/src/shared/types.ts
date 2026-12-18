@@ -363,6 +363,8 @@ export interface GrammarPopupEntry {
   /** Words a generic pattern stands for (誰か, 何か); empty for most. */
   covers: string[];
   jlpt: string;
+  /** "Kansai" or "Slang", shown instead of the level. */
+  variety: string | null;
   meaning: string;
   /** How it attaches, one line per construction. */
   formation: string[];

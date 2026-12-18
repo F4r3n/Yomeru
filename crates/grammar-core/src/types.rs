@@ -31,6 +31,35 @@ impl Jlpt {
     }
 }
 
+/// Speech outside standard Japanese, which the Grammar page lists apart
+/// from the levels; written "kansai" or "slang".
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Variety {
+    /// Kansai dialect: や, へん, ねん.
+    Kansai,
+    /// Slang and rough speech: やがる, むず.
+    Slang,
+}
+
+impl Variety {
+    pub const ALL: [Variety; 2] = [Self::Kansai, Self::Slang];
+
+    /// The badge's text: "Kansai", "Slang".
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Kansai => "Kansai",
+            Self::Slang => "Slang",
+        }
+    }
+}
+
+impl std::fmt::Display for Variety {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
 impl std::fmt::Display for Jlpt {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(self.as_str())
@@ -50,6 +79,16 @@ pub struct GrammarSummary {
     pub meaning: String,
     /// The place in the level's study order ([`GrammarEntry::rank`]).
     pub rank: u32,
+    pub jlpt: Jlpt,
+    /// Kansai or slang: listed apart from the levels.
+    pub variety: Option<Variety>,
+}
+
+impl GrammarSummary {
+    /// The badge: the variety, else the level.
+    pub fn badge(&self) -> &'static str {
+        self.variety.map_or(self.jlpt.as_str(), Variety::as_str)
+    }
 }
 
 impl From<&GrammarEntry> for GrammarSummary {
@@ -61,6 +100,8 @@ impl From<&GrammarEntry> for GrammarSummary {
             reading: e.reading.clone(),
             meaning: e.meaning.clone(),
             rank: e.rank,
+            jlpt: e.jlpt,
+            variety: e.variety,
         }
     }
 }
@@ -83,8 +124,13 @@ pub struct GrammarEntry {
     pub covers: Vec<String>,
     /// Other spellings and variants a lookup also finds.
     pub forms: Vec<String>,
-    /// Bunpro's level for the point.
+    /// Bunpro's level for the point; for a [`Variety`] point, the level
+    /// of the standard form it stands for (ねん: のだ's), its study order.
     pub jlpt: Jlpt,
+    /// Kansai dialect or slang: the Grammar page lists it apart, and its
+    /// badge says so instead of the level.
+    #[serde(default)]
+    pub variety: Option<Variety>,
     /// The point's place in its level's study order (Bunpro's), smallest
     /// first; points of one rank go by `seq`.
     pub rank: u32,
@@ -164,6 +210,13 @@ pub struct GrammarEntry {
     /// out" isn't. Empty: anywhere.
     #[serde(default)]
     pub inside_glosses: Vec<String>,
+}
+
+impl GrammarEntry {
+    /// The badge: the variety, else the level.
+    pub fn badge(&self) -> &'static str {
+        self.variety.map_or(self.jlpt.as_str(), Variety::as_str)
+    }
 }
 
 /// The kinds of word `after` can name, written in kebab case in

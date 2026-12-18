@@ -46,8 +46,16 @@ fn reads_form(
         r if r == Reasons::of(&[Reason::TeForm]) => te_join(text, words, i),
         r if r == Reasons::of(&[Reason::Adverbial]) => adverb(words, i),
         r if r == Reasons::of(&[Reason::Nominalization]) => sa_noun(w),
+        r if r == Reasons::of(&[Reason::Presumptive]) => karou(w),
         _ => w.reasons.contains_all(reasons).then_some((w.start, w.len)),
     }
+}
+
+/// An adjective's presumptive on its かろう alone, so a point spelling
+/// the word (わけがなかろう) keeps it.
+fn karou(w: &Word) -> Option<(usize, usize)> {
+    const LEN: usize = 3; // かろう
+    (w.reasons.contains(Reason::Presumptive) && w.len >= LEN).then(|| (w.start + w.len - LEN, LEN))
 }
 
 /// The て join, of a verb or a する noun (結婚して), on the て or で alone
@@ -222,5 +230,11 @@ mod tests {
     fn the_sa_noun_shows_on_the_word() {
         assert_eq!(form("高さ", 0, &[Reason::Nominalization]), Some((0, 2)));
         assert_eq!(form("本", 0, &[Reason::Nominalization]), None);
+    }
+
+    #[test]
+    fn the_presumptive_shows_on_its_karou() {
+        assert_eq!(form("高かろう", 0, &[Reason::Presumptive]), Some((1, 3)));
+        assert_eq!(form("高い", 0, &[Reason::Presumptive]), None);
     }
 }

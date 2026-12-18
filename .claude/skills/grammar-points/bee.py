@@ -5,12 +5,16 @@ content belongs to the 14 sources it collects. Keep it outside the repo,
 and never paste what this prints into data/grammar.toml.
 
   list   grammar points of the given JLPT levels that data/grammar.toml
-         doesn't cover yet, with bee's level and structure line
+         doesn't cover yet, with bee's level and structure line; level
+         `none` lists the rows bee gives no level (かろう, ぞ) that have a
+         Japanese headword and a Bunpro entry or a structure line (the
+         rest are IMABI lesson titles), Bunpro's first
   facts  for each pattern, a short English fact sheet: the explanations and
          caveats of the sources, without their examples and dialogues,
          capped so a review stays cheap
 
   python3 -I bee.py list  ZIP --levels N5 --count 20 [--reviewed]
+  python3 -I bee.py list  ZIP --levels none --count 400
   python3 -I bee.py facts ZIP てもいい ようにする [--cap 6000]
 """
 
@@ -23,11 +27,11 @@ import zipfile
 from pathlib import Path
 
 GRAMMAR_TOML = Path(__file__).resolve().parents[3] / "data" / "grammar.toml"
-# Bee rows already looked at that need no entry of their own, kept outside
-# the repo like the plans: `"<bee headword>" = "<our id>"` when one of ours
+# Bee rows already looked at that need no entry of their own, in this
+# folder: `"<bee headword>" = "<our id>"` when one of ours
 # covers it under another spelling, or `= "out: <reason>"` when it's left
 # out on purpose. `list` hides them; `list --reviewed` shows only them.
-REVIEWED_TOML = Path.home() / ".cache" / "yomeru-grammar" / "reviewed.toml"
+REVIEWED_TOML = Path(__file__).with_name("reviewed.toml")
 
 # Sources whose explanations are short and fact-dense come first; IMABI's
 # lessons are long essays that wander into side topics, so it comes last
@@ -93,15 +97,21 @@ def point_id(row):
 
 
 def level(row):
+    """Bee's level, or "none" (rows without one: IMABI lessons, but also
+    real points Bunpro files as Non-JLPT)."""
     j = find(row[5], "jlpt")
     m = re.search(r"N[1-5]", text(j)) if j is not None else None
-    return m.group(0) if m else ""
+    return m.group(0) if m else "none"
 
 
 def bunpro_level(row):
-    """Bunpro's level for the row's point, the level our entries take."""
-    m = re.search(r"Bunpro Grammar ReferenceJLPT (N[1-5])", text(row[5]))
-    return m.group(1) if m else ""
+    """Bunpro's level for the row's point, the level our entries take;
+    "Non-JLPT" for a Bunpro entry without one."""
+    t = text(row[5])
+    m = re.search(r"Bunpro Grammar ReferenceJLPT (N[1-5])", t)
+    if m:
+        return m.group(1)
+    return "Non-JLPT" if "Bunpro Grammar Reference" in t else ""
 
 
 def covered():
@@ -169,15 +179,17 @@ def cmd_list(args):
         lv = level(r)
         if lv not in args.levels or is_covered(r[0], have) or is_covered(r[1], have):
             continue
+        s = find(r[5], "structure")
+        bp = bunpro_level(r)
+        if lv == "none" and (re.search(r"[A-Za-z]", r[0]) or not (bp or s is not None)):
+            continue
         note = rev.get(r[0])
         if (note is not None) != args.reviewed:
             continue
-        s = find(r[5], "structure")
-        bp = bunpro_level(r)
         out.append((lv, r[0], r[1], text(s).strip() if s is not None else "",
                     f"  [Bunpro {bp}]" if bp else "") + ((f"  -> {note}",) if note else ("",)))
-    order = {lv: i for i, lv in enumerate(["N5", "N4", "N3", "N2", "N1"])}
-    out.sort(key=lambda x: order[x[0]])
+    order = {lv: i for i, lv in enumerate(["N5", "N4", "N3", "N2", "N1", "none"])}
+    out.sort(key=lambda x: (order[x[0]], not x[4]))
     what = "reviewed" if args.reviewed else "not covered yet"
     print(f"{len(out)} {what} in {','.join(args.levels)}", file=sys.stderr)
     for lv, term, reading, structure, bp, note in out[: args.count]:

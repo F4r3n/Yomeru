@@ -110,10 +110,11 @@ impl Around<'_> {
     }
 
     /// 得ようと努力した: trying to, not "even if" (that ようと is
-    /// followed by 、, も or まい).
+    /// followed by 、, も or まい). An adjective's かろうと never tries.
     fn trying(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
         m.has(PointId::YouGa)
             && spot.spelled.ends_with('と')
+            && !spot.spelled.ends_with("かろうと")
             && !self
                 .chars
                 .get(spot.end)

@@ -82,7 +82,7 @@ pub fn GrammarEntryCard(
                             span { class: "pattern-covers", lang: "ja", {entry.covers.join("・")} }
                         }
                     }
-                    span { class: "freq-badge", "{entry.jlpt}" }
+                    span { class: "freq-badge", "{entry.badge()}" }
                     span {
                         class: "grammar-chevron",
                         title: if is_open { "Close" } else { "Open" },

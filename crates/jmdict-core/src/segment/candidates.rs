@@ -78,18 +78,30 @@ impl Window<'_> {
     /// where a common noun is spelled the same in kana.
     fn extra_form_nodes(&self, surface: &str, len: usize, out: &mut Vec<Node>) {
         // A godan verb's a-row stem stands alone before ざる (書か|ざるを得
-        // ない): the stem of its ん negative.
-        let before_zaru = self
-            .run
-            .get(len..)
-            .is_some_and(|r| r.starts_with(&['ざ', 'る']));
+        // ない) and Kansai's へん (行か|へん): the stem of its ん negative.
+        let stem_alone = self.run.get(len..).is_some_and(|r| {
+            [&['ざ', 'る'][..], &['へ', 'ん']]
+                .iter()
+                .any(|next| r.starts_with(next))
+        });
         let mut forms = extra_forms(surface, |n| self.walk.reaches(n));
-        if before_zaru {
+        if stem_alone {
             forms.extend(
                 extra_forms(&format!("{surface}ん"), |_| true)
                     .into_iter()
                     .filter(|f| !f.ichidan),
             );
+        }
+        // Kansai's な for ない before あかん: 飲まな|あかん, 食べな|あかん.
+        // Nothing else reads so: these pay no extra-form cost.
+        let free_from = forms.len();
+        if let Some(stem) = surface.strip_suffix('な')
+            && self
+                .run
+                .get(len..)
+                .is_some_and(|r| r.starts_with(&['あ', 'か', 'ん']))
+        {
+            forms.extend(extra_forms(&format!("{stem}ん"), |_| true));
         }
         // An ichidan verb's ん before の, な, だ or じ is its る said short
         // (食べんの, 見んな, 食べんじゃない), not its negative.
@@ -100,7 +112,7 @@ impl Window<'_> {
                 .is_some_and(|c| matches!(c, 'の' | 'な' | 'だ' | 'じ'));
         // Worked out for the first extra form read, if any.
         let mut extra_cost: Option<i32> = None;
-        for extra in forms {
+        for (i, extra) in forms.into_iter().enumerate() {
             if short_ru && extra.ichidan && extra.reasons == Reasons::of(&[Reason::Negative]) {
                 continue;
             }
@@ -118,7 +130,7 @@ impl Window<'_> {
                 &extra.form,
                 extra.reasons,
             );
-            if out.len() > from {
+            if out.len() > from && i < free_from {
                 let cost = *extra_cost.get_or_insert_with(|| {
                     self.costs.extra_form
                         + if self.kana_noun(surface) {
@@ -392,5 +404,22 @@ mod tests {
             .unwrap();
         assert!(stem.cost >= costs.word + costs.extra_form);
         assert!(found.iter().any(|n| n.entry.is_none() && n.len == 1));
+    }
+
+    #[test]
+    fn kansai_negatives_read_their_verb() {
+        let negative = Reasons::of(&[Reason::Negative]);
+        let has = |s: &str, len: usize, base: &str| {
+            read(s)
+                .iter()
+                .any(|n| n.len == len && n.base == base && n.reasons == negative)
+        };
+        // The a-row stem alone before へん, as before ざる.
+        assert!(has("飲まへん", 2, "飲む"));
+        assert!(!has("飲まない", 2, "飲む"));
+        // な for ない before あかん, godan and ichidan.
+        assert!(has("飲まなあかん", 3, "飲む"));
+        assert!(has("食べなあかん", 3, "食べる"));
+        assert!(!has("飲まなかった", 3, "飲む"));
     }
 }

@@ -81,6 +81,8 @@ struct PopupEntry<'a> {
     /// Words a generic pattern stands for; empty for most.
     covers: &'a [String],
     jlpt: grammar_core::Jlpt,
+    /// "Kansai" or "Slang", shown instead of the level.
+    variety: Option<&'static str>,
     meaning: &'a str,
     formation: &'a [String],
     examples: &'a [grammar_core::Example],
@@ -148,6 +150,7 @@ impl GrammarDictionary {
                 reading: &e.reading,
                 covers: &e.covers,
                 jlpt: e.jlpt,
+                variety: e.variety.map(grammar_core::Variety::as_str),
                 meaning: &e.meaning,
                 formation: &e.formation,
                 examples: e.examples.get(..max_examples).unwrap_or(&e.examples),
