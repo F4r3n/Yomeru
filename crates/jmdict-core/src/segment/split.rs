@@ -1,0 +1,115 @@
+//! The words of a phrase or expression the lattice reads whole.
+
+use super::*;
+
+/// Where a phrase's particles may be, in chars: one opening it or right
+/// after a kanji, with more after it (not the と of 長いこと).
+pub(super) fn phrase_particles(surface: &str) -> Vec<usize> {
+    let c: Vec<char> = surface.chars().collect();
+    let before = std::iter::once(None).chain(c.iter().copied().map(Some));
+    c.iter()
+        .zip(before)
+        .take(c.len().saturating_sub(1))
+        .enumerate()
+        .filter(|&(_, (&here, before))| {
+            matches!(here, 'が' | 'を' | 'に' | 'と' | 'で' | 'は' | 'も')
+                && before.is_none_or(japanese_utils::is_kanji)
+        })
+        .map(|(i, _)| i)
+        .collect()
+}
+
+/// The words of a phrase [`segment`] reads as one expression
+/// ([`Word::phrase`]): 雨|が|降って for 雨が降って, positions within
+/// `surface`. `None` unless it splits into known words that aren't
+/// phrases themselves, one a particle where [`phrase_particles`] puts one
+/// (or a kana expression opening on it):
+/// 何で|も isn't 何でも, nor 上|がった 上がった.
+///
+/// `after` is the text following it, read along so the last word is what
+/// it is in the sentence: して of 気がしてならない is する's, not the
+/// particle して.
+pub fn split_phrase(surface: &str, after: &str) -> Option<Vec<Word>> {
+    let costs = Costs {
+        phrase: 100_000,
+        ..Costs::default()
+    };
+    let (words, _) = split_with(surface, after, &costs)?;
+    let at = phrase_particles(surface);
+    let chars: Vec<char> = surface.chars().collect();
+    // A particle, or one of the kana expressions opening on one (とは,
+    // にも, ではない).
+    let particle = words.iter().any(|w| {
+        at.contains(&w.start)
+            && match w.class {
+                Class::Particle => true,
+                Class::Expression | Class::Auxiliary => chars
+                    .get(w.start..w.start + w.len)
+                    .is_some_and(|c| c.iter().all(|&c| japanese_utils::is_kana(c))),
+                _ => false,
+            }
+    });
+    particle.then_some(words)
+}
+
+/// The most a word of [`split_expression`] may cost where it stands.
+pub(super) const LIKELY_WORD_COST: i32 = 2000;
+
+/// The words of an expression both [`segment`] and [`segment_with`] read
+/// whole, as the lattice reads it with no expression to take:
+/// 早ければ|早い|ほど|いい for 早ければ早いほどいい. `None` unless they are
+/// two known words or more, one of them conjugated (where grammar hides in
+/// a set phrase), each a likely reading where it stands: not で as 出る's
+/// stem in でないと. `after` as for [`split_phrase`].
+pub fn split_expression(surface: &str, after: &str) -> Option<Vec<Word>> {
+    let costs = Costs {
+        phrase: 100_000,
+        expression: 100_000,
+        ..Costs::default()
+    };
+    let (words, nodes) = split_with(surface, after, &costs)?;
+    if words.iter().all(|w| w.reasons.is_empty()) {
+        return None;
+    }
+    // The word itself, at its cost with expressions allowed: いった as
+    // 言う's, not 要る's, which the same length and class would let by.
+    let likely = |w: &Word| {
+        nodes.get(w.start).is_some_and(|here| {
+            here.iter().any(|n| {
+                let cost = n.cost
+                    - if n.class == Class::Expression {
+                        costs.expression
+                    } else {
+                        0
+                    };
+                n.len == w.len
+                    && n.class == w.class
+                    && n.reasons == w.reasons
+                    && n.entry
+                        .zip(w.entry)
+                        .is_some_and(|(a, b)| std::ptr::eq(a, b))
+                    && cost <= LIKELY_WORD_COST
+            })
+        })
+    };
+    words.iter().all(likely).then_some(words)
+}
+
+/// The words of `surface` (followed by `after`) at `costs`, when they tile
+/// it, are two or more, and are all known words that aren't phrases; with
+/// the lattice they were read on.
+pub(super) fn split_with(
+    surface: &str,
+    after: &str,
+    costs: &Costs,
+) -> Option<(Vec<Word>, Vec<Vec<Node>>)> {
+    let n = surface.chars().count();
+    let chars: Vec<char> = surface.chars().chain(after.chars()).collect();
+    let nodes = lattice_nodes(&chars, costs);
+    let mut words = hand_decode(&chars, &nodes, costs);
+    words.retain(|w| w.start < n);
+    let whole = words.iter().map(|w| w.len).sum::<usize>() == n
+        && words.last().is_some_and(|w| w.start + w.len == n);
+    (whole && words.len() >= 2 && words.iter().all(|w| w.entry.is_some() && !w.phrase))
+        .then_some((words, nodes))
+}
