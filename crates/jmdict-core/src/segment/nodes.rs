@@ -1,9 +1,7 @@
 //! The candidate words at each char: the lattice's nodes.
 
 use deinflect::{Reason, Reasons};
-use jmdict_types::{
-    ArchivedMisc, ArchivedPartOfSpeech, ArchivedPartOfSpeech as P, ArchivedWordEntry,
-};
+use jmdict_types::{ArchivedPartOfSpeech, ArchivedPartOfSpeech as P, ArchivedWordEntry};
 
 use crate::dictionary::{FstWalk, get_entry, get_entry_group};
 use crate::lookup::spelling_place;
@@ -156,20 +154,12 @@ struct EntryReading {
 
 impl EntryReading {
     fn new(costs: &Costs, e: &ArchivedWordEntry, surface: &str, form: &str, kana: bool) -> Self {
-        // Not for a field's term (the Noh シテ of 仕手): the word isn't kana
-        // in everyday writing for it.
-        let usually_kana = e.senses.iter().any(|s| {
-            s.fields.is_empty()
-                && s.misc
-                    .iter()
-                    .any(|m| matches!(m, ArchivedMisc::UsuallyKana))
-        });
         let entry_classes = classes(e);
         let expression = entry_classes.contains(Class::Expression);
         Self {
             kana_for_kanji: kana
                 && !e.kanji_forms.is_empty()
-                && !usually_kana
+                && !usually_kana(e)
                 && form_is_reading(e, form),
             spelled: spelled(e, form),
             freq: costs.freq(e, form),

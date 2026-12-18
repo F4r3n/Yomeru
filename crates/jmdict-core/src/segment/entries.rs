@@ -1,6 +1,6 @@
 //! What the lattice reads off an entry: its classes, its kind of verb.
 
-use jmdict_types::{ArchivedPartOfSpeech as P, ArchivedWordEntry};
+use jmdict_types::{ArchivedMisc, ArchivedPartOfSpeech as P, ArchivedWordEntry};
 
 use super::*;
 
@@ -83,6 +83,18 @@ pub(super) fn godan_row(p: &P) -> Option<&'static str> {
         P::VerbGodanMu => "まみむめもん",
         P::VerbGodanRu | P::VerbGodanRuIrr => "らりるれろっ",
         _ => return None,
+    })
+}
+
+/// Whether `e` is usually written in kana (`uk` on a sense). Not for a
+/// field's term (the Noh シテ of 仕手): the word isn't kana in everyday
+/// writing for it.
+pub(super) fn usually_kana(e: &ArchivedWordEntry) -> bool {
+    e.senses.iter().any(|s| {
+        s.fields.is_empty()
+            && s.misc
+                .iter()
+                .any(|m| matches!(m, ArchivedMisc::UsuallyKana))
     })
 }
 

@@ -2,7 +2,7 @@
 //! deinflected form fits its verb.
 
 use deinflect::{Reason, Reasons};
-use jmdict_types::{ArchivedMisc, ArchivedPartOfSpeech as P, ArchivedWordEntry};
+use jmdict_types::{ArchivedPartOfSpeech as P, ArchivedWordEntry};
 
 use super::*;
 
@@ -119,12 +119,7 @@ pub fn masu_stem_verbs(head: &str) -> Vec<&'static ArchivedWordEntry> {
             // A kana stem of a verb written in kanji is likelier a word of
             // its own: うち isn't 打つ's, とおり 通る's.
             let kana = form.chars().all(japanese_utils::is_kana);
-            let usually_kana = e.senses.iter().any(|s| {
-                s.misc
-                    .iter()
-                    .any(|m| matches!(m, ArchivedMisc::UsuallyKana))
-            });
-            let written = !kana || e.kanji_forms.is_empty() || usually_kana;
+            let written = !kana || e.kanji_forms.is_empty() || usually_kana(e);
             if spelled && kind && written && !out.iter().any(|x| std::ptr::eq(*x, e)) {
                 out.push(e);
             }
