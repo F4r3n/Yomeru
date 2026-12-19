@@ -48,6 +48,7 @@ pub(super) fn candidates(
         if surface.chars().next_back().is_some_and(ends_verb_stem) {
             window.stem_nodes(deinflector, &mut stem_form, surface, len, &mut out);
         }
+        window.contracted_te_nodes(deinflector, surface, len, &mut out);
     }
     shade_potentials(costs, &mut out);
     unknown_nodes(costs, run, &mut out);
@@ -217,6 +218,46 @@ impl Window<'_> {
         }
     }
 }
+
+impl Window<'_> {
+    /// A godan verb's て-form without its て, which spoken ちゃう, とく hold
+    /// (言っ|ちゃった, 読ん|じゃった, 置い|といて). Pays
+    /// [`Costs::extra_form`].
+    fn contracted_te_nodes(
+        &self,
+        deinflector: &mut Deinflector,
+        surface: &str,
+        len: usize,
+        out: &mut Vec<Node>,
+    ) {
+        let next: String = self.run.iter().skip(len).take(2).collect();
+        let te = match surface.chars().next_back() {
+            Some('っ' | 'い') if CONTRACTED_TE.contains(&next.as_str()) => 'て',
+            Some('ん' | 'い') if CONTRACTED_DE.contains(&next.as_str()) => 'で',
+            _ => return,
+        };
+        let te_form = format!("{surface}{te}");
+        let reasons = Reasons::of(&[Reason::TeForm]);
+        for (form, r) in deinflector.run_with_reasons(&te_form) {
+            if r != reasons {
+                continue;
+            }
+            let Some(entries) = self.entries(form) else {
+                continue;
+            };
+            let from = out.len();
+            let entries = entries.filter(|e| verb_kind(e).godan);
+            push_nodes(self.costs, out, entries, surface, len, form, reasons);
+            add_cost(out, from, self.costs.extra_form);
+        }
+    }
+}
+
+/// What follows a て-form whose て spoken ちゃう (てしまう, ては) and とく
+/// (ておく) hold.
+const CONTRACTED_TE: [&str; 7] = ["ちゃ", "ちま", "とい", "とく", "とけ", "とか", "とこ"];
+/// The same after a で-form: じゃう, どく.
+const CONTRACTED_DE: [&str; 7] = ["じゃ", "じま", "どい", "どく", "どけ", "どか", "どこ"];
 
 /// Whether a conjugated verb's stem may end on `c`: an e-row kana (言われ,
 /// 書け, 食べさせ), or the き of でき (する's potential).
@@ -404,6 +445,22 @@ mod tests {
             .unwrap();
         assert!(stem.cost >= costs.word + costs.extra_form);
         assert!(found.iter().any(|n| n.entry.is_none() && n.len == 1));
+    }
+
+    #[test]
+    fn a_contraction_holds_the_te_of_a_godan_verb() {
+        let te = Reasons::of(&[Reason::TeForm]);
+        let has = |s: &str, len: usize, base: &str| {
+            read(s)
+                .iter()
+                .any(|n| n.len == len && n.base == base && n.reasons == te)
+        };
+        assert!(has("言っちゃった", 2, "言う"));
+        assert!(has("飲んじゃう", 2, "飲む"));
+        assert!(has("書いといて", 2, "書く"));
+        // Not without the contraction, nor an ichidan verb.
+        assert!(!has("言った", 2, "言う"));
+        assert!(!has("食べちゃう", 2, "食べる"));
     }
 
     #[test]

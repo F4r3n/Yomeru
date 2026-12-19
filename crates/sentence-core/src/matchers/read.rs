@@ -65,6 +65,13 @@ fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> 
     let chars = &text.chars;
     let w = words.get(i)?;
     let end = w.start + w.len;
+    // Not a stem whose て ちゃう or とく holds (言っ|ちゃった).
+    if !chars
+        .get(end.checked_sub(1)?)
+        .is_some_and(|c| matches!(c, 'て' | 'で'))
+    {
+        return None;
+    }
     // A て form the dictionary lists as an adverb or a conjunction of
     // its own (極めて重要, 加えて、, 喜んで貸す) is that word, not a join,
     // unless the verb takes an object (頂点を極めて, 塩を加えて) or ends
