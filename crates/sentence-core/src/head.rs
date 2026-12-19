@@ -327,11 +327,21 @@ impl Head<'_> {
             _ => false,
         }
     }
+
+    /// A verb's ます-stem: 見守り, なられ.
+    fn is_masu_stem(&self) -> bool {
+        matches!(self, Head::Word { word: w, .. } if w.reasons.contains(Reason::MasuStem))
+    }
 }
 
 /// Whether `e` may come after `head`, where the text it matched is
 /// `matched`.
 pub(crate) fn fits_after(e: &GrammarEntry, head: &Head<'_>, matched: &str) -> bool {
+    // A dialect sentence ending follows a whole predicate: 見守り|で isn't
+    // Kansai で (へん takes 食べ|へん).
+    if e.variety.is_some() && e.ends && head.is_masu_stem() {
+        return false;
+    }
     e.after.is_empty()
         || e.after.iter().any(|&k| head.is(k))
         // The copula a noun takes before a predicate's ending (休みなの,

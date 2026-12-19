@@ -29600,6 +29600,7 @@ notes = [
 ]
 related = ["desu", "kansai-de", "nen"]
 homographs = ["ya-particle"]
+after = ["noun-or-demonstrative", "adjective-stem"]
 examples = [
   { source = "yomeru", id = "y1", ja = "明日は休み{や}。", en = "Tomorrow's a day off." },
   { source = "yomeru", id = "y2", ja = "あの人、私の先生{や}。", en = "That person is my teacher." },
@@ -29647,7 +29648,7 @@ after = ["predicate"]
 id = "nen"
 seq = 988
 pattern = "ねん"
-forms = ["やねん", "てん"]
+forms = ["やねん"]
 jlpt = "N5"
 variety = "kansai"
 rank = 37
@@ -29671,7 +29672,7 @@ examples = [
   { source = "yomeru", id = "y1", ja = "明日、東京に行く{ねん}。", en = "I'm going to Tokyo tomorrow, you see." },
   { source = "yomeru", id = "y2", ja = "この店、ほんまにおいしい{ねん}。", en = "This place is really good, you know." },
   { source = "yomeru", id = "y3", ja = "今日は休み{やねん}。", en = "Today's my day off, you see." },
-  { source = "yomeru", id = "y4", ja = "昨日、駅で先生に会っ{てん}。", en = "I ran into my teacher at the station yesterday." },
+  { source = "yomeru", id = "y4", ja = "宿題、まだ終わってへん{ねん}。", en = "I haven't finished my homework yet, you see." },
   { source = "yomeru", id = "y5", ja = "なんで知ってる{ねん}。", en = "How on earth do you know that?" },
 ]
 
