@@ -45,6 +45,11 @@ fn ichidan_stem_end(c: char) -> bool {
     "いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ".contains(c) || is_kanji(c)
 }
 
+/// What an aru verb's stem ends on: なさ, くださ, おっしゃ, ござ, 仰.
+fn aru_stem_end(c: char) -> bool {
+    matches!(c, 'さ' | 'ゃ' | 'ざ') || is_kanji(c)
+}
+
 /// What a で-form's で follows: ん (読んで), い (泳いで).
 fn before_de(c: char) -> bool {
     matches!(c, 'ん' | 'い')
@@ -209,6 +214,11 @@ pub static RULES: &[Rule] = &[
     rule!("みませんでした", "む", Polite, Negative, Past),
     rule!("りませんでした", "る", Polite, Negative, Past),
     rule!("いませんでした", "う", Polite, Negative, Past),
+    // ── Godan aru (なさる, くださる): its i-row kana is い ──────────────────
+    rule_after!(aru_stem_end, "います", "る", Polite),
+    rule_after!(aru_stem_end, "いません", "る", Polite, Negative),
+    rule_after!(aru_stem_end, "いました", "る", Polite, Past),
+    rule_after!(aru_stem_end, "いませんでした", "る", Polite, Negative, Past),
     // ── Godan: imperative (e-stem) ────────────────────────────────────────
     rule!("け", "く", Imperative),
     rule!("げ", "ぐ", Imperative),

@@ -106,6 +106,7 @@ fn is_inflectable(e: &WordEntry) -> bool {
                 | P::VerbGodanU
                 | P::VerbGodanUS
                 | P::VerbGodanUru
+                | P::VerbGodanAru
                 | P::VerbSuru
                 | P::VerbSuruS
                 | P::VerbSuruC

@@ -62,6 +62,7 @@ pub enum PartOfSpeech {
     VerbGodanU,     // v5u
     VerbGodanUS,    // v5u-s
     VerbGodanUru,   // v5uru
+    VerbGodanAru,   // v5aru (なさる: なさい)
 
     // Verbs — irregular / special
     VerbSuru,         // vs-i (suru — included form)
@@ -127,6 +128,7 @@ impl PartOfSpeech {
             "v5u" => Self::VerbGodanU,
             "v5u-s" => Self::VerbGodanUS,
             "v5uru" => Self::VerbGodanUru,
+            "v5aru" => Self::VerbGodanAru,
             "vs" => Self::VerbSuru,
             "vs-i" => Self::VerbSuru,
             "vs-s" => Self::VerbSuruS,
@@ -160,7 +162,8 @@ impl PartOfSpeech {
             | Self::VerbGodanRu
             | Self::VerbGodanSu
             | Self::VerbGodanTsu
-            | Self::VerbGodanU => "v5",
+            | Self::VerbGodanU
+            | Self::VerbGodanAru => "v5",
             Self::VerbSuru | Self::VerbSuruS | Self::VerbSuruC => "vs",
             Self::VerbKuru => "vk",
             Self::Adverb | Self::AdverbTo => "adv",
@@ -252,6 +255,10 @@ mod tests {
         assert_eq!(PartOfSpeech::from_entity("v5s"), PartOfSpeech::VerbGodanSu);
         assert_eq!(PartOfSpeech::from_entity("v5t"), PartOfSpeech::VerbGodanTsu);
         assert_eq!(PartOfSpeech::from_entity("v5u"), PartOfSpeech::VerbGodanU);
+        assert_eq!(
+            PartOfSpeech::from_entity("v5aru"),
+            PartOfSpeech::VerbGodanAru
+        );
         assert_eq!(
             PartOfSpeech::from_entity("v5u-s"),
             PartOfSpeech::VerbGodanUS

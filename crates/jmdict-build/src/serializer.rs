@@ -8,7 +8,7 @@ use std::path::Path;
 /// | Field                  | Size   | Notes                                |
 /// |------------------------|--------|--------------------------------------|
 /// | magic                  | 4      | b"JMDI"                              |
-/// | version                | 1      | currently 8                          |
+/// | version                | 1      | currently 10                         |
 /// | fst_len                | 4 LE   | byte length of FST data              |
 /// | fst_data               | fst_len|                                      |
 /// | lookup_table_len       | 4 LE   | byte length of postcard lookup_table |
@@ -34,7 +34,8 @@ pub fn write_index(index: &DictionaryIndex, path: &Path) -> Result<()> {
     // v6: kanji and reading forms carry an IPADIC `word_cost`.
     // v8: entries carry their word classes (`classes`), worked out once.
     // v9: kanji and reading forms drop v6's `word_cost`.
-    f.write_all(&[9u8])?; // version
+    // v10: the `v5aru` part of speech (なさる, くださる).
+    f.write_all(&[10u8])?; // version
 
     let fst_len = index.fst_bytes.len() as u32;
     f.write_all(&fst_len.to_le_bytes())?;

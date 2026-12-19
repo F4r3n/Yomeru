@@ -82,6 +82,8 @@ pub(super) fn godan_row(p: &P) -> Option<&'static str> {
         P::VerbGodanBu => "ばびぶべぼん",
         P::VerbGodanMu => "まみむめもん",
         P::VerbGodanRu | P::VerbGodanRuIrr => "らりるれろっ",
+        // なさい, ください.
+        P::VerbGodanAru => "らりるれろっい",
         _ => return None,
     })
 }

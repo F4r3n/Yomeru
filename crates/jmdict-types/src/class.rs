@@ -140,6 +140,7 @@ macro_rules! tag_class {
                     | P::VerbGodanU
                     | P::VerbGodanUS
                     | P::VerbGodanUru
+                    | P::VerbGodanAru
                     | P::VerbSuru
                     | P::VerbSuruS
                     | P::VerbSuruC

@@ -117,6 +117,7 @@ fn conjugates(e: &WordEntry) -> bool {
                 | P::VerbGodanTsu
                 | P::VerbGodanU
                 | P::VerbGodanUS
+                | P::VerbGodanAru
         )
     })
 }

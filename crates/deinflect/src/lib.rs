@@ -487,6 +487,15 @@ mod tests {
     }
 
     #[test]
+    fn aru_verbs_take_i() {
+        assert!(reasons("なさいました", "なさる").contains(Reason::Polite));
+        assert!(reasons("おっしゃいます", "おっしゃる").contains(Reason::Polite));
+        assert!(reasons("仰いました", "仰る").contains(Reason::Polite));
+        // Not after any stem: しまいます is しまう's, not 締まる's.
+        assert!(!forms("しまいます").contains(&"しまる".to_owned()));
+    }
+
+    #[test]
     fn kansai_u_onbin() {
         assert!(reasons("買うた", "買う").contains(Reason::Past));
         assert!(reasons("言うて", "言う").contains(Reason::TeForm));

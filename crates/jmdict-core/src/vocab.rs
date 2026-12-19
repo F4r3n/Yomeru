@@ -26,6 +26,7 @@ fn is_verb_pos(p: &P) -> bool {
             | P::VerbGodanU
             | P::VerbGodanUS
             | P::VerbGodanUru
+            | P::VerbGodanAru
             | P::VerbSuru
             | P::VerbSuruS
             | P::VerbSuruC
