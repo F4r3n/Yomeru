@@ -149,10 +149,16 @@ Grammar (`sentence-core`, `data/grammar.toml`):
 
 ## Last scores
 
-2026-12-09, after removing IPADIC's word costs: segmentation F1 90.8,
-boundaries 95.9, right entry 97.8%, exact 63.7%; conventions aside F1
-97.3, boundaries 98.7, exact 89.5%; grammar exact 89.7%, conventions
-aside 97.9% (overlap 0.1, missed 2.0), other matches 2.80 per sentence.
+2026-12-20, after the adjective stem, たら rules and te-helper fixes:
+segmentation F1 91.0, boundaries 96.0, right entry 97.9%, exact 64.2%;
+conventions aside F1 97.4, boundaries 98.7, exact 89.9%; grammar exact
+89.3%, conventions aside 97.1% (overlap 0.2, missed 2.7), other matches
+2.93 per sentence; the real/fresh/news gold sets: noise 373, missed 209
+over 2893 sentences. The gold sets were marked again for ta-form,
+nai-form and izure-mo (added after they were drawn): mark each new point
+there, or its every match counts as noise. Retraining the weights then
+gained 0.1 exact split but lost 15 gold points (it merged 新型, ではあり,
+と見られている): not shipped.
 Precision
 of all shown points, judged by hand on 100 random corpus sentences: ~88%
 (45 wrong of 390), ~96% after the fixes of 2026-11-20 (about 15 of 372). Always take a fresh baseline: these move with every change.
@@ -170,6 +176,14 @@ Segmentation:
 - 置いたらいいか as 置いた|ら|いい|か (still, 2026-12-09); やっつけておいで
   as おい|で; 行くってば as 行|くって. (上手だし and 今なお read right now.)
 - 乗り違えた: JMdict has no 乗り違える, so it is 乗り|違えた.
+- Digits and Latin letters are gaps, never words (2026-12-20): ２人とも is
+  人|とも, ２度と 度|と, ＣＤ is left out. Needs counter words (2人 ふたり).
+- そうですね after an adjective's stem (おいし|そうですね) is the
+  Expression, so sou-da-appearance isn't found; 聞いたりします is one word.
+- 持ってって (持っていって) reads as ている; してったら as ている + たら.
+- A Text point running to a conjugated word's end hides one inside it:
+  があったら is ga-aru, and its たら isn't shown.
+- ku-adverb on a noun + に (罪に, 危険に): can't tell from 簡単に.
 - Kansai (2026-12-19): 行か|へん, 飲まな|あかん read now
   (`extra_form_nodes`); ウ音便 past and te-form
   (買うた, もろた) are deinflect rules; Kansai で / や skip commas and
