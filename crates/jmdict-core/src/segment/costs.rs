@@ -123,6 +123,10 @@ impl Costs {
         let head = if (node.particle_head
             && matches!(prev, Some(C::Noun | C::Suffix | C::Unknown | C::Particle)))
             || (node.kana_head && matches!(prev, Some(C::NaAdjective | C::Noun)))
+            // に after 来週 (read as an adverb) or 休み (as 休む's stem).
+            || (node.kana_head
+                && node.base.starts_with('に')
+                && matches!(prev, Some(C::Adverb | C::Verb)))
         {
             self.particle_head
         } else {
@@ -227,5 +231,22 @@ mod tests {
             costs.connection(state(Class::Verb), &node(Class::Suffix)),
             costs.stray_affix
         );
+    }
+
+    #[test]
+    fn a_kana_head_pays_after_the_classes_its_particle_follows() {
+        let costs = Costs::default();
+        // A kana verb opening on a particle's kana: になう for になった.
+        let head = |base: &str| Node {
+            class: Class::Verb,
+            base: base.into(),
+            kana_head: true,
+            ..unknown(&['に'], 1, 0)
+        };
+        let pays = |prev, base| costs.connection(state(prev), &head(base)) == costs.particle_head;
+        assert!(pays(Class::Noun, "かける"));
+        // 来週 read as an adverb, 休み as 休む's stem: only に is a particle.
+        assert!(pays(Class::Adverb, "になう") && pays(Class::Verb, "になう"));
+        assert!(!pays(Class::Adverb, "もつ") && !pays(Class::Verb, "とく"));
     }
 }
