@@ -3,7 +3,7 @@
 //! the unknown words that cover what no entry does.
 
 use deinflect::{Deinflector, Reason, Reasons};
-use jmdict_types::ArchivedWordEntry;
+use jmdict_types::{ArchivedPartOfSpeech as P, ArchivedWordEntry};
 
 use crate::dictionary::{FstWalk, get_entry, get_entry_group};
 
@@ -49,6 +49,7 @@ pub(super) fn candidates(
             window.stem_nodes(deinflector, &mut stem_form, surface, len, &mut out);
         }
         window.contracted_te_nodes(deinflector, surface, len, &mut out);
+        window.adjective_stem_nodes(surface, len, &mut out);
     }
     shade_potentials(costs, &mut out);
     unknown_nodes(costs, run, &mut out);
@@ -251,7 +252,40 @@ impl Window<'_> {
             add_cost(out, from, self.costs.extra_form);
         }
     }
+
+    /// An い adjective's stem before すぎる or そう (難し|すぎる,
+    /// 楽し|そう), which JMdict lists for only a few (高すぎる).
+    fn adjective_stem_nodes(&self, surface: &str, len: usize, out: &mut Vec<Node>) {
+        let next: String = self.run.iter().skip(len).take(2).collect();
+        if !ADJECTIVE_STEM_BEFORE.contains(&next.as_str()) {
+            return;
+        }
+        let form = format!("{surface}い");
+        let Some(entries) = self.entries(&form) else {
+            return;
+        };
+        let entries = entries.filter(|e| {
+            e.senses
+                .iter()
+                .flat_map(|s| s.pos.iter())
+                .any(|p| matches!(p, P::Adjective))
+        });
+        let from = out.len();
+        push_nodes(
+            self.costs,
+            out,
+            entries,
+            surface,
+            len,
+            &form,
+            Reasons::EMPTY,
+        );
+        add_cost(out, from, self.costs.adjective_stem);
+    }
 }
+
+/// What follows an い adjective's stem, without its い.
+const ADJECTIVE_STEM_BEFORE: [&str; 3] = ["すぎ", "過ぎ", "そう"];
 
 /// What follows a て-form whose て spoken ちゃう (てしまう, ては) and とく
 /// (ておく) hold.

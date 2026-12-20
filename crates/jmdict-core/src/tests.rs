@@ -192,6 +192,23 @@ fn build_test_binary() -> Vec<u8> {
             &[("香り", true), ("香", false)],
         ),
         make_entry(37, "香", "きょう", vec![PartOfSpeech::Noun], "lance"),
+        // An adjective's stem before すぎる, against a noun spelled as its
+        // head: 難し|すぎる, not 難|しすぎる.
+        make_entry(
+            38,
+            "難しい",
+            "むずかしい",
+            vec![PartOfSpeech::Adjective],
+            "difficult",
+        ),
+        make_entry(39, "難", "なん", vec![PartOfSpeech::Noun], "difficulty"),
+        make_entry(
+            40,
+            "過ぎる",
+            "すぎる",
+            vec![PartOfSpeech::VerbIchidan],
+            "to exceed",
+        ),
     ];
     build_binary(&entries)
 }
@@ -719,6 +736,13 @@ fn split(sentence: &str) -> Vec<String> {
         .into_iter()
         .map(|w| sentence.chars().skip(w.start).take(w.len).collect())
         .collect()
+}
+
+#[test]
+fn an_adjectives_stem_stands_before_sugiru() {
+    ensure_test_dict();
+    assert_eq!(split("難しすぎる"), ["難し", "すぎる"]);
+    assert_eq!(crate::segment::segment("難しすぎる")[0].base, "難しい");
 }
 
 #[test]

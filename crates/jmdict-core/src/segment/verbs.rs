@@ -174,6 +174,11 @@ pub(super) fn conjugates(
         return false;
     }
     match class {
+        // A copula that is no kind of verb (です) has only a past and a て
+        // form (でした, でして): でそう isn't its volitional.
+        Class::Auxiliary if copula_only(e) => {
+            Reasons::of(&[Reason::Past, Reason::TeForm]).contains_all(reasons)
+        }
         // An auxiliary that is a verb too (成る) in its own row: なよ isn't
         // なる's.
         Class::Verb | Class::Auxiliary => verb_fits(e, base, surface, reasons),
@@ -189,6 +194,16 @@ pub(super) fn conjugates(
         }
         _ => false,
     }
+}
+
+/// Whether `e` is a copula (`cop`) and no godan, ichidan or other verb.
+fn copula_only(e: &ArchivedWordEntry) -> bool {
+    let kind = verb_kind(e);
+    !(kind.godan || kind.ichidan || kind.other)
+        && e.senses
+            .iter()
+            .flat_map(|s| s.pos.iter())
+            .any(|p| matches!(p, P::Copula))
 }
 
 /// Whether `surface` can be the verb `e` conjugated from `base`. A verb

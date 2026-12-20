@@ -99,6 +99,11 @@ costs! {
     /// of its own: 切り抜けた is 切り抜ける's past more than 切り抜く's
     /// potential.
     shadowed_potential: 100,
+    /// An い adjective's stem before すぎる or そう (難し|すぎる), read only
+    /// there: likelier than a noun spelled the same (難|しすぎる, 高|すぎる).
+    adjective_stem: -100,
+    /// A word whose every sense is archaic (で候 for で|そう).
+    archaic: 1000,
 }
 
 impl Costs {

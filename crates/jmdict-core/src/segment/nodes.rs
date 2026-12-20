@@ -150,6 +150,8 @@ struct EntryReading {
     phrase: bool,
     /// See [`Node::kanji_expression`].
     kanji_expression: bool,
+    /// Every sense is archaic: で候, not です.
+    archaic: bool,
 }
 
 impl EntryReading {
@@ -174,6 +176,11 @@ impl EntryReading {
             kanji_expression: surface.starts_with(japanese_utils::is_kanji)
                 && expression
                 && entry_classes.contains(Class::Verb),
+            archaic: e.senses.iter().all(|s| {
+                s.misc
+                    .iter()
+                    .any(|m| matches!(m, jmdict_types::ArchivedMisc::Archaic))
+            }),
         }
     }
 
@@ -198,6 +205,7 @@ impl EntryReading {
             + pay(!self.spelled, costs.kana_mismatch)
             + pay(lone, costs.lone_kana)
             + pay(kana_for_kanji, costs.kana_for_kanji)
+            + pay(self.archaic, costs.archaic)
             + pay(kana_for_kanji && conjugated, costs.conjugated_kana)
             + pay(class == Class::Expression, costs.expression)
             + pay(self.phrase, costs.phrase)

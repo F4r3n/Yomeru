@@ -598,6 +598,53 @@ mod tests {
     }
 
     #[test]
+    fn iku_takes_tara_and_tari() {
+        assert_eq!(reasons("行ったら", "行く"), Reasons::of(&[Reason::Tara]));
+        assert_eq!(reasons("行ったり", "行く"), Reasons::of(&[Reason::Tari]));
+    }
+
+    #[test]
+    fn every_verb_takes_tara_and_tari() {
+        for (surface, base) in [
+            ("言ったら", "言う"),
+            ("待ったら", "待つ"),
+            ("帰ったら", "帰る"),
+            ("読んだら", "読む"),
+            ("遊んだら", "遊ぶ"),
+            ("死んだら", "死ぬ"),
+            ("書いたら", "書く"),
+            ("泳いだら", "泳ぐ"),
+            ("話したら", "話す"),
+            ("勉強したら", "勉強する"),
+            ("きたら", "くる"),
+        ] {
+            assert_eq!(
+                reasons(surface, base),
+                Reasons::of(&[Reason::Tara]),
+                "{surface}"
+            );
+        }
+        assert_eq!(reasons("読んだり", "読む"), Reasons::of(&[Reason::Tari]));
+        assert_eq!(reasons("したり", "する"), Reasons::of(&[Reason::Tari]));
+    }
+
+    #[test]
+    fn masen_reads_a_masu_word() {
+        assert_eq!(
+            reasons("ございません", "ございます"),
+            Reasons::of(&[Reason::Negative])
+        );
+        assert_eq!(
+            reasons("ございませんでした", "ございます"),
+            Reasons::of(&[Reason::Negative, Reason::Past])
+        );
+        assert_eq!(
+            reasons("食べません", "食べる"),
+            Reasons::of(&[Reason::Polite, Reason::Negative])
+        );
+    }
+
+    #[test]
     fn short_causative_passive_imperatives_and_nasai() {
         for (surface, base, want) in [
             (
