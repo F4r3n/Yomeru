@@ -341,7 +341,13 @@ fn convention(
                 .first()
                 .is_some_and(|w| w.start <= gs && !w.reasons.is_empty())
             && over.iter().skip(1).all(|w| kana(text(w.start, w.len)));
-        function || ending
+        // A particle we split off a word the corpus keeps whole (と|見られて
+        // いる, 当面|の|間, で|は|あり): the grammar reads it, so the
+        // learner shouldn't merge it.
+        let particle = inside
+            .iter()
+            .any(|w| w.class == C::Particle && (w.start == p || w.start + w.len == p));
+        function || ending || particle
     }
 }
 
@@ -596,12 +602,63 @@ fn trusted_bounds(sentence: &str, gold: &[Gold]) -> Vec<jmdict_core::segment::le
     out
 }
 
+/// The examples of `data/grammar.toml`, for training: each edge of a
+/// `{…}` mark the hand split also has is required, so the model doesn't
+/// merge a word across a grammar point (と|見られている); the rest is
+/// free. An edge inside a hand word (終わっ{て}) is left free.
+#[cfg(feature = "train")]
+fn grammar_examples() -> Vec<jmdict_core::segment::learned::Example> {
+    use jmdict_core::segment::learned::{Boundary, Example};
+    let toml = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../data/grammar.toml"
+    ))
+    .unwrap();
+    let mut out = Vec::new();
+    for line in toml.lines() {
+        let Some(rest) = line.split_once("ja = \"").map(|(_, r)| r) else {
+            continue;
+        };
+        let Some((marked, _)) = rest.split_once('"') else {
+            continue;
+        };
+        let mut sentence = String::new();
+        let mut edges = Vec::new();
+        let mut len = 0;
+        for c in marked.chars() {
+            if c == '{' || c == '}' {
+                edges.push(len);
+            } else {
+                sentence.push(c);
+                len += 1;
+            }
+        }
+        if edges.is_empty() {
+            continue;
+        }
+        let hand: BTreeSet<usize> =
+            jmdict_core::segment::segment_with(&sentence, &jmdict_core::segment::Costs::default())
+                .iter()
+                .flat_map(|w| [w.start, w.start + w.len])
+                .collect();
+        let mut bounds = vec![Boundary::Free; len + 1];
+        for p in edges {
+            if p > 0 && p < len && hand.contains(&p) {
+                bounds[p] = Boundary::Required;
+            }
+        }
+        out.push(Example { sentence, bounds });
+    }
+    out
+}
+
 /// Learns corrections to the lattice's costs from the corpus
 /// (`segment::learned`), on the nine tenths `SEG_SPLIT=test` leaves out,
 /// and writes them to `SEG_MODEL_OUT` (a report, which `SEG_MODEL` reads)
 /// and, if set, `SEG_WEIGHTS_OUT`: `data/segment-weights.bin`, what
 /// `segment` ships with.
-/// `SEG_EPOCHS` (5) and `SEG_STEP` (100, cost units per update) tune it.
+/// `SEG_EPOCHS` (5) and `SEG_STEP` (100, cost units per update) tune it;
+/// `SEG_GRAMMAR_COPIES` (1) is how many times the grammar examples count.
 ///
 /// ```sh
 /// JMDICT_BIN=… SEG_MODEL_OUT=model.tsv \
@@ -634,11 +691,18 @@ fn train_segmenter() {
             Some(Example { sentence, bounds })
         })
         .collect();
+    let mut examples = examples;
+    let grammar = grammar_examples();
     eprintln!(
-        "{} training sentences ({:.0?})",
+        "{} training sentences, {} grammar examples ({:.0?})",
         examples.len(),
+        grammar.len(),
         started.elapsed()
     );
+    let copies: usize = env("SEG_GRAMMAR_COPIES", "1").parse().unwrap();
+    for _ in 0..copies {
+        examples.extend(grammar_examples());
+    }
     let model = Model::train(&examples, &settings, |e| {
         eprintln!(
             "epoch {}: {} of {} broke a constraint, {} unreachable ({:.0?})",
