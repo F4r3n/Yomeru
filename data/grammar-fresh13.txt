@@ -665,8 +665,8 @@
 
 # 19569
 泣いてよいのか笑ってよいのかわからない。
-か ka-particle/question-ka
-か@2 ka-particle/question-ka
+のか noka/ka-particle/question-ka
+のか@2 noka/ka-particle/question-ka
 てよい te-mo-ii
 てよい@2 te-mo-ii
 ない nai-form

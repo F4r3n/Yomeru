@@ -111,6 +111,9 @@ costs! {
     shi_after_noun: 1500,
     /// みたい "like" right after a て or で (して|みたい is みる + たい).
     mitai_after_te: 500,
+    /// A kana noun usually written in kanji where the text is a plain verb
+    /// or adjective too (よい: 宵 or 良い).
+    kana_noun: 200,
 }
 
 impl Costs {

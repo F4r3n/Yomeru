@@ -237,6 +237,7 @@ fn build_test_binary() -> Vec<u8> {
             vec![PartOfSpeech::Noun],
             "novel influenza",
         ),
+        make_entry(44, "為る", "する", vec![PartOfSpeech::VerbSuru], "to do"),
     ];
     build_binary(&entries)
 }
@@ -764,6 +765,37 @@ fn split(sentence: &str) -> Vec<String> {
         .into_iter()
         .map(|w| sentence.chars().skip(w.start).take(w.len).collect())
         .collect()
+}
+
+#[test]
+fn a_kana_predicate_wins_over_a_kana_noun_spelled_the_same() {
+    ensure_test_dict();
+    let gap = |costs: &crate::segment::Costs| {
+        let cost = |head: &str| {
+            crate::segment::candidates_at("よい", 0, costs)
+                .into_iter()
+                .find(|c| c.len == 2 && c.headword == head)
+                .map(|c| c.cost)
+                .unwrap()
+        };
+        cost("宵") - cost("良い")
+    };
+    // よい is 良い, not 宵 "evening": the noun pays kana_noun.
+    let costs = crate::segment::Costs::default();
+    let without = costs.clone().with("kana_noun=0").unwrap();
+    assert_eq!(gap(&costs) - gap(&without), costs.kana_noun);
+    assert!(gap(&costs) > 0);
+}
+
+#[test]
+fn shi_is_the_stem_of_suru() {
+    ensure_test_dict();
+    let costs = crate::segment::Costs::default();
+    let stem = crate::segment::candidates_at("し", 0, &costs)
+        .into_iter()
+        .find(|c| c.headword == "為る" && c.class == crate::segment::Class::Verb)
+        .unwrap();
+    assert_eq!(stem.cost, costs.word + costs.extra_form);
 }
 
 #[test]

@@ -50,8 +50,12 @@ pub(super) fn candidates(
         }
         window.contracted_te_nodes(deinflector, surface, len, &mut out);
         window.adjective_stem_nodes(surface, len, &mut out);
+        if surface == "し" {
+            window.suru_stem_nodes(&mut out);
+        }
     }
     shade_potentials(costs, &mut out);
+    shade_kana_nouns(costs, run, &mut out);
     unknown_nodes(costs, run, &mut out);
     out
 }
@@ -284,6 +288,27 @@ impl Window<'_> {
     }
 }
 
+impl Window<'_> {
+    /// する's ます-stem し, which goes on to more of the sentence after a
+    /// する noun (上京し、, 検討し始めた). Pays [`Costs::extra_form`].
+    fn suru_stem_nodes(&self, out: &mut Vec<Node>) {
+        // Not through the walk, which only reaches what the text spells.
+        let entries = crate::lookup("する")
+            .into_iter()
+            .filter(|e| e.reading_forms.iter().any(|r| r.text.as_str() == "する"));
+        let mut stems = Vec::new();
+        let masu = Reasons::of(&[Reason::MasuStem]);
+        push_nodes(self.costs, &mut stems, entries, "し", 1, "する", masu);
+        // する itself (not 擦る), at a plain extra form's cost: one kana,
+        // and usually kana, it pays neither lone_kana nor kana_for_kanji.
+        stems.retain(|n| n.class == Class::Verb && n.entry.is_some_and(|e| verb_kind(e).other));
+        for n in &mut stems {
+            n.cost = self.costs.word + self.costs.extra_form;
+        }
+        out.extend(stems);
+    }
+}
+
 /// What follows an い adjective's stem, without its い.
 const ADJECTIVE_STEM_BEFORE: [&str; 3] = ["すぎ", "過ぎ", "そう"];
 
@@ -334,6 +359,36 @@ fn shade_potentials(costs: &Costs, out: &mut [Node]) {
             && let Some(n) = out.get_mut(i)
         {
             n.cost = own + 1;
+        }
+    }
+}
+
+/// Adds [`Costs::kana_noun`] to a kana noun usually written in kanji
+/// where the same text reads as a plain verb or adjective: よい is 良い,
+/// not 宵. A ます-stem doesn't count (とき is 時, not 解き).
+fn shade_kana_nouns(costs: &Costs, run: &[char], out: &mut [Node]) {
+    let predicate = |len: usize, out: &[Node]| {
+        out.iter().any(|o| {
+            o.len == len
+                && o.entry.is_some()
+                && o.reasons.is_empty()
+                && matches!(o.class, Class::Verb | Class::Adjective)
+        })
+    };
+    for i in 0..out.len() {
+        let Some(n) = out.get(i) else { continue };
+        let kana_noun = n.class == Class::Noun
+            && n.reasons.is_empty()
+            && run
+                .get(..n.len)
+                .is_some_and(|t| t.iter().all(|&c| japanese_utils::is_kana(c)))
+            && n.entry
+                .is_some_and(|e| !e.kanji_forms.is_empty() && !usually_kana(e));
+        if kana_noun
+            && predicate(n.len, out)
+            && let Some(n) = out.get_mut(i)
+        {
+            n.cost += costs.kana_noun;
         }
     }
 }
