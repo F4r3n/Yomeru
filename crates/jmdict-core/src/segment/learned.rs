@@ -688,6 +688,30 @@ pub fn env_model() -> Option<&'static Model> {
 
 // ── Model ────────────────────────────────────────────────────────────────
 
+/// Where the model may not merge: after a particle the hand costs read
+/// right before a kanji (と|見られている, に|対する stay apart). The
+/// grammar reads the particle; the corpus keeps some such phrases whole,
+/// and the model learned to.
+fn particle_bounds(lattice: &Lattice, costs: &Costs) -> Vec<Boundary> {
+    let mut bounds = vec![Boundary::Free; lattice.chars.len() + 1];
+    let Some(hand) = lattice.decode(&Model::default(), costs, None) else {
+        return bounds;
+    };
+    for w in lattice.words(&hand) {
+        let end = w.start + w.len;
+        if w.class == Class::Particle
+            && lattice
+                .chars
+                .get(end)
+                .is_some_and(|&c| japanese_utils::is_kanji(c))
+            && let Some(b) = bounds.get_mut(end)
+        {
+            *b = Boundary::Required;
+        }
+    }
+    bounds
+}
+
 impl Model {
     fn weight(&self, k: u64) -> f64 {
         self.w.get(&k).copied().unwrap_or(0.0)
@@ -713,7 +737,11 @@ impl Model {
 
     /// The words of `lattice`'s sentence.
     fn read(&self, lattice: Lattice, costs: &Costs) -> Vec<Word> {
-        let Some(path) = lattice.decode(self, costs, None) else {
+        let held = particle_bounds(&lattice, costs);
+        let Some(path) = lattice
+            .decode(self, costs, Some(&held))
+            .or_else(|| lattice.decode(self, costs, None))
+        else {
             return Vec::new();
         };
         // The model is trained on where words split, never on what they
