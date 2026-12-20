@@ -367,30 +367,47 @@ fn shade_potentials(costs: &Costs, out: &mut [Node]) {
 /// where the same text reads as a plain verb or adjective: よい is 良い,
 /// not 宵. A ます-stem doesn't count (とき is 時, not 解き).
 fn shade_kana_nouns(costs: &Costs, run: &[char], out: &mut [Node]) {
-    let predicate = |len: usize, out: &[Node]| {
-        out.iter().any(|o| {
-            o.len == len
-                && o.entry.is_some()
-                && o.reasons.is_empty()
-                && matches!(o.class, Class::Verb | Class::Adjective)
-        })
-    };
     for i in 0..out.len() {
         let Some(n) = out.get(i) else { continue };
-        let kana_noun = n.class == Class::Noun
-            && n.reasons.is_empty()
-            && run
-                .get(..n.len)
-                .is_some_and(|t| t.iter().all(|&c| japanese_utils::is_kana(c)))
+        let shaded = kana_noun(n, run)
             && n.entry
-                .is_some_and(|e| !e.kanji_forms.is_empty() && !usually_kana(e));
-        if kana_noun
-            && predicate(n.len, out)
+                .is_some_and(|e| !e.kanji_forms.is_empty() && !usually_kana(e))
+            && reads_as(n.len, out, &[Class::Verb, Class::Adjective]);
+        if shaded && let Some(n) = out.get_mut(i) {
+            n.cost += costs.kana_noun;
+        }
+    }
+}
+
+/// Adds [`Costs::kana_noun`] to a kana noun among `nodes` that also reads
+/// as an auxiliary, where they start after a verb's stem: み|たい is
+/// たい, not 鯛 (たいを釣った keeps it).
+pub(super) fn shade_nouns_after_stem(costs: &Costs, run: &[char], out: &mut [Node]) {
+    for i in 0..out.len() {
+        let Some(n) = out.get(i) else { continue };
+        if kana_noun(n, run)
+            && reads_as(n.len, out, &[Class::Auxiliary])
             && let Some(n) = out.get_mut(i)
         {
             n.cost += costs.kana_noun;
         }
     }
+}
+
+/// Whether `n` is a plain noun spelled in kana.
+fn kana_noun(n: &Node, run: &[char]) -> bool {
+    n.class == Class::Noun
+        && n.reasons.is_empty()
+        && run
+            .get(..n.len)
+            .is_some_and(|t| t.iter().all(|&c| japanese_utils::is_kana(c)))
+}
+
+/// Whether some plain reading of `out` spanning `len` is one of `classes`.
+fn reads_as(len: usize, out: &[Node], classes: &[Class]) -> bool {
+    out.iter().any(|o| {
+        o.len == len && o.entry.is_some() && o.reasons.is_empty() && classes.contains(&o.class)
+    })
 }
 
 /// Text no word covers still has to be read: one char, a whole katakana

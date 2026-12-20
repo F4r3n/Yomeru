@@ -238,6 +238,25 @@ fn build_test_binary() -> Vec<u8> {
             "novel influenza",
         ),
         make_entry(44, "為る", "する", vec![PartOfSpeech::VerbSuru], "to do"),
+        // After a て form: みる's stem and たい "want", not 鯛.
+        make_entry(
+            45,
+            "見る",
+            "みる",
+            vec![PartOfSpeech::VerbIchidan],
+            "to see",
+        ),
+        make_entry(
+            46,
+            "",
+            "たい",
+            vec![PartOfSpeech::AuxiliaryAdjective],
+            "want to",
+        ),
+        with_kana_sense(
+            make_entry(47, "鯛", "たい", vec![PartOfSpeech::Noun], "sea bream"),
+            false,
+        ),
     ];
     build_binary(&entries)
 }

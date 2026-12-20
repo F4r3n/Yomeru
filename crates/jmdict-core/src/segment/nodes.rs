@@ -255,12 +255,36 @@ pub(super) fn mid_imperative(costs: &Costs, nodes: &mut [Node], rest: &[char]) {
     }
 }
 
-/// Adds [`Costs::mitai_after_te`] to みたい "like" among `nodes`, which
-/// start right after a て or で: there it is みる + たい (して|みたい).
-fn mitai_after_te(costs: &Costs, nodes: &mut [Node]) {
+/// The verbs a て form leans on, in kana: right after it, they are those
+/// verbs, not kana for another word (して|み|たい is みる's stem, not 未).
+const TE_HELPERS: [&str; 10] = [
+    "みる",
+    "おく",
+    "しまう",
+    "いる",
+    "おる",
+    "ある",
+    "あげる",
+    "くれる",
+    "もらう",
+    "やる",
+];
+
+/// Reads `nodes`, which start right after a て or で, as what follows a
+/// て form: a helper verb ([`TE_HELPERS`]) costs a plain word (its stem a
+/// plain extra form), and みたい "like" pays [`Costs::mitai_after_te`] (して
+/// |みたい is みる + たい).
+fn after_te(costs: &Costs, nodes: &mut [Node]) {
     for n in nodes {
         if n.base == "みたい" && n.reasons.is_empty() {
             n.cost += costs.mitai_after_te;
+        } else if TE_HELPERS.contains(&n.base.as_str())
+            && matches!(n.class, Class::Verb | Class::Auxiliary)
+        {
+            let stem = n.reasons.contains(Reason::MasuStem);
+            n.cost = n
+                .cost
+                .min(costs.word + if stem { costs.extra_form } else { 0 });
         }
     }
 }
@@ -297,7 +321,15 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         let mut here = candidates(costs, run, &mut walk, &mut deinflector);
         mid_imperative(costs, &mut here, rest);
         if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'て' | 'で')) {
-            mitai_after_te(costs, &mut here);
+            after_te(costs, &mut here);
+        }
+        // After a verb's stem (み|たい, 食べ|ない): an i- or e-row kana.
+        if at > 0
+            && chars
+                .get(at - 1)
+                .is_some_and(|c| "いきぎしじちにびみりえけげせぜてでねべめれ".contains(*c))
+        {
+            super::candidates::shade_nouns_after_stem(costs, run, &mut here);
         }
         nodes.push(here);
     }
@@ -325,6 +357,31 @@ fn mixed_compound(surface: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn after_te_a_kana_helper_is_that_verb() {
+        crate::tests::ensure_test_dict();
+        let costs = Costs::default();
+        let chars: Vec<char> = "食べてみたい".chars().collect();
+        let nodes = lattice_nodes(&chars, &costs);
+        // み is みる's stem at a plain extra form's cost.
+        let mi = nodes[3]
+            .iter()
+            .find(|n| n.len == 1 && n.base == "みる")
+            .unwrap();
+        assert_eq!(mi.cost, costs.word + costs.extra_form);
+        // After that stem, たい the noun pays kana_noun; opening a
+        // sentence (たいを釣った) it doesn't.
+        let fish = |nodes: &[Vec<Node>], at: usize| {
+            nodes[at]
+                .iter()
+                .find(|n| n.len == 2 && n.class == Class::Noun)
+                .unwrap()
+                .cost
+        };
+        let alone = lattice_nodes(&['た', 'い'], &costs);
+        assert_eq!(fish(&nodes, 4) - fish(&alone, 0), costs.kana_noun);
+    }
 
     #[test]
     fn a_suru_nouns_vs_isnt_a_verb_of_its_own() {
