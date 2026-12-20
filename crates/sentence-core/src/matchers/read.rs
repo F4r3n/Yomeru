@@ -104,10 +104,46 @@ fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> 
     let te = Reasons::of(&[Reason::TeForm]);
     let suru_te = Reasons::of(&[Reason::TeForm, Reason::SuruStem]);
     ((w.reasons == te || w.reasons == suru_te)
-        && words
-            .get(i + 1)
-            .is_some_and(|n| n.start == next && !["よ", "ね", "な"].contains(&n.base.as_str())))
+        && words.get(i + 1).is_some_and(|n| {
+            n.start == next
+                && !["よ", "ね", "な"].contains(&n.base.as_str())
+                && !(n.start == end && te_helper(&n.base))
+        }))
     .then_some((end - 1, 1))
+}
+
+/// The verbs and adjectives a て form leans on (持って|おり, 助けて|くださる,
+/// 泣いて|よい): with them it is one predicate, not a sequence.
+/// Not いく, くる: 歩いて行く is a sequence ("on foot").
+const TE_HELPERS: [&str; 17] = [
+    "いる",
+    "おる",
+    "ある",
+    "しまう",
+    "おく",
+    "みる",
+    "みせる",
+    "くれる",
+    "くださる",
+    "もらう",
+    "あげる",
+    "やる",
+    "いただく",
+    "ほしい",
+    "よい",
+    "いい",
+    "いながら",
+];
+
+/// Whether `base` (or the verb it is the stem of: おり, みせ) is one of
+/// [`TE_HELPERS`].
+fn te_helper(base: &str) -> bool {
+    let helper = |s: &str| TE_HELPERS.contains(&s);
+    helper(base)
+        || helper(&format!("{base}る"))
+        || segment::masu_stem_verbs(base)
+            .iter()
+            .any(|e| e.reading_forms.iter().any(|r| helper(r.text.as_str())))
 }
 
 /// Whether the dictionary lists `spelled` as an adverb or a conjunction
@@ -150,6 +186,8 @@ fn adverb(words: &[Word], i: usize) -> Option<(usize, usize)> {
     if w.reasons.is_empty()
         && !adverb_only
         && let Some(head) = w.base.strip_suffix('く')
+        // いく is 行く: いい's adverb is よく.
+        && head != "い"
         && adjective_head(head, "く")
     {
         return Some((w.start, w.len));

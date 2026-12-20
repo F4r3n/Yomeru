@@ -107,7 +107,7 @@ pub(crate) fn dict() -> &'static GrammarDict {
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 47\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 48\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("tachi", 2, "ら", "彼{ら}。", ""),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
@@ -224,6 +224,7 @@ pub(crate) fn dict() -> &'static GrammarDict {
                 "行く{必要がある}。",
                 "forms = [\"が必要\"]"
             ),
+            point("te-form-sequence", 47, "て", "食べ{て}走る。", "reads = [\"te-form\"]"),
         );
         GrammarDict::from_bytes(&grammar_core::compile(&toml).unwrap().bytes).unwrap()
     })
@@ -444,6 +445,11 @@ fn listing_shi_nari_and_garu_attach_where_they_name() {
     assert!(!has("本がある", "garu"));
     // The adverb form before なる is "become": 高くなる.
     assert!(!has("高くなる", "ku-adverb"));
+    // いく is 行く, not いい's adverb (よく).
+    assert!(!has("学校にいく", "ku-adverb"));
+    // A て joins the next verb, but leans on いい: 食べていい.
+    assert!(has("食べて走る", "te-form-sequence"));
+    assert!(!has("食べていい", "te-form-sequence"));
 }
 
 #[test]
