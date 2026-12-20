@@ -4,8 +4,9 @@ doesn't repeat theirs.
   python3 -I check.py [ZIP]
 
 Without the ZIP: fields, unique ids and patterns, one {…} mark per example,
-every Tatoeba example word for word as in examples.utf (id, Japanese and
-English), and related ids not written yet (a to-do list, not an error).
+no sentence twice in the file, every Tatoeba example word for word as in
+examples.utf (id, Japanese and English), and related ids not written yet (a
+to-do list, not an error).
 Length limits on meaning and example length print as LONG warnings: trim
 those. Explanation and notes have no limit; past a high mark they print as
 WORDY, a hint to look for repetition, never a reason to cut a fact.
@@ -133,6 +134,8 @@ def validate(points):
     errors = []
     ids = set()
     corpus = tatoeba()
+    # Each sentence once in the whole file, ours and Tatoeba's.
+    seen = {}
     for p in points:
         name = p.get("id", "?")
         for field in REQUIRED:
@@ -180,6 +183,10 @@ def validate(points):
             ja = ex.get("ja", "")
             if ja.count("{") != 1 or ja.count("}") != 1:
                 errors.append(f"{name}: mark the pattern once with {{…}}: {ja}")
+            sentence = re.sub(r"[{}\s]", "", ja)
+            if sentence in seen:
+                errors.append(f"{name}: {sentence} is already an example of {seen[sentence]}")
+            seen.setdefault(sentence, name)
             if ("tatoeba" in ex) == ("source" in ex):
                 errors.append(f"{name}: an example has either `tatoeba` or source = \"yomeru\": {ja}")
             if "tatoeba" in ex:
