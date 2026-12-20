@@ -542,6 +542,103 @@ fn segmentation_against_the_corpus() {
     }
 }
 
+/// Why a word of a split looks misread, if it does: a kana noun or affix
+/// usually written in kanji, where the same kana also reads as a
+/// predicate or a function word (よい as 宵, not 良い; し as 市, not
+/// the particle or する's), or a prefix nothing nominal follows (お|会い).
+fn implausible(words: &[Word], i: usize, chars: &[char]) -> Option<&'static str> {
+    use jmdict_core::segment::Class as C;
+    use jmdict_types::ArchivedMisc;
+    let w = &words[i];
+    let e = w.entry?;
+    let surface: String = chars[w.start..w.start + w.len].iter().collect();
+    let usually_kana = e.senses.iter().any(|s| {
+        s.misc
+            .iter()
+            .any(|m| matches!(m, ArchivedMisc::UsuallyKana))
+    });
+    if matches!(w.class, C::Noun | C::Prefix | C::Suffix)
+        && w.reasons.is_empty()
+        && kana(&chars[w.start..w.start + w.len])
+        && !e.kanji_forms.is_empty()
+        && !usually_kana
+        && jmdict_core::lookup(&surface).iter().any(|o| {
+            o.reading_forms.iter().any(|r| r.text.as_str() == surface)
+                && jmdict_core::segment::classes(o)
+                    .iter()
+                    .any(|c| matches!(c, C::Verb | C::Adjective | C::Particle | C::Auxiliary))
+        })
+    {
+        return Some("noun over a predicate");
+    }
+    if w.class == C::Prefix
+        && words
+            .get(i + 1)
+            .is_none_or(|n| !matches!(n.class, C::Noun | C::Suffix | C::NaAdjective | C::Unknown))
+    {
+        return Some("stray prefix");
+    }
+    None
+}
+
+/// The words of the split that look misread ([`implausible`]), counted by
+/// kind, spelling and entry: on the held-out tenth, or the lines of
+/// `SEG_ENTRY_INPUT`. `SEG_ENTRY_REPORT=path.tsv` writes each one.
+#[test]
+#[ignore = "needs JMDICT_BIN (a `full` build) and examples.utf"]
+fn implausible_entries() {
+    let path = std::env::var("JMDICT_BIN").expect("set JMDICT_BIN to a full jmdict.bin");
+    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("can't read {path}: {e}"));
+    jmdict_core::init(&bytes).expect("init: is JMDICT_BIN a `full` build?");
+    let sentences: Vec<String> = match std::env::var("SEG_ENTRY_INPUT") {
+        Ok(p) => std::fs::read_to_string(&p)
+            .unwrap()
+            .lines()
+            .map(str::to_owned)
+            .collect(),
+        Err(_) => corpus()
+            .into_iter()
+            .enumerate()
+            .filter(|(i, _)| i.is_multiple_of(10))
+            .map(|(_, (s, _))| s)
+            .collect(),
+    };
+    let mut counts: HashMap<(&str, String, String, String), (usize, String)> = HashMap::new();
+    let mut report = String::new();
+    let mut flagged = 0;
+    for s in &sentences {
+        let chars: Vec<char> = s.chars().collect();
+        let words = split(s);
+        for i in 0..words.len() {
+            let Some(kind) = implausible(&words, i, &chars) else {
+                continue;
+            };
+            let w = &words[i];
+            let surface: String = chars[w.start..w.start + w.len].iter().collect();
+            let head = w.entry.map_or("", |e| e.headword()).to_owned();
+            let _ = writeln!(report, "{kind}\t{surface}\t{head}\t{:?}\t{s}", w.class);
+            flagged += 1;
+            let c = counts
+                .entry((kind, surface, head, format!("{:?}", w.class)))
+                .or_insert((0, s.clone()));
+            c.0 += 1;
+        }
+    }
+    eprintln!(
+        "{} sentences: {flagged} implausible words ({:.1} per 100 sentences)",
+        sentences.len(),
+        flagged as f64 * 100.0 / sentences.len().max(1) as f64
+    );
+    let mut top: Vec<_> = counts.into_iter().collect();
+    top.sort_by(|a, b| b.1.0.cmp(&a.1.0).then(a.0.cmp(&b.0)));
+    for ((kind, surface, head, class), (n, example)) in top.iter().take(40) {
+        eprintln!("{n:5}  {kind:15} {surface} = {head} [{class}]  {example}");
+    }
+    if let Ok(path) = std::env::var("SEG_ENTRY_REPORT") {
+        std::fs::write(&path, report).unwrap();
+    }
+}
+
 /// What the corpus says of each boundary of `sentence` (`gold` its
 /// words), for training: a gold boundary is required and a gold word's
 /// inside forbidden, but for the boundaries [`convention`] forgives

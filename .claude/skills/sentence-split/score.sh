@@ -3,7 +3,7 @@
 # never trained on) and the grammar breakdown (grammar.toml's examples, then
 # data/grammar-real.txt, then the held-out data/grammar-fresh*.txt). SEG_HAND=1 in the environment scores the hand costs
 # alone.
-# Usage: score.sh TAG [SEG_COSTS]  → reports in ~/.cache/yomeru-sentence/{seg,gram,real}-TAG.tsv
+# Usage: score.sh TAG [SEG_COSTS]  → reports in ~/.cache/yomeru-sentence/{seg,entry,gram,real}-TAG.tsv
 set -e
 tag=${1:?usage: score.sh TAG [costs]}
 c=$HOME/.cache/yomeru-sentence
@@ -12,6 +12,9 @@ cd "$(dirname "$0")/../../.."
 JMDICT_BIN=$c/jmdict-full.bin SEG_SPLIT=test SEG_COSTS=${2:-} SEG_REPORT=$c/seg-$tag.tsv \
   cargo test -q --release -p jmdict-core --test segmentation segmentation_against_the_corpus -- --ignored --nocapture 2>&1 \
   | grep -iE "f1|exact|boundar|panicked|^error" | head -6
+JMDICT_BIN=$c/jmdict-full.bin SEG_SPLIT=test SEG_ENTRY_REPORT=$c/entry-$tag.tsv \
+  cargo test -q --release -p jmdict-core --test segmentation implausible_entries -- --ignored --nocapture 2>&1 \
+  | grep -E "implausible words|panicked|^error"
 JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REPORT=$c/gram-$tag.tsv \
   cargo test -q --release -p sentence-core --test grammar_breakdown grammar_found -- --ignored --nocapture 2>&1 \
   | grep -E "^all|^conventions|other matches per|panicked|^error"
