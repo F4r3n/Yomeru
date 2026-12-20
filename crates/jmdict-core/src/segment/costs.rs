@@ -104,6 +104,13 @@ costs! {
     adjective_stem: -100,
     /// A word whose every sense is archaic (で候 for で|そう).
     archaic: 1000,
+    /// A noun JMdict lists as a kanji word and a katakana one
+    /// (新型インフルエンザ): more than the two words and their join.
+    mixed_compound: 1500,
+    /// The particle し right after a noun.
+    shi_after_noun: 1500,
+    /// みたい "like" right after a て or で (して|みたい is みる + たい).
+    mitai_after_te: 500,
 }
 
 impl Costs {
@@ -148,6 +155,9 @@ impl Costs {
             (Some(C::Prefix), _) => self.stray_affix,
             (Some(C::Noun | C::Unknown), C::Suffix) => 0,
             (_, C::Suffix) => self.stray_affix,
+            // The particle し follows a predicate (高いし): after a noun,
+            // し is する's (検討|し始めた).
+            (Some(C::Noun | C::Suffix), C::Particle) if node.base == "し" => self.shi_after_noun,
             (Some(C::Noun), C::Noun) => self.noun_noun,
             (Some(C::Noun), _) if node.kanji_expression => self.noun_noun,
             _ => 0,
@@ -236,6 +246,13 @@ mod tests {
             costs.connection(state(Class::Verb), &node(Class::Suffix)),
             costs.stray_affix
         );
+        // The particle し follows a predicate, not a noun (検討|し始めた).
+        let shi = Node {
+            base: "し".into(),
+            ..node(Class::Particle)
+        };
+        assert_eq!(costs.connection(noun, &shi), costs.shi_after_noun);
+        assert_eq!(costs.connection(state(Class::Adjective), &shi), 0);
     }
 
     #[test]

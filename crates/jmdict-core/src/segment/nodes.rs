@@ -152,6 +152,9 @@ struct EntryReading {
     kanji_expression: bool,
     /// Every sense is archaic: で候, not です.
     archaic: bool,
+    /// A kanji word and a katakana one listed whole (新型インフルエンザ):
+    /// see [`mixed_compound`].
+    mixed_compound: bool,
 }
 
 impl EntryReading {
@@ -176,6 +179,7 @@ impl EntryReading {
             kanji_expression: surface.starts_with(japanese_utils::is_kanji)
                 && expression
                 && entry_classes.contains(Class::Verb),
+            mixed_compound: entry_classes.contains(Class::Noun) && mixed_compound(surface),
             archaic: e.senses.iter().all(|s| {
                 s.misc
                     .iter()
@@ -206,6 +210,7 @@ impl EntryReading {
             + pay(lone, costs.lone_kana)
             + pay(kana_for_kanji, costs.kana_for_kanji)
             + pay(self.archaic, costs.archaic)
+            + pay(self.mixed_compound, costs.mixed_compound)
             + pay(kana_for_kanji && conjugated, costs.conjugated_kana)
             + pay(class == Class::Expression, costs.expression)
             + pay(self.phrase, costs.phrase)
@@ -250,6 +255,16 @@ pub(super) fn mid_imperative(costs: &Costs, nodes: &mut [Node], rest: &[char]) {
     }
 }
 
+/// Adds [`Costs::mitai_after_te`] to みたい "like" among `nodes`, which
+/// start right after a て or で: there it is みる + たい (して|みたい).
+fn mitai_after_te(costs: &Costs, nodes: &mut [Node]) {
+    for n in nodes {
+        if n.base == "みたい" && n.reasons.is_empty() {
+            n.cost += costs.mitai_after_te;
+        }
+    }
+}
+
 /// The first `len` chars of `run` as a word no entry covers.
 pub(super) fn unknown(run: &[char], len: usize, cost: i32) -> Node {
     Node {
@@ -281,9 +296,30 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         let run = word_run(rest);
         let mut here = candidates(costs, run, &mut walk, &mut deinflector);
         mid_imperative(costs, &mut here, rest);
+        if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'て' | 'で')) {
+            mitai_after_te(costs, &mut here);
+        }
         nodes.push(here);
     }
     nodes
+}
+
+/// Whether `surface` is a kanji word then a katakana one, each a word of
+/// its own (新型|インフルエンザ, 小型|トラック): the learner reads them
+/// apart, and 型 is a grammar point.
+fn mixed_compound(surface: &str) -> bool {
+    let chars: Vec<char> = surface.chars().collect();
+    let Some(cut) = chars.windows(2).position(
+        |w| matches!(w, [a, b] if japanese_utils::is_kanji(*a) && japanese_utils::is_katakana(*b)),
+    ) else {
+        return false;
+    };
+    let (head, tail) = chars.split_at(cut + 1);
+    let word = |cs: &[char]| !crate::lookup(&cs.iter().collect::<String>()).is_empty();
+    head.iter().all(|&c| japanese_utils::is_kanji(c))
+        && tail.iter().all(|&c| japanese_utils::is_katakana(c))
+        && word(head)
+        && word(tail)
 }
 
 #[cfg(test)]

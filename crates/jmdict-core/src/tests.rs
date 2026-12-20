@@ -209,6 +209,34 @@ fn build_test_binary() -> Vec<u8> {
             vec![PartOfSpeech::VerbIchidan],
             "to exceed",
         ),
+        // A kanji word and a katakana one JMdict also lists whole.
+        with_kanji(
+            make_entry(
+                41,
+                "新型",
+                "しんがた",
+                vec![PartOfSpeech::Noun],
+                "new model",
+            ),
+            &[("新型", true)],
+        ),
+        with_reading_tags(
+            make_entry(
+                42,
+                "",
+                "インフルエンザ",
+                vec![PartOfSpeech::Noun],
+                "influenza",
+            ),
+            &["gai1"],
+        ),
+        make_entry(
+            43,
+            "新型インフルエンザ",
+            "しんがたインフルエンザ",
+            vec![PartOfSpeech::Noun],
+            "novel influenza",
+        ),
     ];
     build_binary(&entries)
 }
@@ -736,6 +764,15 @@ fn split(sentence: &str) -> Vec<String> {
         .into_iter()
         .map(|w| sentence.chars().skip(w.start).take(w.len).collect())
         .collect()
+}
+
+#[test]
+fn a_kanji_and_katakana_compound_reads_as_its_words() {
+    ensure_test_dict();
+    let costs = crate::segment::Costs::default();
+    let words = crate::segment::segment_with("新型インフルエンザ", &costs);
+    let spans: Vec<usize> = words.iter().map(|w| w.len).collect();
+    assert_eq!(spans, [2, 7]);
 }
 
 #[test]
