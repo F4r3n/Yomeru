@@ -26,6 +26,7 @@
 から kara-from
 際に sai-ni
 を wo-particle
+た@2 ta-form
 
 # 1617502
 毎日新聞によると、セメンヤさんは18歳。
@@ -160,6 +161,7 @@
 済み zumi
 の@2 no-particle
 は wa-particle
+た ta-form
 
 # 377610
 両国の前回の対戦は、ウズベキスタンで1-1で引き分けている。
@@ -175,6 +177,7 @@
 の no-particle
 の@2 no-particle
 に ni-particle
+た ta-form
 
 # 449908
 7連覇した力士、またその年1年間全場所の完全制覇はこれまでいない。
@@ -184,6 +187,7 @@
 は wa-particle
 これ ko-so-a-do
 まで kara-made
+ない nai-form
 
 # 1003603
 その後女子生徒と男児はすぐ病院に運ばれたが、男児は死亡していた。
@@ -207,6 +211,7 @@
 が ga-particle
 は@2 wa-particle
 に ni-particle
+った ta-form
 
 # 612104
 タクシーには乗客が乗っていた。
@@ -232,6 +237,7 @@
 尊さ sa-noun
 について ni-tsuite
 と to-quote
+した ta-form
 
 # 3618303
 関係者の皆様並びに読者の皆様に深くお詫び申し上げ、ここに訂正いたします。
@@ -257,6 +263,7 @@
 は@2 wa-particle
 としている to-suru
 ている te-iru
+ない nai-form
 
 # 727202
 その後、房総半島東岸にそって北東に進み、午後4時頃銚子沖に抜けた。
@@ -265,6 +272,7 @@
 に@2 ni-particle
 頃 goro
 に@3 ni-particle
+た ta-form
 
 # 405903
 墜落したのはナイジェリアの民間航空、ベルビュー航空の国内便、ボーイング737-200機。
@@ -298,6 +306,7 @@
 で de-particle
 を wo-particle
 を@2 wo-particle
+た@2 ta-form
 
 # 1590102
 大阪府警によると、この男は山口県警・岩国警察署に「大阪のパチンコ店の事で来た」と出頭。
@@ -366,6 +375,7 @@
 を wo-particle
 が@2 ga-particle
 は wa-particle
+なかった ta-form
 
 # 4513603
 この事件で唇にしこりができた客もいたが、現在は回復しているという。
@@ -378,6 +388,8 @@
 は wa-particle
 ている te-iru
 という to-iu-hearsay
+た ta-form
+た@2 ta-form
 
 # 1447403
 最優秀賞は埼玉西武の岸投手が選ばれた。
@@ -449,6 +461,7 @@
 に@2 ni-particle
 目 me-ordinal
 で de-particle
+った ta-form
 
 # 450902
 震央は両国の国境となっているタンガニーカ湖、南緯6.212度東経29.599度。
@@ -465,6 +478,7 @@
 のまま mama
 に ni-particle
 は@2 wa-particle
+った ta-form
 
 # 468004
 なお、河北新報によると、内田さんは結婚後は女優業を休業し主婦に専念していた。
@@ -497,6 +511,7 @@
 に ni-particle
 ている te-iru
 と to-quote
+った ta-form
 
 # 2608507
 「ときわの日」で設定された競走の種目は全10部門が設定された。
@@ -523,6 +538,7 @@
 と@2 to-quote
 で de-particle
 も mo-particle
+した ta-form
 
 # 1103204
 書店では「予想以上の反応」と対応に追われている。
@@ -616,6 +632,7 @@
 に@2 ni-particle
 は@2 wa-particle
 が ga-particle
+んだ ta-form
 
 # 1162906
 時事によると、2人は10年前から交際していて、木村容疑者は藤家さんの暴力に耐えかねていた。
@@ -777,6 +794,7 @@
 こと koto-nominalizer
 で de-particle
 れる passive/potential-form
+った ta-form
 
 # 1680005
 第4審判員以外の選手・審判員はすべて9月12日の中断前と同じ状態から行った。
@@ -786,6 +804,7 @@
 の@2 no-particle
 と同じ to-onaji
 から kara-from
+った ta-form
 
 # 1739605
 また、ケインさんは日本を拠点としているため、日本で生活することになるという。
@@ -828,6 +847,7 @@
 など nado
 に ni-particle
 を wo-particle
+った ta-form
 
 # 3616804
 またエジプトの運河当局は座礁の理由について、砂嵐による視界不良と強風としている。
@@ -850,6 +870,7 @@
 まで kara-made
 を wo-particle
 という to-iu-hearsay
+した ta-form
 
 # 285703
 17歳は重症、16歳のうち一人は軽傷と伝えられる。
@@ -867,6 +888,7 @@
 の no-particle
 に@2 ni-particle
 を wo-particle
+た ta-form
 
 # 335602
 同センターによると大西洋における史上第3番目の勢力のハリケーンである。
@@ -896,6 +918,7 @@
 てから te-kara
 が ga-particle
 は@2 wa-particle
+った ta-form
 
 # 1964008
 毎日新聞によると、ナスカの地上絵はこれまで1,000点以上が確認されている。
@@ -917,3 +940,4 @@
 ため tame-ni
 の@2 no-particle
 として to-shite
+った ta-form

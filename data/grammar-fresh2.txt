@@ -19,6 +19,7 @@
 を@2 wo-particle
 せてしまった causative
 てしまった te-shimau
+た ta-form
 
 # 38176
 どこで外貨の交換をすることができますか。
@@ -87,12 +88,14 @@
 と to-conditional
 に@2 ni-particle
 を wo-particle
+た ta-form
 
 # 316659
 彼女は病院で意識を取り戻した。
 は wa-particle
 で de-particle
 を wo-particle
+した ta-form
 
 # 261631
 私は壁に強く頭をぶつけた。
@@ -100,6 +103,7 @@
 に ni-particle
 強く ku-adverb
 を wo-particle
+た ta-form
 
 # 292050
 彼はとてもいい人だとしても、私は彼を本当は信頼していない。
@@ -129,6 +133,7 @@
 を wo-particle
 のは no-nominalizer
 だった desu
+した ta-form
 
 # 47471
 その子は賞を得ようと努力した。
@@ -150,6 +155,7 @@
 は wa-particle
 の no-particle
 を wo-particle
+た ta-form
 
 # 40141
 私は宿題を終えたところだ。
@@ -168,6 +174,7 @@
 は wa-particle
 に ni-particle
 を wo-particle
+た ta-form
 
 # 315049
 彼女は笑いをこらえられなかった。
@@ -190,6 +197,7 @@
 のを no-nominalizer
 て@2 te-form-sequence
 は wa-particle
+いた ta-form
 
 # 46069
 その森の動物達は絶滅した。
@@ -210,11 +218,13 @@
 ことを koto-nominalizer
 は wa-particle
 て@2 te-form-sequence
+ない nai-form
 
 # 317858
 秘密の会合をもった。
 の no-particle
 を wo-particle
+った ta-form
 
 # 24499
 何千もの観客は大いに興奮した。
@@ -261,6 +271,7 @@
 で de-particle
 てしまった te-shimau
 が@2 ga-particle
+った@2 ta-form
 
 # 316851
 彼女は風邪で寝ている。
@@ -272,6 +283,7 @@
 私は、失敗しないように、一生懸命働いた。
 は wa-particle
 ないように you-ni-purpose
+いた ta-form
 
 # 292563
 彼はひとりになると即座にその手紙を開いた。
@@ -279,6 +291,7 @@
 その ko-so-a-do
 を wo-particle
 と to-conditional
+いた ta-form
 
 # 45623
 その双子はまったく似ている。
@@ -311,6 +324,7 @@
 信号は赤に変わった。
 は wa-particle
 に ni-particle
+った ta-form
 
 # 257256
 私は肩に触られるのを感じた。
@@ -318,6 +332,7 @@
 に ni-particle
 れる passive/potential-form
 のを no-nominalizer
+た ta-form
 
 # 325387
 離婚は現代ではますますありふれたものになりつつある。
@@ -334,6 +349,7 @@
 の no-particle
 に ni-particle
 は@2 wa-particle
+ない nai-form
 
 # 20542
 机の上の帽子は、茶魔のです。
@@ -397,6 +413,7 @@
 の@2 no-particle
 だ desu
 と to-quote
+った ta-form
 
 # 26436
 映画館の前にはすでに大勢の人が列を作って待っていた。
@@ -444,6 +461,7 @@
 が ga-particle
 のに noni-purpose/noni
 は wa-particle
+なかった ta-form
 
 # 260519
 私は彼のことを人格者とみなしている。
@@ -465,6 +483,7 @@
 と to-conditional
 は wa-particle
 のを no-nominalizer
+た ta-form
 
 # 289925
 彼はこの世で一番の幸せ者だ。
@@ -494,6 +513,7 @@
 つかまるといけないと思って逃げた。
 と to-conditional
 と思って to-omou
+た ta-form
 
 # 283715
 彼が私たちのチームの選手だったらいいのにな。
@@ -545,12 +565,14 @@
 代わりに kawari-ni
 される causative-passive
 のか noka
+ない nai-form
 
 # 72001
 あいつは簡単にはくたばらない。
 は wa-particle
 に ni-particle
 は@2 wa-particle
+ない nai-form
 
 # 240406
 公益事業部門の急成長を見込んでいます。
@@ -618,6 +640,7 @@
 は wa-particle
 の no-particle
 を wo-particle
+った ta-form
 
 # 316404
 彼女は彼の手を握ろうと一歩前に出た。
@@ -627,6 +650,7 @@
 を wo-particle
 ろう volitional
 に ni-particle
+た ta-form
 
 # 24509
 何人も運命より賢明ではあり得ない。
@@ -648,6 +672,7 @@
 は wa-particle
 を wo-particle
 て te-form-sequence
+た ta-form
 
 # 307786
 彼を解雇するもっともな理由がある。
@@ -661,6 +686,7 @@
 は wa-particle
 の no-particle
 は@2 wa-particle
+ない nai-form
 
 # 58478
 この小説は子供でも読めるほどやさしい。

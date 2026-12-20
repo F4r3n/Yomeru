@@ -35,6 +35,7 @@
 べき beki-da
 か ka-particle/question-ka
 に ni-particle
+た ta-form
 
 # 252012
 私の友人の山田君を紹介します。
@@ -117,6 +118,7 @@
 によって ni-yotte
 の no-particle
 が ga-particle
+った ta-form
 
 # 40101
 ちょっと、待ってください。すぐ作りますから。
@@ -179,6 +181,7 @@
 私たちは一緒に歌った。
 たち tachi
 は wa-particle
+った ta-form
 
 # 271163
 世界一の金持ちでもすべてのものが買えるわけではない。
@@ -212,6 +215,7 @@
 といえば to-ieba
 何も ka-mo-question-words
 は@2 wa-particle
+ない nai-form
 
 # 36100
 なんて運が悪いんだ、僕は！
@@ -275,6 +279,7 @@
 的な teki
 によって ni-yotte
 を wo-particle
+た ta-form
 
 # 61154
 このゲームは幼い子供にもできる。
@@ -321,6 +326,7 @@
 そうだ sou-da-appearance/sou-da-hearsay
 と to-quote
 は@2 wa-particle
+った ta-form
 
 # 24857
 何のために君はこの高価な辞書を買ったのか。
@@ -329,6 +335,7 @@
 この ko-so-a-do
 を wo-particle
 のか noka
+った ta-form
 
 # 317900
 被災者に衣食を供給しなければならない。
@@ -384,6 +391,7 @@
 ということ to-iu-koto
 ことを koto-nominalizer
 で de-particle
+た ta-form
 
 # 19377
 距離が判断できません。
@@ -521,6 +529,7 @@
 は wa-particle
 は@2 wa-particle
 早く ku-adverb
+た ta-form
 
 # 60263
 この雨の天気にはうんざりだ。
@@ -546,6 +555,7 @@
 彼は勇気ある行いをした。
 は wa-particle
 を wo-particle
+した ta-form
 
 # 314757
 彼女は自分は無実だと断言した。
@@ -586,6 +596,7 @@
 疲れた少年はぐっすり眠っている。
 は wa-particle
 ている te-iru
+た ta-form
 
 # 255416
 私はパソコンが欲しい。

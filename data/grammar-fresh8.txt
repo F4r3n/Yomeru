@@ -31,6 +31,7 @@
 # 34882
 ピーターは結局来なかった。
 は wa-particle
+来なかった ta-form
 
 # 56863
 この本は非常に楽しく読めます。
@@ -46,11 +47,13 @@
 かかる kakaru
 と to-quote
 に ni-particle
+った ta-form
 
 # 259237
 私は足がかりをつけた。
 は wa-particle
 を wo-particle
+た ta-form
 
 # 258823
 私は新入生です。
@@ -84,6 +87,7 @@
 の@2 no-particle
 を wo-particle
 かい kai-dai
+った ta-form
 
 # 253391
 私はきょうの午後しばらくの間勉強した。
@@ -115,6 +119,7 @@
 その ko-so-a-do
 は wa-particle
 を wo-particle
+た ta-form
 
 # 308298
 彼女が賛成するかどうかが問題だ。
@@ -203,6 +208,7 @@
 あそこ ko-so-a-do
 で de-particle
 に ni-particle
+った ta-form
 
 # 251703
 私の父は昔、肉と魚を売る店を持っていた。
@@ -218,6 +224,8 @@
 は wa-particle
 を wo-particle
 と to-quote
+なかった ta-form
+った@2 ta-form
 
 # 327537
 顧問は学長を推戴し、本会の重要事項に関し諮問に応じる。
@@ -253,11 +261,13 @@
 は wa-particle
 に ni-particle
 再び futatabi
+んだ ta-form
 
 # 327081
 そしてもう一つは疑わしい結論を出した。
 は wa-particle
 を wo-particle
+した ta-form
 
 # 60390
 このようにして彼はその仕事に成功した。
@@ -283,6 +293,7 @@
 ます masu
 か ka-particle/question-ka
 前に mae-ni
+た ta-form
 
 # 327049
 ショーンはコナーに激似なんだぜ。
@@ -345,6 +356,7 @@
 が ga-particle
 という to-iu
 を wo-particle
+った ta-form
 
 # 58132
 この川は泳ぐのにとても危険だ。
@@ -357,6 +369,7 @@
 彼は子供のころ視力を失った。
 は wa-particle
 を wo-particle
+った ta-form
 
 # 244860
 昨夜何者かが私の家の近くの小さな店に押し入った。
@@ -366,12 +379,14 @@
 の@3 no-particle
 に ni-particle
 何者か ka-mo-question-words
+った ta-form
 
 # 329560
 大学院生のケンは去年アメリカに行った。
 の no-particle
 は wa-particle
 に ni-particle
+った ta-form
 
 # 287426
 彼は父の前では落ち着きがなかった。
@@ -393,10 +408,12 @@
 その ko-so-a-do
 で de-particle
 て te-form-sequence
+んだ ta-form
 
 # 72095
 ああ、お腹が空いた。
 が ga-particle
+いた ta-form
 
 # 261485
 私は富や名声はほしくない。
@@ -501,6 +518,7 @@
 彼女はブレーキをかけ、そして車は、止まった。
 は wa-particle
 は@2 wa-particle
+った ta-form
 
 # 253748
 この本、今日図書館に返さなければいけないんです。
@@ -515,6 +533,7 @@
 は wa-particle
 で de-particle
 だろう deshou
+った ta-form
 
 # 251148
 私の趣味は読書だ。
@@ -541,6 +560,7 @@
 父はついさきほど出かけた。
 は wa-particle
 つい tsui
+た ta-form
 
 # 68713
 あのかわいい少女をごらんなさい。
@@ -577,6 +597,8 @@
 こと koto-nominalizer
 について ni-tsuite
 深く ku-adverb
+った ta-form
+た@2 ta-form
 
 # 29356
 ロックでください。
@@ -606,6 +628,7 @@
 は wa-particle
 を wo-particle
 てきた te-kuru
+ない nai-form
 
 # 64661
 お客様の中にお医者様はいらっしゃいませんか。
@@ -623,6 +646,7 @@
 を wo-particle
 ます masu
 か ka-particle/question-ka
+った ta-form
 
 # 324786
 与党は野党非難のキャンペーンを展開しています。
@@ -649,6 +673,7 @@
 に@2 ni-particle
 は wa-particle
 だろう deshou
+なかった ta-form
 
 # 21008
 甘いものを食べ過ぎると虫歯になるよ。
@@ -693,12 +718,14 @@
 は wa-particle
 で de-particle
 を wo-particle
+んだ ta-form
 
 # 289616
 彼はギターの伴奏で歌った。
 は wa-particle
 の no-particle
 で de-particle
+った ta-form
 
 # 327951
 いいか、よく聞いてくれ！

@@ -21,6 +21,7 @@
 を wo-particle
 ないように you-ni-purpose
 早く ku-adverb
+来た ta-form
 
 # 45831
 その赤ん坊は誰に似ていますか。
@@ -72,6 +73,7 @@
 は wa-particle
 に ni-particle
 て te-form-sequence
+いた ta-form
 
 # 310180
 彼女は４時から６時までテレビを見る。
@@ -207,6 +209,7 @@
 に@2 ni-particle
 と思った to-omou
 ことを koto-nominalizer
+た@2 ta-form
 
 # 310577
 彼女はおしゃべりが一番好きです。
@@ -263,6 +266,7 @@
 に ni-particle
 を wo-particle
 なさい nasai
+た@2 ta-form
 
 # 51241
 そういうわけで、今朝私は早起きをしました。
@@ -289,6 +293,7 @@
 を wo-particle
 て te-form-sequence
 上がって agaru
+んだ ta-form
 
 # 277496
 中国は天然資源が豊富だ。
@@ -311,6 +316,7 @@
 彼は魚を３匹釣った。
 は wa-particle
 を wo-particle
+った ta-form
 
 # 255647
 私はまだ時差ぼけに苦しんでいます。
@@ -354,6 +360,7 @@
 の no-particle
 の@2 no-particle
 だった desu
+いた ta-form
 
 # 288855
 彼はアメリカを訪問する最初の機会を利用した。
@@ -395,6 +402,7 @@
 の no-particle
 は wa-particle
 に ni-particle
+した ta-form
 
 # 32497
 まぶたが熱を持っています。
@@ -414,6 +422,7 @@
 非常に恐ろしいことが彼の身に起こった。
 の no-particle
 に@2 ni-particle
+った ta-form
 
 # 306558
 彼らは今その問題を討論しているところだ。
@@ -494,6 +503,7 @@
 まもなく鉄道網が全国に広がった。
 が ga-particle
 に ni-particle
+った ta-form
 
 # 72846
 ２人にとってそれは恐ろしい運命であるように思える。
@@ -521,6 +531,7 @@
 の no-particle
 を wo-particle
 でいた te-ita
+た ta-form
 
 # 251900
 私の妹はギターを大変上手にひける。
@@ -535,6 +546,7 @@
 は wa-particle
 に ni-particle
 を wo-particle
+った ta-form
 
 # 45349
 その男はなんて高価な絵を買ったのでしょう。
@@ -543,6 +555,7 @@
 なんて nado/nante
 を wo-particle
 でしょう deshou
+った ta-form
 
 # 309667
 彼女の美しさはたとえようもない。
@@ -617,11 +630,13 @@
 は wa-particle
 それ ko-so-a-do
 について ni-tsuite
+した ta-form
 
 # 240293
 交渉は失敗に終わった。
 は wa-particle
 に ni-particle
+った ta-form
 
 # 42231
 それは単なる冗談だよ。

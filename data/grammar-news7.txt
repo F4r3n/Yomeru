@@ -77,11 +77,13 @@
 を wo-particle
 は@2 wa-particle
 と to-quote
+た ta-form
 
 # 1370404
 シン氏の282票に26票差となった。
 の no-particle
 に ni-particle
+った ta-form
 
 # 4154402
 この地震により、少なくとも10人が死亡し、1000人以上がけがをした。
@@ -102,6 +104,7 @@
 で@2 de-particle
 が ga-particle
 が@2 ga-particle
+った ta-form
 
 # 848205
 北海道新聞によるとはらさんは高知県出身。
@@ -199,6 +202,7 @@
 を@2 wo-particle
 既に sude-ni
 ている te-iru
+なかった ta-form
 
 # 755805
 また読売新聞によると同日、自民党中国ブロック大会が開かれた。
@@ -238,6 +242,7 @@
 とき toki
 に ni-particle
 が@2 ga-particle
+た ta-form
 
 # 4247402
 大雨による冠水などで、帰宅時間帯に交通が麻痺したため、人々の帰宅に影響を及ぼした。
@@ -250,6 +255,7 @@
 の no-particle
 に@3 ni-particle
 を wo-particle
+した@2 ta-form
 
 # 572619
 このクラッシュでホームストレート上にパーツが散乱したため、3回目のセーフティカーが入った。
@@ -260,6 +266,7 @@
 の@2 no-particle
 が@2 ga-particle
 に ni-particle
+った ta-form
 
 # 2915008
 前述の男性からは容疑者に対して、自ら生産した馬に手を掛けてしまった事実を嘆く声が挙がった。
@@ -272,6 +279,7 @@
 てしまった te-shimau
 を@2 wo-particle
 が ga-particle
+った@2 ta-form
 
 # 815405
 朝日新聞によれば、午後5時までに復旧した。
@@ -309,6 +317,7 @@
 の@2 no-particle
 について ni-tsuite
 を wo-particle
+なかった ta-form
 
 # 1866803
 1920年、京都市に生まれる。
@@ -393,6 +402,7 @@
 を除く wo-nozoite
 に ni-particle
 のは no-nominalizer
+った ta-form
 
 # 897004
 なおJリーグ勢の連覇は現在のJリーグが発足した1993年度以後は初のこと。
@@ -416,6 +426,7 @@
 ぶり buri
 であった de-aru
 と to-quote
+た@4 ta-form
 
 # 2136908
 住之江署では詳しい状況を調査している。
@@ -447,6 +458,7 @@
 ていた te-ita
 の no-particle
 が@2 ga-particle
+った ta-form
 
 # 1426606
 その後ヤクルトに一旦追いつかれたが、5回、ヤクルトのゴンザレスの暴投で再び勝ち越し。
@@ -493,6 +505,7 @@
 ままで mama
 ため tame-ni
 は wa-particle/number-wa
+った ta-form
 
 # 2007613
 児童が次々にはね飛ばされ、クレーン車はさらに国道沿いの建物に突っ込んだという。
@@ -503,6 +516,7 @@
 の no-particle
 に@3 ni-particle
 という to-iu-hearsay
+んだ ta-form
 
 # 4517402
 今後は裁判所の監督のもと、保有資産の清算手続きが進められる。
@@ -541,6 +555,7 @@
 ている te-iru
 何者か ka-mo-question-words
 と to-quote
+んだ ta-form
 
 # 2092508
 しかし、2004年には膵臓がんを手術。
@@ -554,6 +569,7 @@
 や ya-particle
 は wa-particle
 という to-iu-hearsay
+ない nai-form
 
 # 758204
 その後5月25日に手術が行われた。
@@ -586,6 +602,7 @@
 に ni-particle
 を wo-particle
 ている te-iru
+いずれも izure-mo
 
 # 550804
 逮捕された2人を含む4人は遊び仲間で、Aがそのリーダーと見られている。
@@ -648,6 +665,7 @@
 は wa-particle/number-wa
 から kara-from
 に ni-particle
+った ta-form
 
 # 1315009
 朝日新聞によると、クルム伊達さんは元世界ランク4位。
@@ -670,6 +688,8 @@
 など nado
 は@2 wa-particle
 と@2 to-quote
+った ta-form
+た@2 ta-form
 
 # 668204
 しかし、6月30日までの議会で通貨の自由化策が採択され、撤廃されることとなった。
@@ -687,6 +707,7 @@
 その後2005年4月に拓殖大学海外事情研究所客員教授となった。
 その ko-so-a-do
 に ni-particle
+った ta-form
 
 # 3197706
 その後、2014年の県知事選で当時現職の仲井真弘多氏に10万票近い差をつけて勝利した。
@@ -707,6 +728,8 @@
 による ni-yotte
 の no-particle
 とした to-suru
+った ta-form
+った@2 ta-form
 
 # 434609
 しかし常に下位に低迷し、2001年にJ2へ自動降格した。
@@ -778,6 +801,7 @@
 かかる kakaru
 との particle-plus-no
 を wo-particle
+した ta-form
 
 # 1493007
 1995年2月期の売上高は1853億円にもなり、宝石販売業界ではトップクラスにいた。
@@ -788,6 +812,7 @@
 で de-particle
 は@2 wa-particle
 に@2 ni-particle
+た ta-form
 
 # 2555309
 なお大リーグの記録はヤンキースのマリアノ・リベラ氏が記録した652セーブである。
@@ -835,6 +860,7 @@
 の@2 no-particle
 を wo-particle
 で de-particle
+った ta-form
 
 # 1123910
 更に産経によると、2007年度は18チーム中の14位と低迷していた。

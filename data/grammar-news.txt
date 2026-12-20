@@ -45,6 +45,7 @@
 ぶりの buri
 を@2 wo-particle
 目 me-ordinal
+た ta-form
 
 # 340704
 23日の日経によると、同省では、患者は日々増えているといっている。
@@ -172,6 +173,7 @@
 が ga-particle
 を wo-particle
 で te-form-sequence
+った ta-form
 
 # 2427107
 創業者の辻信太郎氏の後継者として注目されていた。
@@ -187,6 +189,7 @@
 は wa-particle
 での particle-plus-no
 の@3 no-particle
+った ta-form
 
 # 541105
 いずれも、書類が届いた被保険者からの指摘によって判明した。
@@ -194,6 +197,8 @@
 が ga-particle
 からの particle-plus-no
 によって ni-yotte
+いずれも izure-mo
+いた ta-form
 
 # 206705
 スーツケースは調査され、爆発物は入っていなかったことが判明した。
@@ -236,6 +241,7 @@
 までに made-ni
 にて ni-te
 を wo-particle
+った ta-form
 
 # 383803
 アメリカによるイラク占領から2回目の国政レベルの投票となる。
@@ -250,6 +256,7 @@
 で de-particle
 いきなり ikinari
 を wo-particle
+った ta-form
 
 # 330623
 投票率は現在のところ不明だが、ロイター通信は高いだろうという観測を伝えている。
@@ -268,6 +275,7 @@
 が ga-particle
 を wo-particle
 で te-form-sequence
+った ta-form
 
 # 575609
 日本経済新聞によると、レパードは2006年末から07年はじめにかけて発売される予定という。
@@ -308,6 +316,7 @@
 に ni-particle
 てもらう te-morau
 ことを koto-nominalizer
+た ta-form
 
 # 634505
 「イスラム法廷連合」は、市内のごく一部を支配している暫定政府との対立を強めているという。
@@ -331,6 +340,7 @@
 に ni-particle
 は wa-particle
 と@2 to-quote
+った ta-form
 
 # 1637302
 このヘリコプターに搭乗していた乗組員3人が死亡した。
@@ -367,6 +377,7 @@
 主に omo-ni
 の no-particle
 を wo-particle
+た ta-form
 
 # 232704
 ガラン第1副大統領は、南部スーダンの20年に続く内戦終結協定の調印に大きな役割を果たした。
@@ -376,6 +387,7 @@
 の@2 no-particle
 に@2 ni-particle
 を wo-particle
+した ta-form
 
 # 659902
 2日午前6時現在、フィリピンの東の太平洋上にあって、北西に移動している。
@@ -443,6 +455,7 @@
 に ni-particle
 の no-particle
 が ga-particle
+きた ta-form
 
 # 1005004
 また両氏は大安だったこの日東京都内で婚姻届を出した。
@@ -452,6 +465,7 @@
 この ko-so-a-do
 で de-particle
 を wo-particle
+した ta-form
 
 # 865608
 現在は地球との距離が近く安定した通信を行うことができるため、本格的な帰還準備が始まった。
@@ -463,6 +477,7 @@
 ため tame-ni
 的な teki
 が@3 ga-particle
+った ta-form
 
 # 445909
 また現場周辺からは有希ちゃんの所持品は見つかっていない。
@@ -539,6 +554,7 @@
 として to-shite
 の no-particle
 を@2 wo-particle
+った ta-form
 
 # 287510
 資金援助は極めて重要な問題である。
@@ -596,6 +612,7 @@
 である de-aru
 が ga-particle
 を wo-particle
+った ta-form
 
 # 445906
 発見された現場は、葬儀場「おおみや広域聖苑」から南東に450m離れた位置。
@@ -603,6 +620,7 @@
 は wa-particle
 に ni-particle
 から kara-from
+た@2 ta-form
 
 # 527208
 朝日新聞によると、番組は予定通り放送予定であるが、当該の部分はカットするという。
@@ -662,6 +680,7 @@
 これ ko-so-a-do
 を wo-particle
 によると ni-yoru-to
+た ta-form
 
 # 1881302
 逮捕したのは今月21日であるという。
@@ -687,6 +706,7 @@
 に関する ni-kanshite
 は wa-particle
 無し nashi
+いずれも izure-mo
 
 # 1748004
 日本経済新聞によれば負債総額は3社合計で2兆3221億円。
@@ -710,6 +730,7 @@
 を wo-particle
 の no-particle
 ということです to-iu-koto
+した ta-form
 
 # 1691605
 相模原市の政令指定都市への移行は、2007年に当時の小川勇夫市長によって表明された。
@@ -727,6 +748,7 @@
 は wa-particle
 の@2 no-particle
 に当たる ni-ataru
+った ta-form
 
 # 1637308
 また、富沢さんも死亡が確認された。
@@ -757,6 +779,7 @@
 の@2 no-particle
 が ga-particle
 に ni-particle
+した ta-form
 
 # 2608611
 37秒0というタイムは、昨年の記録から4秒7更新する大幅な記録更新となった。
@@ -764,6 +787,7 @@
 は wa-particle
 の no-particle
 から kara-from
+った ta-form
 
 # 3970605
 取り調べで、相手の方も悪かったと話し、謝罪の言葉を示さなかった。
@@ -773,6 +797,7 @@
 の@2 no-particle
 を wo-particle
 と to-quote
+なかった ta-form
 
 # 916901
 毎日放送によると26日、3月に行われる「第79回選抜高等学校野球大会」の出場校が決まった。
@@ -781,6 +806,7 @@
 れる passive
 が ga-particle
 の no-particle
+った ta-form
 
 # 2171404
 船体は約60mで、かなりさび付いているものの、上向きに漂っているという。
@@ -808,6 +834,7 @@
 での particle-plus-no
 は wa-particle
 に ni-particle
+した ta-form
 
 # 2647602
 この「今年の漢字」は、1995年から毎年募集しており、今回が第20回目となる。
@@ -839,6 +866,7 @@
 として to-suru
 を wo-particle
 ている te-iru
+ない nai-form
 
 # 652008
 朝日新聞によると、税収の減少と歳出の増加を受けて日本の財政赤字は年々増加してきている。
@@ -870,6 +898,7 @@
 なお nao
 や ya-particle
 は wa-particle
+なかった ta-form
 
 # 1173506
 読売新聞では日本人最高の2位に入った藤原選手が代表有力候補になったと報じた。
@@ -879,3 +908,5 @@
 が ga-particle
 になった naru
 と to-quote
+った ta-form
+た@3 ta-form

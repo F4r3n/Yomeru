@@ -14,6 +14,7 @@
 を wo-particle
 ている te-iru
 です desu
+った ta-form
 
 # 908203
 このほか既に東急ストアー、クイーンズ伊勢丹、長崎屋なども販売を自粛している。
@@ -53,6 +54,7 @@
 を wo-particle
 たい tai
 を@2 wo-particle
+た@2 ta-form
 
 # 1006704
 またビッグで1等が出たのは5月に当せん金5億6313万2913円が出た第278回の時以来。
@@ -65,12 +67,15 @@
 の@2 no-particle
 時 toki
 以来 te-irai
+た@2 ta-form
+た@3 ta-form
 
 # 1388703
 毎日新聞・産経新聞はアルジャジーラによるとして、同じ内容を伝えた。
 は wa-particle
 を wo-particle
 によると ni-yoru-to
+た ta-form
 
 # 4522405
 優季容疑者は結希さんと養子縁組を組んでいた養父だという。
@@ -122,6 +127,7 @@
 が ga-particle
 れ passive
 の no-particle
+た ta-form
 
 # 1097504
 同氏は、400mリレーで米国チームのメンバーの1人として金メダルを獲得している。
@@ -139,6 +145,7 @@
 に ni-particle
 も mo-particle
 という to-iu-hearsay
+ない nai-form
 
 # 2500812
 これは前年より15日多い期間となる。
@@ -181,6 +188,7 @@
 に ni-particle
 など nado
 と to-quote
+した ta-form
 
 # 307201
 この記事は、台風14号、長崎県に上陸に統合しました。
@@ -198,6 +206,7 @@
 が ga-particle
 で@2 de-particle
 まで@2 kara-made
+った ta-form
 
 # 1023605
 また試合日程についても以下の日程に変更した。
@@ -219,6 +228,7 @@
 今回は秋晴れとなり、天候に恵まれた。
 は wa-particle
 に ni-particle
+た ta-form
 
 # 1370205
 毎日新聞によると、日本に輸入されていたモカの98%以上がエチオピアからの輸入となっていた。
@@ -268,6 +278,7 @@
 の no-particle
 を wo-particle
 れ@2 passive
+った ta-form
 
 # 1590605
 一時期は退院し家族と外食するほどだったが、7月6日夜になって容態が悪化。
@@ -292,6 +303,7 @@
 など nado
 は wa-particle
 である de-aru
+た@2 ta-form
 
 # 591604
 改めて阪急との経営統合を目指す姿勢を貫く方針であることを強調した。
@@ -312,6 +324,7 @@
 こと koto-nominalizer
 も mo-particle
 に ni-particle
+た@3 ta-form
 
 # 4014702
 大統領経験者としては史上初である。
@@ -373,6 +386,7 @@
 は wa-particle
 が ga-particle
 を wo-particle
+た ta-form
 
 # 393505
 風速78m毎秒はハリケーン・カトリーナやハリケーン・リタの最大値に準ずる風速である。
@@ -398,6 +412,7 @@
 を@2 wo-particle
 ことが koto-nominalizer
 れた passive
+た ta-form
 
 # 1709303
 大分県警大分中央署は器物損壊容疑で調べている。
@@ -477,6 +492,7 @@
 は wa-particle
 による ni-yotte
 を wo-particle
+た ta-form
 
 # 1875404
 同26日昼頃に部員を呼び出し、数分間、顔や腹を殴るなどした。
@@ -487,6 +503,7 @@
 や腹を殴るなど ya-particle
 を@2 wo-particle
 など nado
+した ta-form
 
 # 2606508
 このように、逮捕・書類送検された16人の大半が金銭を目的にして投稿していた。
@@ -518,6 +535,7 @@
 劇団活動や雑誌編集を経てノンフィクション作家となった。
 や ya-particle
 を経て wo-hete
+った ta-form
 
 # 2567714
 9月に開示される予定の結果を踏まえて今後について対応を決めるとしている。
@@ -563,6 +581,7 @@
 姿 sugata
 が見られた ga-mirareru
 られた passive/potential-form
+った ta-form
 
 # 3882906
 台風の特別警報が沖縄県以外に発表されたのは初めてである。
@@ -608,6 +627,7 @@
 各 kaku
 の no-particle
 が ga-particle
+った ta-form
 
 # 3196709
 また、大阪府の「百舌鳥・古市古墳群」は来年審査される。
@@ -660,6 +680,7 @@
 を wo-particle
 ようと you-to-suru
 が ga-particle
+った ta-form
 
 # 834106
 読売新聞によれば、バグダード東部では、5日午後、判決を歓迎する数千人のデモが行われた。
@@ -693,6 +714,7 @@
 である de-aru
 られる passive/potential-form
 と@2 to-quote
+た ta-form
 
 # 606001
 共同通信によれば、インドネシアのムラピ山で15日、火砕流が発生した。
@@ -711,6 +733,7 @@
 で de-particle
 後 go-after
 にした ni-suru
+った ta-form
 
 # 331703
 この計画は火星への探査飛行の第一歩として立案されている。
@@ -765,6 +788,7 @@
 ている te-iru
 以上 ijou
 の no-particle
+った ta-form
 
 # 449109
 琴欧州に敗れたことにより、新記録に待ったがかかった。
@@ -773,6 +797,8 @@
 により ni-yotte
 に@3 ni-particle
 が ga-particle
+た ta-form
+った ta-form
 
 # 519704
 3月15日には組み合わせ抽選会が行われる。
@@ -816,6 +842,7 @@
 られなかった passive/potential-form
 と to-quote
 そうに sou-da-appearance
+た@3 ta-form
 
 # 2570412
 「子供たちの安全を第一に考えて、代替地を探した」としている。
@@ -827,6 +854,7 @@
 を@2 wo-particle
 としている to-suru
 ている te-iru
+した ta-form
 
 # 3817303
 また、日本経済新聞によれば、この見解には6人の保守派のうち少なくとも4人が賛同している。
@@ -855,6 +883,7 @@
 が ga-particle
 のは no-nominalizer
 で@2 de-particle
+た ta-form
 
 # 1920310
 「証拠開示に対する意識の低さは、厳しく非難されなければならない」とした。
@@ -899,6 +928,7 @@
 て te-form-sequence
 の@2 no-particle
 という to-iu-hearsay
+った ta-form
 
 # 861006
 これらにはジャパンカップなど既に国際グレードに指定されている13レースも含まれている。
@@ -919,6 +949,7 @@
 の@2 no-particle
 と to-particle
 は wa-particle
+った ta-form
 
 # 2457903
 今年は17万290票の応募があり、「輪」が5.59%にあたる9518票で最多となった。
@@ -928,3 +959,4 @@
 が@2 ga-particle
 にあたる ni-ataru
 で de-particle
+った ta-form

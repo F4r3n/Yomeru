@@ -23,6 +23,7 @@
 を wo-particle
 ため tame-ni
 に@2 ni-particle
+た ta-form
 
 # 2132708
 なお、オバマ大統領は、イラク戦争がアメリカの「勝利」だったかについては明言しなかった。
@@ -79,6 +80,7 @@
 を wo-particle
 で de-particle
 という to-iu-hearsay
+んだ ta-form
 
 # 1369112
 それも大リーグ4人目のナショナル・アメリカンの2つのリーグ両方で達成というものだった。
@@ -138,6 +140,7 @@
 を wo-particle
 ものの mono-no
 だった desu
+った ta-form
 
 # 526704
 男性は一人暮らしだった。
@@ -185,6 +188,7 @@
 各 kaku
 で de-particle
 を wo-particle
+った ta-form
 
 # 4019502
 これまでに、50人以上の市民や、国際連合世界食糧計画のスタッフ3人が死亡している。
@@ -207,6 +211,7 @@
 まだ mada-te-inai
 が ga-particle
 という to-iu-hearsay
+った ta-form
 
 # 1873310
 両報道によると、この元部長は、2009年12月に健康上の理由で退職したという。
@@ -255,6 +260,7 @@
 に@2 ni-particle
 は wa-particle
 が ga-particle
+んだ ta-form
 
 # 355507
 クタはバリ島でもっとも観光客が多く集まる場所のひとつ。
@@ -316,6 +322,7 @@
 の@2 no-particle
 は wa-particle
 ならなかった naru
+った ta-form
 
 # 271205
 消防当局のスポークスマンはどちらが操縦していたかは不明であると語った。
@@ -328,6 +335,7 @@
 は@2 wa-particle
 である de-aru
 と to-quote
+った ta-form
 
 # 597104
 また2006-07年度シーズンのグランプリシリーズへの出場も見合わせる方針を示していた。
@@ -346,6 +354,7 @@
 ても temo
 の@2 no-particle
 が ga-particle
+た ta-form
 
 # 1820904
 日経新聞によると、コールマン氏はイリノイ州出身。
@@ -453,6 +462,7 @@
 の no-particle
 は wa-particle
 という to-iu-hearsay
+ない nai-form
 
 # 888404
 6人乗りで、単体で地球―月間を往復できる。
@@ -507,6 +517,7 @@
 更に sara-ni
 により ni-yotte
 この ko-so-a-do
+った ta-form
 
 # 1706503
 お相手はあるグループ企業の男性社長。
@@ -594,6 +605,7 @@
 は wa-particle
 だった desu
 ことを koto-nominalizer
+た@3 ta-form
 
 # 830408
 ベンゲット州では4歳の少女が地滑りのために死亡した。
@@ -748,6 +760,7 @@
 の no-particle
 の@2 no-particle
 を wo-particle
+た@2 ta-form
 
 # 797002
 ロイターによると、3,500人のフェリー乗客が、港で足止めされた。
@@ -779,12 +792,14 @@
 に ni-particle
 れ passive
 まで kara-made
+た ta-form
 
 # 642902
 アルベルトは2006年度最初の、命名された熱帯性低気圧となった。
 は wa-particle
 の no-particle
 れた passive
+った ta-form
 
 # 791404
 前日、カトマンズからタプレジュン地方に飛び、カトマンズに戻るところで事故に遭った。
@@ -792,6 +807,7 @@
 に ni-particle
 に@2 ni-particle
 に@3 ni-particle
+った ta-form
 
 # 1075802
 読売新聞によると、開館前に約3,400人の鉄道ファンが待っていたという。
@@ -855,6 +871,8 @@
 ため tame-ni
 にわたり ni-wattate
 を@2 wo-particle
+った ta-form
+した ta-form
 
 # 2059804
 野田陣営は「挙党態勢」を中心に掲げ、代表選期間中に大連立を巡る野田発言が軌道修正された。

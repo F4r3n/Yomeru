@@ -27,6 +27,7 @@
 より yori-hou-ga
 早く ku-adverb
 られた passive/potential-form
+った ta-form
 
 # 48940
 その学校は丘のふもとにあります。
@@ -111,6 +112,7 @@
 決してうそをつかない kesshite
 ことは koto-nominalizer
 である de-aru
+ない nai-form
 
 # 66071
 いつも神経が高ぶっています。
@@ -164,6 +166,8 @@
 を wo-particle
 は wa-particle
 ほとんど hotondo
+ない nai-form
+ない@2 nai-form
 
 # 295283
 彼は競争に勝とうと努力した。
@@ -212,6 +216,7 @@
 は wa-particle
 の no-particle
 を wo-particle
+った ta-form
 
 # 273801
 全体的には予定通りです。
@@ -231,6 +236,7 @@
 彼女は、ひとこともわからなかった。
 は wa-particle
 も mo-particle
+なかった ta-form
 
 # 55376
 これは理屈で割り切れない。
@@ -344,6 +350,7 @@
 て te-form-sequence
 が@2 ga-particle
 てしまった te-shimau
+った ta-form
 
 # 46314
 その少年は大きくなって科学者になった。
@@ -384,6 +391,7 @@
 彼はあざやかな印象を残した。
 は wa-particle
 を wo-particle
+した ta-form
 
 # 57054
 この本は８版を重ねました。
@@ -402,12 +410,14 @@
 が ga-particle
 へ e-particle
 は@2 wa-particle
+なかった ta-form
 
 # 40206
 チャールズウォルコットはハトの方位磁石を探した。
 は wa-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 31329
 もう宿題をすませたの？
@@ -452,6 +462,7 @@
 て te-form-sequence
 さえ sae
 のだ n-desu
+なかった ta-form
 
 # 324698
 予習を始めた方がいいですよ。
@@ -500,6 +511,7 @@
 は wa-particle
 その ko-so-a-do
 を wo-particle
+なかった ta-form
 
 # 297649
 彼は私に少なくとも５千円くれた。
@@ -555,6 +567,7 @@
 かなり kanari
 の@2 no-particle
 を wo-particle
+した ta-form
 
 # 267699
 少しずつ事態は好転してくるように思えました。
@@ -585,6 +598,8 @@
 といえる to-ieru
 は@3 wa-particle
 も mo-particle/number-mo
+た@2 ta-form
+なかった ta-form
 
 # 246578
 私がメアリーを好きなのは、彼女の強い性格だ。
@@ -641,6 +656,7 @@
 は wa-particle
 を wo-particle
 に ni-particle
+た ta-form
 
 # 286946
 彼の成功を祈って乾杯しよう。
@@ -661,6 +677,7 @@
 が ga-particle
 れて passive/potential-form
 が@2 ga-particle
+った ta-form
 
 # 313779
 彼女は最後にきっと勝つだろう。
@@ -674,6 +691,7 @@
 は wa-particle
 の no-particle
 に ni-particle
+んだ ta-form
 
 # 299475
 彼は女優と結婚した。
@@ -686,12 +704,14 @@
 は wa-particle
 の@2 no-particle
 を wo-particle
+した ta-form
 
 # 303385
 彼は部屋から椅子を運び出した。
 は wa-particle
 から kara-from
 を wo-particle
+した ta-form
 
 # 36151
 なんだかめまいと吐き気がします。

@@ -19,6 +19,7 @@
 で de-particle
 としている to-suru
 ている te-iru
+ない nai-form
 
 # 821004
 また頻繁に市の建設部などに出入りしていた。
@@ -46,6 +47,7 @@
 を wo-particle
 ている te-iru
 と to-quote
+た ta-form
 
 # 1411205
 また朝日新聞によると稲垣氏は「観客や選手の安全を最優先して中止を決めた」と話している。
@@ -59,6 +61,7 @@
 を@2 wo-particle
 と@2 to-quote
 ている te-iru
+た@2 ta-form
 
 # 2613006
 10月29日の調査でも、園内20カ所にわなを仕掛けたが、ヒトスジシマカは採取されなかった。
@@ -69,6 +72,7 @@
 が ga-particle
 は wa-particle
 れなかった passive
+た ta-form
 
 # 352913
 読売によれば、バリ島で、デモ隊がタンクローリーを強奪した。
@@ -88,6 +92,8 @@
 として to-suru
 は@2 wa-particle
 され passive
+た@2 ta-form
+なかった ta-form
 
 # 2177202
 時事通信によると、逮捕された4人は、いずれも容疑を認めている模様である。
@@ -98,6 +104,7 @@
 を wo-particle
 ている te-iru
 である de-aru
+いずれも izure-mo
 
 # 451605
 長野県警はこの23歳の女性に写真を見せたところ、竜桜君にほぼ間違いないとしている。
@@ -110,6 +117,7 @@
 に@2 ni-particle
 としている to-suru
 ている te-iru
+ない nai-form
 
 # 1758604
 吸引用のパイプなども押収された。
@@ -166,6 +174,7 @@
 は wa-particle
 としている to-suru
 ている te-iru
+ない nai-form
 
 # 1513507
 仲介業者らを通じて牛乳業者に販売し、三鹿集団が粉ミルクの原料として購入していた。
@@ -190,6 +199,7 @@
 共同通信によると、28日、学校は休校となった。
 によると ni-yoru-to
 は wa-particle
+った ta-form
 
 # 184402
 日本がアメリカに国際大会で勝利するのは、2002年7月のこの大会以来だ。
@@ -239,6 +249,7 @@
 込む komu
 つもりはない tsumori
 と to-quote
+った ta-form
 
 # 494102
 日本相撲協会の番付表によると、黒海は今場所、西前頭二枚目。
@@ -266,6 +277,7 @@
 は wa-particle
 の no-particle
 により ni-yotte
+なかった ta-form
 
 # 4434102
 日本の女性首相は憲政史上初となる。
@@ -295,6 +307,7 @@
 の no-particle
 である de-aru
 を wo-particle
+った ta-form
 
 # 316307
 比例代表東京ブロックでは、自民党が本来得るはずの議席が社民党に与えられる現象が起こった。
@@ -306,6 +319,7 @@
 に ni-particle
 られる passive/potential-form
 が@3 ga-particle
+った ta-form
 
 # 1104504
 この最終戦で浦和は勝てば優勝が決まるが、引き分けや負けの場合は鹿島の結果次第による。
@@ -328,6 +342,7 @@
 は wa-particle
 が ga-particle
 に関する ni-kanshite
+った ta-form
 
 # 2557203
 関係者の皆様並びに読者の皆様に深くお詫び申し上げ、ここに訂正いたします。
@@ -376,6 +391,7 @@
 により ni-yotte
 の no-particle
 は wa-particle
+った ta-form
 
 # 4191602
 この母子の命に別状はなかったものの、バス案内係の女性も刺され、重体となった。
@@ -387,6 +403,7 @@
 の@5 no-particle
 も@2 mo-particle
 され passive
+った@2 ta-form
 
 # 1811502
 これに伴いアナログ放送はハイビジョンと同じ横長の画像比率での放送となる。
@@ -404,6 +421,7 @@
 が ga-particle
 の@2 no-particle
 を wo-particle
+した@2 ta-form
 
 # 531005
 発見されたのは、インドの西部、マハラシュトラ州。
@@ -462,6 +480,7 @@
 で de-particle
 に対して ni-taishite
 を wo-particle
+た@2 ta-form
 
 # 449706
 知財高裁は東京高等裁判所の特別支部として今年4月に新設された。
@@ -575,6 +594,7 @@
 が ga-particle
 れている passive
 ている te-iru
+った ta-form
 
 # 454312
 事件発生当時、事件現場の教室は施錠されていた。
@@ -611,6 +631,7 @@
 すでに sude-ni
 れている passive
 ている te-iru
+った ta-form
 
 # 1363502
 大黒さんは7月1日からヴェルディの練習に参加している。
@@ -702,6 +723,7 @@
 が ga-particle
 と to-quote
 ている te-iru
+た ta-form
 
 # 604203
 アメリカ海軍台風情報センターでは香港に到達するのは17日から18日にかけてと予想している。
@@ -721,6 +743,7 @@
 は@2 wa-particle
 という to-iu
 に ni-particle
+った ta-form
 
 # 595806
 審判員としての出場は1412試合だった。
@@ -738,6 +761,7 @@
 に@2 ni-particle
 の no-particle
 が@3 ga-particle
+た ta-form
 
 # 220305
 楽天は、楽天の内部から流出した可能性は低いということも明らかにしている。
@@ -777,6 +801,7 @@
 てから te-kara
 とされる to-suru
 される passive
+た ta-form
 
 # 3836502
 この地震により、少なくとも1000人が死亡し、1500人がけがをした。
@@ -876,6 +901,7 @@
 は wa-particle
 をはじめとする wo-hajime
 が ga-particle
+った ta-form
 
 # 1162204
 朝日新聞によると警察は強盗事件としてヘリコプターなどを使って男の行方を追っている。

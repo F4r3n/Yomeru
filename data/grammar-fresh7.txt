@@ -10,6 +10,7 @@
 の no-particle
 も mo-particle
 ものだ mono-da
+ない nai-form
 
 # 287199
 彼の提案は受け入れられるものではなかった。
@@ -100,6 +101,7 @@
 を wo-particle
 そうな sou-da-appearance
 で de-particle
+た ta-form
 
 # 63743
 ガスを消しましたか。
@@ -115,6 +117,7 @@
 は wa-particle
 が@2 ga-particle
 だ desu
+った ta-form
 
 # 52220
 すぐによくなるよう、お祈りします。
@@ -136,6 +139,7 @@
 の no-particle
 に ni-particle
 を wo-particle
+た@2 ta-form
 
 # 245712
 子供たちに適した健康管理をしてやるだけの医者がいない。
@@ -145,6 +149,7 @@
 てやる te-yaru
 だけの dake-no
 がいない ga-aru
+した ta-form
 
 # 259465
 虫歯を抜いてもらった。
@@ -189,6 +194,7 @@
 は wa-particle
 を wo-particle
 に ni-particle
+んだ ta-form
 
 # 255787
 私はもう着替えました。
@@ -201,6 +207,7 @@
 は wa-particle
 の no-particle
 に ni-particle
+した ta-form
 
 # 271919
 聖書によれば、神は６日で世界を創られた。
@@ -223,6 +230,7 @@
 を wo-particle
 何回も nan-mo
 何回も@2 nan-mo
+た@3 ta-form
 
 # 257144
 兄が一人、妹が一人います。
@@ -236,6 +244,7 @@
 は wa-particle
 から kara-from
 を wo-particle
+した ta-form
 
 # 317747
 悲しい出来事は忘れなさい。
@@ -246,6 +255,7 @@
 ジムは誤りを犯したと思われた。
 は wa-particle
 と思われた to-omou
+した ta-form
 
 # 259732
 私は特に言うことはない。
@@ -258,6 +268,7 @@
 に ni-particle
 と to-particle
 を wo-particle
+た ta-form
 
 # 304734
 彼は両親の知らない内に家出をした。
@@ -265,12 +276,14 @@
 の no-particle
 ない内に nai-uchi-ni
 を wo-particle
+した ta-form
 
 # 279487
 度を超した親切はありがた迷惑である。
 を wo-particle
 は wa-particle
 である de-aru
+した ta-form
 
 # 298925
 彼は叱られているとき口をつぐんでいた。
@@ -294,6 +307,7 @@
 ので node
 は wa-particle
 ていた te-ita
+なかった ta-form
 
 # 43992
 その法律は人種宗教肌の色に関わらずすべての人に適用される。
@@ -350,6 +364,7 @@
 に ni-particle
 それ ko-so-a-do
 を wo-particle
+た ta-form
 
 # 312590
 彼女は一度も女の社会で交際したことがなかった。
@@ -364,6 +379,7 @@
 は wa-particle
 の no-particle
 を wo-particle
+った ta-form
 
 # 18805
 緊急の際には、すぐに私の代理人と連絡を取って下さい。
@@ -379,11 +395,13 @@
 は wa-particle
 それ ko-so-a-do
 を wo-particle
+った ta-form
 
 # 265558
 車は滑らかに止まった。
 は wa-particle
 滑らかに ku-adverb
+った ta-form
 
 # 242979
 今日は忙しくてね。そうでなければお受けしたいのですが。
@@ -416,6 +434,7 @@
 が ga-particle
 こと koto-nominalizer
 に ni-particle
+った ta-form
 
 # 301568
 彼は駐車違反で罰金をとられた。
@@ -495,6 +514,7 @@
 へ行け e-particle
 け command-form
 と to-quote
+った ta-form
 
 # 282248
 悩んでも何の利益にもならない。
@@ -533,6 +553,8 @@
 も mo-particle
 し shi
 も@2 mo-particle
+ない nai-form
+ない@2 nai-form
 
 # 247093
 私が本を読んでいる時に大きな音がした。
@@ -561,6 +583,7 @@
 の no-particle
 を wo-particle
 て te-form-sequence
+いた ta-form
 
 # 31145
 もう夜の十時だ。
@@ -649,6 +672,7 @@
 は wa-particle
 を wo-particle
 んだ n-desu
+ない nai-form
 
 # 276034
 第一に飲食に注意しなければならない。
@@ -675,6 +699,7 @@
 が ga-particle
 に対して ni-taishite
 に@2 ni-particle
+た ta-form
 
 # 257878
 私は山の中を歩くのが好きなんです。
@@ -704,6 +729,7 @@
 は wa-particle
 に ni-particle
 を wo-particle
+た ta-form
 
 # 17636
 君たちは次の世代の人間だ。

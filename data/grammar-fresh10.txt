@@ -31,6 +31,7 @@
 は wa-particle
 よ yo
 でも temo
+しない nai-form
 
 # 290830
 彼はその仕事に打ち込んだ。
@@ -45,6 +46,7 @@
 の@2 no-particle
 に ni-particle
 は wa-particle
+た ta-form
 
 # 313117
 彼女は期末レポートを作成していますよ。
@@ -128,6 +130,7 @@
 は wa-particle
 を@2 wo-particle
 に@2 ni-particle
+た@2 ta-form
 
 # 237934
 携帯電話が欲しいな。
@@ -140,6 +143,7 @@
 に ni-particle
 て te-form-sequence
 を wo-particle
+した ta-form
 
 # 405341
 大人になったら何になる？
@@ -169,6 +173,7 @@
 は wa-particle
 を wo-particle
 で te-form-sequence
+った ta-form
 
 # 289380
 彼はうれし泣きした。
@@ -208,6 +213,7 @@
 は wa-particle
 の no-particle
 に ni-particle
+した ta-form
 
 # 72215
 ＩＮＦ社の誰か最も適当な人を教えてください。
@@ -237,6 +243,7 @@
 の no-particle
 の@2 no-particle
 わけではない wake-de-wa-nai
+んだ ta-form
 
 # 289700
 彼はきょうは少しは具合がよくなっているのですか。
@@ -263,6 +270,8 @@
 遅く ku-adverb
 ことを koto-nominalizer
 に@2 ni-particle
+った ta-form
+った@2 ta-form
 
 # 269233
 新しい法律が革命の起こるもとになった。
@@ -293,6 +302,7 @@
 # 244215
 裁判は三時間続いた。
 は wa-particle
+いた ta-form
 
 # 49298
 その科学者は谷で恐竜の骨を探し求めた。
@@ -301,6 +311,7 @@
 で de-particle
 の@2 no-particle
 を wo-particle
+た ta-form
 
 # 299667
 彼は上京し、そこで彼女と結婚した。
@@ -339,6 +350,7 @@
 うまく ku-adverb
 その ko-so-a-do
 が ga-particle
+た ta-form
 
 # 70747
 あなたの計画には大賛成です。
@@ -354,6 +366,7 @@
 も mo-particle
 ならない naru
 は wa-particle
+ない@2 nai-form
 
 # 303195
 彼は貧乏だったので学校を辞めざるを得なかった。
@@ -424,6 +437,7 @@
 は wa-particle
 が@2 ga-particle
 ていた te-ita
+た ta-form
 
 # 310231
 彼女はあいかわらず勉強する。
@@ -451,6 +465,7 @@
 が ga-particle
 は wa-particle
 ほとんど hotondo
+ない nai-form
 
 # 312102
 彼女はフランスで一番のテニス選手だと言われている。
@@ -596,6 +611,7 @@
 どうやって dou-yatte
 に ni-particle
 の@2 no-ending
+た ta-form
 
 # 258166
 私は時勢に遅れないように毎日、新聞を読むことにしている。
@@ -612,6 +628,7 @@
 が ga-particle
 の no-particle
 を wo-particle
+んだ ta-form
 
 # 304826
 彼は老人が通れるようにわきへよった。
@@ -620,6 +637,7 @@
 れる potential-form
 ように you-ni-purpose
 へ e-particle
+った ta-form
 
 # 24439
 何本か花がある。一本は赤、もう一本は白で、その他は黄だ。
@@ -683,6 +701,7 @@
 # 271776
 生活費を切り詰めた。
 を wo-particle
+た ta-form
 
 # 32980
 まあ手ごろな値段だな。

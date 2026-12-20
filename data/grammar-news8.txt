@@ -32,6 +32,7 @@
 が ga-particle
 の no-particle
 が@2 ga-particle
+った ta-form
 
 # 1824606
 母親は夫と一緒に体育祭を見学に来ていたという。
@@ -112,6 +113,7 @@
 の no-particle
 は@2 wa-particle
 の@2 no-particle
+った ta-form
 
 # 770604
 朝日新聞によると、安倍氏は小泉現首相による構造改革の継続を主張。
@@ -125,6 +127,7 @@
 連立交渉は長期にわたり、困難なものとなった。
 は wa-particle
 にわたり ni-wattate
+った ta-form
 
 # 336506
 賛成票は289票だった。
@@ -176,6 +179,7 @@
 ことは koto-nominalizer
 になる naru
 と@2 to-quote
+た@2 ta-form
 
 # 1203517
 チベット亡命政府は、中国当局がチベットに事実上の戒厳令を敷いたと主張している。
@@ -187,6 +191,7 @@
 を wo-particle
 と to-quote
 ている te-iru
+いた ta-form
 
 # 323018
 英語版ウィキニュースからの翻訳に基づきます。
@@ -210,6 +215,7 @@
 は@2 wa-particle
 を@2 wo-particle
 ている te-iru
+した ta-form
 
 # 417422
 ロイターによれば、1日から合計で少なくとも46人が死亡した。
@@ -237,6 +243,7 @@
 診断の結果、クモ膜下出血とわかった。
 の結果 kekka
 と to-quote
+った ta-form
 
 # 1064203
 なお現在は千代田区にある渡部氏所有のマンションに変更済み。
@@ -301,6 +308,7 @@
 これ ko-so-a-do
 を wo-particle
 という to-iu-hearsay
+ない nai-form
 
 # 1219905
 横浜市交通局によると、車両は小断面のリニアモーター式である。
@@ -362,6 +370,7 @@
 これ ko-so-a-do
 に伴う ni-tomonatte
 は wa-particle
+ない nai-form
 
 # 899004
 裁定委員会では藤田騎手に対し弁明書の提出を求め、1月4日に提出された。
@@ -461,6 +470,7 @@
 についての ni-tsuite
 は@2 wa-particle
 ていない te-iru
+った ta-form
 
 # 1691506
 判決は11月9日に言い渡される予定。
@@ -581,6 +591,7 @@
 日刊スポーツの報道で分かった。
 の no-particle
 で de-particle
+った ta-form
 
 # 881506
 しかも2つの層の接触面積が大きい構造のほうが望ましい。
@@ -649,6 +660,7 @@
 ため tame-ni
 は wa-particle
 まで kara-made
+った ta-form
 
 # 772602
 14日午後にも、台湾海峡から先島諸島の間の海域に達する可能性がある。
@@ -668,6 +680,7 @@
 に@2 ni-particle
 で te-form-sequence
 に@3 ni-particle
+た ta-form
 
 # 706807
 死刑は、中央ジャワ州の南岸沖のヌサカムバガン刑務所で行われる予定とされる。
@@ -701,6 +714,7 @@
 革命始動評議会を立ち上げ、その議長となった。
 を wo-particle
 その ko-so-a-do
+った ta-form
 
 # 1236105
 また、参加者からの意見を可視化するシステムを用意し、会場を巻き込んで議論を行うという。
@@ -811,6 +825,7 @@
 この ko-so-a-do
 で de-particle
 目 me-ordinal
+った ta-form
 
 # 4433903
 予選会1位通過を果たしたのは中央学院大学でタイムは10時間32分23秒だった。
@@ -819,6 +834,7 @@
 で de-particle
 は@2 wa-particle
 だった desu
+した ta-form
 
 # 1423404
 神奈川新聞によると、調べでは同店は32の試写室があり、大小の差がある個室は2-3㎡。
@@ -848,6 +864,7 @@
 また mata
 目 me-ordinal
 は wa-particle
+なかった ta-form
 
 # 3483509
 火星探査機の打ち上げの成功は、中国として初めてである。
@@ -888,3 +905,4 @@
 によると ni-yoru-to
 この ko-so-a-do
 は wa-particle
+った ta-form

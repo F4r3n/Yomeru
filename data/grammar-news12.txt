@@ -33,6 +33,7 @@
 と@2 to-quote
 ている te-iru
 という to-iu-hearsay
+った ta-form
 
 # 323104
 これにより、教員組合のストに国家公務員が合流した。
@@ -56,6 +57,7 @@
 は wa-particle
 も mo-particle
 が ga-particle
+いずれも izure-mo
 
 # 2568319
 対策を万全に採ったうえで選挙管理委員会は職務を果たした。
@@ -64,6 +66,7 @@
 たうえで ta-ue-de
 は wa-particle
 を@2 wo-particle
+した ta-form
 
 # 1869302
 これに伴い長居球技場は「金鳥スタジアム」と名称を変更する。
@@ -92,6 +95,7 @@
 と to-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 223215
 協定の詳細は、11月に行われる6カ国協議の後、決定される。
@@ -162,6 +166,7 @@
 を wo-particle
 ため tame-ni
 ていた te-ita
+た ta-form
 
 # 1321004
 このため、毎日新聞北海道支社の夕刊廃止の決定はコスト削減を目指す狙いがあるとされている。
@@ -183,6 +188,7 @@
 は wa-particle
 と@2 to-particle
 が ga-particle
+った ta-form
 
 # 799907
 なお、新代表へは安田かほる・筆谷芳行・市川孝一の3人が共同代表として就任した。
@@ -236,6 +242,7 @@
 から kara-from
 の@2 no-particle
 を@2 wo-particle
+った ta-form
 
 # 1708307
 その後ボートが転覆して残りの6人が海中に転落、防波堤に戻った自衛官が事故を通報したという。
@@ -249,6 +256,7 @@
 が@3 ga-particle
 を wo-particle
 という to-iu-hearsay
+った ta-form
 
 # 4020203
 乗っていた40代の教官と20代の訓練生はどちらも打撲ほどの軽いけがだという。
@@ -287,6 +295,7 @@
 に ni-particle
 は wa-particle
 という to-iu-hearsay
+ない nai-form
 
 # 1489607
 また、大阪中央郵便局のある地域も再開発され、劇場などが建設される計画があるという。
@@ -309,6 +318,7 @@
 は@2 wa-particle
 としている to-suru
 ている te-iru
+ない nai-form
 
 # 1064006
 但し、年間リーグ優勝については、144試合で争われるリーグ戦の勝率1位のチームとなる。
@@ -345,6 +355,7 @@
 の@4 no-particle
 は@2 wa-particle
 と@2 to-quote
+た ta-form
 
 # 304315
 日本は8月25日に警視庁鑑識課から3人を派遣することを政府が発表している。
@@ -363,6 +374,7 @@
 で de-particle
 とする to-suru
 ことを koto-nominalizer
+た ta-form
 
 # 2720802
 この襲撃により、警備中のリビア内務省所属の警察官2人が死亡、1人が負傷した。
@@ -498,6 +510,7 @@
 など nado
 の@3 no-particle
 も mo-particle
+た ta-form
 
 # 1406204
 特に新たに発売された前半8レース分では前年比16.5%と売り上げを伸ばした。
@@ -506,6 +519,7 @@
 で de-particle
 は wa-particle
 を wo-particle
+した ta-form
 
 # 1760006
 前回のトリノ冬季オリンピックでは期待されながらメダルを逃していた2人はメダルを獲得した。
@@ -561,6 +575,8 @@
 こと koto-nominalizer
 で de-particle
 を@4 wo-particle
+た ta-form
+た@2 ta-form
 
 # 4381205
 代替バス輸送サービスが現在の鉄道の輸送人員の約20%しか輸送できないと予測したためである。
@@ -596,6 +612,7 @@
 が ga-particle
 に@2 ni-particle
 ことを koto-nominalizer
+した ta-form
 
 # 789904
 多治見工業高等学校から1954年に阪急に入り、その年の開幕戦投手となった。
@@ -604,6 +621,7 @@
 に@2 ni-particle
 その ko-so-a-do
 の@2 no-particle
+った ta-form
 
 # 545401
 3月7日、日本の閣議で、警察庁がまとめた遺失物法の改正案が決定された。
@@ -613,6 +631,7 @@
 の@2 no-particle
 が@2 ga-particle
 れた passive
+た ta-form
 
 # 551505
 しかし5回に再び勝ち越され、その後も反撃ができずに1点差で敗退した。
@@ -633,6 +652,7 @@
 は wa-particle
 ため tame-ni
 は@2 wa-particle
+なかった ta-form
 
 # 4030305
 男はアフリカ・ガンビア国籍で垂水区に住む無職で、器物損壊の容疑で逮捕された。
@@ -677,12 +697,14 @@
 で de-particle
 の@2 no-particle
 を wo-particle
+った ta-form
 
 # 940603
 時天空は、土俵際から横綱の後ろにつき、送り倒した。
 は wa-particle
 から kara-from
 の no-particle
+した ta-form
 
 # 339102
 両者とも2020年のオリンピックも視野に入れている。
@@ -702,6 +724,7 @@
 に ni-particle
 ていた te-ita
 という to-iu-hearsay
+た ta-form
 
 # 2557003
 さらに国が義務付けている健康証明書の提示についても、店員に求めていなかったこともわかった。
@@ -714,6 +737,7 @@
 ていなかった te-iru
 こと koto-nominalizer
 も@2 mo-particle
+った@2 ta-form
 
 # 458106
 2008年12月から運行を始める予定としている。
@@ -772,6 +796,7 @@
 という to-iu-hearsay
 で de-particle
 も mo-particle
+った ta-form
 
 # 210902
 周辺住民は流弾の可能性などがあるとして、7月23日早朝から抗議集会を開いた。
@@ -782,6 +807,7 @@
 として to-suru
 から kara-from
 を wo-particle
+いた ta-form
 
 # 4084202
 タイの警察によると、中国人とミャンマー人の2人が死亡し、5人が怪我をした。
@@ -792,6 +818,7 @@
 が ga-particle
 が@2 ga-particle
 を wo-particle
+した ta-form
 
 # 958503
 6日午前にも温帯低気圧に変わり、6日午後にはウェーク島の近海まで達する見込みという。
@@ -828,6 +855,7 @@
 に ni-particle
 としている to-suru
 ている te-iru
+た ta-form
 
 # 782504
 この雨は、台風13号と秋雨前線によるものとみられる。
@@ -872,6 +900,7 @@
 を@2 wo-particle
 て te-form-sequence
 を@3 wo-particle
+った ta-form
 
 # 1082806
 ひたちなか警察署では酸欠になった可能性があると見て司法解剖するが、石川君に外傷はなかった。

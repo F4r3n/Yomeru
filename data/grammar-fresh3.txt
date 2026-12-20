@@ -80,6 +80,7 @@
 たち tachi
 に ni-particle
 を wo-particle
+た@2 ta-form
 
 # 274932
 多くの病気と同様、それには特有の兆候がある。
@@ -136,6 +137,7 @@
 は wa-particle
 を wo-particle
 て te-form-sequence
+った ta-form
 
 # 42281
 それは正確にはどういう事か。
@@ -181,12 +183,14 @@
 は wa-particle
 ていた te-ita
 のを no-nominalizer
+た@2 ta-form
 
 # 297977
 彼は私の病気を治した。
 は wa-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 67686
 あまり酒を飲み過ぎるのは、危険だ。
@@ -238,6 +242,7 @@
 いくつか nan-counter-ka
 の@2 no-particle
 があって ga-aru
+った ta-form
 
 # 240478
 公正を正確にするため、データの再検証が必要である。
@@ -341,6 +346,7 @@
 ている te-iru
 は@2 wa-particle
 と@2 to-quote
+った ta-form
 
 # 284199
 彼が無罪であると信じる十分な理由がある。
@@ -371,6 +377,7 @@
 だった desu
 ので node
 に ni-particle
+た@2 ta-form
 
 # 60651
 このバットを使ってよろしいか。
@@ -394,6 +401,7 @@
 回る mawaru
 のに noni-purpose/noni
 を@2 wo-particle
+った ta-form
 
 # 320029
 文化は言語を破壊する。
@@ -417,6 +425,7 @@
 ています te-iru
 ます masu
 か@2 ka-particle/question-ka
+た ta-form
 
 # 285635
 彼の奥さんは彼が行くところは何処でもついていきます。
@@ -456,6 +465,7 @@
 決して kesshite
 決して権力に屈しなかった kesshite
 に ni-particle
+しなかった ta-form
 
 # 53853
 ジェームズグルードはそれらを蜜蜂にも見つけた。
@@ -463,6 +473,7 @@
 を wo-particle
 に ni-particle
 も mo-particle
+た ta-form
 
 # 294730
 彼は外国から帰ったばかりだ。
@@ -544,12 +555,15 @@
 と to-particle
 の no-particle
 が ga-particle
+ない nai-form
 
 # 239284
 見つけた人がもらう人、なくした人は泣きをみる。
 が ga-particle
 もらう morau
 は wa-particle
+た ta-form
+した ta-form
 
 # 274092
 早足でついていく２匹の犬をすぐ後に従えて、彼は急いで歩き去った。
@@ -560,6 +574,7 @@
 て@2 te-form-sequence
 は wa-particle
 で@2 te-form-sequence
+った ta-form
 
 # 1461890
 探してください。
@@ -675,6 +690,7 @@
 を wo-particle
 て te-form-sequence
 を@2 wo-particle
+した ta-form
 
 # 415474
 「大丈夫？」「あっ！・・・いえ、何でもありません」
@@ -695,9 +711,11 @@
 は wa-particle
 の no-particle
 を wo-particle
+った ta-form
 
 # 263264
 私達は富士山の頂上まで登った。
 は wa-particle
 の no-particle
 まで kara-made
+った ta-form

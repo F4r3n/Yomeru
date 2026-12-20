@@ -61,6 +61,7 @@
 に ni-particle
 優しく ku-adverb
 を wo-particle
+した ta-form
 
 # 298017
 彼は私の隣に住んでいる。
@@ -81,6 +82,7 @@
 に ni-particle
 めったに贈り物をしない metta-ni
 を wo-particle
+しない nai-form
 
 # 306343
 彼らは議論を戦わしていた。
@@ -224,6 +226,7 @@
 そうな sou-da-appearance
 ことは koto-nominalizer
 何も ka-mo-question-words
+なかった ta-form
 
 # 257469
 私は今は昼食を食べたくない。
@@ -314,6 +317,7 @@
 に@2 ni-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 284467
 彼と私の考えは一致しない。
@@ -335,6 +339,7 @@
 たち tachi
 は wa-particle
 に ni-particle
+った ta-form
 
 # 28941
 あの人には欠点があるが、やはり私は好きだ。
@@ -504,6 +509,7 @@
 ドタキャンくらったの。来週に持ち越しだって。
 の no-ending
 に ni-particle
+った ta-form
 
 # 311082
 彼女はソナタを演奏した。
@@ -537,6 +543,7 @@
 に ni-particle
 は wa-particle
 誰も ka-mo-question-words
+なかった ta-form
 
 # 40757
 たとえ雨が降ろうとサイクリングにいくぞ。
@@ -602,6 +609,7 @@
 は wa-particle
 に ni-particle
 と to-quote
+った ta-form
 
 # 36616
 どんな種類のビールがありますか。
@@ -636,6 +644,7 @@
 激しく ku-adverb
 ている te-iru
 のを no-nominalizer
+た ta-form
 
 # 18338
 空が明るくなったのであらしが通り過ぎたことが分かった。
@@ -644,6 +653,8 @@
 ので node
 が@2 ga-particle
 ことが koto-nominalizer
+た@2 ta-form
+った@2 ta-form
 
 # 46990
 その時計はスイスで製造されている。
@@ -659,6 +670,7 @@
 に ni-particle
 ために tame-ni
 早く ku-adverb
+た@2 ta-form
 
 # 325356
 理論と実際がぴったり一致することはまれである。

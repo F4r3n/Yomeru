@@ -31,6 +31,7 @@
 その ko-so-a-do
 にたいして ni-taishite
 親切に ku-adverb
+た@2 ta-form
 
 # 297073
 彼は仕事を終えるとすぐに帰宅した。
@@ -78,6 +79,7 @@
 の no-particle
 に ni-particle
 を wo-particle
+った ta-form
 
 # 49942
 そのフロッピー、念の為書きこみ禁止にしておいて。
@@ -123,6 +125,7 @@
 が ga-particle
 ことは koto-nominalizer
 ではない desu
+った ta-form
 
 # 60693
 このバスに乗れば駅まで行けます。
@@ -150,6 +153,7 @@
 の@3 no-particle
 へ e-particle
 で de-particle
+った ta-form
 
 # 2158779
 彼女は話せる人だ。
@@ -233,6 +237,7 @@
 は wa-particle
 として to-shite
 を wo-particle
+た ta-form
 
 # 44369
 その費用はみな発起人にかかります。
@@ -261,6 +266,7 @@
 何も ka-mo-question-words
 かのように ka-no-you-da
 続けた tsuzukeru
+なかった ta-form
 
 # 317654
 彼等が君にいった事は真実ではない。
@@ -268,6 +274,7 @@
 に ni-particle
 は wa-particle
 ではない desu
+った ta-form
 
 # 264673
 自分の顔に仕返しをするために鼻をちょん切るな。
@@ -385,6 +392,7 @@
 は wa-particle
 に ni-particle
 何か ka-mo-question-words
+いた ta-form
 
 # 250908
 私の妻は運転が下手だ。
@@ -413,6 +421,7 @@
 で de-particle
 ですか desu
 か ka-particle/question-ka
+った ta-form
 
 # 266249
 需要関係がタイトだ。
@@ -470,6 +479,7 @@
 が ga-particle
 に ni-particle
 と to-quote
+った ta-form
 
 # 323178
 明日の朝１台お願いできますか。
@@ -494,6 +504,7 @@
 の@2 no-particle
 に ni-particle
 のだった n-datta
+た ta-form
 
 # 22454
 会合で何を言ったらよいか彼女に教えてあげよう。
@@ -525,6 +536,7 @@
 日本人は概して時間を守らない。
 は wa-particle
 を wo-particle
+ない nai-form
 
 # 47746
 その雑誌は早まってそのスキャンダルを報じてしまった。
@@ -546,6 +558,7 @@
 を wo-particle
 て te-form-sequence
 を@2 wo-particle
+した ta-form
 
 # 278669
 敵の優勢な軍事力の前に彼らは服従しなければならなかった。
@@ -600,6 +613,7 @@
 おばあちゃんが突然死んで家族一同驚いた。
 が ga-particle
 で te-form-sequence
+いた ta-form
 
 # 266515
 十分な食料があるか。
@@ -654,6 +668,7 @@
 でいる te-iru
 か ka-particle/question-ka
 を wo-particle
+った ta-form
 
 # 287903
 彼の話は事実によって裏づけられた。
@@ -689,6 +704,7 @@
 達 tachi
 に ni-particle
 を wo-particle
+た ta-form
 
 # 237964
 経営者は妥協を拒絶した。
@@ -710,3 +726,4 @@
 に ni-particle
 れない passive/potential-form
 ないようにした you-ni-suru
+った ta-form

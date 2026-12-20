@@ -29,6 +29,7 @@
 は wa-particle
 に ni-particle
 のでした n-desu
+した ta-form
 
 # 274973
 多分、君は冗談だと思うだろうけど、若い頃、僕はパンクロッカーだったんだ。
@@ -48,6 +49,7 @@
 その ko-so-a-do
 を wo-particle
 を@2 wo-particle
+た ta-form
 
 # 328044
 来る途中、お店に寄って食材を買って来たんです。備えあれば憂いなし、です。
@@ -68,6 +70,7 @@
 を wo-particle
 による ni-yotte
 だ desu
+た ta-form
 
 # 242299
 今度の会には出席します。
@@ -80,6 +83,7 @@
 昨日彼女は入学試験を受けた。
 は wa-particle
 を wo-particle
+た ta-form
 
 # 878452
 彼の年齢は彼女の倍である。
@@ -100,6 +104,7 @@
 の no-particle
 は wa-particle
 と to-particle
+ない nai-form
 
 # 2321242
 トムは二度と遅刻しないと誓った。
@@ -107,6 +112,7 @@
 は wa-particle
 二度と nidoto
 二度と遅刻しない nidoto
+った ta-form
 
 # 66828
 あんまりご無沙汰してしまって、どうも敷居が高くなってしまいました。
@@ -183,6 +189,7 @@
 を wo-particle
 だけ dake
 だ@2 desu
+した ta-form
 
 # 323920
 門から入りかけていた婦人とその門番に止められた。
@@ -242,6 +249,7 @@
 は wa-particle
 から kara-from
 を wo-particle
+った ta-form
 
 # 256133
 私は雨が降り始めたのだと思った。
@@ -349,6 +357,7 @@
 からニューヨークまで kara-made
 まで kara-made
 で@2 de-particle
+った ta-form
 
 # 72226
 ＦＥＮは国内ニュースを放送していない。
@@ -369,6 +378,7 @@
 を wo-particle
 から kara-reason
 になった naru
+った ta-form
 
 # 253674
 私はこの数ヶ月間自分一人で生活していた。
@@ -389,6 +399,7 @@
 は wa-particle
 て te-form-sequence
 を wo-particle
+んだ ta-form
 
 # 325715
 両親は私の今年の成績に満足した。
@@ -405,6 +416,7 @@
 に ni-particle
 れない potential-form
 に@2 ni-particle
+った ta-form
 
 # 285372
 彼のせりふは割り引いて聞いてよ。単に売り言葉に買い言葉というだけなんだから。
@@ -465,6 +477,7 @@
 の no-particle
 に ni-particle
 を wo-particle
+した ta-form
 
 # 252626
 私は八時から十一時まで勉強します。
@@ -512,6 +525,7 @@
 は wa-particle
 で de-particle
 懸命に ku-adverb
+った ta-form
 
 # 309646
 彼女の悲しそうな顔には哀願の様子がうかがえる。
@@ -563,6 +577,7 @@
 の no-particle
 は@2 wa-particle
 くなかった i-adjective-forms
+した ta-form
 
 # 325929
 林商店が日本におけるわが社の唯一の代理店である。
@@ -578,6 +593,7 @@
 その ko-so-a-do
 の@2 no-particle
 を wo-particle
+なかった ta-form
 
 # 387409
 生きている限りご恩は決して忘れません。
@@ -601,6 +617,7 @@
 は wa-particle
 その ko-so-a-do
 を wo-particle
+た ta-form
 
 # 51135
 そうです。原因だってわかってますよ。
@@ -616,6 +633,7 @@
 の no-particle
 に ni-particle
 わけではない wake-de-wa-nai
+た ta-form
 
 # 324077
 野球は精力のはけ口になる。
@@ -661,6 +679,7 @@
 姿 sugata
 に見える ni-mieru
 て te-form-sequence
+んだ ta-form
 
 # 303146
 彼は病気のために試験が受けられなかった。
@@ -775,6 +794,7 @@
 この ko-so-a-do
 は wa-particle
 が ga-particle
+なかった ta-form
 
 # 73487
 １００ドル札でおつりをいただけませんか。
@@ -850,6 +870,7 @@
 は wa-particle
 が ga-particle
 なのか noka
+なかった ta-form
 
 # 247241
 私たちが結婚してからすでに１０年になる。
@@ -878,6 +899,7 @@
 は wa-particle
 て行って te-iku
 てしまった te-shimau
+た ta-form
 
 # 71208
 あなたと私は、企てに成功した。
@@ -906,6 +928,8 @@
 その ko-so-a-do
 に ni-particle
 ことを koto-nominalizer
+った ta-form
+た@2 ta-form
 
 # 289376
 彼は喜びのあまり我を忘れていた。
@@ -932,6 +956,7 @@
 彼女は落ち着いた態度に終始した。
 は wa-particle
 に ni-particle
+いた ta-form
 
 # 269374
 新聞・テレビ・ラジオは、マス・メディアと呼ばれる。
@@ -982,6 +1007,7 @@
 を wo-particle
 に ni-particle
 てきた te-kuru
+った ta-form
 
 # 329224
 最近、以前からある痔が痛みます。
@@ -1015,6 +1041,7 @@
 の no-particle
 を wo-particle
 て te-form-sequence
+いた ta-form
 
 # 55833
 これはまだ捨てるには惜しい。
@@ -1122,6 +1149,7 @@
 名前の混同が少しあった。
 の no-particle
 が ga-particle
+った ta-form
 
 # 61857
 ここで予約をしてもらえますか。
@@ -1138,6 +1166,7 @@
 やっと yatto
 その ko-so-a-do
 に ni-particle
+いた ta-form
 
 # 19855
 丘は雪ですっかり覆われていた。
@@ -1188,6 +1217,7 @@
 ように@2 you-ni-purpose
 くれ command-form
 てくれ te-kureru
+った ta-form
 
 # 311360
 彼女はその知らせを聞くと喜びのあまりわっと泣き出した。
@@ -1218,6 +1248,7 @@
 で de-particle
 が ga-particle
 できなかった potential-form
+なかった ta-form
 
 # 39383
 テニスをすることは私には簡単だ。
@@ -1254,6 +1285,7 @@
 が ga-particle
 を wo-particle
 のを no-nominalizer
+た ta-form
 
 # 296112
 彼は言葉と行動が一致していない。
@@ -1267,6 +1299,7 @@
 は wa-particle
 て te-form-sequence
 を wo-particle
+した ta-form
 
 # 269476
 森の火事は四方に広がり始めた。
@@ -1278,6 +1311,7 @@
 # 295878
 彼は結局現われなかった。
 は wa-particle
+なかった ta-form
 
 # 73612
 「誰がきみを手伝ったのですか」「トムです」
@@ -1286,6 +1320,7 @@
 のです n-desu
 か ka-particle/question-ka
 です@2 desu
+った ta-form
 
 # 280343
 同社は第一四半期に４億ドルの欠損を出した。
@@ -1293,6 +1328,7 @@
 に ni-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 254335
 私はその単語のつづりがわかりません。
@@ -1328,6 +1364,7 @@
 # 304920
 彼ら２人とも年老いてるとは思われなかった。
 てる te-iru
+なかった ta-form
 
 # 53391
 しばらくあなたは通院する必要があります。
@@ -1351,6 +1388,7 @@
 しか shika-nai
 しかつけない shika-nai
 か ka-particle/question-ka
+ない@2 nai-form
 
 # 29733
 ラッフルズで食事したければ、数週間前に予約しなければならない。
@@ -1364,6 +1402,7 @@
 彼女の表情がさっと変わった。
 の no-particle
 が ga-particle
+った ta-form
 
 # 48153
 その古城は丘の上に建っている。
@@ -1378,6 +1417,8 @@
 は wa-particle
 ので node
 だした dasu
+んだ ta-form
+した ta-form
 
 # 311796
 彼女はとても内気で、パーティーではいつも落ち着けない。
@@ -1421,6 +1462,8 @@
 けれど kedo
 は wa-particle
 に ni-particle
+った ta-form
+った@2 ta-form
 
 # 391893
 産科・婦人科の計６１床も満床で、受け入れは不可能と答えたという。
@@ -1430,6 +1473,7 @@
 は wa-particle
 という to-iu-hearsay
 で te-form-sequence
+た ta-form
 
 # 293504
 彼は暗くなってから帰ってきた。
@@ -1459,6 +1503,8 @@
 が ga-particle
 うまく ku-adverb
 のを no-nominalizer
+った ta-form
+んだ ta-form
 
 # 71094
 あなたに何枚かの写真を見せましょう。
@@ -1496,6 +1542,7 @@
 ずに zu-ni
 を wo-particle
 に@3 ni-particle
+した ta-form
 
 # 627359
 いつまでもあなたのことを覚えているでしょう。
@@ -1598,6 +1645,7 @@
 ば急ぐほど ba-hodo
 は wa-particle
 うまく ku-adverb
+ない nai-form
 
 # 241845
 今は彼をたずねるにはまずい時間ではないですか。
@@ -1612,6 +1660,7 @@
 中 chuu-juu
 から kara-from
 込んだ komu
+んだ ta-form
 
 # 52034
 スケート靴を忘れないでね。
@@ -1720,6 +1769,7 @@
 が ga-particle
 めずに potential-form
 ずに zu-ni
+んだ ta-form
 
 # 316203
 彼女は彼からの手紙を何度も何度も読んだ。
@@ -1728,6 +1778,7 @@
 を wo-particle
 何度も nan-mo
 何度も@2 nan-mo
+んだ ta-form
 
 # 828826
 彼女はもう二度と町にはすみたいとおもわなくなりました。
@@ -1759,6 +1810,7 @@
 の@2 no-particle
 中を naka-wo
 て te-form-sequence
+んだ ta-form
 
 # 54144
 ささいなけんかで仲たがいしないでおこう。
@@ -1792,11 +1844,13 @@
 は wa-particle
 その ko-so-a-do
 に ni-particle
+んだ ta-form
 
 # 292377
 彼はばかなまねをした。
 は wa-particle
 を wo-particle
+した ta-form
 
 # 306284
 彼らは怪我人を病院まで車で運んだ。
@@ -1804,6 +1858,7 @@
 を wo-particle
 まで kara-made
 で@2 de-particle
+んだ ta-form
 
 # 264595
 自分でも解ってる。
@@ -1818,6 +1873,7 @@
 を wo-particle
 のです n-desu
 か ka-particle/question-ka
+った ta-form
 
 # 433659
 天気のよい日です。
@@ -1847,6 +1903,7 @@
 も mo-particle
 になった naru
 ことに koto-ni-emotion
+んだ ta-form
 
 # 321454
 僕のことに干渉しないでくれ。
@@ -1870,6 +1927,7 @@
 その ko-so-a-do
 を wo-particle
 て te-form-sequence
+んだ ta-form
 
 # 32671
 またぜひおいでください。
@@ -1916,6 +1974,7 @@
 は wa-particle
 だ desu
 か ka-particle/question-ka
+ない nai-form
 
 # 273083
 先日、あなたはあのような場所で私に会って驚いたにちがいない。
@@ -1926,11 +1985,13 @@
 に ni-particle
 て te-form-sequence
 にちがいない ni-chigai-nai
+いた ta-form
 
 # 292487
 彼はビールを三本飲んだ。
 は wa-particle
 を wo-particle
+んだ ta-form
 
 # 270392
 人々が夕方工場から出てきたとき、その顔は青白く、病気みたいでした。
@@ -1947,6 +2008,7 @@
 は wa-particle
 まで kara-made
 を wo-particle
+んだ ta-form
 
 # 271153
 世界はますます小さくなってるとしばしば言われています。
@@ -2012,6 +2074,7 @@
 の no-particle
 に ni-particle
 を wo-particle
+んだ ta-form
 
 # 30872
 成功する為には懸命に働かなければならない。
@@ -2027,6 +2090,7 @@
 に ni-particle
 を wo-particle
 そうだ sou-da-hearsay
+んだ ta-form
 
 # 27502
 一体誰がこのように散らかった状態をすべて片づけるのだろうか。
@@ -2035,6 +2099,7 @@
 この ko-so-a-do
 を wo-particle
 のだろうか no-darou-ka
+った ta-form
 
 # 254203
 私はそのような規則に従わなかった。
@@ -2042,6 +2107,7 @@
 その ko-so-a-do
 ような no-you-na
 に ni-particle
+なかった ta-form
 
 # 255471
 ビデオデッキの使い方が分からないんだ。
@@ -2049,6 +2115,7 @@
 方 kata
 が ga-particle
 んだ n-desu
+ない nai-form
 
 # 303086
 彼は評判のよい人だ。
@@ -2062,6 +2129,7 @@
 で de-particle
 は wa-particle
 は@2 wa-particle
+ない nai-form
 
 # 57378
 この部屋クーラーききすぎじゃない？
@@ -2073,6 +2141,7 @@
 行かないのですか？
 のです n-desu
 か@2 ka-particle/question-ka
+ない nai-form
 
 # 27295
 一晩中雨が降ったりやんだりしていた。
@@ -2088,6 +2157,7 @@
 の no-particle
 を wo-particle
 わけにいかない wake-ni-wa-ikanai
+ない nai-form
 
 # 245868
 子供の具合がよくないので彼らは医者を呼んだ。
@@ -2097,6 +2167,7 @@
 ので node
 は wa-particle
 を wo-particle
+んだ ta-form
 
 # 36469
 なぜあんな人にお金を貸したの。
@@ -2105,6 +2176,7 @@
 に ni-particle
 を wo-particle
 の no-ending
+した ta-form
 
 # 47178
 多くの人々がその事故で死んだ。
@@ -2112,6 +2184,7 @@
 が ga-particle
 その ko-so-a-do
 で de-particle
+んだ ta-form
 
 # 20665
 喜んでとびつくかと思ったけど。
@@ -2127,6 +2200,7 @@
 その ko-so-a-do
 の@2 no-particle
 に ni-particle
+んだ ta-form
 
 # 71634
 あなたがいなかに住みたい理由を教えてください。
@@ -2151,6 +2225,8 @@
 の no-particle
 を wo-particle
 のか noka
+った ta-form
+なかった ta-form
 
 # 52402
 スーザンはな、実はお前と半分血がつながっているんだ。
@@ -2188,17 +2264,20 @@
 たりやんだり tari-tari
 から kara-reason
 て行った te-iku
+った@2 ta-form
 
 # 313598
 彼女は行かないことに決めた。
 は wa-particle
 ことに決めた koto-ni-suru
+ない nai-form
 
 # 265375
 社長はブザーで秘書を呼んだ。
 は wa-particle
 で de-particle
 を wo-particle
+んだ ta-form
 
 # 290556
 彼はそのような危険に直面しても、相変わらず落ち着いていた。
@@ -2241,6 +2320,7 @@
 異論はないです。
 は wa-particle
 です desu
+ない nai-form
 
 # 250804
 本気で言ってるんです。
@@ -2269,6 +2349,7 @@
 は wa-particle
 に ni-particle
 も mo-particle
+ない nai-form
 
 # 45852
 その赤ちゃんは立つことができても歩けない。

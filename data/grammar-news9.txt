@@ -75,6 +75,7 @@
 に ni-particle
 が ga-particle
 に@2 ni-particle
+た@2 ta-form
 
 # 387017
 現在南部にはほぼ3万人近い規模の治安部隊が展開している。
@@ -93,6 +94,7 @@
 から kara-from
 の@4 no-particle
 で de-particle
+った ta-form
 
 # 1687910
 なお、当該記事につきましては、すでに修正を加えてあります。
@@ -154,6 +156,7 @@
 この ko-so-a-do
 による ni-yotte
 は@2 wa-particle
+ない nai-form
 
 # 178204
 宮下騎手はこのレースで圧倒的な1番人気の「アジャイルスーパー」号に騎乗。
@@ -214,6 +217,7 @@
 を@2 wo-particle
 としている to-suru
 ている te-iru
+った ta-form
 
 # 1169406
 タイロン容疑者は「押し倒してキスをしようとしただけ」と容疑を否認している。
@@ -269,6 +273,8 @@
 こと koto-nominalizer
 も mo-particle
 後 go-after
+ない nai-form
+った ta-form
 
 # 1363109
 日経新聞はこのことを「気象庁は緊急地震速報を出さなかった」と報じた。
@@ -277,6 +283,8 @@
 は@2 wa-particle
 を@2 wo-particle
 と@2 to-quote
+なかった ta-form
+た@2 ta-form
 
 # 1705505
 前田青邨らに師事し、卒業後も同大学教官として残り画家修業を行う。
@@ -302,6 +310,7 @@
 で@2 de-particle
 は@2 wa-particle
 が@2 ga-particle
+った ta-form
 
 # 1818910
 南北関係で提起される全問題は戦時法に従って処理する。
@@ -328,6 +337,7 @@
 は@2 wa-particle
 時 toki
 による@2 ni-yotte
+た ta-form
 
 # 1684207
 なお15日の本宮は予定通り行うという。
@@ -421,6 +431,7 @@
 で de-particle
 に ni-particle
 という to-iu-hearsay
+した ta-form
 
 # 206802
 22日よりベイルートを訪問していたライス米国務長官が出国してから2時間後だった。
@@ -442,6 +453,7 @@
 # 821209
 3位はJ. バトンとなった。
 は wa-particle/number-wa
+った ta-form
 
 # 1156709
 昨年3月の本震で大きな被害を受けた能登有料道路も道路の異状がなかったため規制などはない。
@@ -454,6 +466,8 @@
 ため tame-ni
 など nado
 は wa-particle
+た ta-form
+ない nai-form
 
 # 1709107
 福岡および大阪の高裁長官などを経て、2006年10月に最高裁判事に就任した。
@@ -510,6 +524,8 @@
 の@2 no-particle
 の@3 no-particle
 を wo-particle
+った ta-form
+た@3 ta-form
 
 # 237607
 これに伴い、同校野球部の宮岡清治部長、馬淵監督が責任をとって辞任を表明した。
@@ -531,6 +547,7 @@
 が ga-particle
 は@2 wa-particle
 という to-iu-hearsay
+た ta-form
 
 # 495810
 その後慶應義塾大学卒業後、1999年にフジテレビのアナウンサーとして入社。
@@ -565,6 +582,7 @@
 が ga-particle
 に ni-particle
 から kara-from
+った ta-form
 
 # 2141805
 この男は負傷しており、一旦病院に運ばれた。
@@ -662,6 +680,7 @@
 の@3 no-particle
 と to-particle
 が ga-particle
+った ta-form
 
 # 906605
 また、中日新聞によると特別表彰を受ける松永氏は1965年法政大学野球部監督就任。
@@ -682,6 +701,7 @@
 で de-particle
 が ga-particle
 れた passive
+った ta-form
 
 # 2092408
 イタリア語版コミュニティは法案の内容について「自由や中立性が損なわれる」と主張している。
@@ -728,6 +748,7 @@
 を wo-particle
 で de-particle
 も mo-particle
+った ta-form
 
 # 283404
 これにより、平城京は南に約400m広がることになる。
@@ -818,6 +839,8 @@
 が ga-particle
 は@2 wa-particle
 は@3 wa-particle
+た ta-form
+なかった ta-form
 
 # 1590409
 騎手としての通算成績は1936年から1970年で1295勝。
@@ -847,6 +870,7 @@
 の no-particle
 が ga-particle
 での particle-plus-no
+った ta-form
 
 # 1169503
 このメーン州の集会でも勝ち名乗りを挙げたことにより、オバマ氏は4連勝を決めたことになる。
@@ -860,6 +884,7 @@
 たことになる koto-ni-naru
 で de-particle
 も mo-particle
+た ta-form
 
 # 659110
 ただし女性だけでみると投票率は35%だった。

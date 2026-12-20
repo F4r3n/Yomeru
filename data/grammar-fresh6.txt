@@ -69,6 +69,7 @@
 の@2 no-particle
 に ni-particle
 を wo-particle
+なかった ta-form
 
 # 325899
 良薬は口に苦し。
@@ -84,6 +85,7 @@
 吹雪のため電車が遅れた。
 のため tame-ni
 が ga-particle
+た@2 ta-form
 
 # 265293
 芝生の上を歩くな。
@@ -128,6 +130,8 @@
 のために tame-ni
 を wo-particle
 が ga-particle
+った ta-form
+いた ta-form
 
 # 54940
 これを小包郵便で送るのですか。
@@ -176,6 +180,7 @@
 は wa-particle
 その ko-so-a-do
 を wo-particle
+した ta-form
 
 # 22031
 外が寒いからといって家の中にいてはいけない。
@@ -198,6 +203,7 @@
 が ga-particle
 は@2 wa-particle
 だった desu
+た ta-form
 
 # 35503
 パイをもう少しいかがですか。
@@ -237,6 +243,7 @@
 を wo-particle
 ようです you-da
 ね ne
+た ta-form
 
 # 260467
 私は彼に伝言を伝えるのを忘れていました。
@@ -270,6 +277,7 @@
 が ga-particle
 の@2 no-particle
 を wo-particle
+た ta-form
 
 # 316476
 彼女は彼らの敵意に気付いていた。
@@ -293,6 +301,7 @@
 は wa-particle
 しか shika-nai
 しか知らない shika-nai
+ない nai-form
 
 # 323910
 問題は彼女が来るかどうかである。
@@ -312,6 +321,7 @@
 は wa-particle
 に ni-particle
 を wo-particle
+た ta-form
 
 # 29251
 ロンドン滞在中に彼は英語の腕を磨いた。
@@ -320,6 +330,7 @@
 は wa-particle
 の no-particle
 を wo-particle
+いた ta-form
 
 # 55801
 これは駅へ通じる道ですか。
@@ -355,6 +366,7 @@
 商売のいろはも知らない。
 の no-particle
 も mo-particle
+ない nai-form
 
 # 24348
 夏はいつもマイアミに行ったものだ。
@@ -368,6 +380,7 @@
 に ni-particle
 いくつか nan-counter-ka
 を wo-particle
+した ta-form
 
 # 244164
 鳩山さんが競馬で妻子を養っていると言っています。
@@ -383,6 +396,7 @@
 サリーはテイラー氏を訪ねた。
 は wa-particle
 を wo-particle
+た ta-form
 
 # 289290
 彼はいわば歩く百科事典だ。
@@ -413,6 +427,7 @@
 が ga-particle
 くなる naru
 と to-quote
+った ta-form
 
 # 65972
 いつ彼らは帰宅しましたか。
@@ -459,11 +474,14 @@
 二度と起こらない nidoto
 いたします itasu
 ます masu
+ない nai-form
 
 # 62483
 ケンは間違ったバスに乗った。
 は wa-particle
 に ni-particle
+った ta-form
+った@2 ta-form
 
 # 328714
 三浦容疑者の拘置中の過ごし方が明らかになった。
@@ -494,12 +512,14 @@
 が ga-particle
 どれぐらい kurai
 か ka-particle/question-ka
+た ta-form
 
 # 302140
 彼は南北戦争の歴史書を書いた。
 は wa-particle
 の no-particle
 を wo-particle
+いた ta-form
 
 # 274505
 足並みをそろえる。
@@ -561,6 +581,7 @@
 は wa-particle
 に ni-particle
 を wo-particle
+いた ta-form
 
 # 62891
 クラス全体が先生のジョークに爆笑しました。
@@ -644,6 +665,7 @@
 は wa-particle
 れた passive
 ことは koto-nominalizer
+た@2 ta-form
 
 # 61416
 この１０ドル札をくずしてもらえませんか。
@@ -655,6 +677,7 @@
 # 278069
 長い夢からさめた。
 から kara-from
+た ta-form
 
 # 319299
 父は朝食を取りながら、新聞を読みます。
@@ -696,6 +719,7 @@
 ままで mama
 は wa-particle
 ほとんど hotondo
+ない nai-form
 
 # 51316
 ぜひ明日遊びにきてください。

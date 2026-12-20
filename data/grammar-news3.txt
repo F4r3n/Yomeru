@@ -32,6 +32,7 @@
 は wa-particle
 を wo-particle
 で de-particle
+った ta-form
 
 # 2138508
 同県警は、この男が宗さんの変死にも関与した疑いがあると見ていた。
@@ -52,6 +53,7 @@
 で de-particle
 的な teki
 が ga-particle
+いだ ta-form
 
 # 631709
 6月5日午後に身柄を秋田地方検察庁に送られ、さらに殺人容疑で取り調べた。
@@ -61,6 +63,7 @@
 れ passive/potential-form
 さらに sara-ni
 で de-particle
+た ta-form
 
 # 4504108
 今後は控訴審として大阪高等裁判所へ移ることとなる。
@@ -85,6 +88,7 @@
 をめぐり wo-megutte
 は wa-particle
 を@2 wo-particle
+した ta-form
 
 # 484204
 倖田さんは京都府の出身。
@@ -100,6 +104,7 @@
 を wo-particle
 に@2 ni-particle
 も mo-particle
+いた ta-form
 
 # 2180705
 現在は母親と一緒に泳ぎまわっており、母親が授乳を行っている様子も確認できたという。
@@ -124,6 +129,7 @@
 が@2 ga-particle
 てきた te-kuru
 と to-quote
+た@2 ta-form
 
 # 1154202
 時事通信社によると、そのボンバル機は午前10時47分ごろ、同空港に緊急着陸した。
@@ -139,6 +145,8 @@
 を wo-particle
 は wa-particle/number-wa
 も mo-particle
+た ta-form
+いずれも izure-mo
 
 # 480807
 また「フリーソフトに近い形で使うことも検討範囲に入っている」としている。
@@ -363,6 +371,7 @@
 れている passive
 ている te-iru
 と@2 to-quote
+った ta-form
 
 # 1095407
 鳩山氏は「続投してくれるものと受け止めている」との認識を示している。
@@ -385,6 +394,7 @@
 ていた te-ita
 ことが koto-nominalizer
 れた passive
+た ta-form
 
 # 798804
 最初の経由地ブラジリアまでの飛行中、小型機と接触したと見られる。
@@ -401,6 +411,7 @@
 と to-particle
 でも demo
 ぶりの buri
+った ta-form
 
 # 343121
 6年後にスーダン南部はスーダンに留まるか分離独立するかを決める住民投票を行う。
@@ -420,6 +431,8 @@
 を wo-particle
 が ga-particle
 も mo-particle
+た ta-form
+いずれも izure-mo
 
 # 2212910
 それらの車両のうち40編成を、2027年までに順次超低床車両に更新してゆく意向である。
@@ -457,6 +470,7 @@
 で de-particle
 による ni-yotte
 は wa-particle
+った ta-form
 
 # 4340803
 旧統一教会をめぐる一連の問題について、文部科学省は2022年11月から調査を開始。
@@ -566,6 +580,7 @@
 が ga-particle
 にしていた ni-suru
 ていた te-ita
+った ta-form
 
 # 388202
 宇宙空間に5日間滞在したあとの帰還だった。
@@ -582,6 +597,8 @@
 が ga-particle
 によれば ni-yoru-to
 は wa-particle
+た ta-form
+なかった ta-form
 
 # 1710006
 また新設区間は、路面電車としては日本国内初となる上下分離方式を採用。
@@ -694,6 +711,7 @@
 で te-form-sequence
 は@2 wa-particle
 に ni-particle
+った ta-form
 
 # 2560902
 雲南省や四川省の周辺は「南北地震帯」と称され、大地震が多発する地域として知られる。
@@ -773,6 +791,7 @@
 てもらう te-morau
 も@2 mo-particle
 の no-particle
+た ta-form
 
 # 585902
 同庁は、しばらくは地震が続き、最大で震度5弱の地震が発生する恐れがあるとしている。
@@ -826,6 +845,7 @@
 まだ特定されていない mada-te-inai
 れていない passive
 ていない te-iru
+いずれも izure-mo
 
 # 254804
 乗客･乗員229名は全員無事だったが、落下した金属片が当たった2名が軽いけがをした。
@@ -834,6 +854,7 @@
 が ga-particle
 が@2 ga-particle
 が@3 ga-particle
+った@2 ta-form
 
 # 272107
 赤十字は、これが和平につながると期待していると語った。
@@ -844,6 +865,7 @@
 ている te-iru
 と@2 to-quote
 と to-quote
+った ta-form
 
 # 4431005
 そして、辞任に伴って行われる総裁選にには立候補しないことをあきらかにした。

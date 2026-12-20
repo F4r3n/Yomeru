@@ -28,6 +28,7 @@
 まで kara-made
 だった desu
 と to-quote
+た@2 ta-form
 
 # 315405
 沖縄タイムスは同日午後11時現在なお1,800世帯が停電していたことを伝えている。
@@ -131,6 +132,7 @@
 による ni-yotte
 の no-particle
 は wa-particle
+ない nai-form
 
 # 298304
 にせ爆弾は、外観は爆弾の形をしていたが、爆発する材料は含まれていなかった。
@@ -223,6 +225,7 @@
 的に teki
 は@2 wa-particle
 だった desu
+った ta-form
 
 # 847207
 高山さんは「昔から友達のように接していただけに一層辛い」と思いを述べた。
@@ -233,6 +236,7 @@
 だけに dake-ni
 と to-quote
 を wo-particle
+た@2 ta-form
 
 # 263303
 当局の発表によれば、スペイン軍兵士12名とヘリ操縦士5名が死亡し、5名が行方不明。
@@ -316,6 +320,7 @@
 である de-aru
 との particle-plus-no
 を wo-particle
+った ta-form
 
 # 942105
 しかし3月13日の通院の際、肝不全となりそのまま入院。
@@ -339,6 +344,7 @@
 前 mae-ni
 から kara-from
 が ga-particle
+った ta-form
 
 # 641703
 読売新聞によれば存命の国王の中では最長の在位期間である。
@@ -373,6 +379,7 @@
 も mo-particle
 ている te-iru
 と@2 to-quote
+た ta-form
 
 # 358121
 英語版ウィキニュースおよびドイツ語版ウィキニュースの翻訳に基づきます。
@@ -406,6 +413,7 @@
 ていた te-ita
 ため tame-ni
 は@2 wa-particle
+なかった ta-form
 
 # 1320109
 ニュージーランドのメーカーがこれを水着の素材に使用。
@@ -448,6 +456,7 @@
 で de-particle
 に@2 ni-particle
 れた passive
+いだ ta-form
 
 # 821409
 建設費用は約52億5000万ドルと見積もられている。
@@ -539,6 +548,7 @@
 ために tame-ni
 られる passive/potential-form
 と to-quote
+った ta-form
 
 # 597509
 野党が議席を獲得したのはいずれも1人区である。
@@ -547,6 +557,7 @@
 のは no-nominalizer
 も mo-particle
 である de-aru
+いずれも izure-mo
 
 # 2847007
 今後の動きは、この2月25日の朝に、今回の件についての裁定が下ることになっている。
@@ -588,6 +599,8 @@
 が ga-particle
 で de-particle
 を wo-particle
+た ta-form
+た@2 ta-form
 
 # 253501
 以下は政党別の当選者数と、地域別の当選者一覧である。
@@ -610,6 +623,7 @@
 の no-particle
 は wa-particle
 と to-quote
+った ta-form
 
 # 1707407
 県警は、所持や使用に至った経緯に関して裏付け捜査を進めている。
@@ -668,6 +682,7 @@
 など nado
 を@2 wo-particle
 ていた te-ita
+た ta-form
 
 # 1677107
 神奈川県の男性は227本、愛知県の男性は16本のゲームソフトウェアを流出させている。
@@ -743,6 +758,7 @@
 は wa-particle
 まで kara-made
 に ni-particle
+った ta-form
 
 # 2471005
 がしかし、以降の成績はさほど振るわなくなる。
@@ -807,6 +823,7 @@
 の@2 no-particle
 を wo-particle
 に@2 ni-particle
+た ta-form
 
 # 2882005
 偽の通報は3年間で約40件に及ぶという。
@@ -827,6 +844,7 @@
 の@2 no-particle
 を wo-particle
 という to-iu-hearsay
+した ta-form
 
 # 2539004
 また途中に開業する信号場として「新中小国信号場」「湯の里知内」も同時に発表されている。
@@ -847,6 +865,7 @@
 が ga-particle
 れ passive/potential-form
 という to-iu-hearsay
+た ta-form
 
 # 1533802
 今後、5月にまとめる「宇宙基本計画」に盛り込む内容を詰めていく。

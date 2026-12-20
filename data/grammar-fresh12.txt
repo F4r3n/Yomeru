@@ -9,6 +9,7 @@
 が ga-particle
 そうだ sou-da-appearance
 た方が ta-hou-ga-ii
+った ta-form
 
 # 307672
 彼らは旅行用のお金はたくさんもっていた。
@@ -55,6 +56,8 @@
 の@3 no-particle
 は wa-particle
 ではない desu
+ない nai-form
+ない@3 nai-form
 
 # 270434
 人々はみんなとても忙しそうで、みんな忙しそうに見えました。
@@ -111,12 +114,14 @@
 で de-particle
 の@2 no-particle
 を wo-particle
+った ta-form
 
 # 303536
 彼は並外れて優秀とは言わないでも優れている。
 は wa-particle
 て te-form-sequence
 ている te-iru
+ない nai-form
 
 # 32388
 マユコはまっすぐ帰宅した。
@@ -146,6 +151,7 @@
 と to-particle
 を wo-particle
 ないわけにはいかない wake-ni-wa-ikanai
+った ta-form
 
 # 256091
 私は一日おきにふろに入ります。
@@ -159,10 +165,12 @@
 は wa-particle
 の no-particle
 に ni-particle
+た ta-form
 
 # 305567
 彼らはお互いに仲良く暮らした。
 は wa-particle
+した ta-form
 
 # 304909
 彼も人なり我も人なり。
@@ -210,6 +218,7 @@
 の no-particle
 との particle-plus-no
 が ga-particle
+ない nai-form
 
 # 27057
 右側にある建物は学校だ。
@@ -230,6 +239,7 @@
 こと koto-nominalizer
 の no-particle
 が ga-particle
+ない nai-form
 
 # 35647
 パーティーは５月２２日に行われた。
@@ -294,6 +304,7 @@
 は wa-particle
 その ko-so-a-do
 を wo-particle
+た ta-form
 
 # 63083
 きれいな花が受付のデスクに飾ってありました。
@@ -317,6 +328,7 @@
 て te-form-sequence
 は wa-particle
 を@2 wo-particle
+た ta-form
 
 # 46384
 その少年はポケットに手を入れた。
@@ -324,6 +336,7 @@
 は wa-particle
 に ni-particle
 を wo-particle
+た ta-form
 
 # 56762
 この木は周囲３メートルある。
@@ -359,6 +372,7 @@
 は wa-particle
 必ず kanarazu
 を wo-particle
+った ta-form
 
 # 43767
 その問題が再燃した。
@@ -397,6 +411,7 @@
 を wo-particle
 だら tara
 が ga-particle
+した ta-form
 
 # 242846
 今日は昨日の寒さとはうって変わった陽気だ。
@@ -404,12 +419,14 @@
 の no-particle
 寒さ sa-noun
 だ desu
+った ta-form
 
 # 257856
 私は柵を緑に塗った。
 は wa-particle
 を wo-particle
 に ni-particle
+った ta-form
 
 # 53188
 ジャガイモの皮をこそげ取ってください。
@@ -474,11 +491,13 @@
 は wa-particle
 を wo-particle
 が ga-particle
+た@2 ta-form
 
 # 245360
 仕事の半分はかたづいた。
 の no-particle
 は wa-particle
+いた ta-form
 
 # 304868
 彼は腕を組んで座っていた。
@@ -535,6 +554,7 @@
 あまり amari-nai
 が ga-particle
 んだ n-desu
+った ta-form
 
 # 48368
 その件についてどうすべきだと思いますか。
@@ -576,6 +596,7 @@
 は wa-particle
 まず mazu
 れない potential-form
+た ta-form
 
 # 57357
 この部屋で本を読むな。
@@ -588,6 +609,7 @@
 彼らは蜂のように一生懸命働いた。
 は wa-particle
 のように no-you-na
+いた ta-form
 
 # 309993
 彼女は、石を拾い上げた。
@@ -610,11 +632,13 @@
 # 20501
 棄権が二票あった。
 が ga-particle
+った ta-form
 
 # 261333
 私は彼女をしっかり抱きしめた。
 は wa-particle
 を wo-particle
+た ta-form
 
 # 32148
 みんなが私をのけ者にしたの。
@@ -697,12 +721,14 @@
 は wa-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 299196
 彼は手のひらで一撃を与えた。
 は wa-particle
 で de-particle
 を wo-particle
+た ta-form
 
 # 34106
 ブレーキの調子が悪い。
