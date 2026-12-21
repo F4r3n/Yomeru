@@ -107,13 +107,15 @@ costs! {
     /// A noun JMdict lists as a kanji word and a katakana one
     /// (新型インフルエンザ): more than the two words and their join.
     mixed_compound: 1500,
-    /// The particle し right after a noun.
+    /// The particle し right after a noun or particle.
     shi_after_noun: 1500,
     /// みたい "like" right after a て or で (して|みたい is みる + たい).
     mitai_after_te: 500,
     /// A kana noun usually written in kanji where the text is a plain verb
     /// or adjective too (よい: 宵 or 良い).
     kana_noun: 200,
+    /// A kana ん negative ending in さん, likelier a name and さん.
+    san_negative: 800,
 }
 
 impl Costs {
@@ -150,6 +152,11 @@ impl Costs {
         head + match (prev, node.class) {
             (None, C::Particle | C::Suffix | C::Auxiliary) => self.clause_open,
             (Some(_), C::Conjunction | C::Interjection) => self.mid_conjunction,
+            // The particle し follows a predicate (高いし): after a noun or
+            // particle, し is する's (検討|し始めた, であると|し).
+            (Some(C::Noun | C::Suffix | C::Particle), C::Particle) if node.base == "し" => {
+                self.shi_after_noun
+            }
             // A particle takes の freely: などの, からの, での.
             (Some(C::Particle), C::Particle) if node.base == "の" => 0,
             (Some(C::Particle), C::Particle) => self.particle_particle,
@@ -158,9 +165,6 @@ impl Costs {
             (Some(C::Prefix), _) => self.stray_affix,
             (Some(C::Noun | C::Unknown), C::Suffix) => 0,
             (_, C::Suffix) => self.stray_affix,
-            // The particle し follows a predicate (高いし): after a noun,
-            // し is する's (検討|し始めた).
-            (Some(C::Noun | C::Suffix), C::Particle) if node.base == "し" => self.shi_after_noun,
             (Some(C::Noun), C::Noun) => self.noun_noun,
             (Some(C::Noun), _) if node.kanji_expression => self.noun_noun,
             _ => 0,
@@ -255,6 +259,10 @@ mod tests {
             ..node(Class::Particle)
         };
         assert_eq!(costs.connection(noun, &shi), costs.shi_after_noun);
+        assert_eq!(
+            costs.connection(state(Class::Particle), &shi),
+            costs.shi_after_noun
+        );
         assert_eq!(costs.connection(state(Class::Adjective), &shi), 0);
     }
 

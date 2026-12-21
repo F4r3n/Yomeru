@@ -247,6 +247,8 @@ impl Head<'_> {
             ) => match w.class {
                 Class::Verb | Class::Adjective | Class::Auxiliary => true,
                 Class::Suffix => *after_verb,
+                // A な adjective's な (静かな上に).
+                Class::Particle if w.base == "な" => true,
                 _ => !w.reasons.is_empty(),
             },
             (Head::Text(t), After::Predicate) => jmdict_core::lookup(t).iter().any(|e| {

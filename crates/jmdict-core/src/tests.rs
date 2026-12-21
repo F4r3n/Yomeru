@@ -257,6 +257,14 @@ fn build_test_binary() -> Vec<u8> {
             make_entry(47, "鯛", "たい", vec![PartOfSpeech::Noun], "sea bream"),
             false,
         ),
+        // Its ん negative はらさん, more likely a name and さん.
+        make_entry(
+            48,
+            "晴らす",
+            "はらす",
+            vec![PartOfSpeech::VerbGodanSu],
+            "to dispel",
+        ),
     ];
     build_binary(&entries)
 }
@@ -815,6 +823,21 @@ fn shi_is_the_stem_of_suru() {
         .find(|c| c.headword == "為る" && c.class == crate::segment::Class::Verb)
         .unwrap();
     assert_eq!(stem.cost, costs.word + costs.extra_form);
+}
+
+#[test]
+fn a_kana_n_negative_in_san_pays_for_the_honorific() {
+    ensure_test_dict();
+    let costs = crate::segment::Costs::default();
+    let cost = |c: &crate::segment::Costs| {
+        crate::segment::candidates_at("はらさん", 0, c)
+            .into_iter()
+            .find(|n| n.headword == "晴らす")
+            .unwrap()
+            .cost
+    };
+    let free = costs.clone().with("san_negative=0").unwrap();
+    assert_eq!(cost(&costs) - cost(&free), costs.san_negative);
 }
 
 #[test]

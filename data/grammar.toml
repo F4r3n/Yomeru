@@ -19457,6 +19457,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "この部屋は静かな{うえに}、駅から近い。", en = "This room is quiet, and it's close to the station besides." },
   { source = "yomeru", id = "y4", ja = "このかばんは軽い{上に}、丈夫だ。", en = "This bag is light, and sturdy as well." },
 ]
+after = ["predicate"]
 
 [[point]]
 id = "sono-ue"

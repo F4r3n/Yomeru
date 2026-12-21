@@ -147,6 +147,14 @@ impl Window<'_> {
                 });
                 add_cost(out, from, cost);
             }
+            // A kana ん negative in さん is likelier a name and さん (はら|さん,
+            // not 晴らさん).
+            if extra.reasons == Reasons::of(&[Reason::Negative])
+                && surface.ends_with("さん")
+                && surface.chars().all(japanese_utils::is_kana)
+            {
+                add_cost(out, from, self.costs.san_negative);
+            }
         }
     }
 
