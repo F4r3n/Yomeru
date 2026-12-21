@@ -25358,13 +25358,15 @@ rank = 946
 meaning = "ever since (a long time ago, until now)"
 formation = ["Verb［て］ + このかた   (生まれてこのかた)"]
 explanation = """
-Covers the long stretch from a past event until now: 生まれてこのかた、\
-病気をしたことがない, "I've never been ill in my whole life". Most \
-often it comes with a negative: something hasn't happened even once \
-since then."""
-notes = """
-Literary; 生まれてこのかた is by far the most common use. て以来 is the \
-neutral word. Don't read このかた here as "this person"."""
+Covers the long stretch from a past event until now. Most often it \
+comes with a negative: something hasn't happened even once since then.
+
+生まれてこのかた、病気をしたことがない — I've never been ill in my whole life."""
+notes = [
+  "Literary; 生まれてこのかた is by far the most common use.",
+  "て以来 is the neutral word.",
+  "Don't read このかた here as \"this person\".",
+]
 related = ["te-irai", "te-kara-to-iu-mono"]
 examples = [
   { tatoeba = "271749_142820", ja = "生まれ{てこのかた}そんなひどい話は聞いたことがない。", en = "Never in my life have I heard such a terrible story!" },
@@ -25386,13 +25388,14 @@ rank = 779
 meaning = "starting with, beginning with (and then spreading)"
 formation = ["Noun + を皮切りに   (東京を皮切りに)"]
 explanation = """
-Names the first of a series that then spreads or continues: 東京を皮切\
-りに、全国でコンサートを開く, "starting in Tokyo, they'll hold \
-concerts all over the country". Common in news about tours, sales and \
-chains of events."""
-notes = """
-The series grows from that starting point. をはじめ lists the leading \
-example of a group, without the idea of spreading."""
+Names the first of a series that then spreads or continues. Common in \
+news about tours, sales and chains of events.
+
+東京を皮切りに、全国でコンサートを開く — Starting in Tokyo, they'll hold concerts all over the country."""
+notes = [
+  "The series grows from that starting point.",
+  "をはじめ lists the leading example of a group, without the idea of spreading.",
+]
 related = ["wo-hajime", "ni-itaru-made"]
 examples = [
   { source = "yomeru", id = "y1", ja = "東京{を皮切りに}、全国でコンサートが開かれる。", en = "Starting with Tokyo, concerts will be held all over the country." },
@@ -25414,12 +25417,14 @@ rank = 932
 meaning = "as of (and no longer after), from now on no more"
 formation = ["Noun (time) + を限りに   (今日を限りに)"]
 explanation = """
-Marks the last time something continues: 今日を限りにたばこをやめる, \
-"I'm giving up smoking as of today". The noun is a time word (今日, 今\
-月, 今回), and what stops is a habit or a long-running activity."""
-notes = """
-A set phrase with another meaning: 声を限りに叫ぶ, "shout at the top of \
-one's voice". Not 限り, "as long as" (N2)."""
+Marks the last time something continues. The noun is a time word (今日, \
+今月, 今回), and what stops is a habit or a long-running activity.
+
+今日を限りにたばこをやめる — I'm giving up smoking as of today."""
+notes = [
+  "A set phrase with another meaning:\n声を限りに叫んだ — He shouted at the top of his voice.",
+  "Not 限り, \"as long as\" (N2).",
+]
 related = ["kagiri", "wo-sakai-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "今日{を限りに}、たばこをやめる。", en = "As of today, I'm giving up smoking." },
@@ -25441,9 +25446,10 @@ rank = 811
 meaning = "from (a turning point) on, since"
 formation = ["Noun + を境に   (あの日を境に)"]
 explanation = """
-Marks a point where things changed clearly before and after: あの日を\
-境に、彼は変わった, "from that day on, he changed". The second half \
-describes the change."""
+Marks a point where things changed clearly before and after. The \
+second half describes the change.
+
+あの日を境に、彼は変わった — From that day on, he changed."""
 notes = [
   "を機に is about deliberately using an occasion to do something; を境に only marks the dividing line, often of a change that just happened.",
   "It can also mark a boundary in space: この川を境に, \"on either side of this river\".",
@@ -25469,12 +25475,14 @@ rank = 945
 meaning = "taking the opportunity of, on the occasion of"
 formation = ["Noun + を機に   (結婚を機に)"]
 explanation = """
-Uses an event as the occasion to make a change: 結婚を機に仕事を辞めた, \
-"I quit my job when I got married". The second half is a decision \
-someone makes."""
-notes = """
-Very close to を契機に (formal) and をきっかけに (everyday). を境に only \
-marks a dividing line, without a decision."""
+Uses an event as the occasion to make a change. The second half is a \
+decision someone makes.
+
+結婚を機に仕事を辞めた — I quit my job when I got married."""
+notes = [
+  "Very close to を契機に (formal) and をきっかけに (everyday).",
+  "を境に only marks a dividing line, without a decision.",
+]
 related = ["wo-keiki-ni", "wo-kikkake-ni", "wo-sakai-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "結婚{を機に}、仕事を辞めた。", en = "I quit my job when I got married." },
@@ -25497,12 +25505,18 @@ meaning = "after (going through), via, by way of"
 formation = ["Noun + を経て   (三年の交際を経て)"]
 explanation = """
 Says something is reached after passing through a stage, a time or a \
-place: 三年の交際を経て結婚した, "they married after three years of \
-dating". With places it means "via": ソウルを経てパリへ, "to Paris via \
-Seoul"."""
-notes = """
-Formal. Common with procedures: 審査を経て, "after review". を経た + \
-Noun before a noun. 経る is a verb of its own: 時を経て, "with time"."""
+place. With places it means "via".
+
+A stage:
+三年の交際を経て結婚した — They married after three years of dating.
+
+Via:
+ソウルを経てパリへ向かった — We flew to Paris via Seoul."""
+notes = [
+  "Formal. Common with procedures: 審査を経て, \"after review\".",
+  "を経た + Noun before a noun.",
+  "経る is a verb of its own: 時を経て, \"with time\".",
+]
 related = ["wo-tsuujite", "sue-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "三年の交際{を経て}、二人は結婚した。", en = "After three years of dating, the two got married." },
@@ -25524,12 +25538,18 @@ rank = 946
 meaning = "just before (an event); in front of, facing"
 formation = ["Noun + を前にして / を前に   (試験を前にして)"]
 explanation = """
-With an event, it means it is close at hand: 試験を前にして緊張してい\
-る, "with the exam just ahead, I'm nervous". With people or things it \
-means "facing": 大勢の客を前に歌う, "sing before a large audience"."""
-notes = """
-を控えて is also "with X coming up" but only for events. Don't confuse \
-with a plain 前に, "before", or を前に出す, "put forward"."""
+With an event, it means it is close at hand. With people or things it \
+means "facing".
+
+An event ahead:
+試験を前にして緊張している — With the exam just ahead, I'm nervous.
+
+Facing:
+大勢の客を前に歌った — She sang before a large audience."""
+notes = [
+  "を控えて is also \"with X coming up\" but only for events.",
+  "Don't confuse with a plain 前に, \"before\", or を前に出す, \"put forward\".",
+]
 related = ["wo-hikaete", "ni-sakidatte"]
 examples = [
   { source = "yomeru", id = "y1", ja = "試験{を前にして}、みんな緊張している。", en = "With the exam just ahead, everyone is nervous." },
@@ -25551,13 +25571,15 @@ rank = 946
 meaning = "with (an event) coming up, ahead of"
 formation = ["Noun + を控えて / を控えた + Noun   (結婚式を控えて)"]
 explanation = """
-Says an important event is coming soon and colours the present: 結婚\
-式を控えて、毎日忙しい, "with the wedding coming up, she's busy every \
-day". を控えた + Noun describes someone facing it: 入試を控えた学生."""
-notes = """
-The same verb 控える also means "to refrain from": たばこを控える, "cut \
-down on smoking". The noun tells them apart: an upcoming event (試合, \
-入試, 選挙) is this pattern."""
+Says an important event is coming soon and colours the present. を控えた + \
+Noun describes someone facing it: 入試を控えた学生, "students with entrance \
+exams ahead".
+
+結婚式を控えて、毎日忙しい — With the wedding coming up, she's busy every day."""
+notes = [
+  "The same verb 控える also means \"to refrain from\": たばこを控える, \"cut down on smoking\".",
+  "The noun tells them apart: an upcoming event (試合, 入試, 選挙) is this pattern.",
+]
 related = ["wo-mae-ni-shite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "結婚式{を控えて}、彼女は毎日忙しい。", en = "With her wedding coming up, she's busy every day." },
@@ -25583,11 +25605,14 @@ formation = [
 ]
 explanation = """
 Something happens just as one was about to act, or just after a new \
-start, and usually spoils it: 家を買った矢先に転勤が決まった, \
-"just after he bought a house, he was told to transfer"."""
-notes = """
-Most often bad timing or unwelcome news. ところに is the neutral "just \
-as"; 矢先 is more written and stresses the bad luck."""
+start, and usually spoils it.
+
+家を買った矢先に転勤が決まった — Just after he bought a house, he was told to transfer.
+寝ようとした矢先に電話が鳴った — The phone rang just as I was going to bed."""
+notes = [
+  "Most often bad timing or unwelcome news.",
+  "ところに is the neutral \"just as\"; 矢先 is more written and stresses the bad luck.",
+]
 related = ["tokoro-ni", "ta-tokoro"]
 examples = [
   { tatoeba = "318859_84855", ja = "父が出かけようとした{矢先に}電話が鳴った。", en = "My father was about to leave when the telephone rang." },
@@ -25612,13 +25637,14 @@ formation = [
 ]
 explanation = """
 Someone has a main activity and does something else alongside it, over \
-a long period: 教師のかたわら絵を描き続けている, "besides teaching, \
-he keeps on painting". The first part is the main role; the second is \
-the side activity."""
-notes = """
-ながら is two actions at the same moment; かたわら is two parts of a \
-life, often a job and a hobby or study. Literally "beside": 王のかた\
-わらに立つ."""
+a long period. The first part is the main role; the second is the side \
+activity.
+
+教師のかたわら絵を描き続けている — Besides teaching, he keeps on painting."""
+notes = [
+  "ながら is two actions at the same moment; かたわら is two parts of a life, often a job and a hobby or study.",
+  "Literally \"beside\": 王のかたわらに立つ, \"stand beside the king\".",
+]
 related = ["nagara", "gatera", "katagata"]
 examples = [
   { source = "yomeru", id = "y1", ja = "彼は教師の{かたわら}、絵を描き続けている。", en = "Besides teaching, he keeps on painting." },
@@ -25639,13 +25665,14 @@ rank = 850
 meaning = "while (doing X), also; combining with"
 formation = ["Noun / Verb［stem］ + がてら   (散歩がてら)"]
 explanation = """
-Doing one thing gives a chance to do another at the same time: 散歩が\
-てら、パンを買いに行った, "I went for a walk and picked up some bread \
-on the way". The second half is usually a movement verb (行く, 歩く, \
-寄る)."""
-notes = """
-Everyday register, more relaxed than かたがた. ついでに is the most \
-common way to say this; を兼ねて is formal."""
+Doing one thing gives a chance to do another at the same time. The \
+second half is usually a movement verb (行く, 歩く, 寄る).
+
+散歩がてら、パンを買いに行った — I went for a walk and picked up some bread on the way."""
+notes = [
+  "Everyday register, more relaxed than かたがた.",
+  "ついでに is the most common way to say this; を兼ねて is formal.",
+]
 related = ["tsuide-ni", "katagata", "wo-kanete"]
 examples = [
   { source = "yomeru", id = "y1", ja = "散歩{がてら}、パンを買いに行った。", en = "I went for a walk and picked up some bread on the way." },
@@ -25666,12 +25693,15 @@ rank = 934
 meaning = "while also, partly for (formal; visits and letters)"
 formation = ["Noun + かたがた   (お礼かたがた)"]
 explanation = """
-One action serves two purposes, in polite or business situations: お礼\
-かたがた、ご挨拶に伺いました, "I've come to greet you, and to thank \
-you as well". The nouns are few: お礼, ご報告, お見舞い, ご挨拶."""
-notes = """
-Formal and often followed by 伺う or 参る. がてら is the casual cousin. \
-Don't confuse with 方々 (かたがた), "people" in honorific speech."""
+One action serves two purposes, in polite or business situations. The \
+nouns are few: お礼, ご報告, お見舞い, ご挨拶.
+
+お礼かたがた、ご挨拶に伺いました — I've come to greet you, and to thank you as well."""
+notes = [
+  "Formal and often followed by 伺う or 参る.",
+  "がてら is the casual cousin.",
+  "Don't confuse with 方々 (かたがた), \"people\" in honorific speech.",
+]
 related = ["gatera", "wo-kanete", "katawara"]
 examples = [
   { source = "yomeru", id = "y1", ja = "お礼{かたがた}、ご挨拶に伺いました。", en = "I've come to greet you, and to thank you as well." },
@@ -25692,12 +25722,14 @@ rank = 907
 meaning = "ended up never (doing), never got to"
 formation = ["Verb［ない］ + ずじまい   (会えずじまい; する → せずじまい)"]
 explanation = """
-Something one meant to do never happened, and now the chance is gone: \
-忙しくて、結局彼女に会えずじまいだった, "I was so busy I never got to \
-see her". It carries regret and often comes with 結局 or とうとう."""
-notes = """
-Used about the past, or something left undone (読まずじまいの本). ずに \
-is the plain "without"; ずじまい adds that it's over."""
+Something one meant to do never happened, and now the chance is gone. \
+It carries regret and often comes with 結局 or とうとう.
+
+忙しくて、結局彼女に会えずじまいだった — I was so busy I never got to see her."""
+notes = [
+  "Used about the past, or something left undone (読まずじまいの本, \"a book I never read\").",
+  "ずに is the plain \"without\"; ずじまい adds that it's over.",
+]
 related = ["zu-ni", "te-shimau"]
 examples = [
   { source = "yomeru", id = "y1", ja = "忙しくて、結局彼女に会え{ずじまい}だった。", en = "I was so busy I never got to see her in the end." },
@@ -25722,14 +25754,20 @@ formation = [
   "Noun / Verb［る］ + に至って   (事故が起きるに至って)",
 ]
 explanation = """
-A formal "come to": after a process, something finally happens: 結論に\
-至った, "we reached a conclusion"; 事実を知るに至った, "she came to \
-know the truth". に至って means "only when it got that far": 事故が起\
-きるに至って、ようやく対策が取られた."""
-notes = """
-に至っても is "even when it came to (that), still not". Often with つい\
-に or ようやく. に至るまで ("right down to") and に至っては ("as for \
-X, even") are separate points."""
+A formal "come to": after a process, something finally happens. に至って \
+means "only when it got that far".
+
+Come to:
+長い話し合いの末、結論に至った — After a long discussion, we reached a conclusion.
+彼女はやがて事実を知るに至った — She eventually came to know the truth.
+
+Only when:
+事故が起きるに至って、ようやく対策が取られた — Only when an accident happened were measures finally taken."""
+notes = [
+  "に至っても is \"even when it came to (that), still not\".",
+  "Often with ついに or ようやく.",
+  "に至るまで (\"right down to\") and に至っては (\"as for X, even\") are separate points.",
+]
 related = ["ni-itaru-made", "you-ni-naru"]
 examples = [
   { tatoeba = "314516_89190", ja = "彼女は事実を知る{に至った}。", en = "She came to know the fact." },
@@ -25751,12 +25789,14 @@ rank = 759
 meaning = "(everything) right down to, even including"
 formation = ["(Noun + から) + Noun + に至るまで   (子供から大人に至るまで)"]
 explanation = """
-Stresses how wide a range is, reaching even an extreme end: 小学生から\
-お年寄りに至るまで、このゲームに夢中だ, "from schoolkids to the \
-elderly, everyone is hooked on this game". It often follows から."""
-notes = """
-A more emphatic まで: the last item is something you wouldn't expect \
-to be included. を皮切りに looks at the start of a series instead."""
+Stresses how wide a range is, reaching even an extreme end. It often \
+follows から.
+
+小学生からお年寄りに至るまで、このゲームに夢中だ — From schoolkids to the elderly, everyone is hooked on this game."""
+notes = [
+  "A more emphatic まで: the last item is something you wouldn't expect to be included.",
+  "を皮切りに looks at the start of a series instead.",
+]
 related = ["kara-made", "ni-itaru", "wo-kawakiri-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "小学生からお年寄り{に至るまで}、このゲームに夢中だ。", en = "From schoolkids to the elderly, everyone is hooked on this game." },
@@ -25781,14 +25821,16 @@ formation = [
   "［な］Adjective + な + 限りだ   (残念な限りだ)",
 ]
 explanation = """
-Says a feeling is as strong as it gets, from the speaker's own point of \
-view: 皆さんに会えて、嬉しい限りです, "I'm truly delighted to meet you \
-all". It is a little formal and suits speeches, letters and comments."""
-notes = """
-Only with words of feeling (嬉しい, 寂しい, 羨ましい, 心細い, 残念な), \
-not with plain description (×高い限りだ). Not the 限り of limits and \
-conditions (知っている限り), a different point. About someone else's feelings it \
-sounds odd: describe them with ようだ instead."""
+Says a feeling is as strong as it gets, from the speaker's own point \
+of view. It is a little formal and suits speeches, letters and \
+comments.
+
+皆さんに会えて、嬉しい限りです — I'm truly delighted to meet you all."""
+notes = [
+  "Only with words of feeling (嬉しい, 寂しい, 羨ましい, 心細い, 残念な), not with plain description.\n×高い限りだ",
+  "Not the 限り of limits and conditions (知っている限り), a different point.",
+  "About someone else's feelings it sounds odd: describe them with ようだ instead.",
+]
 related = ["kagiri", "no-kiwami", "no-itari", "kiwamarinai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "皆さんに会えて、嬉しい{限りです}。", en = "I'm truly delighted to meet you all." },
@@ -25811,12 +25853,14 @@ meaning = "the height of, utmost (formal set phrases)"
 formation = ["Noun + の至り   (光栄の至り)"]
 explanation = """
 Marks the highest degree of a feeling or state, in a few fixed, formal \
-phrases: このような賞をいただき、光栄の至りです, "receiving such an \
-award is the greatest honour". Heard in speeches and formal letters."""
-notes = """
-The nouns are few: 光栄, 恐縮, 感激, 赤面. 若気の至り is a set \
-expression for a foolish thing done because one was young. の極み is \
-close but takes a wider range of nouns, good and bad."""
+phrases. Heard in speeches and formal letters.
+
+このような賞をいただき、光栄の至りです — Receiving such an award is the greatest honour."""
+notes = [
+  "The nouns are few: 光栄, 恐縮, 感激, 赤面.",
+  "若気の至り is a set expression for a foolish thing done because one was young.",
+  "の極み is close but takes a wider range of nouns, good and bad.",
+]
 related = ["no-kiwami", "kagiri-da"]
 examples = [
   { source = "yomeru", id = "y1", ja = "このような賞をいただき、光栄{の至り}です。", en = "Receiving such an award is the greatest honour." },
@@ -25838,13 +25882,14 @@ rank = 800
 meaning = "the peak of, the very height of"
 formation = ["Noun + の極み   (贅沢の極み)"]
 explanation = """
-Says something has reached the extreme of a state: 海を見ながら温泉に入\
-るなんて、贅沢の極みだ, "soaking in a hot spring with a sea view is \
-luxury itself". Formal or written, for feelings and states, good or bad."""
-notes = """
-Common nouns: 贅沢, 感激, 疲労, 痛恨, 無責任. の至り is limited to a \
-few polite set phrases; 極まりない attaches to ［な］adjectives instead \
-of nouns."""
+Says something has reached the extreme of a state. Formal or written, \
+for feelings and states, good or bad.
+
+海を見ながら温泉に入るなんて、贅沢の極みだ — Soaking in a hot spring with a sea view is luxury itself."""
+notes = [
+  "Common nouns: 贅沢, 感激, 疲労, 痛恨, 無責任.",
+  "の至り is limited to a few polite set phrases; 極まりない attaches to ［な］adjectives instead of nouns.",
+]
 related = ["no-itari", "kiwamarinai", "kagiri-da"]
 examples = [
   { source = "yomeru", id = "y1", ja = "海を見ながら温泉に入るなんて、贅沢{の極み}だ。", en = "Soaking in a hot spring with a sea view is luxury itself." },
@@ -25869,13 +25914,15 @@ formation = [
   "Adjective + こと + 極まりない   (危ないこと極まりない)",
 ]
 explanation = """
-Puts a ［な］adjective at its limit, mostly for criticism: 彼の態度は失\
-礼極まりない, "his attitude is rude in the extreme". 極まる means \
-exactly the same despite looking positive. Formal or written."""
+Puts a ［な］adjective at its limit, mostly for criticism. 極まる means \
+exactly the same despite looking positive. Formal or written.
+
+彼の態度は失礼極まりない — His attitude is rude in the extreme."""
 notes = [
   "Typical words: 失礼, 危険, 不愉快, 迷惑, 乱暴, 退屈.",
   "A ［な］adjective drops its な; an ［い］adjective needs こと.",
-  "Seen on warnings: 危険極まりない運転. For nouns, use の極み.",
+  "Seen on warnings: 危険極まりない運転, \"extremely dangerous driving\".",
+  "For nouns, use の極み.",
 ]
 related = ["no-kiwami", "kagiri-da", "koto-kono-ue-nai"]
 examples = [
@@ -25903,12 +25950,19 @@ formation = [
 ]
 explanation = """
 Literally "nothing above this": the state is at its highest. With こと \
-it closes a sentence (面倒なことこの上ない, "it couldn't be more of a \
-hassle"); without it, この上なく comes before an adjective: この上なく\
-幸せだ, "happy as can be". Fairly formal."""
-notes = """
-Works for good and bad states alike. この上ない can also qualify a \
-noun directly: この上ない喜び. 極まりない is mostly critical."""
+it closes a sentence; without it, この上なく comes before an adjective. \
+Fairly formal.
+
+Closing a sentence:
+この手続きは面倒なことこの上ない — This procedure couldn't be more of a hassle.
+
+Before an adjective:
+今はこの上なく幸せだ — I'm as happy as can be now."""
+notes = [
+  "Works for good and bad states alike.",
+  "この上ない can also qualify a noun directly: この上ない喜び, \"the greatest joy\".",
+  "極まりない is mostly critical.",
+]
 related = ["kiwamarinai", "kagiri-da"]
 examples = [
   { tatoeba = "278873_125120", ja = "天気は{この上なく}いい。", en = "The weather is as fine as can be." },
@@ -25933,13 +25987,15 @@ formation = [
   "Noun + といったらない   (寒さといったらない)",
 ]
 explanation = """
-Says a feeling or state is too extreme to describe: 隣の犬がうるさいっ\
-たらない, "the neighbours' dog is unbearably loud". ったらない is the \
-casual spoken form; といったらない is a little more careful."""
-notes = """
-ったらありゃしない is even more emotional and nearly always a \
-complaint. With nouns, the noun form of an adjective is usual: 寒さ, \
-嬉しさ. Not the ったら that marks a topic with irritation (母ったら)."""
+Says a feeling or state is too extreme to describe. ったらない is the \
+casual spoken form; といったらない is a little more careful.
+
+隣の犬がうるさいったらない — The neighbours' dog is unbearably loud."""
+notes = [
+  "ったらありゃしない is even more emotional and nearly always a complaint.",
+  "With nouns, the noun form of an adjective is usual: 寒さ, 嬉しさ.\n朝の寒さといったらない — The morning cold is beyond words.",
+  "Not the ったら that marks a topic with irritation (母ったら).",
+]
 related = ["kagiri-da", "te-tamaranai", "to-ieba"]
 examples = [
   { source = "yomeru", id = "y1", ja = "隣の犬がうるさい{ったらない}。", en = "The neighbours' dog is unbearably loud." },
@@ -25964,14 +26020,19 @@ formation = [
   "Noun + に堪えない   (感謝に堪えない)",
 ]
 explanation = """
-Two uses. After 見る, 聞く or 読む, something is too awful to watch, \
-hear or read: 見るに堪えない映像, "footage too terrible to watch". After \
-a feeling noun, the feeling is more than one can hold back: 感謝に堪え\
-ません, "I can't thank you enough"."""
-notes = """
-The feeling use is very formal and the nouns are few: 感謝, 喜び, 悲\
-しみ, 遺憾. に忍びない is "can't bring oneself to" for an act that \
-would hurt."""
+Two uses. After 見る, 聞く or 読む, something is too awful to watch, hear or \
+read. After a feeling noun, the feeling is more than one can hold \
+back.
+
+Too awful:
+見るに堪えない映像 — footage too terrible to watch
+
+A deep feeling:
+感謝に堪えません — I can't thank you enough."""
+notes = [
+  "The feeling use is very formal and the nouns are few: 感謝, 喜び, 悲しみ, 遺憾.",
+  "に忍びない is \"can't bring oneself to\" for an act that would hurt.",
+]
 related = ["ni-taeru", "ni-shinobinai", "wo-kinji-enai"]
 examples = [
   { tatoeba = "259707_154832", ja = "動物がいじめられているのは見る{に堪えない}。", say = "動物がいじめられているのは見るにたえない。", en = "I can't stand to see animals be teased." },
@@ -25993,13 +26054,14 @@ rank = 946
 meaning = "be worth (doing), hold up to"
 formation = ["Verb［る］ / Noun + に堪える   (読むに堪える, 鑑賞に堪える)"]
 explanation = """
-Says something is good enough to deserve being read, seen or used: こ\
-の作品は大人の鑑賞にも堪える, "this work holds up even for adult \
-viewers". Formal, and less common than the negative に堪えない."""
-notes = """
-Usually with 読む, 見る, 鑑賞, 批判, 使用. The same verb also means \
-"withstand" in plain use (地震に堪える家): that is vocabulary, not this \
-point."""
+Says something is good enough to deserve being read, seen or used. \
+Formal, and less common than the negative に堪えない.
+
+この作品は大人の鑑賞にも堪える — This work holds up even for adult viewers."""
+notes = [
+  "Usually with 読む, 見る, 鑑賞, 批判, 使用.",
+  "The same verb also means \"withstand\" in plain use (地震に堪える家): that is vocabulary, not this point.",
+]
 related = ["ni-taenai", "ni-taru"]
 examples = [
   { source = "yomeru", id = "y1", ja = "これは大人の鑑賞{に堪える}作品だ。", en = "This is a work that holds up for adult viewers." },
@@ -26022,13 +26084,14 @@ meaning = "can't help (feeling), can't hold back"
 formation = ["Noun + を禁じ得ない   (同情を禁じ得ない)"]
 explanation = """
 A feeling rises in spite of oneself, in reaction to something seen or \
-heard: 被害者の話を聞いて、涙を禁じ得なかった, "hearing the victims' \
-story, I couldn't hold back my tears". Formal and written."""
-notes = """
-Nouns of feeling: 同情, 怒り, 涙, 驚き, 失望. Used about the speaker's \
-own reaction; for someone else, add ようだ (涙を禁じ得ないようだった). \
-ずにはいられない is the everyday way to say the same \
-thing, and takes verbs instead of nouns."""
+heard. Formal and written.
+
+被害者の話を聞いて、涙を禁じ得なかった — Hearing the victims' story, I couldn't hold back my tears."""
+notes = [
+  "Nouns of feeling: 同情, 怒り, 涙, 驚き, 失望.",
+  "Used about the speaker's own reaction; for someone else, add ようだ (涙を禁じ得ないようだった).",
+  "ずにはいられない is the everyday way to say the same thing, and takes verbs instead of nouns.",
+]
 related = ["zu-ni-wa-irarenai", "ni-taenai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "被害者の話を聞いて、涙{を禁じ得なかった}。", en = "Hearing the victims' story, I couldn't hold back my tears." },
@@ -26049,13 +26112,15 @@ rank = 839
 meaning = "never stop (wishing, hoping), sincerely"
 formation = ["Verb［て］ + やまない   (願ってやまない)"]
 explanation = """
-A feeling that goes on without end, said formally and from the heart: \
-皆様のご健康を願ってやみません, "I sincerely wish you all good \
-health". Typical of speeches, letters and closing words."""
-notes = """
-With few verbs: 願う, 祈る, 期待する, 愛する, 尊敬する. Not for \
-actions (×走ってやまない), nor for a passing mood such as a moment \
-of anger: the feeling is long-held. Mostly the speaker's own."""
+A feeling that goes on without end, said formally and from the heart. \
+Typical of speeches, letters and closing words.
+
+皆様のご健康を願ってやみません — I sincerely wish you all good health."""
+notes = [
+  "With few verbs: 願う, 祈る, 期待する, 愛する, 尊敬する.",
+  "Not for actions, nor for a passing mood such as a moment of anger: the feeling is long-held.\n×走ってやまない",
+  "Mostly the speaker's own.",
+]
 related = ["kagiri-da", "ni-taenai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "皆様のご健康を願って{やみません}。", en = "I sincerely wish you all good health." },
@@ -26077,13 +26142,14 @@ rank = 946
 meaning = "can't bring oneself to (it would feel too cruel)"
 formation = ["Verb［る］ + に忍びない   (捨てるに忍びない)"]
 explanation = """
-Doing it would hurt too much, so one holds back: 祖母の手紙は捨てるに\
-忍びない, "I can't bring myself to throw away my grandmother's \
-letters". The feeling is pity, guilt or attachment. Written or formal."""
-notes = """
-Common with 捨てる, 見る, 聞く, 断る. に堪えない with 見る or 聞く is \
-about something unpleasant to witness; に忍びない is about the pain of \
-doing something oneself."""
+Doing it would hurt too much, so one holds back. The feeling is pity, \
+guilt or attachment. Written or formal.
+
+祖母の手紙は捨てるに忍びない — I can't bring myself to throw away my grandmother's letters."""
+notes = [
+  "Common with 捨てる, 見る, 聞く, 断る.",
+  "に堪えない with 見る or 聞く is about something unpleasant to witness; に忍びない is about the pain of doing something oneself.",
+]
 related = ["ni-taenai", "kaneru"]
 examples = [
   { source = "yomeru", id = "y1", ja = "祖母の手紙は捨てる{に忍びない}。", en = "I can't bring myself to throw away my grandmother's letters." },
@@ -26105,12 +26171,14 @@ rank = 915
 meaning = "it isn't hard to (imagine, understand)"
 formation = ["Noun / Verb［る］ + に難くない   (想像に難くない)"]
 explanation = """
-A formal "it's easy to": 彼の苦労は想像に難くない, "it's not hard to \
-imagine what he went through". Almost always with 想像 or 理解, and \
-often after a clause ending in こと or のは."""
-notes = """
-A written, fixed phrase: in speech, 簡単に想像できる says the same. \
-難い here is read かたい, not むずかしい."""
+A formal "it's easy to". Almost always with 想像 or 理解, and often after \
+a clause ending in こと or のは.
+
+彼の苦労は想像に難くない — It's not hard to imagine what he went through."""
+notes = [
+  "A written, fixed phrase: in speech, 簡単に想像できる says the same.",
+  "難い here is read かたい, not むずかしい.",
+]
 related = ["gatai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "彼の苦労は想像{に難くない}。", en = "It's not hard to imagine what he went through." },
@@ -26135,14 +26203,21 @@ formation = [
   "取るに足りない / 取るに足らない   (set phrase: trivial)",
 ]
 explanation = """
-Says something is good enough to deserve an action: 彼は信頼に足る人\
-物だ, "he's a man worthy of trust". The negative says it isn't worth \
-it, above all in 取るに足りない, "trivial, not worth bothering about"."""
-notes = """
-Formal; usually before a noun (信頼に足る人, 満足に足る結果). Nouns: \
-信頼, 尊敬, 満足, 注目. Outside 取るに足りない, "not worthy" negates \
-the end instead: 信頼に足る人ではない. 足りる also has its plain meaning "be enough" \
-(生活費に足りない), which is not this point."""
+Says something is good enough to deserve an action. The negative says \
+it isn't worth it, above all in 取るに足りない, "trivial, not worth bothering \
+about".
+
+Worthy:
+彼は信頼に足る人物だ — He's a man worthy of trust.
+
+Not worth:
+取るに足りない問題だ — It's a trivial problem."""
+notes = [
+  "Formal; usually before a noun (信頼に足る人, 満足に足る結果).",
+  "Nouns: 信頼, 尊敬, 満足, 注目.",
+  "Outside 取るに足りない, \"not worthy\" negates the end instead:\n信頼に足る人ではない — He isn't someone worth trusting.",
+  "足りる also has its plain meaning \"be enough\" (生活費に足りない), which is not this point.",
+]
 related = ["ni-taeru", "ni-wa-ataranai"]
 examples = [
   { tatoeba = "42666_205421", ja = "取る{に足らない}問題です。", en = "That is a trivial problem." },
@@ -26164,13 +26239,15 @@ rank = 820
 meaning = "there's no need to, it's not worth (reacting)"
 formation = ["Verb［る］ / Noun + には当たらない   (驚くには当たらない)"]
 explanation = """
-Says a reaction would be out of proportion: 彼が合格したのは驚くには\
-当たらない, "it's no surprise he passed". The verbs are reactions such \
-as 驚く, 心配する, 責める, 感心する."""
-notes = """
-Often follows an explanation of why the reaction isn't needed. Not に\
-当たる (N3), "correspond to, be in charge of". には及ばない has a close \
-"no need" use, said more to reassure someone."""
+Says a reaction would be out of proportion. The verbs are reactions \
+such as 驚く, 心配する, 責める, 感心する.
+
+あれだけ勉強したのだから、彼が合格したのは驚くには当たらない — He studied so hard that his passing is no surprise."""
+notes = [
+  "Often follows an explanation of why the reaction isn't needed.",
+  "Not に当たる (N3), \"correspond to, be in charge of\".",
+  "には及ばない has a close \"no need\" use, said more to reassure someone.",
+]
 related = ["ni-wa-oyobanai", "made-mo-nai", "ni-ataru"]
 examples = [
   { tatoeba = "42510_205270", ja = "それは驚く{に当たらない}。", en = "It is not to be wondered at." },
@@ -26196,13 +26273,19 @@ formation = [
 ]
 explanation = """
 Two uses. "No need": the action isn't required, often said politely to \
-spare someone trouble: わざわざ来るには及びません, "there's no need to \
-come all this way". "Not as good as": the subject doesn't reach someone \
-else's level: 料理の腕では母には及ばない."""
-notes = """
-The first use is near までもない and には当たらない. The second is \
-also said 足元にも及ばない, "can't hold a candle to". Context tells \
-the two apart: a verb points to "no need", a person to "no match"."""
+spare someone trouble. "Not as good as": the subject doesn't reach \
+someone else's level.
+
+No need:
+わざわざ来るには及びません — There's no need to come all this way.
+
+No match:
+料理の腕では母には及ばない — When it comes to cooking, I'm no match for my mother."""
+notes = [
+  "The first use is near までもない and には当たらない.",
+  "The second is also said 足元にも及ばない, \"can't hold a candle to\".",
+  "Context tells the two apart: a verb points to \"no need\", a person to \"no match\".",
+]
 related = ["made-mo-nai", "ni-wa-ataranai"]
 examples = [
   { tatoeba = "68873_231505", ja = "あなたは来る{にはおよばない}。", en = "You needn't come." },
@@ -26224,12 +26307,14 @@ meaning = "there's no need to (go as far as), obviously"
 formation = ["Verb［る］ + までもない   (説明するまでもない)"]
 explanation = """
 The action would be pointless because the matter is already obvious or \
-simple: 近いから、車で行くまでもない, "it's close, so no need to drive". \
-までもなく, "without even needing to", starts a sentence: 調べるまでも\
-なく、答えは分かった."""
-notes = """
-言うまでもない, "it goes without saying", is the most common case and \
-has its own entry. ことはない says "no need" more casually."""
+simple. までもなく, "without even needing to", starts a sentence.
+
+近いから、車で行くまでもない — It's close, so there's no need to drive.
+調べるまでもなく、答えは分かった — I knew the answer without even needing to look it up."""
+notes = [
+  "言うまでもない, \"it goes without saying\", is the most common case and has its own entry.",
+  "ことはない says \"no need\" more casually.",
+]
 related = ["iu-made-mo-nai", "ni-wa-oyobanai", "koto-wa-nai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "近いから、車で行く{までもない}。", en = "It's close, so there's no need to drive." },
@@ -26250,13 +26335,14 @@ rank = 946
 meaning = "it's not worth (making a fuss), not a big enough deal to"
 formation = ["Verb［る］ + ほどのことではない   (心配するほどのことではない)"]
 explanation = """
-Plays something down: it isn't serious enough to deserve the reaction: \
-ちょっとした風邪だから、医者に行くほどのことではない, "it's only a \
-little cold, not worth seeing a doctor about". Often reassuring."""
-notes = """
-でもない adds "not even". までもない says the action isn't needed \
-because things are obvious; ほどのことではない says the matter is too \
-small for it."""
+Plays something down: it isn't serious enough to deserve the reaction. \
+Often reassuring.
+
+ちょっとした風邪だから、医者に行くほどのことではない — It's only a little cold, not worth seeing a doctor about."""
+notes = [
+  "でもない adds \"not even\".",
+  "までもない says the action isn't needed because things are obvious; ほどのことではない says the matter is too small for it.",
+]
 related = ["made-mo-nai", "ni-wa-ataranai"]
 examples = [
   { tatoeba = "285314_118349", ja = "彼のことはほとんど心配する{ほどのことは}無い。", en = "It's hardly worthwhile worrying about him." },
@@ -26280,14 +26366,15 @@ formation = [
   "Verb / ［い］Adjective + にもほどがある   (図々しいにもほどがある)",
 ]
 explanation = """
-A sharp complaint that something has gone past what's acceptable: 冗談\
-にもほどがある, "a joke is a joke, but this is too much". Spoken, with \
-irritation or disbelief."""
-notes = """
-Aimed at someone else's behaviour, or at oneself in mock despair (我\
-ながらばかにもほどがある). Jokingly it can praise: かわいいにもほどが\
-ある, "this is way too cute". ったらない also says "extremely", but \
-without the sense that a line has been crossed."""
+A sharp complaint that something has gone past what's acceptable. \
+Spoken, with irritation or disbelief.
+
+冗談にもほどがある — A joke is a joke, but this is too much."""
+notes = [
+  "Aimed at someone else's behaviour, or at oneself in mock despair:\n我ながらばかにもほどがある — Even I can't believe how stupid I was.",
+  "Jokingly it can praise: かわいいにもほどがある, \"this is way too cute\".",
+  "ったらない also says \"extremely\", but without the sense that a line has been crossed.",
+]
 related = ["ttara-nai", "kiwamarinai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "三時間も遅れるなんて、遅刻{にもほどがある}。", en = "Three hours late? That's way beyond being late." },
@@ -26312,14 +26399,15 @@ formation = [
   "［な］Adjective / Noun + ではかなわない",
 ]
 explanation = """
-Complains that a situation, if it goes on, is too much: こう暑くてはか\
-なわない, "I can't take this heat". Often with こう or こんなに, and \
-often about something repeated or lasting. Spoken; ちゃ is the casual \
-form."""
-notes = """
-てはやりきれない is very close; かなわない leans a bit more to \
-annoyance, やりきれない to weariness or gloom. Both are stronger than \
-てたまらない, which only says a feeling is strong."""
+Complains that a situation, if it goes on, is too much. Often with こう \
+or こんなに, and often about something repeated or lasting. Spoken; ちゃ is \
+the casual form.
+
+こう暑くてはかなわない — I can't take this heat."""
+notes = [
+  "てはやりきれない is very close; かなわない leans a bit more to annoyance, やりきれない to weariness or gloom.",
+  "Both are stronger than てたまらない, which only says a feeling is strong.",
+]
 related = ["te-wa-yarikirenai", "te-tamaranai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "こう暑く{てはかなわない}。", en = "I can't take this heat." },
@@ -26344,13 +26432,14 @@ formation = [
   "［な］Adjective / Noun + ではやりきれない   (毎日雨ではやりきれない)",
 ]
 explanation = """
-A situation is too much to bear and leaves one worn out or gloomy: 毎\
-日雨ではやりきれない, "rain every single day gets me down". やりきれ\
-ない also stands alone: やりきれない気持ち, "a feeling of helpless \
-gloom"."""
-notes = """
-Close to てはかなわない, which sounds more annoyed; やりきれない \
-carries weariness and sadness. Spoken; ちゃ is casual."""
+A situation is too much to bear and leaves one worn out or gloomy. \
+やりきれない also stands alone: やりきれない気持ち, "a feeling of helpless gloom".
+
+毎日雨ではやりきれない — Rain every single day gets me down."""
+notes = [
+  "Close to てはかなわない, which sounds more annoyed; やりきれない carries weariness and sadness.",
+  "Spoken; ちゃ is casual.",
+]
 related = ["te-wa-kanawanai", "te-tamaranai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "毎日雨{ではやりきれない}。", say = "毎日あめではやりきれない。", en = "Rain every single day really gets me down." },
@@ -26372,14 +26461,16 @@ rank = 877
 meaning = "show signs of, have a touch of, -ish"
 formation = ["Noun + めく   (春めく, 皮肉めいた)"]
 explanation = """
-Turns a noun into a verb meaning "start to feel like, carry a hint of": \
-三月に入って、春めいてきた, "now that it's March, there's a feel of \
-spring in the air". Before a noun it is usually めいた: 謎めいた人, "a \
-mysterious person"."""
-notes = """
-The nouns are a fairly set group: 春, 秋, 謎, 皮肉, 冗談, 言い訳, 説\
-教. It says the thing isn't fully X, only like it. Search-only: めく \
-also ends unrelated verbs (めくる, うめく)."""
+Turns a noun into a verb meaning "start to feel like, carry a hint \
+of". Before a noun it is usually めいた.
+
+三月に入って、春めいてきた — Now that it's March, there's a feel of spring in the air.
+謎めいた人 — a mysterious person"""
+notes = [
+  "The nouns are a fairly set group: 春, 秋, 謎, 皮肉, 冗談, 言い訳, 説教.",
+  "It says the thing isn't fully X, only like it.",
+  "Search-only: めく also ends unrelated verbs (めくる, うめく).",
+]
 related = ["gimi", "ppoi", "biru"]
 examples = [
   { tatoeba = "46201_208941", ja = "その場所はどこか謎{めいている}。", en = "The place is invested with an air of mystery." },
@@ -26403,13 +26494,15 @@ rank = 893
 meaning = "look like, seem (a few words: 大人びる, 古びる)"
 formation = ["Noun / ［い］Adjective stem + びる   (大人びる, 古びる)"]
 explanation = """
-Makes a verb meaning "come to look like": 彼女は年の割に大人びている, \
-"she's mature for her age". It isn't productive: learn the words 大人び\
-る, 古びる, 田舎びる, ひなびる (rustic) as vocabulary."""
-notes = """
-Before a noun, usually びた: 古びた家, "a house showing its age". ぶる \
-means someone puts on airs on purpose; びる is how a thing or person \
-naturally comes across. Search-only, since びる ends many verbs."""
+Makes a verb meaning "come to look like". It isn't productive: learn \
+the words 大人びる, 古びる, 田舎びる, ひなびる (rustic) as vocabulary.
+
+彼女は年の割に大人びている — She's mature for her age."""
+notes = [
+  "Before a noun, usually びた: 古びた家, \"a house showing its age\".",
+  "ぶる means someone puts on airs on purpose; びる is how a thing or person naturally comes across.",
+  "Search-only, since びる ends many verbs.",
+]
 related = ["buru", "meku", "ppoi"]
 examples = [
   { tatoeba = "53721_216417", ja = "ジェーンは年齢以上に大人{びている}。", en = "Jane is mature beyond her years." },
@@ -26430,14 +26523,14 @@ rank = 946
 meaning = "smacks of, sounds like (in an annoying way)"
 formation = ["Noun / Verb［stem］ + がましい   (言い訳がましい, 押し付けがましい)"]
 explanation = """
-Says something comes across as X, and it's unwelcome: 恩着せがまし\
-い言い方, "a way of talking as if you'd done me a huge favour". It \
-always criticises. Only a handful of words take it."""
-notes = """
-The usual words: 押し付けがましい (pushy), 恩着せがましい (making a \
-show of a favour), 言い訳がましい (sounding like excuses), 未練がまし\
-い (clinging on), 差し出がましい (presumptuous). 差し出がましいようです\
-が is a polite way to give unasked advice."""
+Says something comes across as X, and it's unwelcome. It always \
+criticises. Only a handful of words take it.
+
+恩着せがましい言い方 — a way of talking as if you'd done me a huge favour"""
+notes = [
+  "The usual words: 押し付けがましい (pushy), 恩着せがましい (making a show of a favour), 言い訳がましい (sounding like excuses), 未練がましい (clinging on), 差し出がましい (presumptuous).",
+  "差し出がましいようですが is a polite way to give unasked advice.",
+]
 related = ["ppoi", "meku"]
 examples = [
   { source = "yomeru", id = "y1", ja = "そんな恩着せ{がましい}言い方はやめて。", en = "Stop talking as if you've done me some huge favour." },
@@ -26460,15 +26553,17 @@ rank = 911
 meaning = "entirely, nothing but, all (X)"
 formation = ["Noun + ずくめ   (黒ずくめ, いいことずくめ)"]
 explanation = """
-Everything around is of one kind: 黒ずくめの服, "dressed all in \
-black"; 引っ越してからいいことずくめだ, "since I moved, it's been \
-one good thing after another". It works with colours, good things, \
-rules, food and the like."""
-notes = """
-Common words: 黒ずくめ, いいことずくめ, 規則ずくめ, ごちそうずくめ, \
-結構ずくめ. Stick to these: it is idiomatic (not ×本ずくめ). Unlike \
-だらけ and まみれ, it can be positive. Not for \
-dirt or physical coverings (×泥ずくめ: 泥だらけ)."""
+Everything around is of one kind. It works with colours, good things, \
+rules, food and the like.
+
+黒ずくめの服 — clothes all in black
+引っ越してからいいことずくめだ — Since I moved, it's been one good thing after another."""
+notes = [
+  "Common words: 黒ずくめ, いいことずくめ, 規則ずくめ, ごちそうずくめ, 結構ずくめ.",
+  "Stick to these: it is idiomatic.\n×本ずくめ",
+  "Unlike だらけ and まみれ, it can be positive.",
+  "Not for dirt or physical coverings: 泥だらけ.\n×泥ずくめ",
+]
 related = ["darake", "mamire", "bakari-noun"]
 examples = [
   { tatoeba = "313640_90074", ja = "彼女は黒{ずくめ}の服装をしていた。", en = "She was dressed all in black." },
@@ -26489,13 +26584,14 @@ rank = 783
 meaning = "covered in, smeared with (sticky or dirty stuff)"
 formation = ["Noun + まみれ   (泥まみれ, 汗まみれ)"]
 explanation = """
-Something liquid or dirty covers the whole surface: 子供たちは泥まみ\
-れになって遊んだ, "the kids played until they were covered in mud". \
-The nouns are things that stick: 泥, 汗, 血, 油, ほこり."""
-notes = """
-だらけ is broader: it also counts things scattered all over (間違いだ\
-らけ) and can be any noun, while まみれ is for a coating. Figurative \
-uses exist (借金まみれ, "buried in debt")."""
+Something liquid or dirty covers the whole surface. The nouns are \
+things that stick: 泥, 汗, 血, 油, ほこり.
+
+子供たちは泥まみれになって遊んだ — The kids played until they were covered in mud."""
+notes = [
+  "だらけ is broader: it also counts things scattered all over (間違いだらけ) and can be any noun, while まみれ is for a coating.",
+  "Figurative uses exist (借金まみれ, \"buried in debt\").",
+]
 related = ["darake", "zukume"]
 examples = [
   { tatoeba = "300772_102921", ja = "彼は全身泥{まみれ}だった。", en = "He was covered with mud from head to foot." },
@@ -26517,13 +26613,14 @@ rank = 845
 meaning = "the whole (family, town...) together, including all"
 formation = ["Noun + ぐるみ   (家族ぐるみ, 町ぐるみ)"]
 explanation = """
-Everyone in a group takes part, as one: 町ぐるみで祭りの準備をする, \
-"the whole town gets ready for the festival together". 家族ぐるみの付\
-き合い is a friendship between whole families."""
-notes = """
-Common: 家族ぐるみ, 町ぐるみ, 会社ぐるみ (often for company-wide \
-wrongdoing: 会社ぐるみの不正), 身ぐるみ (身ぐるみはがされる, "be \
-robbed of everything"). Search-only: ぐるみ also sits in ぬいぐるみ."""
+Everyone in a group takes part, as one. 家族ぐるみの付き合い is a friendship \
+between whole families.
+
+町ぐるみで祭りの準備をする — The whole town gets ready for the festival together."""
+notes = [
+  "Common: 家族ぐるみ, 町ぐるみ, 会社ぐるみ (often for company-wide wrongdoing: 会社ぐるみの不正), 身ぐるみ (身ぐるみはがされる, \"be robbed of everything\").",
+  "Search-only: ぐるみ also sits in ぬいぐるみ.",
+]
 related = ["zukume"]
 examples = [
   { source = "yomeru", id = "y1", ja = "町{ぐるみ}で祭りの準備をする。", en = "The whole town gets ready for the festival together." },
@@ -26544,13 +26641,15 @@ rank = 946
 meaning = "the best (or most X) in all of (group)"
 formation = ["Noun (place or group) + きっての + Noun   (社内きっての秀才)"]
 explanation = """
-Singles out the top person or thing in a whole group: 彼は社内きって\
-の秀才だ, "he's the brightest person in the whole company". Usually \
-praise, followed by words like 名人, 秀才, 実力者, 名所."""
-notes = """
-The group comes first: 学校, 社内, 町, 日本. A written-leaning, \
-admiring phrase; 一番の says the same plainly. It can be ironic with a \
-negative noun."""
+Singles out the top person or thing in a whole group. Usually praise, \
+followed by words like 名人, 秀才, 実力者, 名所.
+
+彼は社内きっての秀才だ — He's the brightest person in the whole company."""
+notes = [
+  "The group comes first: 学校, 社内, 町, 日本.",
+  "A written-leaning, admiring phrase; 一番の says the same plainly.",
+  "It can be ironic with a negative noun.",
+]
 related = ["ni-shite"]
 examples = [
   { tatoeba = "328872_74847", ja = "田中くんは省内{きっての}馬鹿者だよ。", en = "Young Tanaka is the stupidest person in the department." },
@@ -26572,13 +26671,14 @@ rank = 946
 meaning = "acting as if one were, playing the (X)"
 formation = ["Noun + 気取り   (恋人気取り, 先輩気取り)"]
 explanation = """
-Someone behaves as if they had a role or status they don't really have: \
-一回会っただけで、もう恋人気取りだ, "we've met once and he's already \
-acting like my boyfriend". It is critical, a bit mocking."""
-notes = """
-On its own, 気取り means "affectation" (気取りのない人, "an unpretentious \
-person"). ぶる is close but takes adjectives too (偉ぶる); 気取り takes \
-nouns of roles: 英雄, 芸術家, 評論家."""
+Someone behaves as if they had a role or status they don't really \
+have. It is critical, a bit mocking.
+
+一回会っただけで、もう恋人気取りだ — We've met once and he's already acting like my boyfriend."""
+notes = [
+  "On its own, 気取り means \"affectation\" (気取りのない人, \"an unpretentious person\").",
+  "ぶる is close but takes adjectives too (偉ぶる); 気取り takes nouns of roles: 英雄, 芸術家, 評論家.",
+]
 related = ["buru", "furi-wo-suru"]
 examples = [
   { source = "yomeru", id = "y1", ja = "一回会っただけで、もう恋人{気取り}だ。", en = "We've met once and he's already acting like my boyfriend." },
@@ -26603,14 +26703,19 @@ formation = [
   "Verb［たい］ + 放題   (言いたい放題)",
 ]
 explanation = """
-Two shades. In shops it means "unlimited": 食べ放題, "all you can \
-eat"; 飲み放題, "all you can drink". About behaviour, something has been \
-let go with no restraint: 部屋が散らかし放題だ, "the room has been left \
-a total mess"."""
-notes = """
-The second use is critical: 言いたい放題, "says whatever he likes"; \
-やりたい放題, "does as he pleases"; 伸び放題の髪, "hair left to grow \
-wild". 好き放題 is a set word too."""
+Two shades. In shops it means "unlimited". About behaviour, something \
+has been let go with no restraint.
+
+Unlimited:
+この店は二千円で食べ放題だ — At this restaurant it's all you can eat for 2,000 yen.
+飲み放題 — all you can drink
+
+No restraint:
+部屋が散らかし放題だ — The room has been left a total mess."""
+notes = [
+  "The second use is critical: 言いたい放題, \"says whatever he likes\"; やりたい放題, \"does as he pleases\"; 伸び放題の髪, \"hair left to grow wild\".",
+  "好き放題 is a set word too.",
+]
 related = ["ppanashi", "makuru"]
 examples = [
   { source = "yomeru", id = "y4", ja = "親が甘くて、子供はやりたい{放題}だ。", en = "The parents are soft, so the kids do whatever they like." },
@@ -26633,14 +26738,16 @@ rank = 943
 meaning = "on a par with, the same level as; ordinary"
 formation = ["Noun + 並み   (プロ並み, 例年並み)"]
 explanation = """
-Says something matches the level of a standard: 彼女の料理はプロ並み\
-だ, "her cooking is as good as a professional's"; 今年の夏は例年並み\
-の暑さだ, "this summer is as hot as usual". Common in news and \
-weather reports."""
-notes = """
-Set words: 人並み (like most people), 世間並み, 月並み (ordinary, \
-clichéd), 平年並み. Alone, 並 (often without み) means "ordinary": 並の学生. \
-Search-only: 並み is also in 町並み and 足並み."""
+Says something matches the level of a standard. Common in news and \
+weather reports.
+
+彼女の料理はプロ並みだ — Her cooking is as good as a professional's.
+今年の夏は例年並みの暑さだ — This summer is as hot as usual."""
+notes = [
+  "Set words: 人並み (like most people), 世間並み, 月並み (ordinary, clichéd), 平年並み.",
+  "Alone, 並 (often without み) means \"ordinary\": 並の学生.",
+  "Search-only: 並み is also in 町並み and 足並み.",
+]
 related = ["kurai", "dake-atte"]
 examples = [
   { tatoeba = "309088_94617", ja = "彼女の演技はプロ{並み}です。", en = "Her acting is on the level of a professional." },
@@ -26662,13 +26769,15 @@ rank = 946
 meaning = "unpleasantly (X), annoyingly (a few words)"
 formation = ["［い］Adjective［い̶］ / Noun + ったらしい   (長ったらしい, 嫌みったらしい)"]
 explanation = """
-Adds a sense of "too much, and it's irritating": 長ったらしい説明, "a \
-long-winded explanation"; 嫌みったらしい言い方, "a snide way of \
-talking". Learn it with its few words: 長ったらしい, 嫌みったらしい, \
-憎ったらしい, 未練たらしい, 貧乏ったらしい."""
-notes = """
-Casual and critical. Don't confuse with the past + らしい of hearsay \
-(行ったらしい, "apparently he went"): search-only for that reason."""
+Adds a sense of "too much, and it's irritating". Learn it with its few \
+words: 長ったらしい, 嫌みったらしい, 憎ったらしい, 未練たらしい, 貧乏ったらしい.
+
+長ったらしい説明 — a long-winded explanation
+嫌みったらしい言い方 — a snide way of talking"""
+notes = [
+  "Casual and critical.",
+  "Don't confuse with the past + らしい of hearsay (行ったらしい, \"apparently he went\"): search-only for that reason.",
+]
 related = ["gamashii", "ppoi", "rashii"]
 examples = [
   { source = "yomeru", id = "y1", ja = "そんな長{ったらしい}説明はいらない。", en = "I don't need such a long-winded explanation." },
@@ -26693,14 +26802,15 @@ rank = 946
 meaning = "fail to, miss (one's chance to)"
 formation = ["Verb［stem］ + 損なう / 損ねる   (乗り損なう, 見損ねる)"]
 explanation = """
-The action was attempted or planned but didn't come off: 寝坊して、始\
-発に乗り損ねた, "I overslept and missed the first train". 損なう and 損\
-ねる mean the same; 損ねる is a little more conversational."""
-notes = """
-見損なう also means "misjudge someone" (見損なったよ, "I thought better \
-of you"). Alone, 損なう is the verb "harm" (健康を損なう), not this \
-point. そびれる is close but stresses a missed chance rather than a \
-failed attempt."""
+The action was attempted or planned but didn't come off. 損なう and 損ねる \
+mean the same; 損ねる is a little more conversational.
+
+寝坊して、始発に乗り損ねた — I overslept and missed the first train."""
+notes = [
+  "見損なう also means \"misjudge someone\" (見損なったよ, \"I thought better of you\").",
+  "Alone, 損なう is the verb \"harm\" (健康を損なう), not this point.",
+  "そびれる is close but stresses a missed chance rather than a failed attempt.",
+]
 related = ["sobireru"]
 examples = [
   { tatoeba = "263487_151069", ja = "試験を受け{損なった}。", en = "He failed to take the exam." },
@@ -26722,14 +26832,15 @@ rank = 946
 meaning = "miss the chance to, never get round to"
 formation = ["Verb［stem］ + そびれる   (言いそびれる)"]
 explanation = """
-The moment to do something passed and it didn't get done: 結局、先生\
-に本を返しそびれた, "in the end I never got round to returning the \
-teacher's book". Often with 言\
-う, 聞く, 寝る, 渡す: things one meant to do."""
-notes = """
-寝そびれる is "fail to fall asleep (having missed the moment)". 損な\
-う stresses a failed try; そびれる a missed timing, often out of \
-hesitation. Conversational."""
+The moment to do something passed and it didn't get done. Often with \
+言う, 聞く, 寝る, 渡す: things one meant to do.
+
+結局、先生に本を返しそびれた — In the end I never got round to returning the teacher's book."""
+notes = [
+  "寝そびれる is \"fail to fall asleep (having missed the moment)\".",
+  "損なう stresses a failed try; そびれる a missed timing, often out of hesitation.",
+  "Conversational.",
+]
 related = ["sokonau", "zu-jimai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "タイミングを逃して、名前を聞き{そびれた}。", en = "I missed my moment and never got to ask her name." },
@@ -26751,13 +26862,15 @@ rank = 881
 meaning = "do like crazy, nonstop, again and again"
 formation = ["Verb［stem］ + まくる   (食べまくる, 遊びまくる)"]
 explanation = """
-The action is done intensely and over and over, without holding back: \
-休みの間、映画を見まくった, "I binged movies all through the \
-holidays". Casual speech."""
-notes = """
-Feels energetic or excessive, depending on context. 放題 says nothing \
-is holding someone back; まくる says the amount itself is huge. \
-Search-only: まくる is also the verb "roll up" (袖をまくる)."""
+The action is done intensely and over and over, without holding back. \
+Casual speech.
+
+休みの間、映画を見まくった — I binged movies all through the holidays."""
+notes = [
+  "Feels energetic or excessive, depending on context.",
+  "放題 says nothing is holding someone back; まくる says the amount itself is huge.",
+  "Search-only: まくる is also the verb \"roll up\" (袖をまくる).",
+]
 related = ["houdai", "nuku", "ppanashi"]
 examples = [
   { tatoeba = "294486_109204", ja = "彼は歌い{まくった}。", en = "He sang and sang." },
@@ -26781,15 +26894,16 @@ formation = [
   "Noun + の + きらいがある",
 ]
 explanation = """
-Points out a habit someone has, nearly always an unwelcome one: 部長\
-は人の話を最後まで聞かないきらいがある, "the manager tends not to \
-hear people out". The \
-tone is a polite, written criticism."""
-notes = """
-傾向がある is neutral and can describe data; きらいがある judges a \
-person or group, not nature. どうも or 少し often soften it. がちだ is \
-close but more everyday. 嫌い here doesn't \
-mean "dislike"."""
+Points out a habit someone has, nearly always an unwelcome one. The \
+tone is a polite, written criticism.
+
+部長は人の話を最後まで聞かないきらいがある — The manager tends not to hear people out."""
+notes = [
+  "傾向がある is neutral and can describe data; きらいがある judges a person or group, not nature.",
+  "どうも or 少し often soften it.",
+  "がちだ is close but more everyday.",
+  "嫌い here doesn't mean \"dislike\".",
+]
 related = ["keikou-ga-aru", "gachi"]
 examples = [
   { tatoeba = "327044_76676", ja = "ジムくんは行き過ぎの{嫌いがある}。", en = "Jim tends to go too far." },
