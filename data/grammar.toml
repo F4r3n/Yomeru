@@ -76,7 +76,8 @@
 #                verb-plain (走る, 電話する), masu-stem (食べ, 遊び),
 #                suru-noun (散歩), amount (三十分, 100, 五つ),
 #                noun-or-demonstrative (東京, この), noun-or-particle
-#                (私, 由利さん, から), predicate (行く, 行った, 高い;
+#                (私, 由利さん, から), particle-or-demonstrative (の,
+#                その: not a noun, 賢島間 is a section), predicate (行く, 行った, 高い;
 #                a form starting with な also after a noun: 休み{なの}),
 #                adjective-stem (寒, 欲し, 嫌, 行きた: 寒{がる}),
 #                te-form (見て: 見て{回る}).
@@ -5036,7 +5037,7 @@ examples = [
 id = "te-oru"
 seq = 151
 pattern = "ておる"
-forms = ["でおる", "ております", "でおります"]
+forms = ["でおる", "ております", "でおります", "ており", "でおり"]
 jlpt = "N4"
 rank = 263
 meaning = "(humble, formal) am doing, have been doing"
@@ -6288,7 +6289,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "電車を待っている{間}、本を読みました。", en = "I read a book while waiting for the train." },
   { source = "yomeru", id = "y4", ja = "しばらくの{間}、ここで待ってください。", en = "Please wait here for a while." },
 ]
-after = ["predicate", "noun-or-particle"]
+after = ["predicate", "particle-or-demonstrative"]
 
 [[point]]
 id = "made-ni"

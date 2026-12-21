@@ -763,6 +763,7 @@
 の@2 no-particle
 を@3 wo-particle
 ている te-iru
+ており te-oru
 
 # 744703
 すでに28日午前にキューバ南部に上陸し、横断している。

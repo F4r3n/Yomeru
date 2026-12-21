@@ -550,6 +550,7 @@
 られる passive/potential-form
 と to-quote
 った ta-form
+ており te-oru
 
 # 597509
 野党が議席を獲得したのはいずれも1人区である。

@@ -202,6 +202,11 @@ impl Head<'_> {
                     || (w.class == Class::Prenominal && w.base.ends_with(['の', 'な']))
             }
             (Head::Digits, After::NounOrDemonstrative | After::NounOrParticle) => true,
+            // の or その, not a noun (賢島間 is a section of a line).
+            (Head::Word { word: w, .. }, After::ParticleOrDemonstrative) => {
+                (w.class == Class::Particle && w.reasons.is_empty())
+                    || (w.class == Class::Prenominal && w.base.ends_with(['の', 'な']))
+            }
             // A noun (私の), a suffix (由利さんの), a name in katakana, or
             // a particle (東京からの): not a verb or adjective, whose の
             // explains or asks (得たのか).

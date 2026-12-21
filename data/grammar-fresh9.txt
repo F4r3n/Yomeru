@@ -449,7 +449,6 @@
 # 22779
 我々は日米間の友好関係を維持しなければならない。
 は wa-particle
-間 aida
 の no-particle
 を wo-particle
 なければならない nakereba-naranai

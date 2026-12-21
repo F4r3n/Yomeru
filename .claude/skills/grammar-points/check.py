@@ -58,7 +58,7 @@ def load_bee():
 INFLECTIONS = {"passive", "potential", "causative", "causative-passive", "volitional", "imperative", "past", "negative"}
 
 # The kinds of word `after = [...]` can name (grammar-core's `After`).
-AFTER = {"verb-plain", "clause-start", "masu-stem", "suru-noun", "amount", "noun-or-demonstrative",
+AFTER = {"verb-plain", "particle-or-demonstrative", "clause-start", "masu-stem", "suru-noun", "amount", "noun-or-demonstrative",
          "noun-or-particle", "predicate", "adjective-stem", "te-form"}
 
 # The reasons `reads = [...]` can name (deinflect's `Reason::name`).

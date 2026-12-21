@@ -247,6 +247,9 @@ pub enum After {
     /// Nothing: the start of a sentence or a clause, after punctuation
     /// (the では of では、始めましょう, not of 交渉では).
     ClauseStart,
+    /// A particle or この, その…: the の of 夏休みの間, その; not a noun
+    /// right before it (賢島間 is a section of a line).
+    ParticleOrDemonstrative,
 }
 
 /// How a production review checks that the typed answer uses the point.

@@ -56,6 +56,7 @@
 と考えられている to-iwarete-iru/to-kangaerareru
 られている passive/potential-form
 ている te-iru
+ており te-oru
 
 # 468302
 発表したのは、ファミリーマートと伊藤忠商事、東芝テックの3社。
@@ -459,6 +460,7 @@
 は wa-particle/number-wa
 となっていた to-natte-iru
 ていた te-ita
+ており te-oru
 
 # 2298408
 警察はチャド容疑者が飲酒や麻薬の影響下にあったのかどうかについての明言はしていない。
@@ -885,6 +887,7 @@
 と to-particle
 の@3 no-particle
 を@2 wo-particle
+ており te-oru
 
 # 441807
 1ヶ月ほど前に通学路沿いにあるアパートに引っ越して、1人暮らしをしていた。

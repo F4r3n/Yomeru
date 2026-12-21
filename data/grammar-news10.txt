@@ -136,7 +136,6 @@
 # 374105
 毎日新聞によると、羽田－福岡間で1万8,000円前後に値下げする見込み。
 によると ni-yoru-to
-間 aida
 で de-particle
 に@2 ni-particle
 
@@ -764,7 +763,6 @@
 この ko-so-a-do
 ため tame-ni
 は wa-particle
-間 aida
 で de-particle
 を wo-particle
 の@2 no-particle
