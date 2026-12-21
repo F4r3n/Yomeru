@@ -182,6 +182,24 @@ SCRIPT = """
 GRAMMAR_WORD = re.compile(r"[぀-ヿ一-鿿]")
 
 
+def lines(s):
+    """`s`'s lines one under another, as the app shows them."""
+    return "<br>".join(esc(l) for l in s.split("\n"))
+
+
+def explanation(s):
+    """Paragraphs on a blank line; a first line ending in a colon, with
+    lines under it, is the use's label, in bold, as in the app."""
+    out = []
+    for para in s.strip().split("\n\n"):
+        head, _, rest = para.partition("\n")
+        if rest and head.endswith(":"):
+            out.append(f'<p class="text"><strong>{esc(head)}</strong><br>{lines(rest)}</p>')
+        else:
+            out.append(f'<p class="text">{lines(para)}</p>')
+    return "".join(out)
+
+
 def esc(s):
     return html.escape(s, quote=True)
 
@@ -241,15 +259,15 @@ def article(p, by_id, bee):
         '<div class="section"><div class="label">Formation</div><div class="formation">',
         *[rule(f) for f in p["formation"]],
         "</div></div>",
-        f'<div class="section"><div class="label">How it works</div><p class="text">{esc(p["explanation"].strip())}</p></div>',
+        f'<div class="section"><div class="label">How it works</div>{explanation(p["explanation"])}</div>',
     ]
     notes = p.get("notes", [])
     notes = [notes] if isinstance(notes, str) else notes
     notes = [n.strip() for n in notes if n.strip()]
     if len(notes) == 1:
-        parts.append(f'<div class="section"><div class="label">Watch out</div><div class="notes"><p>{esc(notes[0])}</p></div></div>')
+        parts.append(f'<div class="section"><div class="label">Watch out</div><div class="notes"><p>{lines(notes[0])}</p></div></div>')
     elif notes:
-        items = "".join(f"<li>{esc(n)}</li>" for n in notes)
+        items = "".join(f"<li>{lines(n)}</li>" for n in notes)
         parts.append(f'<div class="section"><div class="label">Watch out</div><div class="notes"><ul>{items}</ul></div></div>')
     parts.append('<div class="section"><div class="label">Examples</div><div class="examples">')
     parts += [example(e) for e in p["examples"]]
@@ -269,11 +287,15 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out")
     ap.add_argument("--bee", help="bee-san ZIP, to link each entry to their page")
+    ap.add_argument("--levels", nargs="*", help="only these levels (N5…)")
+    ap.add_argument("--ids", nargs="*", default=[], help="and these entries")
     args = ap.parse_args()
     out = Path(args.out)
     data = tomllib.loads((ROOT / "data" / "grammar.toml").read_text(encoding="utf-8"))
     points = sorted(data.get("point", []), key=lambda p: LEVELS.index(p["jlpt"]))
     by_id = {p["id"]: p for p in points}
+    if args.levels:
+        points = [p for p in points if p["jlpt"] in args.levels or p["id"] in args.ids]
     bee = bee_links(points, args.bee) if args.bee else {}
     counts = {lv: sum(p["jlpt"] == lv for p in points) for lv in LEVELS}
     levels = [lv for lv in LEVELS if counts[lv]]
