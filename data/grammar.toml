@@ -122,7 +122,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 999
+next_seq = 1000
 
 [[point]]
 id = "te-mo-ii"
@@ -4738,36 +4738,72 @@ examples = [
 id = "tara-ii"
 seq = 142
 pattern = "たらいい"
-forms = ["だらいい", "たらいいですか", "ばいい", "ばいいですか", "たらいいのに", "といい"]
+forms = ["だらいい", "たらいいですか", "ばいい", "ばいいですか", "たらいいのに"]
 jlpt = "N3"
-rank = 319
-meaning = "what should I…?; you can just…; I wish"
+rank = 318
+meaning = "what should I…?, you can just…, I wish (たら／ば + いい)"
 formation = [
   "Verb［た］ + らいい / Verb［ば］ + いい   (行ったらいい, 行けばいい)",
   "［い］Adjective［い̶］ + かったらいい / ければいい",
   "［な］Adjective / Noun + だったらいい / ならいい",
 ]
 explanation = """
-With a question word it asks for advice: どうしたらいいですか, "what \
-should I do?"; 何時に行けばいいですか, "what time should I come?". As a \
-statement it advises: 先生に聞けばいい, "you can just ask the teacher". \
-With のに or なあ it becomes a wish: 晴れたらいいのに, "I wish it would \
-clear up"."""
+Two endings for one point, "if you do X, it's good": 〜たらいい and \
+〜ばいい, which swap freely in almost every sentence. With a question \
+word they ask for advice: どうしたらいいですか or どうすればいいですか, \
+"what should I do?". As a statement they advise: 先生に聞けばいい, "you \
+can just ask the teacher". With のに or なあ they make a wish: \
+晴れたらいいのに, "I wish it would clear up"."""
 notes = [
-  "〜ばいい can sound offhand (\"just do X\"), so as a reply to someone's worry it may come across as dismissive.",
+  "〜たらいい is a little more casual. 〜ばいい stresses that this one thing is enough (\"just do X\"), so as a reply to someone's worry it can sound dismissive.",
   "To advise against something, use 〜なければいい (食べなければいい); ×〜なかったらいい sounds odd.",
-  "〜といい works for wishes (晴れるといいね) but not for asking what to do.",
+  "〜といい also hopes and advises (晴れるといいね), but never asks what to do: ×どうするといいですか.",
   "To ask for permission, use 〜てもいいですか. For regrets about the past: 〜ばよかった.",
 ]
-related = ["ba", "tara", "ba-yokatta", "te-mo-ii"]
+related = ["ba", "tara", "to-ii", "ba-yokatta", "te-mo-ii"]
 examples = [
   { tatoeba = "30930_193762", ja = "もし雨が降ったらどうし{たらいい}のでしょうか。", en = "Suppose it rains, what shall we do?" },
   { source = "yomeru", id = "y1", ja = "このかばん、どこに置{けばいい}？", en = "Where should I put this bag?" },
   { tatoeba = "19042_180181", ja = "教室にエアコンがあ{ればいい}のにな。", en = "I wish our classroom were air-conditioned." },
   { tatoeba = "26397_189252", ja = "泳げ{たらいい}な。", en = "I wish I could swim." },
   { source = "yomeru", id = "y2", ja = "疲れたら、少し休{めばいい}よ。", en = "If you get tired, you can just rest a bit." },
-  { source = "yomeru", id = "y3", ja = "試験に合格できる{といい}ですね。", en = "I hope you pass the exam." },
 ]
+
+[[point]]
+id = "to-ii"
+seq = 999
+pattern = "といい"
+forms = ["といいね"]
+hover = false
+jlpt = "N4"
+rank = 196
+meaning = "I hope, it would be nice if; it's best to (advice)"
+formation = [
+  "Verb［る］ / Verb［ない］ + といい   (晴れるといい, 来ないといい)",
+  "［い］Adjective + といい   (暖かいといい)",
+  "［な］Adjective / Noun + だといい   (元気だといい)",
+]
+explanation = """
+The と of "whenever, if" with いい: "if X happens, that's good". Mostly \
+a hope, often ending in ね or な: 明日晴れるといいね, "I hope it's sunny \
+tomorrow". With よ or ですよ it gives advice: 早く寝るといいよ, "you \
+should get to bed early"."""
+notes = [
+  "Unlike 〜たらいい and 〜ばいい, it can't ask what to do: ×どうするといいですか, say どうしたらいいですか. As the answer, all three work.",
+  "As advice it says what is generally a good idea, so it sounds soft and friendly. In writing, 〜とよい.",
+  "What comes before it is out of the speaker's hands (晴れる, 治る, 合格できる); for something you just decide to do, say 〜たい: 行きたいな, not ×(私が)行くといいな.",
+  "When the hope seems unlikely, add のに or けど: 一緒に来られるといいのに, \"I wish you could come with us\".",
+  "Not Noun + といい + Noun + といい, \"both X and Y\" (味といい値段といい), nor 〜といいます, \"is called\".",
+]
+related = ["tara-ii", "to-conditional", "to-ii-to-ii", "te-hoshii"]
+examples = [
+  { tatoeba = "71838_80282", ja = "明日晴れる{といい}な。", en = "I hope the weather will clear up tomorrow." },
+  { tatoeba = "274026_140547", ja = "早く治る{といい}ですね。", en = "I hope you'll recover quickly." },
+  { tatoeba = "73557_236182", ja = "「彼は来ると思いますか」「来ない{といい}ね」", en = "\"Do you think he will come?\" \"I hope not.\"" },
+  { tatoeba = "25043_187904", ja = "何か悩みがあるのなら、彼に相談する{といい}ですよ。", en = "If you have some troubles, I recommend you confer with him." },
+  { source = "yomeru", id = "y1", ja = "試験に合格できる{といい}ですね。", en = "I hope you pass the exam." },
+]
+after = ["predicate"]
 
 [[point]]
 id = "soretomo"
