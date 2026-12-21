@@ -269,10 +269,13 @@ a Read first, and the file is thousands of lines. Instead:
 - **explanation**: what it does and when it's used, in plain prose:
   usually 2–4 sentences, no word limit, so never drop a fact or squeeze
   the prose to fit one. No Japanese sentence inside the prose (a pattern
-  like 〜ばいい is fine): it reads badly. Examples go in a paragraph of
-  their own after a blank line, one `日本語 — English` a line, each line
-  without the trailing `\` (the app shows paragraphs and keeps those
-  lines apart). Entries written before 2026-12-21 still hold in-line
+  like 〜ばいい is fine): it reads badly, and one sentence listing
+  several uses is too dense. Examples go after a blank line, one
+  `日本語 — English` a line, each line without the trailing `\` (the
+  app shows paragraphs and keeps those lines apart). A point of several
+  uses takes a paragraph per use: a short label line ending in a colon
+  ("Giving advice, often with よ:", shown bold), then its examples
+  (see tara-ii, to-ii). Entries written before 2026-12-21 still hold in-line
   examples: move them out whenever you touch one.
 - **notes**: optional: pitfalls, form details, register, and the
   look-alikes to tell apart (ようにする vs ようになる vs ことにする). A list

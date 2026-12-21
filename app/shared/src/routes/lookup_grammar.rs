@@ -246,8 +246,9 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
     }
 }
 
-/// The explanation: paragraphs split on a blank line, and in one the
-/// lines kept apart (the examples paragraph, one `日本語 — English` a line).
+/// The explanation: paragraphs split on a blank line, their lines kept
+/// apart. A paragraph of several lines whose first ends in a colon opens
+/// with that line as a label: a use, then its examples under it.
 #[component]
 fn ExplanationText(text: String) -> Element {
     rsx! {
@@ -257,7 +258,11 @@ fn ExplanationText(text: String) -> Element {
                     if j > 0 {
                         br {}
                     }
-                    "{line}"
+                    if j == 0 && line.ends_with(':') && para.contains('\n') {
+                        strong { "{line}" }
+                    } else {
+                        "{line}"
+                    }
                 }
             }
         }

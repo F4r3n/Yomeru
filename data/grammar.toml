@@ -40,10 +40,11 @@
 #                Verb［る］ (dictionary), Verb［ない］, Verb［stem］ (ます-stem),
 #                Verb［できる］ (potential), ［い］Adjective［く］,
 #                ［な］Adjective, Noun; a struck letter is dropped: ［い̶］
-#   explanation  what it does and when to use it, a short paragraph in
-#                plain prose, no Japanese sentence in it; its examples, if
-#                any, in a paragraph after a blank line, one
-#                `日本語 — English` a line
+#   explanation  what it does, a short paragraph in plain prose, no
+#                Japanese sentence in it. Then, after a blank line, its
+#                examples one `日本語 — English` a line; for a point of
+#                several uses, a paragraph per use instead: a label line
+#                ending in a colon (shown bold), its examples under it
 #   notes        nuances, pitfalls, look-alikes (optional): one paragraph
 #                string, or a list of short notes shown as bullets
 #   related      ids of patterns worth comparing
@@ -4752,12 +4753,15 @@ formation = [
 ]
 explanation = """
 Two endings for one point, "if you do X, it's good": 〜たらいい and \
-〜ばいい, which swap freely in almost every sentence. With a question \
-word they ask for advice; as a statement they advise; with のに or なあ \
-they make a wish.
+〜ばいい. They swap freely in almost every sentence.
 
+Asking for advice, with a question word:
 どうしたらいいですか — What should I do?
+
+Giving advice:
 先生に聞けばいい — You can just ask the teacher.
+
+Making a wish, often with のに or なあ:
 晴れたらいいのに — I wish it would clear up."""
 notes = [
   "〜たらいい is a little more casual. 〜ばいい stresses that this one thing is enough (\"just do X\"), so as a reply to someone's worry it can sound dismissive.",
@@ -4789,11 +4793,12 @@ formation = [
   "［な］Adjective / Noun + だといい   (元気だといい)",
 ]
 explanation = """
-The と of "whenever, if" with いい: "if X happens, that's good". Mostly \
-a hope, often closed with ね or な. With よ or ですよ it gives advice \
-instead.
+The と of "whenever, if" with いい: "if X happens, that's good".
 
+Hoping, often with ね or な:
 明日晴れるといいね — I hope it's sunny tomorrow.
+
+Giving advice, often with よ or ですよ:
 早く寝るといいよ — You should get to bed early."""
 notes = [
   "Unlike 〜たらいい and 〜ばいい, it can't ask what to do: ×どうするといいですか, say どうしたらいいですか. As the answer, all three work.",
