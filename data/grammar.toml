@@ -121,7 +121,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 998
+next_seq = 999
 
 [[point]]
 id = "te-mo-ii"
@@ -970,7 +970,7 @@ notes = """
 なった, "it's ten o'clock now". With verbs, use 〜ようになる (come to) \
 or 〜なくなる (no longer); たい changes like an い-adjective: 帰りたく\
 なった, "I started wanting to go home"."""
-related = ["you-ni-naru", "naku-naru", "ni-suru"]
+related = ["you-ni-naru", "naku-naru", "ni-suru", "to-naru"]
 examples = [
   { tatoeba = "275477_137759", ja = "大き{くなった}ね。", en = "How you've grown!" },
   { tatoeba = "266339_148220", ja = "秋{になりました}。", en = "Autumn is here." },
@@ -2009,6 +2009,7 @@ examples = [
   { source = "yomeru", id = "y5", ja = "私のかばんは姉の{と}同じです。", en = "My bag is the same as my older sister's." },
 ]
 after = ["noun-or-particle"]
+no_suru = true
 
 [[point]]
 id = "ya-particle"
@@ -4034,6 +4035,7 @@ examples = [
 ]
 after = ["predicate"]
 no_quote = true
+no_suru = true
 
 [[point]]
 id = "nara"
@@ -12200,7 +12202,7 @@ notes = """
 となる ("become"), it describes a present state, not a change you \
 watch happen. ことになっている is the version for rules about \
 actions: 九時に集まることになっている."""
-related = ["naru", "koto-ni-naru"]
+related = ["naru", "to-naru", "koto-ni-naru"]
 examples = [
   { tatoeba = "46767_209505", ja = "その手紙の日付は１９８７年４月１日{となっている}。", en = "The letter is dated April 1, 1987." },
   { source = "yomeru", id = "y1", ja = "この部屋は禁煙{となっています}。", en = "Smoking is not allowed in this room." },
@@ -12209,6 +12211,41 @@ examples = [
   { source = "yomeru", id = "y3", ja = "会議は三時から{となっています}。", en = "The meeting is set for three o'clock." },
   { source = "yomeru", id = "y4", ja = "入場料は五百円{となっています}。", en = "Admission is set at 500 yen." },
 ]
+
+[[point]]
+id = "to-naru"
+seq = 998
+pattern = "となる"
+forms = ["となり"]
+jlpt = "N3"
+rank = 536
+meaning = "become, turn into, end up as (formal, written)"
+formation = [
+  "Noun + となる   (中止となる)",
+]
+hover = false
+explanation = """
+Says what something becomes, like になる, in a more formal, written \
+voice that stresses the result: 試合は中止となった, "the match ended up \
+cancelled". It is everywhere in news reports, announcements and formal \
+writing, often with an outcome, a number or an official decision."""
+notes = [
+  "In conversation, になる is the usual choice: 先生になりたい, not 先生となりたい.",
+  "となる sounds more final than になる: the end point of a change, or a result being announced (過去最高となった, \"reached a record high\").",
+  "It follows nouns; an い-adjective takes only く + なる (寒くなる).",
+  "Shop and restaurant staff say 〜となります for \"this is …\" (こちらがお釣りとなります); many find it stiff, but you will hear it often.",
+  "The と of かっとなる or ぎょっとなる belongs to the sound word before it: there なる is plain なる.",
+  "となると means \"when it comes to\" or \"if it comes to that\"; となっている describes a state set by a rule (禁煙となっている).",
+]
+related = ["naru", "to-natte-iru", "to-naru-to", "koto-ni-naru"]
+examples = [
+  { tatoeba = "47285_210022", ja = "その試合は雨のため中止{となった}。", en = "The game was called off on account of rain." },
+  { tatoeba = "241785_172690", ja = "今の不況で経済成長はゼロ{となった}。", en = "In the current slump, economic growth has fallen to zero percent." },
+  { tatoeba = "284530_99847", ja = "彼は妹の良い夫{となる}だろう。", en = "He will make my sister a good husband." },
+  { source = "yomeru", id = "y1", ja = "今年の夏は記録的な暑さ{となった}。", en = "This summer turned out to be record-breakingly hot." },
+  { source = "yomeru", id = "y2", ja = "会議は来週に延期{となりました}。", en = "The meeting has been postponed until next week." },
+]
+after = ["noun-or-demonstrative"]
 
 [[point]]
 id = "ippou-de"
@@ -17074,7 +17111,7 @@ phrases. ことになると is the topic use with a clause: 政治のことに�
 とすると and としたら suppose; となると reacts to something decided or \
 real. At the start of a sentence, となると means "in that case": \
 となると、明日は休みだね."""
-related = ["to-shitara", "to-ieba", "koto-ni-naru"]
+related = ["to-shitara", "to-ieba", "koto-ni-naru", "to-naru"]
 examples = [
   { tatoeba = "272499_142071", ja = "折り紙{となると}、私は全く不器用です。", en = "I'm all thumbs when it comes to origami, or paper folding." },
   { tatoeba = "21010_183886", ja = "甘いもの{となると}、自分を抑えられないのです。", en = "When it comes to sweets, I just can't control myself." },

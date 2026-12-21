@@ -107,7 +107,8 @@ costs! {
     /// A noun JMdict lists as a kanji word and a katakana one
     /// (新型インフルエンザ): more than the two words and their join.
     mixed_compound: 1500,
-    /// The particle し right after a noun or particle.
+    /// The particle し right after a noun or particle, or なり right after
+    /// a particle.
     shi_after_noun: 1500,
     /// みたい "like" right after a て or で (して|みたい is みる + たい).
     mitai_after_te: 500,
@@ -157,6 +158,9 @@ impl Costs {
             (Some(C::Noun | C::Suffix | C::Particle), C::Particle) if node.base == "し" => {
                 self.shi_after_noun
             }
+            // The particle なり follows a noun or verb (見るなり): after と
+            // or に, なり is なる's (秋晴れと|なり).
+            (Some(C::Particle), C::Particle) if node.base == "なり" => self.shi_after_noun,
             // A particle takes の freely: などの, からの, での.
             (Some(C::Particle), C::Particle) if node.base == "の" => 0,
             (Some(C::Particle), C::Particle) => self.particle_particle,
@@ -263,6 +267,15 @@ mod tests {
             costs.connection(state(Class::Particle), &shi),
             costs.shi_after_noun
         );
+        let nari = Node {
+            base: "なり".into(),
+            ..node(Class::Particle)
+        };
+        assert_eq!(
+            costs.connection(state(Class::Particle), &nari),
+            costs.shi_after_noun
+        );
+        assert_eq!(costs.connection(noun, &nari), 0);
         assert_eq!(costs.connection(state(Class::Adjective), &shi), 0);
     }
 

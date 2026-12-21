@@ -658,7 +658,9 @@
 彼は事故で耳が聞こえなくなった。
 は wa-particle
 で de-particle
-くなった naru
+が ga-particle
+聞こえなく kikoeru
+なくなった naku-naru
 
 # 20193
 記者は話されたことはすべて書き留めた。

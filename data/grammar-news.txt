@@ -65,6 +65,7 @@
 の no-particle
 のは no-nominalizer
 が@2 ga-particle
+となる to-naru
 
 # 4495618
 今回の措置はその延長線上にあるとアジア・タイムズ・オンラインは報じている。
@@ -189,7 +190,7 @@
 は wa-particle
 での particle-plus-no
 の@3 no-particle
-った ta-form
+となった to-naru
 
 # 541105
 いずれも、書類が届いた被保険者からの指摘によって判明した。
@@ -249,6 +250,7 @@
 から kara-from
 の no-particle
 の@2 no-particle
+となる to-naru
 
 # 2290605
 5月29日の対レッドソックス戦でメジャー昇格し、いきなり2ランを打った。
@@ -275,7 +277,7 @@
 が ga-particle
 を wo-particle
 で te-form-sequence
-った ta-form
+となった to-naru
 
 # 575609
 日本経済新聞によると、レパードは2006年末から07年はじめにかけて発売される予定という。
@@ -403,6 +405,7 @@
 から kara-from
 で de-particle
 目 me-ordinal
+となる to-naru
 
 # 303005
 サトウキビなどの農作物への影響も危惧されている。
@@ -787,7 +790,7 @@
 は wa-particle
 の no-particle
 から kara-from
-った ta-form
+となった to-naru
 
 # 3970605
 取り調べで、相手の方も悪かったと話し、謝罪の言葉を示さなかった。
@@ -824,6 +827,7 @@
 その ko-so-a-do
 に ni-particle
 で de-particle
+となり to-naru
 
 # 822802
 これで、同社製のリチウムイオン電池で計画されている世界での回収総数は960万個に達した。
@@ -844,6 +848,7 @@
 から kara-from
 が ga-particle
 ており te-oru
+となる to-naru
 
 # 2554605
 タイ産については今後も販売を続けていくが、多くの店舗では品切れが発生する恐れがある。

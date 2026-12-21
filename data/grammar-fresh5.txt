@@ -611,6 +611,7 @@
 たいです tai
 ですか desu
 か ka-particle/question-ka
+を wo-particle
 
 # 38728
 どうしてもイタリアへ行きたい。

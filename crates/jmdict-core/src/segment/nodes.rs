@@ -289,6 +289,19 @@ fn after_te(costs: &Costs, nodes: &mut [Node]) {
     }
 }
 
+/// Reads `nodes`, which start right after a と or に, as なる after them:
+/// its stem costs a plain word (秋晴れと|なり, not 形 "shape").
+fn after_to_ni(costs: &Costs, nodes: &mut [Node]) {
+    for n in nodes {
+        if ["なる", "成る"].contains(&n.base.as_str())
+            && n.class == Class::Verb
+            && n.reasons == Reasons::of(&[Reason::MasuStem])
+        {
+            n.cost = n.cost.min(costs.word);
+        }
+    }
+}
+
 /// The first `len` chars of `run` as a word no entry covers.
 pub(super) fn unknown(run: &[char], len: usize, cost: i32) -> Node {
     Node {
@@ -322,6 +335,9 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         mid_imperative(costs, &mut here, rest);
         if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'て' | 'で')) {
             after_te(costs, &mut here);
+        }
+        if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'と' | 'に')) {
+            after_to_ni(costs, &mut here);
         }
         // After a verb's stem (み|たい, 食べ|ない): an i- or e-row kana.
         if at > 0

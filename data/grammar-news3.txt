@@ -24,6 +24,7 @@
 で de-particle
 ていれば te-iru
 れば ba
+となる to-naru
 
 # 2250814
 優勝時のタイムは1分10秒1を記録し、今大会で最も早い記録となった。
@@ -32,7 +33,7 @@
 は wa-particle
 を wo-particle
 で de-particle
-った ta-form
+となった to-naru
 
 # 2138508
 同県警は、この男が宗さんの変死にも関与した疑いがあると見ていた。
@@ -229,6 +230,7 @@
 は wa-particle
 で de-particle
 の no-particle
+となる to-naru
 
 # 308607
 加えて、日本国内の学校の場合は記念品が送られる。
@@ -261,6 +263,7 @@
 や ya-particle
 でも demo
 と to-particle
+となる to-naru
 
 # 1812411
 これを受け、厚労省では子ども手当に関する「一問一答」を作成。
@@ -411,7 +414,7 @@
 と to-particle
 でも demo
 ぶりの buri
-った ta-form
+となった to-naru
 
 # 343121
 6年後にスーダン南部はスーダンに留まるか分離独立するかを決める住民投票を行う。
@@ -453,6 +456,7 @@
 の@3 no-particle
 を wo-particle
 ている te-iru
+となり to-naru
 
 # 1740712
 また県警は、業務上過失致傷容疑で関係者の事情聴取を行っている。
@@ -580,7 +584,7 @@
 が ga-particle
 にしていた ni-suru
 ていた te-ita
-った ta-form
+となった to-naru
 
 # 388202
 宇宙空間に5日間滞在したあとの帰還だった。
@@ -606,6 +610,7 @@
 は wa-particle
 としては to-shite-wa
 を wo-particle
+となる to-naru
 
 # 2724301
 4月29日に高知競馬場で「福永洋一記念」が実施された。
@@ -617,6 +622,7 @@
 # 4127406
 3位は過去最高記録となる城西大学。
 は wa-particle/number-wa
+となる to-naru
 
 # 2763206
 さらに、液体が入っていたペットボトルも見つかっていた。
@@ -704,6 +710,7 @@
 での particle-plus-no
 は wa-particle
 の@2 no-particle
+となる to-naru
 
 # 2250405
 3位は中央大学で、早稲田大学は6位に終わった。
@@ -919,6 +926,8 @@
 は wa-particle
 が ga-particle
 ている te-iru
+に ni-particle
+れていた passive
 
 # 1000805
 また昨年度は知花くららさんが準ミスに当たる2位を獲得した。
@@ -942,6 +951,7 @@
 から投票まで kara-made
 までの particle-plus-no
 は wa-particle
+となる to-naru
 
 # 552709
 さらに8回、多村がソロホームランを打ち、無失点で勝利した。

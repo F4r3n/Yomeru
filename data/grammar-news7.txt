@@ -83,7 +83,7 @@
 シン氏の282票に26票差となった。
 の no-particle
 に ni-particle
-った ta-form
+となった to-naru
 
 # 4154402
 この地震により、少なくとも10人が死亡し、1000人以上がけがをした。
@@ -104,7 +104,7 @@
 で@2 de-particle
 が ga-particle
 が@2 ga-particle
-った ta-form
+となった to-naru
 
 # 848205
 北海道新聞によるとはらさんは高知県出身。
@@ -402,7 +402,7 @@
 を除く wo-nozoite
 に ni-particle
 のは no-nominalizer
-った ta-form
+となった to-naru
 
 # 897004
 なおJリーグ勢の連覇は現在のJリーグが発足した1993年度以後は初のこと。
@@ -440,6 +440,7 @@
 の no-particle
 は wa-particle
 の@2 no-particle
+となる to-naru
 
 # 1344404
 開業と同時に和光市駅で東武東上線と、小竹向原駅で西武池袋線と相互直通運転をする。
@@ -505,7 +506,7 @@
 ままで mama
 ため tame-ni
 は wa-particle/number-wa
-った ta-form
+となった to-naru
 
 # 2007613
 児童が次々にはね飛ばされ、クレーン車はさらに国道沿いの建物に突っ込んだという。
@@ -620,6 +621,7 @@
 合格発表は、予定どおり3月7日となる。
 は wa-particle
 どおり toori
+となる to-naru
 
 # 876108
 秋田朝日放送によると、関連する学校名称は次の通り変更する。
@@ -665,7 +667,7 @@
 は wa-particle/number-wa
 から kara-from
 に ni-particle
-った ta-form
+となった to-naru
 
 # 1315009
 朝日新聞によると、クルム伊達さんは元世界ランク4位。
@@ -688,8 +690,8 @@
 など nado
 は@2 wa-particle
 と@2 to-quote
-った ta-form
 た@2 ta-form
+となった to-naru
 
 # 668204
 しかし、6月30日までの議会で通貨の自由化策が採択され、撤廃されることとなった。
@@ -707,7 +709,7 @@
 その後2005年4月に拓殖大学海外事情研究所客員教授となった。
 その ko-so-a-do
 に ni-particle
-った ta-form
+となった to-naru
 
 # 3197706
 その後、2014年の県知事選で当時現職の仲井真弘多氏に10万票近い差をつけて勝利した。
@@ -891,6 +893,7 @@
 へ e-particle
 を wo-particle
 ている te-iru
+となる to-naru
 
 # 1007408
 また毎日デイリーニューズの英語ニュースも一新させるとしている。

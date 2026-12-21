@@ -515,6 +515,8 @@
 け command-form
 と to-quote
 った ta-form
+て te-form-sequence
+なかった ta-form
 
 # 282248
 悩んでも何の利益にもならない。

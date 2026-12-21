@@ -209,6 +209,7 @@
 ますます masumasu
 ている te-iru
 と to-quote
+の no-particle
 
 # 249848
 私にはトムとトムの弟との区別がつかない。

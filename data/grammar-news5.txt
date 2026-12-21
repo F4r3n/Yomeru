@@ -344,7 +344,7 @@
 前 mae-ni
 から kara-from
 が ga-particle
-った ta-form
+となった to-naru
 
 # 641703
 読売新聞によれば存命の国王の中では最長の在位期間である。
@@ -497,6 +497,7 @@
 に@2 ni-particle
 れて passive
 て以来 te-irai
+となる to-naru
 
 # 528208
 容疑者が逮捕されたとき、長女が自動車に同乗していた。
@@ -639,6 +640,7 @@
 によれば ni-yoru-to
 で de-particle
 れる passive
+となる to-naru
 
 # 1702307
 2007年には事業主別発売戸数第1位になるが、昨年のリーマンショックで業績が悪化していた。

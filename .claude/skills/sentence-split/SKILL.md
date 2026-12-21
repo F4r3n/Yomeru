@@ -149,16 +149,18 @@ Grammar (`sentence-core`, `data/grammar.toml`):
 
 ## Last scores
 
-2026-12-20, after the adjective stem, たら rules and te-helper fixes:
-segmentation F1 91.0, boundaries 96.0, right entry 97.9%, exact 64.2%;
-conventions aside F1 97.4, boundaries 98.7, exact 89.9%; grammar exact
-89.3%, conventions aside 97.1% (overlap 0.2, missed 2.7), other matches
-2.93 per sentence; the real/fresh/news gold sets: noise 373, missed 209
-over 2893 sentences. The gold sets were marked again for ta-form,
-nai-form and izure-mo (added after they were drawn): mark each new point
-there, or its every match counts as noise. Retraining the weights then
-gained 0.1 exact split but lost 15 gold points (it merged 新型, ではあり,
-と見られている): not shipped.
+2026-12-21, retrained weights shipped (m12): conventions aside F1 98.0,
+exact 92.0% (was 91.1), grammar exact 97.2%, implausible words 104 (was
+116); the real/fresh/news gold sets: noise 389, missed 204 (the old
+weights on the same code: 380, 207). What made the retrain pay: the hand
+costs fixed first (a retrain copies the corpus's merges where they win),
+our particle edges inside a corpus word trained as required, and no word
+feature for a ます-stem (ではある's weight read ではあり|得ない). Retrains
+drift: score every one, never ship on the corpus numbers alone. The gold
+sets were marked for to-naru (102) and the particles a split phrase now
+shows; the と of 〜となる isn't to-particle (none of 124 is marked), and
+a point covering a conjugation drops its ta-form (となった, くなった).
+`compare.sh OLD NEW`: `<` is fixed by NEW, `>` broken by it.
 Precision
 of all shown points, judged by hand on 100 random corpus sentences: ~88%
 (45 wrong of 390), ~96% after the fixes of 2026-11-20 (about 15 of 372). Always take a fresh baseline: these move with every change.
@@ -184,6 +186,9 @@ Segmentation:
 - A Text point running to a conjugated word's end hides one inside it:
   があったら is ga-aru, and its たら isn't shown.
 - ku-adverb on a noun + に (罪に, 危険に): can't tell from 簡単に.
+- 家のとなりに reads の|と|なりに: 隣 loses to と + なりに (2026-12-21).
+- After the m12 retrain: 目の不自由, 信教の自由 are JMdict nouns, so their
+  の isn't shown; 喜び|のあまり; 自分|でも as でも; 太平洋上 shows jou.
 - Kansai (2026-12-19): 行か|へん, 飲まな|あかん read now
   (`extra_form_nodes`); ウ音便 past and te-form
   (買うた, もろた) are deinflect rules; Kansai で / や skip commas and

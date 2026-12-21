@@ -80,6 +80,7 @@
 ことを koto-nominalizer
 て te-form-sequence
 ていた te-ita
+ながら nagara
 
 # 1628702
 朝日新聞によると、都道府県別の伸び率で最も大きかったのが沖縄県の149%。
@@ -461,7 +462,7 @@
 に@2 ni-particle
 目 me-ordinal
 で de-particle
-った ta-form
+となった to-naru
 
 # 450902
 震央は両国の国境となっているタンガニーカ湖、南緯6.212度東経29.599度。
@@ -528,6 +529,7 @@
 が ga-particle
 に対し ni-taishite
 を wo-particle
+となり to-naru
 
 # 905905
 北海道新聞によると、札幌保健所でも札幌工場に対して「使用が認められない」と見解した。
@@ -547,6 +549,8 @@
 以上の ijou-ni
 と to-quote
 ている te-iru
+に ni-particle
+れている passive
 
 # 1629303
 東京新聞がくめ社の発表などに基づいて紹介したところによると、くめ社は1952年に創業。
@@ -769,6 +773,7 @@
 の@3 no-particle
 も mo-particle
 ていた te-ita
+となる to-naru
 
 # 1195902
 読売と朝日新聞によると、1回戦は前年と同じくペナントレース2位と3位の球団で3戦2勝制。
@@ -826,6 +831,7 @@
 の@2 no-particle
 を@2 wo-particle
 ている te-iru
+となる to-naru
 
 # 2920404
 総合馬術競技は馬場馬術・クロスカントリー・障害馬術の3種目を4日間かけて競われた。
@@ -918,7 +924,7 @@
 てから te-kara
 が ga-particle
 は@2 wa-particle
-った ta-form
+となった to-naru
 
 # 1964008
 毎日新聞によると、ナスカの地上絵はこれまで1,000点以上が確認されている。

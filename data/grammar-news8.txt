@@ -113,7 +113,7 @@
 の no-particle
 は@2 wa-particle
 の@2 no-particle
-った ta-form
+となった to-naru
 
 # 770604
 朝日新聞によると、安倍氏は小泉現首相による構造改革の継続を主張。
@@ -127,7 +127,7 @@
 連立交渉は長期にわたり、困難なものとなった。
 は wa-particle
 にわたり ni-wattate
-った ta-form
+となった to-naru
 
 # 336506
 賛成票は289票だった。
@@ -406,6 +406,7 @@
 と to-quote
 され passive
 の no-particle
+となる to-naru
 
 # 1691712
 風や波は穏やかだったと伝えている。
@@ -651,6 +652,7 @@
 の@2 no-particle
 から kara-from
 の@3 no-particle
+となる to-naru
 
 # 1148503
 また従業員184人に対して希望退職を募集したため従業員は70人まで減った。
@@ -714,7 +716,7 @@
 革命始動評議会を立ち上げ、その議長となった。
 を wo-particle
 その ko-so-a-do
-った ta-form
+となった to-naru
 
 # 1236105
 また、参加者からの意見を可視化するシステムを用意し、会場を巻き込んで議論を行うという。
@@ -825,7 +827,7 @@
 この ko-so-a-do
 で de-particle
 目 me-ordinal
-った ta-form
+となった to-naru
 
 # 4433903
 予選会1位通過を果たしたのは中央学院大学でタイムは10時間32分23秒だった。
@@ -905,4 +907,4 @@
 によると ni-yoru-to
 この ko-so-a-do
 は wa-particle
-った ta-form
+となった to-naru

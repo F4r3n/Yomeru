@@ -188,7 +188,7 @@
 各 kaku
 で de-particle
 を wo-particle
-った ta-form
+となった to-naru
 
 # 4019502
 これまでに、50人以上の市民や、国際連合世界食糧計画のスタッフ3人が死亡している。
@@ -322,7 +322,7 @@
 の@2 no-particle
 は wa-particle
 ならなかった naru
-った ta-form
+となった to-naru
 
 # 271205
 消防当局のスポークスマンはどちらが操縦していたかは不明であると語った。
@@ -517,7 +517,7 @@
 更に sara-ni
 により ni-yotte
 この ko-so-a-do
-った ta-form
+となった to-naru
 
 # 1706503
 お相手はあるグループ企業の男性社長。
@@ -549,6 +549,8 @@
 にとって ni-totte
 の@2 no-particle
 化 ka-suru
+となり to-naru
+となる to-naru
 
 # 551606
 また、ソフトバンク本体は2,000億円、ヤフーも1,200億円を出資するとしている。
@@ -761,6 +763,7 @@
 の@2 no-particle
 を wo-particle
 た@2 ta-form
+となり to-naru
 
 # 797002
 ロイターによると、3,500人のフェリー乗客が、港で足止めされた。
@@ -793,13 +796,14 @@
 れ passive
 まで kara-made
 た ta-form
+となる to-naru
 
 # 642902
 アルベルトは2006年度最初の、命名された熱帯性低気圧となった。
 は wa-particle
 の no-particle
 れた passive
-った ta-form
+となった to-naru
 
 # 791404
 前日、カトマンズからタプレジュン地方に飛び、カトマンズに戻るところで事故に遭った。

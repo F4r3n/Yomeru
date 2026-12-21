@@ -173,6 +173,7 @@
 が@2 ga-particle
 て te-form-sequence
 した ta-form
+に ni-particle
 
 # 1806805
 スポーツ報知によると4月の開催において降雪による開催取りやめがあったのは史上初。
@@ -306,7 +307,7 @@
 までに made-ni
 以上 ijou
 の@2 no-particle
-った ta-form
+となった to-naru
 
 # 1138303
 これによって教科書6社が発行した8冊の訂正申請は認可されることになる。
@@ -328,7 +329,7 @@
 ため tame-ni
 は wa-particle
 の no-particle
-った ta-form
+となった to-naru
 
 # 814506
 これまで7年間引き下げが続いていた。
@@ -547,7 +548,7 @@
 は wa-particle
 で te-form-sequence
 は@2 wa-particle
-った ta-form
+となった to-naru
 
 # 835811
 読売新聞によると、オホーツク海沿岸での竜巻被害は例が非常に少ない。
@@ -561,6 +562,7 @@
 の no-particle
 は wa-particle
 ぶりの buri
+となる to-naru
 
 # 1966703
 読売新聞によると、発見されたメールには、金銭の遣り取りを窺わせる記述も存在した。
@@ -673,7 +675,7 @@
 から kara-from
 までに made-ni
 に@2 ni-particle
-った ta-form
+となった to-naru
 
 # 2548807
 準決勝のもう一試合はオランダ対アルゼンチン戦で、現地7月9日にサンパウロで行われる。
@@ -691,6 +693,7 @@
 が ga-particle
 れた passive
 以来 te-irai
+となる to-naru
 
 # 548206
 ただ、周辺市町村との合併により現市長は今月19日までで失職し、4月に新市長選が行われる。

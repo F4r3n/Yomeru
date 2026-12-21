@@ -188,7 +188,8 @@
 は wa-particle
 と@2 to-particle
 が ga-particle
-った ta-form
+となった to-naru
+となり to-naru
 
 # 799907
 なお、新代表へは安田かほる・筆谷芳行・市川孝一の3人が共同代表として就任した。
@@ -327,6 +328,7 @@
 れる passive
 の no-particle
 の@2 no-particle
+となる to-naru
 
 # 2382807
 さらに、一部の車両は横転しプラットホーム上に乗り上げた。
@@ -621,7 +623,7 @@
 に@2 ni-particle
 その ko-so-a-do
 の@2 no-particle
-った ta-form
+となった to-naru
 
 # 545401
 3月7日、日本の閣議で、警察庁がまとめた遺失物法の改正案が決定された。
@@ -697,7 +699,7 @@
 で de-particle
 の@2 no-particle
 を wo-particle
-った ta-form
+となった to-naru
 
 # 940603
 時天空は、土俵際から横綱の後ろにつき、送り倒した。
@@ -881,6 +883,7 @@
 で@2 de-particle
 が@2 ga-particle
 れた passive
+となり to-naru
 
 # 564009
 また、火山性地震を午前0時から午後3時までに63回記録した。

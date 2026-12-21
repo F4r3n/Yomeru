@@ -110,6 +110,7 @@
 に ni-particle
 の no-particle
 を中心に wo-chuushin-ni
+となり to-naru
 
 # 1615709
 その先駆者としても知られた。
@@ -127,7 +128,8 @@
 が ga-particle
 れ passive
 の no-particle
-た ta-form
+を@2 wo-particle
+せた causative
 
 # 1097504
 同氏は、400mリレーで米国チームのメンバーの1人として金メダルを獲得している。
@@ -152,6 +154,7 @@
 これ ko-so-a-do
 は wa-particle
 より yori-hou-ga
+となる to-naru
 
 # 2655203
 里見会長と家族にけがはなかった。
@@ -229,6 +232,7 @@
 は wa-particle
 に ni-particle
 た ta-form
+となり to-naru
 
 # 1370205
 毎日新聞によると、日本に輸入されていたモカの98%以上がエチオピアからの輸入となっていた。
@@ -278,7 +282,7 @@
 の no-particle
 を wo-particle
 れ@2 passive
-った ta-form
+となった to-naru
 
 # 1590605
 一時期は退院し家族と外食するほどだったが、7月6日夜になって容態が悪化。
@@ -387,6 +391,7 @@
 が ga-particle
 を wo-particle
 た ta-form
+となり to-naru
 
 # 393505
 風速78m毎秒はハリケーン・カトリーナやハリケーン・リタの最大値に準ずる風速である。
@@ -535,7 +540,7 @@
 劇団活動や雑誌編集を経てノンフィクション作家となった。
 や ya-particle
 を経て wo-hete
-った ta-form
+となった to-naru
 
 # 2567714
 9月に開示される予定の結果を踏まえて今後について対応を決めるとしている。
@@ -788,7 +793,7 @@
 ている te-iru
 以上 ijou
 の no-particle
-った ta-form
+となった to-naru
 
 # 449109
 琴欧州に敗れたことにより、新記録に待ったがかかった。
@@ -884,6 +889,7 @@
 のは no-nominalizer
 で@2 de-particle
 た ta-form
+となる to-naru
 
 # 1920310
 「証拠開示に対する意識の低さは、厳しく非難されなければならない」とした。
@@ -928,7 +934,7 @@
 て te-form-sequence
 の@2 no-particle
 という to-iu-hearsay
-った ta-form
+となった to-naru
 
 # 861006
 これらにはジャパンカップなど既に国際グレードに指定されている13レースも含まれている。
@@ -949,7 +955,7 @@
 の@2 no-particle
 と to-particle
 は wa-particle
-った ta-form
+となった to-naru
 
 # 2457903
 今年は17万290票の応募があり、「輪」が5.59%にあたる9518票で最多となった。
@@ -959,4 +965,4 @@
 が@2 ga-particle
 にあたる ni-ataru
 で de-particle
-った ta-form
+となった to-naru

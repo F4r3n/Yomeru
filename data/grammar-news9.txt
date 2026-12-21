@@ -197,6 +197,8 @@
 出走頭数は10頭となり、ゴールデンバージは単勝1番人気となる。
 は wa-particle
 は@2 wa-particle
+となり to-naru
+となる to-naru
 
 # 831107
 日本放送協会によれば、自由民主党の中川秀直幹事長も同じ考えであることを明らかにした。
@@ -310,7 +312,7 @@
 で@2 de-particle
 は@2 wa-particle
 が@2 ga-particle
-った ta-form
+となった to-naru
 
 # 1818910
 南北関係で提起される全問題は戦時法に従って処理する。
@@ -453,7 +455,7 @@
 # 821209
 3位はJ. バトンとなった。
 は wa-particle/number-wa
-った ta-form
+となった to-naru
 
 # 1156709
 昨年3月の本震で大きな被害を受けた能登有料道路も道路の異状がなかったため規制などはない。
@@ -680,7 +682,7 @@
 の@3 no-particle
 と to-particle
 が ga-particle
-った ta-form
+となった to-naru
 
 # 906605
 また、中日新聞によると特別表彰を受ける松永氏は1965年法政大学野球部監督就任。
@@ -740,6 +742,7 @@
 に ni-particle
 から kara-from
 のは no-nominalizer
+となる to-naru
 
 # 460303
 東京の都心でも最低気温が摂氏0度を下回り、今冬初めての冬日となった。
@@ -748,7 +751,7 @@
 を wo-particle
 で de-particle
 も mo-particle
-った ta-form
+となった to-naru
 
 # 283404
 これにより、平城京は南に約400m広がることになる。
@@ -765,6 +768,7 @@
 は wa-particle
 で de-particle
 目 me-ordinal
+となる to-naru
 
 # 1065802
 阿部さんは直ちに病院に搬送されたが、2時間半後死亡した。
@@ -870,7 +874,7 @@
 の no-particle
 が ga-particle
 での particle-plus-no
-った ta-form
+となった to-naru
 
 # 1169503
 このメーン州の集会でも勝ち名乗りを挙げたことにより、オバマ氏は4連勝を決めたことになる。

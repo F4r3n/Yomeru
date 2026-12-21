@@ -199,7 +199,7 @@
 共同通信によると、28日、学校は休校となった。
 によると ni-yoru-to
 は wa-particle
-った ta-form
+となった to-naru
 
 # 184402
 日本がアメリカに国際大会で勝利するのは、2002年7月のこの大会以来だ。
@@ -283,6 +283,7 @@
 日本の女性首相は憲政史上初となる。
 の no-particle
 は wa-particle
+となる to-naru
 
 # 1450205
 山口氏は玄関から部屋に上がるところで、美知子さんは玄関の床に倒れていた。
@@ -391,7 +392,7 @@
 により ni-yotte
 の no-particle
 は wa-particle
-った ta-form
+となった to-naru
 
 # 4191602
 この母子の命に別状はなかったものの、バス案内係の女性も刺され、重体となった。
@@ -403,7 +404,7 @@
 の@5 no-particle
 も@2 mo-particle
 され passive
-った@2 ta-form
+となった to-naru
 
 # 1811502
 これに伴いアナログ放送はハイビジョンと同じ横長の画像比率での放送となる。
@@ -413,6 +414,7 @@
 と同じ to-onaji
 の no-particle
 での particle-plus-no
+となる to-naru
 
 # 866804
 このように、Jリーグ側が提示した諸条件のいくつかを、今年度満たした。
@@ -481,6 +483,7 @@
 に対して ni-taishite
 を wo-particle
 た@2 ta-form
+となる to-naru
 
 # 449706
 知財高裁は東京高等裁判所の特別支部として今年4月に新設された。
@@ -684,6 +687,7 @@
 の no-particle
 による ni-yotte
 は wa-particle
+となる to-naru
 
 # 1147702
 このモデルの販売は市中の在庫がなくなり次第、終了する。
@@ -838,6 +842,7 @@
 で de-particle
 の no-particle
 され passive
+となる to-naru
 
 # 1577602
 このうち死亡者は4カ国・76人である。
@@ -854,6 +859,7 @@
 の no-particle
 以来 te-irai
 目 me-ordinal
+となる to-naru
 
 # 2286807
 一方で、消費税増税や復興資金流用などカネに関わる問題も理由に挙がっている。
@@ -901,7 +907,7 @@
 は wa-particle
 をはじめとする wo-hajime
 が ga-particle
-った ta-form
+となった to-naru
 
 # 1162204
 朝日新聞によると警察は強盗事件としてヘリコプターなどを使って男の行方を追っている。
