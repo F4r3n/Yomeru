@@ -265,6 +265,32 @@ fn build_test_binary() -> Vec<u8> {
             vec![PartOfSpeech::VerbGodanSu],
             "to dispel",
         ),
+        // Nouns of two words and の: 目|の|不自由 shows its の, 気の毒 not.
+        make_entry(49, "目", "め", vec![PartOfSpeech::Noun], "eye"),
+        make_entry(50, "", "の", vec![PartOfSpeech::Particle], "of"),
+        make_entry(
+            51,
+            "不自由",
+            "ふじゆう",
+            vec![PartOfSpeech::AdjectiveNa],
+            "discomfort",
+        ),
+        make_entry(
+            52,
+            "目の不自由",
+            "めのふじゆう",
+            vec![PartOfSpeech::Noun],
+            "blindness",
+        ),
+        make_entry(53, "気", "き", vec![PartOfSpeech::Noun], "spirit"),
+        make_entry(54, "毒", "どく", vec![PartOfSpeech::Noun], "poison"),
+        make_entry(
+            55,
+            "気の毒",
+            "きのどく",
+            vec![PartOfSpeech::AdjectiveNa],
+            "pitiful",
+        ),
     ];
     build_binary(&entries)
 }
@@ -838,6 +864,18 @@ fn a_kana_n_negative_in_san_pays_for_the_honorific() {
     };
     let free = costs.clone().with("san_negative=0").unwrap();
     assert_eq!(cost(&costs) - cost(&free), costs.san_negative);
+}
+
+#[test]
+fn a_noun_of_a_word_no_and_a_na_adjective_shows_its_no() {
+    ensure_test_dict();
+    let bases = |s: &str| {
+        crate::segment::split_no_compound(s)
+            .map(|w| w.iter().map(|w| w.base.clone()).collect::<Vec<_>>())
+    };
+    assert_eq!(bases("目の不自由").unwrap(), ["目", "の", "不自由"]);
+    // Ending in a noun: a word, or an idiom, of its own.
+    assert_eq!(bases("気の毒"), None);
 }
 
 #[test]

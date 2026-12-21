@@ -57,6 +57,38 @@ pub fn split_phrase(surface: &str, after: &str, reasons: Reasons) -> Option<Vec<
     particle.then_some(words)
 }
 
+/// The words of a noun JMdict lists whole that is a kanji word, の and a
+/// kanji な adjective, "X is Y": 目|の|不自由, 信教|の|自由, where the の is
+/// the particle a learner should see. Not one ending in a noun, a word of
+/// its own to a learner (男の子, 木の葉) or an idiom (気の毒, 世の中).
+pub fn split_no_compound(surface: &str) -> Option<Vec<Word>> {
+    let chars: Vec<char> = surface.chars().collect();
+    let at = chars.iter().position(|&c| c == 'の')?;
+    let kanji = |s: Option<&[char]>| {
+        s.is_some_and(|s| !s.is_empty() && s.iter().all(|&c| japanese_utils::is_kanji(c)))
+    };
+    if !kanji(chars.get(..at)) || !kanji(chars.get(at + 1..)) {
+        return None;
+    }
+    let costs = Costs::default();
+    let mut nodes = lattice_nodes(&chars, &costs);
+    // Only the words on either side of the の, and the の alone.
+    for (start, here) in nodes.iter_mut().enumerate() {
+        here.retain(|n| start + n.len <= at || start > at || (start == at && n.len == 1));
+    }
+    let words = hand_decode(&chars, &nodes, &costs);
+    let [left, no, last] = words.as_slice() else {
+        return None;
+    };
+    (left.entry.is_some()
+        && no.class == Class::Particle
+        && last.reasons.is_empty()
+        && last
+            .entry
+            .is_some_and(|e| classes(e).contains(Class::NaAdjective)))
+    .then_some(words)
+}
+
 /// The most a word of [`split_expression`] may cost where it stands.
 pub(super) const LIKELY_WORD_COST: i32 = 2000;
 

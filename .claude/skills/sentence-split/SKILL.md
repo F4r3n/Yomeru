@@ -187,8 +187,11 @@ Segmentation:
   があったら is ga-aru, and its たら isn't shown.
 - ku-adverb on a noun + に (罪に, 危険に): can't tell from 簡単に.
 - 家のとなりに reads の|と|なりに: 隣 loses to と + なりに (2026-12-21).
-- After the m12 retrain: 目の不自由, 信教の自由 are JMdict nouns, so their
-  の isn't shown; 喜び|のあまり; 自分|でも as でも; 太平洋上 shows jou.
+- After the m12 retrain: 喜び|のあまり; 自分|でも as でも; 太平洋上 shows
+  jou. (A noun of a word, の and a な adjective, 目の不自由, now shows its
+  の whatever the weights: `split_no_compound`. Splitting the nouns whose
+  last word's gloss shows in theirs too, 目の前, was tried: 14 noise, the
+  gold sets keep 男の子, 木の葉, 念の為 whole.)
 - Kansai (2026-12-19): 行か|へん, 飲まな|あかん read now
   (`extra_form_nodes`); ウ音便 past and te-form
   (買うた, もろた) are deinflect rules; Kansai で / や skip commas and

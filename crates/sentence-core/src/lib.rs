@@ -170,7 +170,13 @@ fn split_phrases(
                     .map(placed)
             })
         } else {
-            hand_words(&w, hand)
+            hand_words(&w, hand).or_else(|| {
+                // A noun of two words and の (目の不自由): its の shows.
+                matches!(w.class, Class::Noun | Class::NaAdjective)
+                    .then(|| segment::split_no_compound(&surface))
+                    .flatten()
+                    .map(placed)
+            })
         };
         // A conjugated phrase keeps its conjugation on its last word: 気が
         // して isn't 気|が|して with the particle して.
