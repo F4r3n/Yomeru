@@ -18176,15 +18176,18 @@ meaning = "if (only) one could, if it were possible"
 formation = ["Verb［できる］ + ものなら   (できるものなら, 帰れるものなら)"]
 explanation = """
 After a potential verb, wishes for something that's hard or \
-impossible: 帰れるものなら、今すぐ国に帰りたい, "if I could, I'd go \
-home right now". できるものなら is the set "if at all possible". \
-Followed by a command, it's a challenge: やれるものならやってみろ, \
-"do it if you can"."""
-notes = """
-The volitional + ものなら is a different point, "if you dare (bad \
-things follow)": see ようものなら. Plain もの + なら is everywhere too: \
-大事なものなら, "if it's something important", which is not this \
-point."""
+impossible. できるものなら is the set "if at all possible". Followed by a \
+command, it's a challenge.
+
+A wish:
+帰れるものなら、今すぐ国に帰りたい — If I could, I'd go home right now.
+
+A challenge:
+やれるものならやってみろ — Do it if you can."""
+notes = [
+  "The volitional + ものなら is a different point, \"if you dare (bad things follow)\": see ようものなら.",
+  "Plain もの + なら is everywhere too: 大事なものなら, \"if it's something important\", which is not this point.",
+]
 related = ["you-mono-nara", "potential-form", "nara"]
 examples = [
   { source = "yomeru", id = "y1", ja = "できる{ものなら}、子供のころに戻りたい。", en = "If I could, I'd like to go back to being a child." },
@@ -18205,14 +18208,14 @@ rank = 557
 meaning = "if (you) were to (dare), (something bad would happen)"
 formation = ["Verb［volitional］ + ものなら   (言おうものなら, 遅れようものなら)"]
 explanation = """
-Warns that doing something, even once, would bring a bad result: 一分\
-でも遅れようものなら、先生にすごく怒られる, "if you're even a minute \
-late, the teacher gets really angry". The second half is always \
-something unpleasant, often exaggerated."""
-notes = """
-Don't mix it up with Verb［できる］ + ものなら, "if only one could". \
-Mostly about other people's strict reactions or harsh results; it \
-sounds a bit dramatic, and you'll hear it in speech too."""
+Warns that doing something, even once, would bring a bad result. The \
+second half is always something unpleasant, often exaggerated.
+
+一分でも遅れようものなら、先生にすごく怒られる — If you're even a minute late, the teacher gets really angry."""
+notes = [
+  "Don't mix it up with Verb［できる］ + ものなら, \"if only one could\".",
+  "Mostly about other people's strict reactions or harsh results; it sounds a bit dramatic, and you'll hear it in speech too.",
+]
 related = ["mono-nara", "volitional", "tara"]
 examples = [
   { source = "yomeru", id = "y1", ja = "少しでも遅れ{ようものなら}、父に叱られる。", en = "If I'm even a little late, my father scolds me." },
@@ -18238,16 +18241,19 @@ formation = [
   "Noun + のようでは",
 ]
 explanation = """
-Points at a current state and judges it as bad: such-and-such \
-can't go well like this. こんな問題ができないようでは、合格は無理だ, \
-"if you can't do a question like this, you won't pass". ようなら and \
-ようだったら are the neutral "if it seems that": 熱が下がらないような\
-ら、病院へ行こう."""
-notes = """
-The second half of ようでは is critical: 困る, 無理だ, だめだ. Casual \
-speech says ようじゃ. The same sounds turn up after the volitional \
-(やめようではないか, "let's stop"), so this entry stays out of the \
-hover popup."""
+Points at a current state and judges it as bad: such-and-such can't go \
+well like this. ようなら and ようだったら are the neutral "if it seems that".
+
+If it's like this, it won't do:
+こんな問題ができないようでは、合格は無理だ — If you can't do a question like this, you won't pass.
+
+If it seems that:
+熱が下がらないようなら、病院へ行こう — If the fever doesn't seem to go down, let's go to the hospital."""
+notes = [
+  "The second half of ようでは is critical: 困る, 無理だ, だめだ.",
+  "Casual speech says ようじゃ.",
+  "The same sounds turn up after the volitional (やめようではないか, \"let's stop\"), so this entry stays out of the hover popup.",
+]
 related = ["te-wa", "te-ite-wa", "you-da"]
 examples = [
   { source = "yomeru", id = "y1", ja = "毎朝遅刻する{ようでは}、仕事は任せられない。", en = "If you're late every morning, I can't trust you with the work." },
@@ -18273,14 +18279,20 @@ formation = [
   "Verb［て］ + は + Verb［stem］   (書いては消す)",
 ]
 explanation = """
-Two uses. As a condition, it says that doing something leads to a \
-bad result: そんなに食べては、太るよ, "if you eat that much, you'll \
-put on weight". Repeated with a second verb, it shows a cycle: 書いて\
-は消し、書いては消し, "writing and erasing, over and over"."""
-notes = """
-The condition behind てはいけない and てはだめ. Casual speech says \
-ちゃ / じゃ: 食べちゃだめ. ていては stresses "if you keep doing". \
-Unlike ば or たら, the result is almost always unwelcome."""
+As a condition, it says that doing something leads to a bad result. \
+Repeated with a second verb, it shows a cycle.
+
+If, with a bad result:
+そんなに食べては、太るよ — If you eat that much, you'll put on weight.
+
+Again and again:
+書いては消し、書いては消し — Writing and erasing, over and over"""
+notes = [
+  "The condition behind てはいけない and てはだめ.",
+  "Casual speech says ちゃ / じゃ: 食べちゃだめ.",
+  "ていては stresses \"if you keep doing\".",
+  "Unlike ば or たら, the result is almost always unwelcome.",
+]
 related = ["te-wa-ikenai", "te-ite-wa", "you-de-wa", "te-wa-naranai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "こんなに高{くては}、買えない。", en = "If it's this expensive, I can't buy it." },
@@ -18302,11 +18314,13 @@ meaning = "if you keep (doing), (it won't work out)"
 formation = ["Verb［て］ + いては   (寝ていては)"]
 explanation = """
 Points at an ongoing action or habit and says it stops something good \
-from happening: 毎日遊んでいては、合格できない, "if you play every \
-day, you won't pass". Often a warning or a complaint."""
-notes = """
-ては with ている: the stress is on the action going on. Used with an \
-unwelcome result, like ては. ようでは is close but judges a state."""
+from happening. Often a warning or a complaint.
+
+毎日遊んでいては、合格できない — If you play every day, you won't pass."""
+notes = [
+  "ては with ている: the stress is on the action going on. Used with an unwelcome result, like ては.",
+  "ようでは is close but judges a state.",
+]
 related = ["te-wa", "you-de-wa"]
 examples = [
   { source = "yomeru", id = "y1", ja = "毎晩遅くまで起き{ていては}、体をこわすよ。", en = "If you keep staying up late every night, you'll ruin your health." },
@@ -18327,16 +18341,17 @@ rank = 749
 meaning = "must not (formal: rules, morals)"
 formation = ["Verb［て］ + はならない   (忘れてはならない)", "Verb［る］ + ことはならない   (old-fashioned)"]
 explanation = """
-A formal "must not", for rules, laws and moral duties: 法を破っては\
-ならない, "one must not break the law". You see it in written rules, \
-speeches and advice to everyone, not in personal conversation."""
-notes = """
-てはいけない is the everyday version; てはならない is stiffer and more \
-general, so it suits signs and principles. 〜ことを忘れてはならない, \
-"we must not forget that…", is a common speech phrase. Its partner \
-なくてはならない, "must", is in the なくてはいけない entry. Verb［る］ + \
-ことはならない (ならぬ) is an older, stiffer way to forbid: 入ることは\
-ならぬ, "none shall enter"."""
+A formal "must not", for rules, laws and moral duties. You see it in \
+written rules, speeches and advice to everyone, not in personal \
+conversation.
+
+法を破ってはならない — One must not break the law."""
+notes = [
+  "てはいけない is the everyday version; てはならない is stiffer and more general, so it suits signs and principles.",
+  "〜ことを忘れてはならない, \"we must not forget that…\", is a common speech phrase.",
+  "Its partner なくてはならない, \"must\", is in the なくてはいけない entry.",
+  "Verb［る］ + ことはならない (ならぬ) is an older, stiffer way to forbid:\n入ることはならぬ — None shall enter.",
+]
 related = ["te-wa-ikenai", "nakute-wa-ikenai", "beki-da"]
 examples = [
   { tatoeba = "321022_82694", ja = "法は破っ{てはならない}。", en = "The law should not be violated." },
@@ -18362,15 +18377,16 @@ formation = [
   "Noun / ［な］Adjective + に越したことはない",
 ]
 explanation = """
-Says something is the better choice, though not strictly needed: 安い\
-に越したことはない, "cheaper is always better". It's common sense \
-advice: 用心するに越したことはない, "it never hurts to be careful"."""
-notes = """
-Literally "nothing goes past it". Softer than べきだ: it recommends \
-without insisting, and often follows with "but…": 早いに越したことは\
-ないが、急がなくてもいい. に限る, "nothing beats", is a stronger, \
-personal preference. After a negative it means "best if there's \
-none": 事故がないに越したことはない."""
+Says something is the better choice, though not strictly needed. It's \
+common-sense advice. Literally "nothing goes past it".
+
+安いに越したことはない — Cheaper is always better.
+用心するに越したことはない — It never hurts to be careful."""
+notes = [
+  "Softer than べきだ: it recommends without insisting, and often follows with \"but…\":\n早いに越したことはないが、急がなくてもいい — Sooner is better, but there's no need to rush.",
+  "に限る, \"nothing beats\", is a stronger, personal preference.",
+  "After a negative it means \"best if there's none\":\n事故がないに越したことはない — It's best if there are no accidents.",
+]
 related = ["ni-kagiru", "ta-hou-ga-ii", "beki-da"]
 examples = [
   { tatoeba = "329093_74626", ja = "警戒する{に越したことはない}。", en = "You can't be too vigilant." },
@@ -18391,13 +18407,15 @@ rank = 669
 meaning = "it's not enough just to, it's not just a matter of"
 formation = ["Verb［ば］ + いいというものではない   (食べればいいというものではない)"]
 explanation = """
-Rejects a too-simple idea of what's needed: 勉強は長くやればいいという\
-ものではない, "studying isn't just a matter of doing it for long". It \
-implies that something more (quality, care, thought) also counts."""
-notes = """
-Casual speech says ばいいってもんじゃない. というものではない alone \
-is "it's not (necessarily) the case that". たらいい / ばいい, \
-"you should, it'd be good to", is the plain advice it argues with."""
+Rejects a too-simple idea of what's needed. It implies that something \
+more (quality, care, thought) also counts.
+
+勉強は長くやればいいというものではない — Studying isn't just a matter of doing it for long."""
+notes = [
+  "Casual speech says ばいいってもんじゃない.",
+  "というものではない alone is \"it's not (necessarily) the case that\".",
+  "たらいい / ばいい, \"you should, it'd be good to\", is the plain advice it argues with.",
+]
 related = ["to-iu-mono-de-wa-nai", "tara-ii", "wake-de-wa-nai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "料理は高い材料を使え{ばいいというものではない}。", en = "Cooking isn't just about using expensive ingredients." },
@@ -18421,14 +18439,15 @@ formation = [
   "［い］Adjective / Noun + というものではない",
 ]
 explanation = """
-Denies a common belief or an easy assumption: 有名な店ならおいしいと\
-いうものではない, "a famous restaurant isn't necessarily a good one". でもない \
-softens it to "not always, not necessarily"."""
-notes = """
-わけではない is close, but corrects what someone might conclude from \
-the situation; というものではない argues with a general idea. とは限ら\
-ない, "not always", is also close. Not the same as というもの, "a thing \
-called", in 紳士というもの."""
+Denies a common belief or an easy assumption. でもない softens it to "not \
+always, not necessarily".
+
+有名な店ならおいしいというものではない — A famous restaurant isn't necessarily a good one."""
+notes = [
+  "わけではない is close, but corrects what someone might conclude from the situation; というものではない argues with a general idea.",
+  "とは限らない, \"not always\", is also close.",
+  "Not the same as というもの, \"a thing called\", in 紳士というもの.",
+]
 related = ["ba-ii-to-iu-mono-de-wa-nai", "wake-de-wa-nai", "to-wa-kagiranai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "年を取れば上手になる{というものではない}。", en = "Getting older doesn't mean you get better at it." },
@@ -18452,16 +18471,20 @@ formation = [
   "Verb + となると   (留学するとなると)",
 ]
 explanation = """
-Two uses. After a topic, "when it comes to": 料理となると、彼は誰にも\
-負けない, "when it comes to cooking, no one beats him". After a \
-plan or a new fact, "if that happens, then": 留学するとなると、お金が\
-かかる, "if I study abroad, it'll cost money"."""
-notes = """
-いざとなったら / いざとなれば, "if it comes to it, in a crisis", are set \
-phrases. ことになると is the topic use with a clause: 政治のことになると. \
-とすると and としたら suppose; となると reacts to something decided or \
-real. At the start of a sentence, となると means "in that case": \
-となると、明日は休みだね."""
+After a topic, it means "when it comes to". After a plan or a new \
+fact, "if that happens, then".
+
+When it comes to:
+料理となると、彼は誰にも負けない — When it comes to cooking, no one beats him.
+
+If that's the case:
+留学するとなると、お金がかかる — If I study abroad, it'll cost money."""
+notes = [
+  "いざとなったら / いざとなれば, \"if it comes to it, in a crisis\", are set phrases.",
+  "ことになると is the topic use with a clause: 政治のことになると.",
+  "とすると and としたら suppose; となると reacts to something decided or real.",
+  "At the start of a sentence, となると means \"in that case\":\nとなると、明日は休みだね — In that case, tomorrow's a day off.",
+]
 related = ["to-shitara", "to-ieba", "koto-ni-naru", "to-naru"]
 examples = [
   { tatoeba = "272499_142071", ja = "折り紙{となると}、私は全く不器用です。", en = "I'm all thumbs when it comes to origami, or paper folding." },
@@ -18485,14 +18508,15 @@ formation = [
   "Verb［たら］ + すむ   (聞いたらすむ)",
 ]
 explanation = """
-Says a problem can be solved simply, with one small action: 電話一本\
-かければすむ, "one phone call will do it". The negative turns it \
-round: 謝ればすむ問題じゃない, "this isn't something an apology will \
-fix"."""
-notes = """
-済む means "to be settled, to be over". ずにすむ is the partner: "get \
-away without having to". ばいい also says "all you need to do", but \
-as advice; ばすむ looks at how little it costs."""
+Says a problem can be solved simply, with one small action. The \
+negative turns it round. 済む means "to be settled, to be over".
+
+電話一本かければすむ — One phone call will do it.
+謝ればすむ問題じゃない — This isn't something an apology will fix."""
+notes = [
+  "ずにすむ is the partner: \"get away without having to\".",
+  "ばいい also says \"all you need to do\", but as advice; ばすむ looks at how little it costs.",
+]
 related = ["zu-ni-sumu", "tara-ii", "ba-ii-to-iu-mono-de-wa-nai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "メール一通送れ{ばすむ}ことだ。", en = "All it takes is sending one email." },
@@ -18517,16 +18541,16 @@ formation = [
   "する → せざるを得ない",
 ]
 explanation = """
-Says circumstances force you into something you'd rather not do: \
-雨なので、中止せざるを得ない, "it's raining, so we have no choice but \
-to cancel". The speaker accepts it reluctantly. It is formal and a \
-little stiff, common in writing and serious speech."""
-notes = """
-ざる is an old negative, so the verb takes the ない stem: 行か + ざる. \
-Only する is irregular: せざる, never しざる. The same ざる survives in \
-set words before a noun: 見えざる手, "an invisible hand". \
-しかない and ほかない say "it's the only option" with less reluctance; \
-やむを得ない says a situation "can't be helped"."""
+Says circumstances force you into something you'd rather not do. The \
+speaker accepts it reluctantly. It is formal and a little stiff, \
+common in writing and serious speech.
+
+雨なので、中止せざるを得ない — It's raining, so we have no choice but to cancel."""
+notes = [
+  "ざる is an old negative, so the verb takes the ない stem: 行か + ざる. Only する is irregular: せざる, never しざる.",
+  "The same ざる survives in set words before a noun: 見えざる手, \"an invisible hand\".",
+  "しかない and ほかない say \"it's the only option\" with less reluctance; やむを得ない says a situation \"can't be helped\".",
+]
 related = ["hoka-nai", "shika-nai", "te-mo-yamu-wo-enai", "zu-ni-wa-irarenai"]
 examples = [
   { tatoeba = "265428_149124", ja = "車が故障したので、バスに乗ら{ざるをえなかった}。", en = "My car broke down, so I had to take a bus." },
@@ -18550,15 +18574,16 @@ formation = [
   "Verb［る］ + より(ほか)しかたがない   (待つより仕方がない)",
 ]
 explanation = """
-Says every other option is gone, so one action is left: 電車が止まった\
-から、歩くほかない, "the trains have stopped, so we'll just have to \
-walk". It sounds a little more formal than しかない, which means the \
-same."""
-notes = """
-ほか means "other": literally "there is nothing other than doing it". \
-より adds "than": 待つよりほかない. ざるを得ない stresses being forced \
-against your will; ほかない is more resigned. Don't confuse it with \
-しかない after a noun, "only (that much)": 百円しかない."""
+Says every other option is gone, so one action is left. It sounds a \
+little more formal than しかない, which means the same. ほか means "other": \
+literally "there is nothing other than doing it".
+
+電車が止まったから、歩くほかない — The trains have stopped, so we'll just have to walk."""
+notes = [
+  "より adds \"than\": 待つよりほかない.",
+  "ざるを得ない stresses being forced against your will; ほかない is more resigned.",
+  "Don't confuse it with しかない after a noun, \"only (that much)\": 百円しかない.",
+]
 related = ["shika-nai", "zaru-wo-enai", "you-ga-nai"]
 examples = [
   { tatoeba = "307884_95821", ja = "彼を待つ{より仕方がない}。", en = "All we can do is to wait for him." },
@@ -18582,14 +18607,16 @@ formation = [
   "Noun + の + しようがない   (連絡のしようがない)",
 ]
 explanation = """
-Says there is no method or means to do something, even if you want to: \
-住所がわからないから、連絡のしようがない, "I don't know the address, \
-so there's no way to contact them". The よう here means "way of doing"."""
-notes = """
-ようもない is stronger, "not even any way". Set phrases: 何とも言いよう\
-がない, "I don't know what to say", and 救いようがない, "beyond help". \
-しようがない can also be read as しょうがない, "it can't be helped", a \
-fixed phrase. Not the same as ようにする or ようだ."""
+Says there is no method or means to do something, even if you want to. \
+The よう here means "way of doing".
+
+住所がわからないから、連絡のしようがない — I don't know the address, so there's no way to contact them."""
+notes = [
+  "ようもない is stronger, \"not even any way\".",
+  "Set phrases: 何とも言いようがない, \"I don't know what to say\", and 救いようがない, \"beyond help\".",
+  "しようがない can also be read as しょうがない, \"it can't be helped\", a fixed phrase.",
+  "Not the same as ようにする or ようだ.",
+]
 related = ["hoka-nai", "kko-nai", "you-ni-suru"]
 examples = [
   { tatoeba = "1288_187759", ja = "何とも言い{ようがない}なあ。", en = "I just don't know what to say." },
@@ -18610,13 +18637,14 @@ rank = 555
 meaning = "no way, there's no chance that (casual)"
 formation = ["Verb［stem］ + っこない   (わかりっこない, できっこない)"]
 explanation = """
-A strong, casual denial: something simply can't happen. そんなこと、\
-私にできっこないよ, "there's no way I can do something like that". It \
-is mostly used with わかる, できる and potential verbs."""
-notes = """
-Spoken and familiar: in writing or polite speech use はずがない or \
-わけがない. It denies a possibility, often about what people can know \
-or do, and usually sounds emotional."""
+A strong, casual denial: something simply can't happen. It is mostly \
+used with わかる, できる and potential verbs.
+
+そんなこと、私にできっこないよ — There's no way I can do something like that."""
+notes = [
+  "Spoken and familiar: in writing or polite speech use はずがない or わけがない.",
+  "It denies a possibility, often about what people can know or do, and usually sounds emotional.",
+]
 related = ["hazu-ga-nai", "wake-ga-nai", "you-ga-nai"]
 examples = [
   { tatoeba = "246557_167939", ja = "私がどんな目にあったか君にはわかり{っこない}。", en = "You will never realize what I went through." },
@@ -18640,14 +18668,16 @@ hover = false
 explanation = """
 Says you are unable to do something because of your position or \
 feelings, not your ability. It is a polite, indirect way to refuse, \
-common in shops and business: 値引きはいたしかねます, "I'm afraid we \
-can't give discounts"."""
-notes = """
-The form is positive but the meaning is "can't". Its negative かねない \
-means the opposite kind of thing: "could well (happen)". Not for skills: \
-"I can't swim" is 泳げない. 見るに見かねて, "unable to just stand by and \
-watch", and 決めかねる, "can't make up my mind", are common. 兼ねる \
-in kanji also means "to double as": 書斎を兼ねた寝室."""
+common in shops and business. The form is positive but the meaning is \
+"can't".
+
+値引きはいたしかねます — I'm afraid we can't give discounts."""
+notes = [
+  "Its negative かねない means the opposite kind of thing: \"could well (happen)\".",
+  "Not for skills: \"I can't swim\" is 泳げない.",
+  "見るに見かねて, \"unable to just stand by and watch\", and 決めかねる, \"can't make up my mind\", are common.",
+  "兼ねる in kanji also means \"to double as\":\n書斎を兼ねた寝室 — A bedroom that doubles as a study",
+]
 related = ["kanenai", "wake-ni-wa-ikanai"]
 examples = [
   { tatoeba = "44843_207590", ja = "その点は賛成し{かねる}。", en = "I am unable to agree on that point." },
@@ -18668,15 +18698,19 @@ rank = 588
 meaning = "could well, might (lead to something bad)"
 formation = ["Verb［stem］ + かねない   (起こしかねない)"]
 explanation = """
-Warns that something bad is quite possible: そんなに飲んだら、体を\
-壊しかねない, "drinking that much, you could well ruin your health". \
-About people, it means "is capable of (doing something bad)": 彼なら\
-やりかねない, "he's just the type to do it"."""
-notes = """
-Only for bad outcomes: not for good news. Compared with かもしれない it \
-warns and sounds more formal. おそれがある is similar but even more \
-formal, used in news and forecasts. かねません is the polite form of \
-かねない; かねます is the polite form of かねる, "can't"."""
+Warns that something bad is quite possible. About people, it means "is \
+capable of (doing something bad)".
+
+Could well:
+そんなに飲んだら、体を壊しかねない — Drinking that much, you could well ruin your health.
+
+Capable of it:
+彼ならやりかねない — He's just the type to do it."""
+notes = [
+  "Only for bad outcomes: not for good news.",
+  "Compared with かもしれない it warns and sounds more formal. おそれがある is similar but even more formal, used in news and forecasts.",
+  "かねません is the polite form of かねない; かねます is the polite form of かねる, \"can't\".",
+]
 related = ["kaneru", "osore-ga-aru", "kamoshirenai"]
 examples = [
   { tatoeba = "291542_112136", ja = "彼はそんなことをやり{かねない}。", en = "He is capable of doing such a thing." },
@@ -18702,15 +18736,17 @@ formation = [
 ]
 hover = false
 explanation = """
-Says something is possible, especially an event or a situation: \
-事故はいつでも起こり得る, "accidents can happen at any time". It is \
-formal; the most common word by far is あり得る, "possible", with \
-あり得ない, "impossible, unthinkable"."""
-notes = """
-得る is read うる or える; its other forms always use え: 得ない (えない), \
-得ます (えます). In speech ありえない often just means "unbelievable!". \
-Not for skills: "I can swim" is 泳げる, not 泳ぎ得る. Set phrase: できる\
-限り / でき得る限り, "as far as possible"."""
+Says something is possible, especially an event or a situation. It is \
+formal; the most common word by far is あり得る, "possible", with あり得ない, \
+"impossible, unthinkable".
+
+事故はいつでも起こり得る — Accidents can happen at any time."""
+notes = [
+  "得る is read うる or える; its other forms always use え: 得ない (えない), 得ます (えます).",
+  "In speech ありえない often just means \"unbelievable!\".",
+  "Not for skills: \"I can swim\" is 泳げる, not 泳ぎ得る.",
+  "Set phrase: できる限り / でき得る限り, \"as far as possible\".",
+]
 related = ["kamoshirenai", "zaru-wo-enai"]
 examples = [
   { tatoeba = "42797_205552", ja = "それはあり{得る}ことだ。", en = "It's a possible story." },
@@ -18735,14 +18771,16 @@ formation = [
   "Noun + の + おそれがある   (台風のおそれがある)",
 ]
 explanation = """
-Warns that something bad may happen: 明日は大雪のおそれがあります, \
-"there's a risk of heavy snow tomorrow". It is formal and typical of \
-news, weather forecasts, notices and reports."""
-notes = """
-Only for unwelcome events. かねない is close but more personal; \
-かもしれない is the neutral everyday "might". おそれ (恐れ) on its own \
-means "fear". The ない form, おそれはない, says "there's no danger \
-of"."""
+Warns that something bad may happen. It is formal and typical of news, \
+weather forecasts, notices and reports.
+
+明日は大雪のおそれがあります — There's a risk of heavy snow tomorrow."""
+notes = [
+  "Only for unwelcome events.",
+  "かねない is close but more personal; かもしれない is the neutral everyday \"might\".",
+  "おそれ (恐れ) on its own means \"fear\".",
+  "The ない form, おそれはない, says \"there's no danger of\".",
+]
 related = ["kanenai", "kamoshirenai"]
 examples = [
   { tatoeba = "26854_189700", ja = "雨が降る{恐れがある}。", en = "It's threatening to rain." },
@@ -18765,13 +18803,13 @@ meaning = "it could happen that, you never know if (so be ready)"
 formation = ["Verb［ない］ + とも限らない   (降らないとも限らない)"]
 explanation = """
 A double negative: "it isn't certain that it won't happen". It points \
-to a small but real chance, usually to explain a precaution: 地震が\
-来ないとも限らないから、水を買っておこう, "an earthquake could come, \
-so let's stock up on water"."""
-notes = """
-The next clause is often advice or a precaution. Don't mix it up with \
-とは限らない, "not necessarily", which denies a rule: 高いものがいいとは\
-限らない. ないとも限らない says the worry is reasonable."""
+to a small but real chance, usually to explain a precaution.
+
+地震が来ないとも限らないから、水を買っておこう — An earthquake could come, so let's stock up on water."""
+notes = [
+  "The next clause is often advice or a precaution.",
+  "Don't mix it up with とは限らない, \"not necessarily\", which denies a rule: 高いものがいいとは限らない. ないとも限らない says the worry is reasonable.",
+]
 related = ["to-wa-kagiranai", "osore-ga-aru", "kamoshirenai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "山の天気は変わりやすい。雪が降ら{ないとも限らない}。", en = "Mountain weather changes fast. It could even snow." },
@@ -18798,13 +18836,15 @@ formation = [
 hover = false
 explanation = """
 A hesitant yes: by denying the negative, it admits something is \
-possible or partly true, without enthusiasm: 歩けなくはないけど、\
-ちょっと遠い, "I could walk it, but it's a bit far". The clause after \
-it often adds a reservation."""
-notes = """
-ないことはない means nearly the same, and なくもない is a variant. \
-ないでもない is a more written N1 cousin. Search-only: なくはない also \
-appears inside 少なくはない, "not few"."""
+possible or partly true, without enthusiasm. The clause after it often \
+adds a reservation.
+
+歩けなくはないけど、ちょっと遠い — I could walk it, but it's a bit far."""
+notes = [
+  "ないことはない means nearly the same, and なくもない is a variant.",
+  "ないでもない is a more written N1 cousin.",
+  "Search-only: なくはない also appears inside 少なくはない, \"not few\".",
+]
 related = ["nai-koto-wa-nai", "nai-de-mo-nai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "辛い料理も食べられ{なくはない}けど、好きじゃない。", en = "I can eat spicy food if I have to, but I don't like it." },
@@ -18829,14 +18869,13 @@ formation = [
 ]
 explanation = """
 Says the situation doesn't allow you to keep doing something or stay \
-in a state: 試験が近いから、遊んでばかりはいられない, "the exam is \
-close, so I can't just keep having fun". It often comes with a sense \
-of urgency: time to act."""
-notes = """
-ずにはいられない and ないではいられない are different: "can't help \
-doing", a feeling you can't hold back. Here the verb is something you \
-must stop doing. Noun + なしではいられない is "can't do without": \
-コーヒーなしではいられない."""
+in a state. It often comes with a sense of urgency: time to act.
+
+試験が近いから、遊んでばかりはいられない — The exam is close, so I can't just keep having fun."""
+notes = [
+  "ずにはいられない and ないではいられない are different: \"can't help doing\", a feeling you can't hold back. Here the verb is something you must stop doing.",
+  "Noun + なしではいられない is \"can't do without\":\nコーヒーなしではいられない — I can't do without coffee.",
+]
 related = ["zu-ni-wa-irarenai", "te-iru"]
 examples = [
   { tatoeba = "19742_182602", ja = "急いで。ぐずぐずし{てはいられない}。", en = "Hurry up. We've little time to waste." },
@@ -18861,15 +18900,16 @@ formation = [
   "やむを得ず + Verb   (やむを得ず中止した)",
 ]
 explanation = """
-やむを得ない says something is unavoidable, so it has to be accepted: \
-病気なら、休んでもやむを得ない, "if you're ill, taking time off can't be \
-helped". やむを得ず, "unavoidably", comes before the verb: 雨でやむを\
-得ず中止した, "we had to cancel because of the rain"."""
-notes = """
-Formal: in conversation, しかたがない says the same. やむを得ない理由, \
-"unavoidable reasons", is a common phrase in notices. ざるを得ない is \
-about having to do something yourself; やむを得ない judges a situation \
-or a choice as acceptable."""
+やむを得ない says something is unavoidable, so it has to be accepted. やむを得ず, \
+"unavoidably", comes before the verb.
+
+病気なら、休んでもやむを得ない — If you're ill, taking time off can't be helped.
+雨でやむを得ず中止した — We had to cancel because of the rain."""
+notes = [
+  "Formal: in conversation, しかたがない says the same.",
+  "やむを得ない理由, \"unavoidable reasons\", is a common phrase in notices.",
+  "ざるを得ない is about having to do something yourself; やむを得ない judges a situation or a choice as acceptable.",
+]
 related = ["zaru-wo-enai", "te-mo-shikata-ga-nai"]
 examples = [
   { tatoeba = "42602_205358", ja = "それは{やむを得ない}ね。", en = "I can't help it." },
@@ -18894,15 +18934,17 @@ formation = [
   "［な］Adjective + でたまらない   (心配でたまらない)",
 ]
 explanation = """
-Says a feeling or sensation is so strong you can hardly bear it: \
-寒くてたまらない, "it's unbearably cold". With たい it means "dying \
-to": 会いたくてたまらない, "I'm dying to see them"."""
-notes = """
-てしかたがない means almost the same; たまらない sounds more emotional. \
-Mostly about the speaker; for others add らしい or ようだ. たまらない \
-alone also praises: この味、たまらない, "this taste is irresistible". \
-てならない is the written cousin; with 思える and 気がする only \
-てならない works: 思えてならない."""
+Says a feeling or sensation is so strong you can hardly bear it. With \
+たい it means "dying to".
+
+寒くてたまらない — It's unbearably cold.
+会いたくてたまらない — I'm dying to see them."""
+notes = [
+  "てしかたがない means almost the same; たまらない sounds more emotional.",
+  "Mostly about the speaker; for others add らしい or ようだ.",
+  "たまらない alone also praises:\nこの味、たまらない — This taste is irresistible.",
+  "てならない is the written cousin; with 思える and 気がする only てならない works: 思えてならない.",
+]
 related = ["te-shikata-ga-nai", "te-naranai"]
 examples = [
   { tatoeba = "433760_147456", ja = "暑{くてたまらない}。", en = "I can't stand this heat." },
@@ -18927,15 +18969,15 @@ formation = [
   "［な］Adjective + でならない   (残念でならない)",
 ]
 explanation = """
-Says a feeling or thought comes up by itself and won't go away: 何か\
-悪いことが起こる気がしてならない, "I can't shake the feeling something \
-bad will happen". It is typical with 思える, 気がする and words for \
-feelings such as 残念, 心配."""
-notes = """
-More written than てたまらない and てしかたがない. It needs a feeling \
-that comes on its own, so not a judgement: つまらなくてならない sounds \
-odd for "this book is boring". Not the "must" ならない: that \
-one is なければならない, or てはならない, "must not"."""
+Says a feeling or thought comes up by itself and won't go away. It is \
+typical with 思える, 気がする and words for feelings such as 残念, 心配.
+
+何か悪いことが起こる気がしてならない — I can't shake the feeling something bad will happen."""
+notes = [
+  "More written than てたまらない and てしかたがない.",
+  "It needs a feeling that comes on its own, so not a judgement: つまらなくてならない sounds odd for \"this book is boring\".",
+  "Not the \"must\" ならない: that one is なければならない, or てはならない, \"must not\".",
+]
 related = ["te-tamaranai", "te-shikata-ga-nai", "te-wa-ikenai"]
 examples = [
   { tatoeba = "250001_164507", ja = "私には父がまだ生きていると思え{てならない}。", en = "I can't help thinking Father is still alive." },
@@ -18960,14 +19002,15 @@ formation = [
   "Verb［て］ + 済むことではない   (謝って済むことではない)",
 ]
 explanation = """
-Says a problem is too serious to end with something small: ごめんなさい\
-では済まされないよ, "saying sorry won't be enough". 知らなかったでは\
-済まされない, "'I didn't know' is no excuse", is a common warning."""
-notes = """
-済む is "to be settled". The passive 済まされない sounds firmer than \
-済まない. Its opposite is ばすむ, "it's enough to". Noun + なしでは\
-済まない has a different meaning, "can't manage without": 辞書なしでは\
-済まない."""
+Says a problem is too serious to end with something small. \
+知らなかったでは済まされない, "'I didn't know' is no excuse", is a common warning.
+
+ごめんなさいでは済まされないよ — Saying sorry won't be enough."""
+notes = [
+  "済む is \"to be settled\". The passive 済まされない sounds firmer than 済まない.",
+  "Its opposite is ばすむ, \"it's enough to\".",
+  "Noun + なしでは済まない has a different meaning, \"can't manage without\":\n辞書なしでは済まない — I can't manage without a dictionary.",
+]
 related = ["ba-sumu", "zu-ni-sumu"]
 examples = [
   { tatoeba = "268195_146367", ja = "笑いごと{ではすまなく}なる。", en = "That goes beyond a joke." },
@@ -18991,15 +19034,17 @@ formation = [
   "Verb + にすぎない   (聞いてみたにすぎない)",
 ]
 explanation = """
-Plays something down: it is just that, and no bigger or more important. \
-これは私の意見にすぎません, "this is only my opinion". It often comes \
-with ただ or 単なる in front: 単なるうわさにすぎない, "it's just a \
-rumour"."""
-notes = """
-Somewhat formal; in speech ただ〜だけだ says the same. でしかない is \
-close and sounds more dismissive. にほかならない works the other way: \
-it stresses that something is exactly X. すぎる on its own, "too much", \
-is a different use: 食べすぎる."""
+Plays something down: it is just that, and no bigger or more \
+important. It often comes with ただ or 単なる in front.
+
+これは私の意見にすぎません — This is only my opinion.
+単なるうわさにすぎない — It's just a rumour."""
+notes = [
+  "Somewhat formal; in speech ただ〜だけだ says the same.",
+  "でしかない is close and sounds more dismissive.",
+  "にほかならない works the other way: it stresses that something is exactly X.",
+  "すぎる on its own, \"too much\", is a different use: 食べすぎる.",
+]
 related = ["de-shika-nai", "ni-hoka-naranai", "dake"]
 examples = [
   { tatoeba = "16231_177381", ja = "君は学生{にすぎない}。", en = "You are nothing but a student." },
@@ -19024,14 +19069,16 @@ formation = [
   "ほかならぬ + Noun   (ほかならぬ君の頼み)",
 ]
 explanation = """
-States firmly that something is exactly this and nothing else: 成功は\
-努力の結果にほかならない, "success is nothing but the result of \
-effort". With から it names the one true reason: 続けられたのは、好きだ\
-からにほかならない, "the only reason I kept going is that I love it"."""
-notes = """
-Formal and emphatic, common in speeches and essays. ほかならぬ before a \
-noun means "none other than, of all people": ほかならぬ先生の頼みだから, \
-"since it's my teacher asking". Opposite in tone to にすぎない, "merely"."""
+States firmly that something is exactly this and nothing else. With から \
+it names the one true reason.
+
+成功は努力の結果にほかならない — Success is nothing but the result of effort.
+続けられたのは、好きだからにほかならない — The only reason I kept going is that I love it."""
+notes = [
+  "Formal and emphatic, common in speeches and essays.",
+  "ほかならぬ before a noun means \"none other than, of all people\":\nほかならぬ先生の頼みだから — Since it's my teacher asking",
+  "Opposite in tone to にすぎない, \"merely\".",
+]
 related = ["ni-suginai", "de-shika-nai", "koso"]
 examples = [
   { tatoeba = "41657_204417", ja = "そんなことするなんて、彼は泥棒{に他ならない}。", say = "そんなことするなんて、彼は泥棒にほかならない。", en = "He is nothing less than a thief to do such a thing." },
@@ -19053,12 +19100,13 @@ meaning = "no more than, only, nothing but (dismissive)"
 formation = ["Noun + でしかない   (子供でしかない)"]
 explanation = """
 Says something is only this, and implies it falls short of what it \
-should or could be: 彼の話は言い訳でしかない, "what he says is no more \
-than an excuse". It is the copula で with しか〜ない, "nothing but"."""
-notes = """
-にすぎない means nearly the same; でしかない sounds more negative, as if \
-the speaker is disappointed or critical. Don't confuse it with \
-Place + でしか + Verb［ない］, "only (do) at": ここでしか買えない."""
+should or could be. It is the copula で with しか〜ない, "nothing but".
+
+彼の話は言い訳でしかない — What he says is no more than an excuse."""
+notes = [
+  "にすぎない means nearly the same; でしかない sounds more negative, as if the speaker is disappointed or critical.",
+  "Don't confuse it with Place + でしか + Verb［ない］, \"only (do) at\":\nここでしか買えない — You can only buy it here.",
+]
 related = ["ni-suginai", "shika-nai", "ni-hoka-naranai"]
 examples = [
   { tatoeba = "301414_102280", ja = "彼は単なる愚か者{でしかない}。", en = "He is nothing but a fool." },
@@ -19079,15 +19127,20 @@ rank = 676
 meaning = "that's what (X) is, that's just (X); that's really (unfair)"
 formation = ["Noun / Clause + というものだ   (それがわがままというものだ)"]
 explanation = """
-Two uses. A general truth: これが人生というものだ, "that's life". Or the \
-speaker's firm judgement of an act, often critical: 何も言わずに休むの\
-は、無責任というものだ, "taking time off without a word is just \
-irresponsible"."""
-notes = """
-It stays in the present, not the past or the negative. The judgement \
-use sounds strong, so soften it with でしょう or だろう. \
-というものは, "the thing called", starts a topic instead (see というの\
-は). というものではない is a separate point: "it doesn't follow that"."""
+A general truth, or the speaker's firm judgement of an act, often \
+critical.
+
+A general truth:
+これが人生というものだ — That's life.
+
+A judgement:
+何も言わずに休むのは、無責任というものだ — Taking time off without a word is just irresponsible."""
+notes = [
+  "It stays in the present, not the past or the negative.",
+  "The judgement use sounds strong, so soften it with でしょう or だろう.",
+  "というものは, \"the thing called\", starts a topic instead (see というのは).",
+  "というものではない is a separate point: \"it doesn't follow that\".",
+]
 related = ["to-iu-no-wa", "to-iu-mono-de-wa-nai", "mono-da"]
 examples = [
   { source = "yomeru", id = "y1", ja = "うまくいかない日もある。それが人生{というものだ}。", en = "Some days things go wrong. That's life." },
@@ -19112,13 +19165,15 @@ formation = [
   "［な］Adjective / Noun + に相違ない   (本物に相違ない)",
 ]
 explanation = """
-Expresses the speaker's strong conviction, based on what they know: \
-犯人はあの男に相違ない, "the culprit must be that man". It is the \
-written, formal version of に違いない and means the same."""
-notes = """
-相違 means "difference", so literally "there is no difference from it". \
-In conversation use に違いない or きっと〜だ. Like に違いない, no だ before \
-it with nouns and な adjectives."""
+Expresses the speaker's strong conviction, based on what they know. It \
+is the written, formal version of に違いない and means the same.
+
+犯人はあの男に相違ない — The culprit must be that man."""
+notes = [
+  "相違 means \"difference\", so literally \"there is no difference from it\".",
+  "In conversation use に違いない or きっと〜だ.",
+  "Like に違いない, no だ before it with nouns and な adjectives.",
+]
 related = ["ni-chigai-nai", "hazu"]
 examples = [
   { source = "yomeru", id = "y1", ja = "犯人はあの男{に相違ない}。", en = "The culprit must be that man." },
@@ -19144,14 +19199,16 @@ formation = [
   "Clause + のも / のは + 当然だ   (怒るのも当然だ)",
 ]
 explanation = """
-Says a result follows naturally from the situation: あんなに練習した\
-んだから、勝って当然だ, "after all that practice, it's only natural \
-they won". のも当然だ is "no wonder": 疲れているのも当然だ, "no wonder \
-you're tired"."""
-notes = """
-当たり前 means the same and is more casual. Also for what someone \
-deserves: 謝って当然だ, "you ought to apologise". のももっともだ is \
-close but sympathetic: it says a reaction is understandable."""
+Says a result follows naturally from the situation. のも当然だ is "no \
+wonder".
+
+あんなに練習したんだから、勝って当然だ — After all that practice, it's only natural they won.
+疲れているのも当然だ — No wonder you're tired."""
+notes = [
+  "当たり前 means the same and is more casual.",
+  "Also for what someone deserves:\n謝って当然だ — You ought to apologise.",
+  "のももっともだ is close but sympathetic: it says a reaction is understandable.",
+]
 related = ["no-mo-mottomo-da", "hazu"]
 examples = [
   { tatoeba = "322711_81005", ja = "眠い{のは当然だ}。", en = "No wonder I'm sleepy." },
@@ -19172,14 +19229,15 @@ rank = 757
 meaning = "it's understandable that, (they) have every reason to"
 formation = ["Clause + のももっともだ   (怒るのももっともだ)"]
 explanation = """
-Says someone's feeling or reaction makes sense given the situation: \
-約束を破られたら、怒るのももっともだ, "if a promise is broken, it's \
-understandable to be angry". It shows the speaker agrees with them."""
-notes = """
-もっとも here means "reasonable": ご意見はもっともです, "you have a \
-point". 当然 says something follows naturally; もっとも sides with \
-someone's reaction. Not 最も (もっとも), "most", nor the sentence opener \
-もっとも, "mind you"."""
+Says someone's feeling or reaction makes sense given the situation. It \
+shows the speaker agrees with them.
+
+約束を破られたら、怒るのももっともだ — If a promise is broken, it's understandable to be angry."""
+notes = [
+  "もっとも here means \"reasonable\":\nご意見はもっともです — You have a point.",
+  "当然 says something follows naturally; もっとも sides with someone's reaction.",
+  "Not 最も (もっとも), \"most\", nor the sentence opener もっとも, \"mind you\".",
+]
 related = ["touzen-da", "wake-da"]
 examples = [
   { tatoeba = "51091_213804", ja = "そう言う{のももっともだ}。", en = "You have every reason to say so." },
@@ -19205,13 +19263,14 @@ formation = [
 ]
 explanation = """
 Gives the speaker's impression that something has a certain quality, \
-felt rather than seen: この写真には見る人を引きつけるものがある, \
-"there's something about this photo that draws people in". The quality is usually \
-strong: moving, impressive, sad."""
-notes = """
-Not the literal "there is a thing": 冷蔵庫に食べるものがある, "there's \
-something to eat in the fridge". The judgement use needs a word for \
-an impression before it, and the topic is often marked with には."""
+felt rather than seen. The quality is usually strong: moving, \
+impressive, sad.
+
+この写真には見る人を引きつけるものがある — There's something about this photo that draws people in."""
+notes = [
+  "Not the literal \"there is a thing\":\n冷蔵庫に食べるものがある — There's something to eat in the fridge.",
+  "The judgement use needs a word for an impression before it, and the topic is often marked with には.",
+]
 related = ["mono-da"]
 examples = [
   { source = "yomeru", id = "y1", ja = "この写真には見る人を引きつける{ものがある}。", en = "There's something about this photo that draws people in." },
@@ -19236,13 +19295,15 @@ formation = [
   "Verb［る］ + に値する   (読むに値する)",
 ]
 explanation = """
-Says something deserves an action or a reaction: 彼の努力は尊敬に値する, \
-"his effort deserves respect". It is formal and often goes with words \
-like 賞賛, 尊敬, 注目. The negative, 値しない, says something isn't \
-worth it."""
-notes = """
-In everyday speech, 〜価値がある says "worth": 見る価値がある. 値する \
-is mostly for praise or serious judgement, not for prices."""
+Says something deserves an action or a reaction. It is formal and \
+often goes with words like 賞賛, 尊敬, 注目. The negative, 値しない, says \
+something isn't worth it.
+
+彼の努力は尊敬に値する — His effort deserves respect."""
+notes = [
+  "In everyday speech, 〜価値がある says \"worth\": 見る価値がある.",
+  "値する is mostly for praise or serious judgement, not for prices.",
+]
 related = ["dake-atte"]
 examples = [
   { tatoeba = "291033_112643", ja = "彼はその賞{に値する}。", en = "He deserves the prize." },
@@ -19264,13 +19325,14 @@ rank = 759
 meaning = "it's no exaggeration to say (that)"
 formation = ["Clause + と言っても過言ではない   (天才だと言っても過言ではない)"]
 explanation = """
-Makes a strong claim and insists it isn't overstated: 彼は日本一の\
-料理人だと言っても過言ではない, "it's no exaggeration to say he's the \
-best cook in Japan". It is formal, typical of speeches, articles and \
-reviews."""
-notes = """
-過言 (かごん) means "saying too much". The claim before it is usually \
-big: the best, the most, a turning point."""
+Makes a strong claim and insists it isn't overstated. It is formal, \
+typical of speeches, articles and reviews.
+
+彼は日本一の料理人だと言っても過言ではない — It's no exaggeration to say he's the best cook in Japan."""
+notes = [
+  "過言 (かごん) means \"saying too much\".",
+  "The claim before it is usually big: the best, the most, a turning point.",
+]
 related = ["to-shika-iiyou-ga-nai"]
 examples = [
   { tatoeba = "301762_101931", ja = "彼は天才だ{と言っても過言ではない}。", en = "It is no exaggeration to say that he is a genius." },
@@ -19293,12 +19355,14 @@ meaning = "there's no other word for it than, can only be called"
 formation = ["Noun / Clause + としか言いようがない   (奇跡としか言いようがない)"]
 explanation = """
 Says one description is the only fitting one, often for something \
-surprising or hard to explain: 全員助かったのは奇跡としか言いようが\
-ない, "everyone surviving can only be called a miracle"."""
-notes = """
-Built from ようがない, "there's no way to", with しか: "no way to say it \
-except". としか言えない is a little weaker, "all I can say is". Often \
-with 運が悪い, 奇跡, 残念: words that close the discussion."""
+surprising or hard to explain.
+
+全員助かったのは奇跡としか言いようがない — Everyone surviving can only be called a miracle."""
+notes = [
+  "Built from ようがない, \"there's no way to\", with しか: \"no way to say it except\".",
+  "としか言えない is a little weaker, \"all I can say is\".",
+  "Often with 運が悪い, 奇跡, 残念: words that close the discussion.",
+]
 related = ["you-ga-nai", "to-itte-mo-kagon-de-wa-nai", "shika-nai"]
 examples = [
   { tatoeba = "17472_178619", ja = "君に賛成だ{としか言えない}。", en = "I can only say that I agree with you." },
@@ -19320,14 +19384,16 @@ rank = 670
 meaning = "it's thought that, it seems likely that (impersonal)"
 formation = ["Clause + と考えられる   (原因は寝不足だと考えられる)"]
 explanation = """
-Presents a conclusion as reasonable rather than as a personal opinion: \
-事故の原因は雨だと考えられる, "the cause of the accident is thought to \
-be the rain". Common in news, reports and essays. と考えられている, \
-"it is widely believed", is listed with と言われている."""
-notes = """
-と思われる is similar and a little softer. と思う and と考える put the \
-speaker forward; と考えられる steps back from it. Its negative \
-考えられない means "unthinkable"."""
+Presents a conclusion as reasonable rather than as a personal opinion. \
+Common in news, reports and essays. と考えられている, "it is widely believed", \
+is listed with と言われている.
+
+事故の原因は雨だと考えられる — The cause of the accident is thought to be the rain."""
+notes = [
+  "と思われる is similar and a little softer.",
+  "と思う and と考える put the speaker forward; と考えられる steps back from it.",
+  "Its negative 考えられない means \"unthinkable\".",
+]
 related = ["kangaerarenai", "you-to-omou", "to-iwarete-iru"]
 homographs = ["to-iwarete-iru"]
 examples = [
@@ -19353,13 +19419,14 @@ formation = [
 ]
 explanation = """
 Puts an opinion forward as a question, so it sounds careful and open \
-to discussion: この計画は少し無理なのではないだろうか, "isn't this plan \
-a bit unrealistic?". Common in essays, meetings and presentations."""
-notes = """
-のではないでしょうか is the polite spoken version, very common for \
-suggestions: 〜たほうがいいのではないでしょうか. んじゃないか is the \
-casual cousin. ではあるまいか is old-fashioned and written. のだろうか \
-without ない just wonders."""
+to discussion. Common in essays, meetings and presentations.
+
+この計画は少し無理なのではないだろうか — Isn't this plan a bit unrealistic?"""
+notes = [
+  "のではないでしょうか is the polite spoken version, very common for suggestions: 〜たほうがいいのではないでしょうか.",
+  "んじゃないか is the casual cousin. ではあるまいか is old-fashioned and written.",
+  "のだろうか without ない just wonders.",
+]
 related = ["n-ja-nai", "no-darou-ka", "mai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "この計画は少し無理な{のではないだろうか}。", en = "Isn't this plan a bit unrealistic?" },
@@ -19385,17 +19452,23 @@ formation = [
 ]
 hover = false
 explanation = """
-A negative of will or guess. About yourself, a firm resolve: もう二度と\
-嘘はつくまい, "I'll never tell a lie again". About others or events, a \
-guess: 彼はもう来るまい, "he probably won't come now". まいとして, \
-"trying not to": 忘れまいとしてメモした, "I wrote it down so as not to \
-forget"."""
-notes = """
-Written and a little old-fashioned. In speech: ないつもりだ (resolve) or \
-ないだろう (guess). Someone else's resolve takes まいと決める: 彼は泣く\
-まいと決めた. With nouns, ではあるまい, "it probably isn't". ようと〜まい\
-と, "whether or not", is a separate pattern. Search-only: まい hides \
-inside うまい, せまい and しまい."""
+A negative of will or guess. まいとして means "trying not to".
+
+A resolve, about yourself:
+もう二度と嘘はつくまい — I'll never tell a lie again.
+
+A guess, about others or events:
+彼はもう来るまい — He probably won't come now.
+
+Trying not to:
+忘れまいとしてメモした — I wrote it down so as not to forget."""
+notes = [
+  "Written and a little old-fashioned. In speech: ないつもりだ (resolve) or ないだろう (guess).",
+  "Someone else's resolve takes まいと決める:\n彼は泣くまいと決めた — He made up his mind not to cry.",
+  "With nouns, ではあるまい, \"it probably isn't\".",
+  "ようと〜まいと, \"whether or not\", is a separate pattern.",
+  "Search-only: まい hides inside うまい, せまい and しまい.",
+]
 related = ["tsumori", "deshou", "no-de-wa-nai-darou-ka"]
 examples = [
   { tatoeba = "313207_90506", ja = "彼女は泣く{まいと}気を張った。", en = "She steeled herself not to cry." },
@@ -19419,15 +19492,18 @@ formation = [
   "［な］Adjective / Noun + な + ものか   (平気なものか)",
 ]
 explanation = """
-A strong, emotional denial shaped like a question: あんな店、二度と\
-行くものか, "I'll never go to that shop again!". The speaker means the \
-opposite of the question: 負けるもんか, "no way I'll lose!"."""
-notes = """
-もんか is casual; ものですか sounds softer and older. Said with a \
-falling tone, never as a real question. Don't confuse it with どんな\
-ものか, "what kind of thing", where もの is just "thing". ことか, also \
-with a question word, exclaims "how much!". After a negative it can \
-also wish: 何とかならないものか, "isn't there something we can do?"."""
+A strong, emotional denial shaped like a question. The speaker means \
+the opposite of the question.
+
+あんな店、二度と行くものか — I'll never go to that shop again!
+負けるもんか — No way I'll lose!"""
+notes = [
+  "もんか is casual; ものですか sounds softer and older.",
+  "Said with a falling tone, never as a real question.",
+  "Don't confuse it with どんなものか, \"what kind of thing\", where もの is just \"thing\".",
+  "ことか, also with a question word, exclaims \"how much!\".",
+  "After a negative it can also wish:\n何とかならないものか — Isn't there something we can do?",
+]
 related = ["koto-ka", "mono-da", "kko-nai"]
 examples = [
   { tatoeba = "67798_230431", ja = "あの木までの競走なら君に負ける{もんか}。", en = "I'll bet that I can beat you to the tree." },
@@ -19451,13 +19527,14 @@ formation = [
   "［な］Adjective / Noun + である + かのようだ   (子供であるかのように)",
 ]
 explanation = """
-Compares something to what it is not, or isn't known to be: 彼は社長\
-であるかのように振る舞う, "he acts as if he were the boss". It \
-often comes with まるで and is a little literary."""
-notes = """
-ようだ alone usually guesses from evidence ("it seems"); かのようだ \
-makes a comparison the speaker knows is not true. With nouns: \
-夢であるかのよう, or simply 夢のよう."""
+Compares something to what it is not, or isn't known to be. It often \
+comes with まるで and is a little literary.
+
+彼は社長であるかのように振る舞う — He acts as if he were the boss."""
+notes = [
+  "ようだ alone usually guesses from evidence (\"it seems\"); かのようだ makes a comparison the speaker knows is not true.",
+  "With nouns: 夢であるかのよう, or simply 夢のよう.",
+]
 related = ["marude", "you-da", "mitai"]
 examples = [
   { tatoeba = "32314_195140", ja = "まるで夢を見ている{かのような}気分だった。", en = "I felt as if I were dreaming." },
@@ -19483,12 +19560,14 @@ formation = [
 hover = false
 explanation = """
 Looks at a bad situation and points to one thing that makes it less \
-bad: 雨だけど、風がないだけましだ, "it's raining, but at least there's \
-no wind". まし means "less bad, preferable"."""
-notes = """
-The first half is usually a complaint and the second a small comfort. \
-まだましだ, "still better", is related. Search-only: だけまし hides \
-inside いただけました."""
+bad. まし means "less bad, preferable".
+
+雨だけど、風がないだけましだ — It's raining, but at least there's no wind."""
+notes = [
+  "The first half is usually a complaint and the second a small comfort.",
+  "まだましだ, \"still better\", is related.",
+  "Search-only: だけまし hides inside いただけました.",
+]
 related = ["dake", "dake-atte"]
 examples = [
   { source = "yomeru", id = "y1", ja = "雨だけど、風がない{だけましだ}。", en = "It's raining, but at least there's no wind." },
@@ -19509,14 +19588,18 @@ rank = 759
 meaning = "it's simply (that), all there is to it, (I'll) just"
 formation = ["Verb / ［い］Adjective + だけのことだ   (やり直すだけのことだ)"]
 explanation = """
-Makes something sound simple and not worth worrying about: 失敗したら、\
-もう一度やるだけのことだ, "if I fail, I'll just do it again". Or it \
-plays a fact down: 少し疲れているだけのことだ, "I'm just a bit tired, \
-that's all"."""
-notes = """
-Often after a ば or たら clause: "if X, then simply Y". Don't confuse it \
-with だけのことはある, "as you'd expect of", which praises: さすが\
-プロだけのことはある."""
+Makes something sound simple and not worth worrying about, or plays a \
+fact down.
+
+Simply:
+失敗したら、もう一度やるだけのことだ — If I fail, I'll just do it again.
+
+That's all:
+少し疲れているだけのことだ — I'm just a bit tired, that's all."""
+notes = [
+  "Often after a ば or たら clause: \"if X, then simply Y\".",
+  "Don't confuse it with だけのことはある, \"as you'd expect of\", which praises: さすがプロだけのことはある.",
+]
 related = ["dake", "dake-atte", "ba-sumu"]
 examples = [
   { source = "yomeru", id = "y1", ja = "失敗したら、もう一度やる{だけのことだ}。", en = "If I fail, I'll just do it again." },
