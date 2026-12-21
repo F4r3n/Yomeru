@@ -19621,14 +19621,16 @@ meaning = "can't possibly, (it's) impossible to (with potential)"
 formation = ["Verb［できる］［た］ + ものではない   (食べられたものではない)"]
 hover = false
 explanation = """
-A strong, emotional "it's so bad that you can't": 辛すぎて、食べられた\
-ものではない, "it's too spicy to eat at all". わかったものではない \
-means "who knows": 何が起こるかわかったものではない, "there's no \
-telling what will happen"."""
-notes = """
-Casual: たもんじゃない. Mostly with potential verbs and わかる. \
-Search-only, because たものではない is also a plain "it is not a thing \
-that was…": ローマは一日で造られたものではない."""
+A strong, emotional "it's so bad that you can't". わかったものではない means \
+"who knows".
+
+辛すぎて、食べられたものではない — It's too spicy to eat at all.
+何が起こるかわかったものではない — There's no telling what will happen."""
+notes = [
+  "Casual: たもんじゃない.",
+  "Mostly with potential verbs and わかる.",
+  "Search-only, because たものではない is also a plain \"it is not a thing that was…\":\nローマは一日で造られたものではない — Rome wasn't built in a day.",
+]
 related = ["mono-da", "kko-nai"]
 examples = [
   { tatoeba = "264168_150386", ja = "次に何が起こるかわかっ{たものではない}。", en = "There is no telling what will happen next." },
@@ -19651,16 +19653,18 @@ meaning = "no sooner had (X) than (Y), just when (X), suddenly"
 formation = ["Verb［た］ + かと思うと   (光ったかと思うと)", "Verb［た］ + と思ったら   (帰ったと思ったら)"]
 explanation = """
 Something happens, and almost at once something else follows, to the \
-speaker's surprise: 電気が消えたかと思うと、すぐにまたついた, "the \
-lights had barely gone out when they came back on". With Verb［て］いた it \
-points to a quick change: 泣いていたかと思うと、もう笑っている, "a \
-moment ago they were crying, and now they're laughing"."""
-notes = """
-For things the speaker watches happen, not for their own acts, and the \
-second half is a fact, never a wish or a request. と思ったら also has \
-its plain meaning, "if you think": 間違っていると思ったら言ってね. \
-か〜ないかのうちに is even quicker; たとたんに is the neutral "the \
-moment"."""
+speaker's surprise. With Verb［て］いた it points to a quick change.
+
+No sooner… than:
+電気が消えたかと思うと、すぐにまたついた — The lights had barely gone out when they came back on.
+
+A quick change:
+泣いていたかと思うと、もう笑っている — A moment ago they were crying, and now they're laughing."""
+notes = [
+  "For things the speaker watches happen, not for their own acts, and the second half is a fact, never a wish or a request.",
+  "と思ったら also has its plain meaning, \"if you think\":\n間違っていると思ったら言ってね — If you think it's wrong, tell me.",
+  "か〜ないかのうちに is even quicker; たとたんに is the neutral \"the moment\".",
+]
 related = ["ka-nai-ka-no-uchi-ni", "ta-totan-ni", "to-omou", "ya-ina-ya", "nari"]
 examples = [
   { source = "yomeru", id = "y1", ja = "子どもは泣いていた{かと思うと}、もう笑っている。", en = "The child was crying a moment ago, and now they're already laughing." },
@@ -19682,13 +19686,13 @@ meaning = "just as, the instant (that), hardly … when"
 formation = ["Verb［る］ + か + Verb［ない］ + かのうちに   (出るか出ないかのうちに)", "Verb［た］ + か + Verb［ない］ + かのうちに   (終わったか終わらないかのうちに)"]
 explanation = """
 The same verb twice, "whether it happened or not yet", says the second \
-event came so fast that the first was barely done: チャイムが鳴るか鳴ら\
-ないかのうちに、子どもたちは外へ飛び出した, "the chime had hardly \
-sounded when the kids rushed outside"."""
-notes = """
-Like かと思うと, it describes what happened, in the past, and the second \
-half can't be an order or a plan. The verb is repeated exactly: 出るか\
-出ないか, 入るか入らないか. する verbs: 出発するかしないかのうちに."""
+event came so fast that the first was barely done.
+
+チャイムが鳴るか鳴らないかのうちに、子どもたちは外へ飛び出した — The chime had hardly sounded when the kids rushed outside."""
+notes = [
+  "Like かと思うと, it describes what happened, in the past, and the second half can't be an order or a plan.",
+  "The verb is repeated exactly: 出るか出ないか, 入るか入らないか. する verbs: 出発するかしないかのうちに.",
+]
 related = ["ka-to-omou-to", "ta-totan-ni", "uchi-ni", "ya-ina-ya"]
 examples = [
   { tatoeba = "24120_186984", ja = "家を{出るか出ないかのうちに}雨が降り出した。", en = "I had hardly left home when it began raining." },
@@ -19709,14 +19713,15 @@ rank = 635
 meaning = "after (a lot of trouble), in the end (with a bad result)"
 formation = ["Verb［た］ + あげく(に)   (迷ったあげく)", "Noun + の + あげく(に)   (けんかのあげく)"]
 explanation = """
-A long, tiring process ended in a disappointing result: 二時間も迷った\
-あげく、何も買わなかった, "after dithering for two whole hours, I \
-bought nothing". あげくの果てに, "and to top it all", adds the worst \
-part at the end of a list of troubles."""
-notes = """
-The tone is of regret or annoyance. 末に is close but neutral and often \
-ends well: 悩んだ末に合格した. With あげく the outcome is usually bad, \
-or at least not worth the trouble. Past results only, not plans."""
+A long, tiring process ended in a disappointing result. あげくの果てに, "and \
+to top it all", adds the worst part at the end of a list of troubles.
+
+二時間も迷ったあげく、何も買わなかった — After dithering for two whole hours, I bought nothing."""
+notes = [
+  "The tone is of regret or annoyance.",
+  "末に is close but neutral and often ends well: 悩んだ末に合格した. With あげく the outcome is usually bad, or at least not worth the trouble.",
+  "Past results only, not plans.",
+]
 related = ["sue-ni", "kekka"]
 examples = [
   { tatoeba = "19391_182167", ja = "{挙げ句の果てに}彼は刑務所行きになった。", en = "In the end, he landed in jail." },
@@ -19738,14 +19743,16 @@ rank = 759
 meaning = "on the occasion of, when (polite)"
 formation = ["Verb［る］ / Verb［た］ + 折に   (お会いした折に)", "Noun + の + 折に   (ご来日の折に)"]
 explanation = """
-A polite, slightly formal 時, for a good chance or a special moment: \
-京都へ行った折に、昔の友達に会った, "when I went to Kyoto, I met an \
-old friend". 折には often looks ahead in invitations: お近くにお越しの\
-折にはお寄りください, "when you're nearby, do drop in"."""
-notes = """
-Typical of letters, speeches and business talk. It suits pleasant or \
-neutral occasions, not accidents or trouble: 事故の折に sounds odd, \
-use 時に or 際に. 際に is more official; 折に is warmer."""
+A polite, slightly formal 時, for a good chance or a special moment. \
+折には often looks ahead in invitations.
+
+京都へ行った折に、昔の友達に会った — When I went to Kyoto, I met an old friend.
+お近くにお越しの折にはお寄りください — When you're nearby, do drop in."""
+notes = [
+  "Typical of letters, speeches and business talk.",
+  "It suits pleasant or neutral occasions, not accidents or trouble: 事故の折に sounds odd, use 時に or 際に.",
+  "際に is more official; 折に is warmer.",
+]
 related = ["sai-ni", "ni-saishite", "toki"]
 examples = [
   { tatoeba = "64745_227393", ja = "お暇の{折には}ぜひ遊びに来てください。", en = "Do come and see us when you are free." },
@@ -19768,14 +19775,16 @@ meaning = "on the occasion of, when (formal), at the time of"
 formation = ["Noun + に際して   (出発に際して)", "Verb［る］ + に際して   (契約するに際して)", "Noun + に際しての + Noun"]
 explanation = """
 Marks a special or official moment, usually a beginning, and what is \
-done or needed at that point: 契約に際し、身分証明書が必要です, "an \
-ID is required when signing the contract". It is the formal version \
-of 時 for announcements, rules and speeches."""
-notes = """
-に際し is even more written. Close to にあたって, which stresses getting \
-ready for an important step; に際して just marks the occasion. 際に \
-(N3) is the same idea a little less stiff. Not for everyday moments: \
-not ご飯を食べるに際して."""
+done or needed at that point. It is the formal version of 時 for \
+announcements, rules and speeches.
+
+契約に際し、身分証明書が必要です — An ID is required when signing the contract."""
+notes = [
+  "に際し is even more written.",
+  "Close to にあたって, which stresses getting ready for an important step; に際して just marks the occasion.",
+  "際に (N3) is the same idea a little less stiff.",
+  "Not for everyday moments: not ご飯を食べるに際して.",
+]
 related = ["ni-atatte", "sai-ni", "ori-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "契約{に際し}、身分証明書が必要です。", en = "An ID is required when signing the contract." },
@@ -19797,14 +19806,15 @@ meaning = "at the time of, when starting (something important)"
 formation = ["Noun + にあたって   (開会にあたって)", "Verb［る］ + にあたって   (始めるにあたって)"]
 explanation = """
 Sets the scene for an important step and what one does to prepare for \
-it, or one's resolve: 留学するにあたって、貯金を始めた, "with studying \
-abroad ahead, I started saving money". Common in speeches: \
-開会にあたり、一言ご挨拶申し上げます."""
-notes = """
-Formal; にあたり is stiffer still. Close to に際して, but にあたって \
-looks forward to a big event. Don't mix it up with に当たる, "to be \
-equivalent to, to fall on": 父の兄は私のおじに当たる. And literal \
-当たる: 火にあたって体を暖めた, "warmed up by the fire"."""
+it, or one's resolve. Common in speeches: 開会にあたり、一言ご挨拶申し上げます.
+
+留学するにあたって、貯金を始めた — With studying abroad ahead, I started saving money."""
+notes = [
+  "Formal; にあたり is stiffer still.",
+  "Close to に際して, but にあたって looks forward to a big event.",
+  "Don't mix it up with に当たる, \"to be equivalent to, to fall on\":\n父の兄は私のおじに当たる — My father's older brother is my uncle.",
+  "And literal 当たる:\n火にあたって体を暖めた — I warmed up by the fire.",
+]
 related = ["ni-saishite", "ni-ataru", "ni-sakidatte"]
 examples = [
   { source = "yomeru", id = "y1", ja = "留学する{にあたって}、貯金を始めた。", en = "With studying abroad ahead, I started saving money." },
@@ -19826,14 +19836,15 @@ rank = 630
 meaning = "prior to, before (an event)"
 formation = ["Noun + に先立って   (試合に先立って)", "Verb［る］ + に先立って   (出発するに先立って)", "Noun + に先立つ + Noun"]
 explanation = """
-Says something is done beforehand, to prepare for an event: 試合に先立\
-ち、開会式が行われた, "prior to the match, an opening ceremony was \
-held". It is a formal 前に, used for planned events and official \
-steps."""
-notes = """
-先立つ is literally "to stand ahead". 先立つもの is "what you need \
-first", usually money. に先駆けて is different: being first, ahead of \
-others. Not for small daily acts: not 寝るに先立って."""
+Says something is done beforehand, to prepare for an event. It is a \
+formal 前に, used for planned events and official steps.
+
+試合に先立ち、開会式が行われた — Prior to the match, an opening ceremony was held."""
+notes = [
+  "先立つ is literally \"to stand ahead\". 先立つもの is \"what you need first\", usually money.",
+  "に先駆けて is different: being first, ahead of others.",
+  "Not for small daily acts: not 寝るに先立って.",
+]
 related = ["ni-sakigakete", "ni-atatte", "mae-ni"]
 examples = [
   { tatoeba = "22576_185444", ja = "会{に先立って}彼らは夕食をとった。", en = "Prior to the meeting, they had dinner." },
@@ -19854,13 +19865,14 @@ rank = 634
 meaning = "therefore, consequently, accordingly"
 formation = ["Sentence (cause)。 + したがって、 + Sentence (result)"]
 explanation = """
-Starts a sentence that follows logically from the one before: 雨の日は\
-客が少ない。したがって、店を早く閉める, "there are few customers on \
-rainy days; therefore we close early". A formal, written だから."""
-notes = """
-For logical results in reports, rules and explanations, not for \
-feelings or requests. In speech, だから or それで. Not にしたがって \
-(N2, "as… changes, along with"), which follows a noun or verb."""
+Starts a sentence that follows logically from the one before. A \
+formal, written だから.
+
+雨の日は客が少ない。したがって、店を早く閉める — There are few customers on rainy days. Therefore we close early."""
+notes = [
+  "For logical results in reports, rules and explanations, not for feelings or requests. In speech, だから or それで.",
+  "Not にしたがって (N2, \"as… changes, along with\"), which follows a noun or verb.",
+]
 related = ["ni-shitagatte", "sorede", "kara-reason", "yue-ni"]
 examples = [
   { tatoeba = "53475_216172", ja = "{したがって}生産費を削る必要がある。", en = "Therefore, it is necessary to reduce the cost." },
@@ -19883,14 +19895,16 @@ meaning = "(doesn't) even (do), won't so much as"
 formation = ["Verb［stem］ + もしない   (見もしない)"]
 explanation = """
 Stresses that someone doesn't do even the smallest, most expected \
-thing, usually with annoyance: 彼は私の顔を見もしなかった, "he didn't \
-even look at me". Common with 見る, 聞く, 読む, 考える, 返事する \
-(返事もしない)."""
-notes = """
-Critical of others, or surprised at oneself: 考えもしなかった, "it never \
-crossed my mind". With a する verb, the noun takes も: 連絡もしない. \
-Compare ようともしない (N3), "won't even try". Search-only: もしない \
-is also plain も + しない (何もしない)."""
+thing, usually with annoyance. Common with 見る, 聞く, 読む, 考える, 返事する \
+(返事もしない).
+
+彼は私の顔を見もしなかった — He didn't even look at me."""
+notes = [
+  "Critical of others, or surprised at oneself:\n考えもしなかった — It never crossed my mind.",
+  "With a する verb, the noun takes も: 連絡もしない.",
+  "Compare ようともしない (N3), \"won't even try\".",
+  "Search-only: もしない is also plain も + しない (何もしない).",
+]
 related = ["you-to-shinai", "sae"]
 examples = [
   { tatoeba = "31805_194632", ja = "メグは私を見{もしなかった}。", en = "Meg didn't even look at me." },
@@ -19912,15 +19926,16 @@ rank = 759
 meaning = "I should have (done it) (regret)"
 formation = ["Verb［る］ + んだった   (買うんだった)"]
 explanation = """
-Regret about one's own past choice: もっと早く出るんだった, "I should \
-have left earlier". The verb stays in the dictionary form even though \
-the chance is past. The negative is its own entry: んじゃなかった, "I \
-shouldn't have"."""
-notes = """
-Spoken, often with a sigh or よ. About the speaker; for others, add \
-と言っている. Compare ばよかった (N4), the same regret, gentler and \
-more common. Search-only: plain の + だった (休みだったんだった) \
-looks the same."""
+Regret about one's own past choice. The verb stays in the dictionary \
+form even though the chance is past. The negative is its own entry: \
+んじゃなかった, "I shouldn't have".
+
+もっと早く出るんだった — I should have left earlier."""
+notes = [
+  "Spoken, often with a sigh or よ. About the speaker; for others, add と言っている.",
+  "Compare ばよかった (N4), the same regret, gentler and more common.",
+  "Search-only: plain の + だった (休みだったんだった) looks the same.",
+]
 related = ["n-ja-nakatta", "ba-yokatta", "beki-da"]
 examples = [
   { tatoeba = "30415_193250", ja = "もっと早くホテルの予約をしておく{んだった}。", en = "I ought to have made a hotel reservation earlier." },
@@ -19945,14 +19960,17 @@ formation = [
   "［な］Adjective + な + 思いをする   (いやな思いをする)",
 ]
 explanation = """
-Says someone went through a feeling because of what happened: 旅行中\
-楽しい思いをした, "I had a good time on the trip". Very common with \
-bad feelings: 怖い思い, 恥ずかしい思い, 寂しい思い. 思いをさせる: \
-"make someone feel": 寂しい思いをさせてごめん."""
-notes = """
-More vivid than plain adjective + なる or と思う: the feeling was lived \
-through, often over a while. Not 思う, "think". Fixed adjectives are \
-best learned with it: つらい思い, 悔しい思い."""
+Says someone went through a feeling because of what happened. Very \
+common with bad feelings: 怖い思い, 恥ずかしい思い, 寂しい思い. 思いをさせる is "make \
+someone feel".
+
+旅行中楽しい思いをした — I had a good time on the trip.
+寂しい思いをさせてごめん — Sorry for making you feel lonely."""
+notes = [
+  "More vivid than plain adjective + なる or と思う: the feeling was lived through, often over a while.",
+  "Not 思う, \"think\".",
+  "Fixed adjectives are best learned with it: つらい思い, 悔しい思い.",
+]
 related = ["to-omou", "ga-suru"]
 examples = [
   { tatoeba = "325595_78123", ja = "旅行中楽しい{思いをした}。", en = "I had a good time during the trip." },
@@ -20004,15 +20022,17 @@ formation = ["Verb［る］ / Verb［て］いる / Verb［た］ + ところに
 hover = false
 explanation = """
 At the moment of one situation, something else comes in, often a \
-person or a call: 風呂に入ったところに友達が来た, "a friend \
-turned up just as I got into the bath". ところを goes with verbs that \
-act on the scene, like 見る or 見つかる: 盗んでいるところを見つかった, \
-"was caught stealing"."""
-notes = """
-The second half is often unwelcome: an interruption, bad timing. お忙\
-しいところを is a polite set phrase: "though you're so busy". Search-\
-only, because ところに is mostly plain "at the place". ところを見ると \
-is a guess from what one sees."""
+person or a call. ところを goes with verbs that act on the scene, like 見る \
+or 見つかる.
+
+風呂に入ったところに友達が来た — A friend turned up just as I got into the bath.
+盗んでいるところを見つかった — He was caught stealing."""
+notes = [
+  "The second half is often unwelcome: an interruption, bad timing.",
+  "お忙しいところを is a polite set phrase: \"though you're so busy\".",
+  "Search-only, because ところに is mostly plain \"at the place\".",
+  "ところを見ると is a guess from what one sees.",
+]
 related = ["ru-tokoro", "te-iru-tokoro", "ta-tokoro", "naka-wo", "tokoro-wo-miru-to"]
 examples = [
   { tatoeba = "245339_169148", ja = "仕事に出かけようとしている{ところへ}電話が鳴った。", en = "I was about to leave for work when the telephone rang." },
@@ -20034,13 +20054,14 @@ meaning = "(I) was just (doing, thinking of) it"
 formation = ["Verb［て］ + いたところだ"]
 explanation = """
 Tells someone that you were in the middle of exactly what they bring \
-up: ちょうど君に電話しようと思っていたところだ, "I was just thinking \
-of calling you". Often with ちょうど, when someone arrives or calls at \
-the right moment."""
-notes = """
-ているところだ is "busy doing it right now"; ていたところだ is "was \
-doing it up to now", usually about the thing just mentioned. ていた\
-ところに joins a clause: "while I was doing X, Y happened"."""
+up. Often with ちょうど, when someone arrives or calls at the right \
+moment.
+
+ちょうど君に電話しようと思っていたところだ — I was just thinking of calling you."""
+notes = [
+  "ているところだ is \"busy doing it right now\"; ていたところだ is \"was doing it up to now\", usually about the thing just mentioned.",
+  "ていたところに joins a clause: \"while I was doing X, Y happened\".",
+]
 related = ["te-iru-tokoro", "ta-tokoro", "tokoro-ni"]
 examples = [
   { tatoeba = "40175_202940", ja = "ちょうどあなたのことをお話しし{ていたところです}。", en = "We were just talking about you." },
@@ -20061,15 +20082,16 @@ rank = 617
 meaning = "is in the process of (changing), is gradually (becoming)"
 formation = ["Verb［stem］ + つつある   (近づきつつある)"]
 explanation = """
-Describes a change that is under way, step by step: 冬が近づきつつ\
-ある, "winter is drawing near". It goes with verbs of change: 増える, \
-減る, 変わる, 回復する. Written or formal; in speech ている or てきて\
-いる is more usual."""
-notes = """
-With change verbs ている often means the change is done: 変わっている, \
-"has changed". つつある keeps it in progress. It isn't used for plain \
-activities like 食べる or 読む. つつ alone is a different point: \
-"while" or "even though"."""
+Describes a change that is under way, step by step. It goes with verbs \
+of change: 増える, 減る, 変わる, 回復する. Written or formal; in speech ている or \
+てきている is more usual.
+
+冬が近づきつつある — Winter is drawing near."""
+notes = [
+  "With change verbs ている often means the change is done: 変わっている, \"has changed\". つつある keeps it in progress.",
+  "It isn't used for plain activities like 食べる or 読む.",
+  "つつ alone is a different point: \"while\" or \"even though\".",
+]
 related = ["te-iru", "te-kuru", "tsutsu", "ippou-da"]
 examples = [
   { tatoeba = "31599_124388", ja = "冬が近づき{つつある}。", en = "Winter is drawing on." },
@@ -20091,13 +20113,15 @@ meaning = "on the way (out, back), just as (leaving)"
 formation = ["Verb［stem］ + がけに   (帰りがけに, 出がけに)"]
 explanation = """
 Something done or happening on the way somewhere, or right at the \
-moment of leaving: 帰りがけに郵便局に寄る, "I'll stop at the post \
-office on my way home". 出がけに is "just as I was going out": 出がけ\
-に電話が鳴った."""
-notes = """
-Only a few verbs take it: 帰る, 出る, 行く, 通る. ついでに is about \
-using the chance to do something extra; がけに is about the moment of \
-going. 途中で is "partway there", not right at the start."""
+moment of leaving. 出がけに is "just as I was going out".
+
+帰りがけに郵便局に寄る — I'll stop at the post office on my way home.
+出がけに電話が鳴った — The phone rang just as I was going out."""
+notes = [
+  "Only a few verbs take it: 帰る, 出る, 行く, 通る.",
+  "ついでに is about using the chance to do something extra; がけに is about the moment of going.",
+  "途中で is \"partway there\", not right at the start.",
+]
 related = ["tsuide-ni", "tochuu-de"]
 examples = [
   { tatoeba = "20451_183328", ja = "帰り{がけに}郵便局に寄るよ。", en = "I'll call by the post office on the way home." },
@@ -20119,15 +20143,20 @@ meaning = "whenever, every time (one sees, hears); whether … or …"
 formation = ["Verb［る］ + につけ   (見るにつけ, 聞くにつけ)", "A + につけ + B + につけ   (いいにつけ悪いにつけ)"]
 hover = false
 explanation = """
-With 見る, 聞く, 思う, 考える, a feeling or memory comes back every \
-time: この写真を見るにつけ、子どものころを思い出す, "every time I see \
-this photo, I remember my childhood". Doubled with opposites it means \
-"whether A or B": いいにつけ悪いにつけ, "for better or worse". 何かに\
-つけ is "at every turn"."""
-notes = """
-The second half is a feeling, a memory or a habit, not a single act. \
-たびに is the plain "every time". Search-only: につける, "to put on, \
-to attach", is everywhere (身につける)."""
+With 見る, 聞く, 思う, 考える, a feeling or memory comes back every time. \
+Doubled with opposites it means "whether A or B". 何かにつけ is "at every \
+turn".
+
+Whenever:
+この写真を見るにつけ、子どものころを思い出す — Every time I see this photo, I remember my childhood.
+
+Whether… or…:
+いいにつけ悪いにつけ — For better or worse"""
+notes = [
+  "The second half is a feeling, a memory or a habit, not a single act.",
+  "たびに is the plain \"every time\".",
+  "Search-only: につける, \"to put on, to attach\", is everywhere (身につける).",
+]
 related = ["tabi-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "この写真を見る{につけ}、子どものころを思い出す。", en = "Every time I see this photo, I remember my childhood." },
@@ -20149,15 +20178,19 @@ rank = 579
 meaning = "along with, as, with (a change); due to (an event)"
 formation = ["Noun + に伴って   (移転に伴って)", "Verb［る］ + の + に伴って   (増えるのに伴って)", "Noun + に伴う + Noun"]
 explanation = """
-One change or event brings another with it: 人口が増えるのに伴って、\
-町が大きくなった, "as the population grew, the town got bigger". It \
-also gives the cause of a consequence in notices: 移転にともない休業\
-いたします, "we'll be closed because of our move"."""
-notes = """
-Formal, for news and announcements. につれて is the everyday "as X, \
-gradually Y" and needs an ongoing change on both sides; に伴って can \
-also follow a single event. にしたがって is close too, but also means \
-"following rules"."""
+One change or event brings another with it. It also gives the cause of \
+a consequence in notices.
+
+Along with:
+人口が増えるのに伴って、町が大きくなった — As the population grew, the town got bigger.
+
+Due to:
+移転にともない休業いたします — We'll be closed because of our move."""
+notes = [
+  "Formal, for news and announcements.",
+  "につれて is the everyday \"as X, gradually Y\" and needs an ongoing change on both sides; に伴って can also follow a single event.",
+  "にしたがって is close too, but also means \"following rules\".",
+]
 related = ["ni-tsurete", "ni-shitagatte", "to-tomo-ni"]
 examples = [
   { tatoeba = "28167_191007", ja = "移転{にともない}５月３０日、３１日は休業いたします。", en = "Due to our office moving, we will be closed from May 30 to 31." },
@@ -20178,14 +20211,19 @@ rank = 578
 meaning = "as (X changes), the more … ; in accordance with, following"
 formation = ["Verb［る］ + にしたがって   (上がるにしたがって)", "Noun + にしたがって   (指示にしたがって)"]
 explanation = """
-Two uses. A change goes with another: 上に行くにしたがって、空気が薄く\
-なる, "the higher you go, the thinner the air gets". Or doing \
-something by a rule, an order or advice: 指示に従って書く, "write as \
-instructed". 従う is "to obey, to follow"."""
-notes = """
-In the "as" use, both halves are changes, like につれて, a bit more \
-formal. に沿って is "along, in line with (a plan)"; に基づいて is \
-"based on (facts)". The written form is に従い."""
+A change goes with another, or something is done by a rule, an order \
+or advice. 従う is "to obey, to follow".
+
+As, the more:
+上に行くにしたがって、空気が薄くなる — The higher you go, the thinner the air gets.
+
+Following:
+指示に従って書く — Write as instructed."""
+notes = [
+  "In the \"as\" use, both halves are changes, like につれて, a bit more formal.",
+  "に沿って is \"along, in line with (a plan)\"; に基づいて is \"based on (facts)\".",
+  "The written form is に従い.",
+]
 related = ["ni-tsurete", "ni-tomonatte", "ni-sotte", "ni-motozuite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "上に行く{にしたがって}、空気が薄くなる。", en = "The higher you go, the thinner the air gets." },
@@ -20207,13 +20245,15 @@ rank = 628
 meaning = "as a result of, after (doing)"
 formation = ["Verb［た］ + 結果   (話し合った結果)", "Noun + の + 結果   (調査の結果)"]
 explanation = """
-Gives what came out of an action or a process: よく話し合った結果、\
-引っ越すことにした, "after talking it over carefully, we decided to \
-move". The second half is a fact or a finding, usually in the past."""
-notes = """
-その結果 (N3) starts a new sentence: "as a result". あげく is for a \
-bad end after trouble; 末に for the end of a long struggle; 結果 is \
-neutral. Not for guesses or wishes in the second half."""
+Gives what came out of an action or a process. The second half is a \
+fact or a finding, usually in the past.
+
+よく話し合った結果、引っ越すことにした — After talking it over carefully, we decided to move."""
+notes = [
+  "その結果 (N3) starts a new sentence: \"as a result\".",
+  "あげく is for a bad end after trouble; 末に for the end of a long struggle; 結果 is neutral.",
+  "Not for guesses or wishes in the second half.",
+]
 related = ["sono-kekka", "ageku", "sue-ni"]
 examples = [
   { tatoeba = "275820_137416", ja = "大雪{の結果}、彼女は遅れた。", en = "She was late as a result of the heavy snow." },
@@ -20237,15 +20277,18 @@ rank = 566
 meaning = "on the way, in the middle of, partway (through)"
 formation = ["Verb［る］ + 途中で   (帰る途中で)", "Noun + の + 途中で   (話の途中で)"]
 explanation = """
-Two senses: on the way to a place, 家に帰る途中で雨に降られた, "I got \
-caught in the rain on my way home"; or partway through an activity, \
-映画の途中で寝てしまった, "I fell asleep in the middle of the film". \
-途中でやめる is "to give up halfway"."""
-notes = """
-途中で goes with something that happens; 途中に often places a thing \
-along the route: 駅へ行く途中に銀行がある, "there's a bank on the way \
-to the station". がけに is right as one leaves; ついでに is doing \
-something extra on the way."""
+On the way to a place, or partway through an activity. 途中でやめる is "to \
+give up halfway".
+
+On the way:
+家に帰る途中で雨に降られた — I got caught in the rain on my way home.
+
+Partway through:
+映画の途中で寝てしまった — I fell asleep in the middle of the film."""
+notes = [
+  "途中で goes with something that happens; 途中に often places a thing along the route:\n駅へ行く途中に銀行がある — There's a bank on the way to the station.",
+  "がけに is right as one leaves; ついでに is doing something extra on the way.",
+]
 related = ["gake-ni", "tsuide-ni"]
 examples = [
   { tatoeba = "256496_158034", ja = "私は家に帰る{途中で}嵐にあった。", en = "I got caught in a storm on my way home." },
@@ -20268,15 +20311,19 @@ meaning = "in (the rain), through, despite (a busy time)"
 formation = ["Noun + の + 中を   (雨の中を)", "［い］Adjective + 中を   (お忙しい中を)"]
 hover = false
 explanation = """
-With verbs of movement, going out in or through hard conditions: 雨の\
-中を出ていった, "went out in the rain". In polite speech, お忙しい中\
-を is "despite being so busy": お忙しい中をお越しいただき、ありがとう\
-ございます, "thank you for coming when you're so busy"."""
-notes = """
-中で marks where an action takes place; 中を is moving through it, or \
-pushing on despite it. お忙しい中(を) and お忙しいところを are both \
-polite thanks. Search-only: 箱の中を見る, plain "look inside", is \
-everywhere."""
+With verbs of movement, going out in or through hard conditions. In \
+polite speech, お忙しい中を is "despite being so busy".
+
+In, through:
+雨の中を出ていった — He went out in the rain.
+
+Despite:
+お忙しい中をお越しいただき、ありがとうございます — Thank you for coming when you're so busy."""
+notes = [
+  "中で marks where an action takes place; 中を is moving through it, or pushing on despite it.",
+  "お忙しい中(を) and お忙しいところを are both polite thanks.",
+  "Search-only: 箱の中を見る, plain \"look inside\", is everywhere.",
+]
 related = ["tokoro-ni", "ni-mo-kakawarazu"]
 examples = [
   { tatoeba = "293869_109821", ja = "彼は雨の{中を}出ていった。", en = "He went out in the rain." },
@@ -20298,15 +20345,19 @@ meaning = "once (X happens); for now, for the moment"
 formation = ["いったん + Verb［たら］ / Verb［ば］ / Verb［る］ + と"]
 hover = false
 explanation = """
-With a condition, "once X has happened, it's hard to undo": いったん悪\
-い癖がつくと、なおすのは難しい, "once a bad habit forms, it's hard to \
-break". On its own, a short pause before carrying on: いったん家に帰\
-ってから、また来ます, "I'll go home for now and come back later"."""
-notes = """
-In the first use the second half is often "can't go back" or "must \
-see it through". 一度 can mean "once" too but is about counting; \
-いったん stresses that a line is crossed. Search-only: いったん also \
-hides in 言ったんです."""
+With a condition, "once X has happened, it's hard to undo". On its \
+own, a short pause before carrying on.
+
+Once:
+いったん悪い癖がつくと、なおすのは難しい — Once a bad habit forms, it's hard to break.
+
+For now:
+いったん家に帰ってから、また来ます — I'll go home for now and come back later."""
+notes = [
+  "In the first use the second half is often \"can't go back\" or \"must see it through\".",
+  "一度 can mean \"once\" too but is about counting; いったん stresses that a line is crossed.",
+  "Search-only: いったん also hides in 言ったんです.",
+]
 related = ["tara", "ba"]
 examples = [
   { tatoeba = "66241_228883", ja = "{いったん}悪い癖がつくと、なおすのは難しい。", en = "Once a bad habit is formed, it is hard to get rid of it." },
@@ -20327,15 +20378,14 @@ rank = 640
 meaning = "based on, using (as material, a starting point)"
 formation = ["Noun + をもとに(して) + Verb   (話をもとに書く)", "Noun + をもとにした + Noun   (事実をもとにした映画)"]
 explanation = """
-Something new is made from a source: a story, data, experience. 祖母\
-の話をもとに、絵本を書いた, "I wrote a picture book based on my \
-grandmother's stories". The source is raw material; the result is \
-one's own work."""
-notes = """
-に基づいて (N3) is "based on" in the sense of following strictly: \
-rules, facts, a law. をもとに leaves room to build and change. Don't \
-confuse with 元に戻す, "to put back where it was", which is the verb \
-戻す, not this pattern."""
+Something new is made from a source: a story, data, experience. The \
+source is raw material; the result is one's own work.
+
+祖母の話をもとに、絵本を書いた — I wrote a picture book based on my grandmother's stories."""
+notes = [
+  "に基づいて (N3) is \"based on\" in the sense of following strictly: rules, facts, a law. をもとに leaves room to build and change.",
+  "Don't confuse with 元に戻す, \"to put back where it was\", which is the verb 戻す, not this pattern.",
+]
 related = ["ni-motozuite", "wo-chuushin-ni"]
 examples = [
   { tatoeba = "60243_222913", ja = "この映画は小説{をもとに}している。", en = "This film is an adaptation of a novel." },
@@ -20356,14 +20406,15 @@ rank = 574
 meaning = "over, about, surrounding (a dispute, an issue)"
 formation = ["Noun + をめぐって + Verb   (計画をめぐって対立する)", "Noun + をめぐる + Noun   (遺産をめぐる争い)"]
 explanation = """
-Names the issue that people argue, compete or talk about: 委員会は\
-その計画をめぐって意見が分かれた, "the committee was split over the \
-plan". めぐる is "to go around", so many voices circle one topic."""
-notes = """
-The second half is a dispute, a debate, rumors or a rivalry: 対立する, \
-争う, 議論する, 意見が分かれる. For a plain topic use について: not 天気\
-をめぐって話した. Literal めぐる, "to go around", also appears: 太陽\
-を巡る惑星, "planets orbiting the sun"."""
+Names the issue that people argue, compete or talk about. めぐる is "to \
+go around", so many voices circle one topic.
+
+委員会はその計画をめぐって意見が分かれた — The committee was split over the plan."""
+notes = [
+  "The second half is a dispute, a debate, rumors or a rivalry: 対立する, 争う, 議論する, 意見が分かれる.",
+  "For a plain topic use について: not 天気をめぐって話した.",
+  "Literal めぐる, \"to go around\", also appears:\n太陽を巡る惑星 — Planets orbiting the sun",
+]
 related = ["ni-tsuite", "ni-kanshite"]
 examples = [
   { tatoeba = "28258_191098", ja = "委員会はその計画{をめぐって}意見が分かれた。", en = "The committee was split over the project." },
@@ -20385,14 +20436,14 @@ rank = 600
 meaning = "regardless of, no matter (age, sex, weather)"
 formation = ["Noun + を問わず   (年齢を問わず, 昼夜を問わず)"]
 explanation = """
-Says a difference doesn't matter: the thing holds for every case. 年\
-齢を問わず人々はこの歌が好きだ, "people of all ages like this song". \
-問う is "to ask, to question", so it's "without asking about X"."""
-notes = """
-Typical nouns are ranges or pairs: 男女, 昼夜, 年齢, 国籍, 経験の有無, \
-晴雨. Common in job ads and notices. にかかわらず is close and also \
-takes verb pairs (行くか行かないかにかかわらず); を問わず mostly \
-follows nouns."""
+Says a difference doesn't matter: the thing holds for every case. 問う \
+is "to ask, to question", so it's "without asking about X".
+
+年齢を問わず人々はこの歌が好きだ — People of all ages like this song."""
+notes = [
+  "Typical nouns are ranges or pairs: 男女, 昼夜, 年齢, 国籍, 経験の有無, 晴雨. Common in job ads and notices.",
+  "にかかわらず is close and also takes verb pairs (行くか行かないかにかかわらず); を問わず mostly follows nouns.",
+]
 related = ["ni-kakawarazu"]
 examples = [
   { tatoeba = "282227_121778", ja = "年齢{を問わず}人々はこの歌が好きだ。", en = "People of all ages like this song." },
@@ -20414,14 +20465,15 @@ rank = 616
 meaning = "taking (X) as the opportunity, (X) prompted"
 formation = ["Noun + を契機に(して)   (退職を契機に)", "Verb［た］ + の + を契機に   (入院したのを契機に)"]
 explanation = """
-An event becomes the turning point that starts something new: 退職\
-を契機に茶道を始めた, "I took my retirement as the chance to take up \
-the tea ceremony". It is the formal, written version of をきっかけに."""
-notes = """
-Used for meaningful changes in life, business or society, not small \
-triggers. をきっかけに is the everyday word and fits anything; を\
-契機に sounds like a report or a speech. The event itself can be good \
-or bad: 病気を契機に."""
+An event becomes the turning point that starts something new. It is \
+the formal, written version of をきっかけに.
+
+退職を契機に茶道を始めた — I took my retirement as the chance to take up the tea ceremony."""
+notes = [
+  "Used for meaningful changes in life, business or society, not small triggers.",
+  "をきっかけに is the everyday word and fits anything; を契機に sounds like a report or a speech.",
+  "The event itself can be good or bad: 病気を契機に.",
+]
 related = ["wo-kikkake-ni"]
 examples = [
   { tatoeba = "327815_75903", ja = "退職{を契機に}茶道を始めた。", en = "I took the opportunity of retirement to begin studying the tea ceremony." },
@@ -20443,14 +20495,15 @@ rank = 589
 meaning = "except (for), excluding, apart from"
 formation = ["Noun + を除いて   (一人を除いて)", "Noun + を除く + Noun   (日曜を除く毎日)"]
 explanation = """
-Takes one thing out of a whole: 一人を除いてみんな帰った, "everyone \
-went home except one person". 除く is "to remove". With a negative, \
-it picks out the only exception: トムを除いてはだれも来なかった, "no \
-one came but Tom"."""
-notes = """
-A more formal 以外: notices write 日曜・祝日を除く, "except Sundays and \
-holidays". を除けば is "if you leave out": 値段を除けばいい車だ, "apart \
-from the price, it's a good car"."""
+Takes one thing out of a whole. 除く is "to remove". With a negative, it \
+picks out the only exception.
+
+一人を除いてみんな帰った — Everyone went home except one person.
+トムを除いてはだれも来なかった — No one came but Tom."""
+notes = [
+  "A more formal 以外: notices write 日曜・祝日を除く, \"except Sundays and holidays\".",
+  "を除けば is \"if you leave out\":\n値段を除けばいい車だ — Apart from the price, it's a good car.",
+]
 related = ["igai"]
 examples = [
   { tatoeba = "525709_190451", ja = "一人{を除いて}みんな帰った。", en = "Except for one person, everybody went home." },
@@ -20500,13 +20553,15 @@ rank = 721
 meaning = "with (feeling), full of, putting (love, effort) into"
 formation = ["Noun + を込めて + Verb   (心を込めて歌う)", "Noun + を込めた + Noun   (愛を込めた手紙)", "Noun + のこもった + Noun   (心のこもった料理)"]
 explanation = """
-A feeling or effort is put into an action, as if packed inside it: \
-感謝を込めて、花を贈った, "I sent flowers to show my \
-thanks". Common nouns: 心, 愛, 感謝, 願い, 力, 怒り."""
-notes = """
-心を込めて is "with all one's heart, carefully". The intransitive \
-こもる describes the result: 心のこもった贈り物, "a heartfelt gift". \
-Letters end with 愛を込めて, "with love"."""
+A feeling or effort is put into an action, as if packed inside it. \
+Common nouns: 心, 愛, 感謝, 願い, 力, 怒り.
+
+感謝を込めて、花を贈った — I sent flowers to show my thanks."""
+notes = [
+  "心を込めて is \"with all one's heart, carefully\".",
+  "The intransitive こもる describes the result:\n心のこもった贈り物 — A heartfelt gift",
+  "Letters end with 愛を込めて, \"with love\".",
+]
 related = ["wo-kanete"]
 examples = [
   { tatoeba = "268979_145583", ja = "心{を込めて}祈りなさい。", en = "Pray with all your heart." },
@@ -20528,15 +20583,18 @@ rank = 654
 meaning = "through, by way of; throughout (a period)"
 formation = ["Noun + を通じて   (友人を通じて, 一年を通じて)"]
 explanation = """
-The same two uses as を通して: a channel something passes through, \
-読書を通じて多くの言葉を覚える, "you learn many words through \
-reading"; or a whole stretch of time or space, 一年を通じて雨が多い, \
-"it rains a lot all year round"."""
-notes = """
-を通して (N3) means the same; を通して sounds more like someone chose \
-the channel on purpose, を通じて more like a neutral path, and it is \
-the usual one for "all through a period". 通じる alone is "to get \
-through, be understood": 話が通じる, 電話が通じない."""
+The same two uses as を通して: a channel something passes through, or a \
+whole stretch of time or space.
+
+Through:
+読書を通じて多くの言葉を覚える — You learn many words through reading.
+
+Throughout:
+一年を通じて雨が多い — It rains a lot all year round."""
+notes = [
+  "を通して (N3) means the same; を通して sounds more like someone chose the channel on purpose, を通じて more like a neutral path, and it is the usual one for \"all through a period\".",
+  "通じる alone is \"to get through, be understood\": 話が通じる, 電話が通じない.",
+]
 related = ["wo-tooshite", "ni-wattate"]
 examples = [
   { tatoeba = "280635_123364", ja = "読書{を通じて}多くの言葉が習得される。", en = "Many words are acquired through reading." },
@@ -20558,14 +20616,15 @@ rank = 759
 meaning = "relying on, with the help of, guided by"
 formation = ["Noun + を頼りに + Verb   (地図を頼りに歩く)"]
 explanation = """
-Uses something as the one guide or support for an action: 地図を頼\
-りに、ホテルを探した, "I found my way to the hotel with only a map \
-to go on". 頼り is "something to rely on": a map, a memory, a light, \
-a person."""
-notes = """
-The idiom 頼りにする is "to count on (someone)": 君を頼りにしている, \
-"I'm counting on you". 頼りない is "unreliable". をもとに is about \
-material to build from, を頼りに about what guides you."""
+Uses something as the one guide or support for an action. 頼り is \
+"something to rely on": a map, a memory, a light, a person.
+
+地図を頼りに、ホテルを探した — I found my way to the hotel with only a map to go on."""
+notes = [
+  "The idiom 頼りにする is \"to count on (someone)\":\n君を頼りにしている — I'm counting on you.",
+  "頼りない is \"unreliable\".",
+  "をもとに is about material to build from, を頼りに about what guides you.",
+]
 related = ["wo-moto-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "地図{を頼りに}、ホテルを探した。", en = "I found my way to the hotel with only a map to go on." },
@@ -20587,15 +20646,15 @@ rank = 722
 meaning = "in addition to, on top of, besides"
 formation = ["Noun + に加えて   (英語に加えて)", "Verb / ［い］Adjective + の + に加えて   (雨が降るのに加えて)"]
 explanation = """
-Adds a second item to a first, often of the same kind: 英語に加えて、\
-ドイツ語も勉強したい, "I want to study German in addition to \
-English". The second half usually has も. Slightly formal; in speech \
-だけでなく is common."""
-notes = """
-Both halves point the same way: two good things or two bad things \
-(雨に加えて風も強い). を加えて is the plain verb "adding": 砂糖を加えて\
-煮る, "add sugar and simmer". うえに (N3) is close and more \
-conversational."""
+Adds a second item to a first, often of the same kind. The second half \
+usually has も. Slightly formal; in speech だけでなく is common.
+
+英語に加えて、ドイツ語も勉強したい — I want to study German in addition to English."""
+notes = [
+  "Both halves point the same way: two good things or two bad things (雨に加えて風も強い).",
+  "を加えて is the plain verb \"adding\":\n砂糖を加えて煮る — Add sugar and simmer.",
+  "うえに (N3) is close and more conversational.",
+]
 related = ["ue-ni", "dake-de-naku", "bakari-de-naku"]
 examples = [
   { tatoeba = "256210_158320", ja = "私は英語{に加えて}、ドイツ語も勉強したい。", en = "I want to study German in addition to English." },
@@ -20616,15 +20675,16 @@ rank = 575
 meaning = "over, throughout, for (a whole span of time or space)"
 formation = ["Noun + にわたって + Verb   (三日間にわたって)", "Noun + にわたる + Noun   (長年にわたる研究)"]
 explanation = """
-Stresses how wide or long something is, from one end to the other: \
-その男は５０年にわたってその国を支配した, "the man ruled the \
-country for fifty years". The noun is a span: 三日間, 長年, 全国, \
-広い範囲, 二ページ."""
-notes = """
-Needs a range, not a point in time: not 三時にわたって. Formal; in \
-speech plain 間 or ずっと is enough. を通じて "all through a period" is \
-close; にわたって stresses the size of the span. 渡る alone is "to \
-cross": 道を渡る."""
+Stresses how wide or long something is, from one end to the other. The \
+noun is a span: 三日間, 長年, 全国, 広い範囲, 二ページ.
+
+その男は５０年にわたってその国を支配した — The man ruled the country for fifty years."""
+notes = [
+  "Needs a range, not a point in time: not 三時にわたって.",
+  "Formal; in speech plain 間 or ずっと is enough.",
+  "を通じて \"all through a period\" is close; にわたって stresses the size of the span.",
+  "渡る alone is \"to cross\": 道を渡る.",
+]
 related = ["wo-tsuujite", "kara-made", "kara-ni-kakete"]
 examples = [
   { tatoeba = "45370_208113", ja = "その男は５０年{にわたって}その国を支配した。", en = "The man controlled the country for fifty years." },
@@ -20646,13 +20706,15 @@ rank = 655
 meaning = "in response to, (living up) to (expectations, requests)"
 formation = ["Noun + に応えて   (期待に応えて, 声援に応えて)"]
 explanation = """
-Doing something to meet what others hope or ask for: そのピアニスト\
-はアンコールに応えて２曲弾いた, "the pianist played two encores". \
-期待に応える is "to live up to expectations"."""
-notes = """
-Typical nouns: 期待, 要望, 声援, 呼びかけ, 需要. に応じて "depending \
-on, in line with" adjusts to something; に応えて answers it. 答える \
-(answer a question) and 応える (respond to hopes) are both こたえる."""
+Doing something to meet what others hope or ask for. 期待に応える is "to \
+live up to expectations".
+
+そのピアニストはアンコールに応えて２曲弾いた — The pianist played two encores."""
+notes = [
+  "Typical nouns: 期待, 要望, 声援, 呼びかけ, 需要.",
+  "に応じて \"depending on, in line with\" adjusts to something; に応えて answers it.",
+  "答える (answer a question) and 応える (respond to hopes) are both こたえる.",
+]
 related = ["ni-oujite"]
 examples = [
   { source = "yomeru", id = "y3", ja = "市の呼びかけ{に応えて}、多くの人が集まった。", en = "Many people gathered in response to the city's appeal." },
@@ -20674,14 +20736,19 @@ rank = 653
 meaning = "depending on, according to, in proportion to; in answer to"
 formation = ["Noun + に応じて + Verb   (収入に応じて)", "Noun + に応じた + Noun   (年齢に応じた仕事)"]
 explanation = """
-Something changes to match something else: 仕事の量に応じて金を払う, \
-"you're paid according to the amount of work". With a request it is \
-"in answer to": 彼は我々の求めに応じて歌った, "he sang at our \
-request"."""
-notes = """
-Typical nouns: 必要, 収入, 能力, 年齢, 季節, 希望. 次第 (N3) is "it all \
-depends on"; に応じて is "adjusting in step with". に応えて is about \
-meeting hopes. 応じる alone is "to accept, to answer": 招待に応じる."""
+Something changes to match something else. With a request it is "in \
+answer to".
+
+According to:
+仕事の量に応じて金を払う — You're paid according to the amount of work.
+
+In answer to:
+彼は我々の求めに応じて歌った — He sang at our request."""
+notes = [
+  "Typical nouns: 必要, 収入, 能力, 年齢, 季節, 希望.",
+  "次第 (N3) is \"it all depends on\"; に応じて is \"adjusting in step with\". に応えて is about meeting hopes.",
+  "応じる alone is \"to accept, to answer\": 招待に応じる.",
+]
 related = ["shidai-depending", "ni-yotte", "ni-kotaete"]
 examples = [
   { tatoeba = "18021_179165", ja = "君がする仕事の量{に応じて}金を払おう。", say = "君がする仕事の量に応じてかねを払おう。", en = "We will pay you according to the amount of work you do." },
@@ -20703,15 +20770,19 @@ rank = 576
 meaning = "along (a road, a river); in line with (a plan, wishes)"
 formation = ["Noun + に沿って + Verb   (川に沿って歩く)", "Noun + に沿った + Noun   (希望に沿った計画)"]
 explanation = """
-Literally, following the line of something long: 川に沿って歩いた, "I \
-walked along the river". Figuratively, keeping to a plan, a policy \
-or someone's wishes: 計画に沿って準備を進める, "we'll get ready as \
-planned"."""
-notes = """
-For the figurative use, typical nouns are 方針, 計画, 希望, 期待, \
-流れ. に基づいて is "based on (facts, rules)"; に沿って is "keeping to \
-(a line)". ご期待に沿えず is a polite "sorry we couldn't meet your \
-wishes"."""
+Literally, following the line of something long. Figuratively, keeping \
+to a plan, a policy or someone's wishes.
+
+Along:
+川に沿って歩いた — I walked along the river.
+
+In line with:
+計画に沿って準備を進める — We'll get ready as planned."""
+notes = [
+  "For the figurative use, typical nouns are 方針, 計画, 希望, 期待, 流れ.",
+  "に基づいて is \"based on (facts, rules)\"; に沿って is \"keeping to (a line)\".",
+  "ご期待に沿えず is a polite \"sorry we couldn't meet your wishes\".",
+]
 related = ["ni-motozuite", "ni-shitagatte"]
 examples = [
   { tatoeba = "259103_141385", ja = "川{に沿って}歩いた。", en = "I walked along the river." },
@@ -20733,18 +20804,25 @@ rank = 583
 meaning = "toward, facing; for (a goal); (saying) to (someone's face)"
 formation = ["Noun + に向かって + Verb   (海に向かって, 夢に向かって)", "Noun + に向けて + Verb   (試験に向けて)"]
 explanation = """
-Heading for or facing something: 台風が九州に向かっている, "the \
-typhoon is heading for Kyushu"; a goal works too, 夢に向かって頑張る. \
-With a person and a speaking verb, it is "to someone's face": 親に向\
-かってそんな口をきくな, "don't talk to your parents like that". \
-に向けて (向ける, "turn toward") aims at a goal you work or prepare \
-for, or at the people a message is for: 試験に向けて勉強する, "study \
-for the exam"."""
-notes = """
-The "to someone's face" use is often critical of rudeness. に対して \
-is "toward" as an attitude (親切だ, 反対する); に向かって is the \
-direction you face or speak in. 机に向かう is an idiom: "to sit down \
-and study"."""
+Heading for or facing something, a place or a goal. With a person and \
+a speaking verb, it is "to someone's face". に向けて (向ける, "turn toward") \
+aims at a goal you work or prepare for, or at the people a message is \
+for.
+
+Toward:
+台風が九州に向かっている — The typhoon is heading for Kyushu.
+夢に向かって頑張る — Work hard toward one's dream.
+
+To someone's face:
+親に向かってそんな口をきくな — Don't talk to your parents like that.
+
+For a goal, with に向けて:
+試験に向けて勉強する — Study for the exam."""
+notes = [
+  "The \"to someone's face\" use is often critical of rudeness.",
+  "に対して is \"toward\" as an attitude (親切だ, 反対する); に向かって is the direction you face or speak in.",
+  "机に向かう is an idiom: \"to sit down and study\".",
+]
 related = ["ni-taishite", "muke"]
 examples = [
   { tatoeba = "53007_215706", ja = "ジュディは私{に向かって}微笑んだ。", en = "Judy smiled at me." },
@@ -20767,15 +20845,15 @@ rank = 571
 meaning = "under (a teacher, a rule, conditions)"
 formation = ["Noun + のもとで   (先生のもとで, 法のもとで)"]
 explanation = """
-Under someone's guidance or protection, or under a rule or condition: \
-ブラウン先生のもとで数学を学びました, "I studied math under Dr. \
-Brown". のもとに is more written: 平和の名のもとに, "in the name of \
-peace"."""
-notes = """
-Often written の下で, which also reads のしたで, "physically beneath": \
-机の下で is のした. A teacher, a law, a system, conditions take もと; \
-a desk or a tree takes した. Because of that, の下で isn't a search \
-form here."""
+Under someone's guidance or protection, or under a rule or condition. \
+のもとに is more written.
+
+ブラウン先生のもとで数学を学びました — I studied math under Dr. Brown.
+平和の名のもとに — In the name of peace"""
+notes = [
+  "Often written の下で, which also reads のしたで, \"physically beneath\": 机の下で is のした. A teacher, a law, a system, conditions take もと; a desk or a tree takes した.",
+  "Because of that, の下で isn't a search form here.",
+]
 related = ["wo-moto-ni"]
 examples = [
   { tatoeba = "34229_197050", ja = "ブラウン先生{のもとで}数学を学びました。", en = "I studied mathematics under Dr. Brown." },
@@ -20796,13 +20874,14 @@ rank = 582
 meaning = "affecting, at stake, concerning (life, honor)"
 formation = ["Noun + にかかわる   (命にかかわる)", "Noun + にかかわる + Noun   (将来にかかわる問題)"]
 explanation = """
-Says something has serious effects on a vital matter: それは命にかか\
-わる問題だ, "it's a matter of life or death". The noun is something \
-important: 命, 名誉, 将来, 信用, 生活."""
-notes = """
-関わる also means "to be involved in": 子どもの教育に関わる仕事, "work \
-connected with children's education". にかかわらず (regardless of) and \
-にかかわりなく are different points despite the same verb."""
+Says something has serious effects on a vital matter. The noun is \
+something important: 命, 名誉, 将来, 信用, 生活.
+
+それは命にかかわる問題だ — It's a matter of life or death."""
+notes = [
+  "関わる also means \"to be involved in\":\n子どもの教育に関わる仕事 — Work connected with children's education",
+  "にかかわらず (regardless of) and にかかわりなく are different points despite the same verb.",
+]
 related = ["ni-kakawarazu", "ni-kanshite"]
 examples = [
   { tatoeba = "42063_204821", ja = "それは命{にかかわる}問題だ。", en = "It is a matter of life or death." },
@@ -20824,13 +20903,19 @@ meaning = "per, for each; due to, because of (notices)"
 formation = ["Noun + につき   (一人につき, 工事中につき)"]
 hover = false
 explanation = """
-Two uses. With a unit, "per": この牛肉は１ポンドにつき４ドルです, "this \
-beef is four dollars a pound". In signs and notices, a formal reason: \
-工事中につき通行止め, "road closed for construction"."""
-notes = """
-The reason use is stiff and written: 本日は休業日につき, "as today is \
-a holiday". につきまして is a polite について, "about". Search-only: \
-につき also hides in 席につきなさい and 駅につきました."""
+With a unit, it means "per". In signs and notices, it gives a formal \
+reason.
+
+Per:
+この牛肉は１ポンドにつき４ドルです — This beef is four dollars a pound.
+
+Due to:
+工事中につき通行止め — Road closed for construction"""
+notes = [
+  "The reason use is stiff and written: 本日は休業日につき, \"as today is a holiday\".",
+  "につきまして is a polite について, \"about\".",
+  "Search-only: につき also hides in 席につきなさい and 駅につきました.",
+]
 related = ["tame-ni", "ni-tsuite", "goto-ni"]
 examples = [
   { tatoeba = "59705_222379", ja = "この牛肉は１ポンド{につき}４ドルです。", en = "This beef is four dollars per pound." },
@@ -20852,13 +20937,16 @@ meaning = "at, in, by (formal で)"
 formation = ["Noun + にて   (会場にて, 郵送にて)"]
 hover = false
 explanation = """
-A formal, written で for a place, a means or a time limit: 会場にて受付\
-を行います, "registration takes place at the venue". Seen in notices, \
-emails, announcements: 郵送にてお送りします, "we'll send it by post"."""
-notes = """
-Only in written or formal speech; in conversation it sounds stiff. 以\
-上にて is "with that (we finish)". Search-only: にて hides in 似ている \
-written にている, and in にてこずる."""
+A formal, written で for a place, a means or a time limit. Seen in \
+notices, emails, announcements.
+
+会場にて受付を行います — Registration takes place at the venue.
+郵送にてお送りします — We'll send it by post."""
+notes = [
+  "Only in written or formal speech; in conversation it sounds stiff.",
+  "以上にて is \"with that (we finish)\".",
+  "Search-only: にて hides in 似ている written にている, and in にてこずる.",
+]
 related = ["de-particle"]
 examples = [
   { source = "yomeru", id = "y1", ja = "会場{にて}受付を行います。", en = "Registration takes place at the venue." },
@@ -20880,14 +20968,19 @@ rank = 558
 meaning = "to leave (it) to; letting (anger, chance) take over"
 formation = ["Noun + に任せる   (君に任せる)", "Noun + に任せて + Verb   (怒りに任せて)"]
 explanation = """
-To hand a decision or a job to someone: 最終決定は彼に任せた, "we left \
-the final decision to him". With a feeling or force, に任せて means \
-letting it drive you: 怒りに任せて、皿を投げた, "letting \
-their anger take over, they threw a plate"."""
-notes = """
-Full shape: XをYに任せる, "leave X to Y". The second use goes with 怒\
-り, 勢い, 想像, 時間 and often sounds out of control. 運に任せる is \
-"to leave it to luck"."""
+To hand a decision or a job to someone. With a feeling or force, に任せて \
+means letting it drive you.
+
+Leave it to:
+最終決定は彼に任せた — We left the final decision to him.
+
+Letting it take over:
+怒りに任せて、皿を投げた — Letting their anger take over, they threw a plate."""
+notes = [
+  "Full shape: XをYに任せる, \"leave X to Y\".",
+  "The second use goes with 怒り, 勢い, 想像, 時間 and often sounds out of control.",
+  "運に任せる is \"to leave it to luck\".",
+]
 related = ["te-morau"]
 examples = [
   { tatoeba = "17495_178643", ja = "君{にまかせる}よ。", en = "I'm leaving it to you." },
@@ -20910,15 +21003,16 @@ meaning = "besides, on top of (being), not only … but also"
 formation = ["Verb / ［い］Adjective + 上に   (道に迷った上に)", "［な］Adjective + な + 上に   (便利な上に)", "Noun + の / である + 上に   (学生である上に)"]
 hover = false
 explanation = """
-Adds a second fact pointing the same way as the first: この店は安い\
-うえに、おいしい, "this place is cheap, and the food is good too". \
-Two good points, or two bad ones: 道に迷った上に、雨にまで降られた, \
-"we got lost, and on top of that we got caught in the rain"."""
-notes = """
-The second half is a fact, not an order or a request: not 安い上に\
-買いなさい. Don't confuse with た上で, "after doing, then", or plain \
-"on top of": 箱の上に置く. That literal use is why it's search-only. \
-に加えて is more formal; そのうえ starts a sentence."""
+Adds a second fact pointing the same way as the first: two good \
+points, or two bad ones.
+
+この店は安いうえに、おいしい — This place is cheap, and the food is good too.
+道に迷った上に、雨にまで降られた — We got lost, and on top of that we got caught in the rain."""
+notes = [
+  "The second half is a fact, not an order or a request: not 安い上に買いなさい.",
+  "Don't confuse with た上で, \"after doing, then\", or plain \"on top of\": 箱の上に置く. That literal use is why it's search-only.",
+  "に加えて is more formal; そのうえ starts a sentence.",
+]
 related = ["sono-ue", "ni-kuwaete", "ta-ue-de", "bakari-de-naku"]
 examples = [
   { tatoeba = "280391_123606", ja = "道に迷った{上に}、雨にまで降られた。", en = "We lost our way, and what was worse, we were caught in a shower." },
@@ -20942,12 +21036,14 @@ meaning = "moreover, besides, in addition, on top of that"
 formation = ["Sentence. + その上 + Sentence."]
 explanation = """
 Starts a sentence that adds another point to the last one, usually in \
-the same direction: 暑かった。その上、湿度が高かった, "it was hot, and \
-humid on top of that". Neutral in tone, fine in speech and writing."""
-notes = """
-おまけに is more casual and often a complaint; しかも adds something \
-more striking. Within one sentence, use 上に. その上 can also be \
-literal, "on top of that thing": その上に座るな, "don't sit on it"."""
+the same direction. Neutral in tone, fine in speech and writing.
+
+暑かった。その上、湿度が高かった — It was hot. And humid on top of that."""
+notes = [
+  "おまけに is more casual and often a complaint; しかも adds something more striking.",
+  "Within one sentence, use 上に.",
+  "その上 can also be literal, \"on top of that thing\":\nその上に座るな — Don't sit on it.",
+]
 related = ["ue-ni", "omake-ni", "shikamo"]
 examples = [
   { tatoeba = "267097_147463", ja = "暑かった。{その上}湿度が高かった。", en = "It was hot, and in addition, it was humid." },
