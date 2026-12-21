@@ -4903,14 +4903,16 @@ formation = [
 ]
 explanation = """
 Literally "if not, it won't do": something has to be done or be so. \
-〜なければならない sounds firm and fits rules, duties and writing; \
-〜なければいけない is more usual in speech and for personal needs: 明日は\
-早く起きなければいけない, "I have to get up early tomorrow"."""
-notes = """
-Speech shortens it to 〜なきゃ (〜なきゃいけない, or just なきゃ): もう寝な\
-きゃ. Same meaning as 〜なくてはいけない; 〜ないと is the most casual. The \
-opposite, "don't have to", is 〜なくてもいい. 〜なければ alone is just \
-"if not": 急がなければ遅れる."""
+〜なければならない sounds firm and fits rules, duties and writing; 〜なければいけない is \
+more usual in speech and for personal needs.
+
+明日は早く起きなければいけない — I have to get up early tomorrow."""
+notes = [
+  "Speech shortens it to 〜なきゃ (〜なきゃいけない, or just なきゃ):\nもう寝なきゃ — I've got to go to bed.",
+  "Same meaning as 〜なくてはいけない; 〜ないと is the most casual.",
+  "The opposite, \"don't have to\", is 〜なくてもいい.",
+  "〜なければ alone is just \"if not\":\n急がなければ遅れる — If you don't hurry, you'll be late.",
+]
 related = ["nakute-wa-ikenai", "nai-to", "nakute-mo-ii", "ba"]
 examples = [
   { tatoeba = "311077_92632", ja = "彼女はそこへ行か{なければならない}。", en = "She must go there." },
@@ -4935,15 +4937,20 @@ formation = [
   "［な］Adjective / Noun + でも   (雨でも)",
 ]
 explanation = """
-B happens or holds whatever A is: 雨が降っても行きます, "I'll go even if \
-it rains". Often たとえ (even if) comes first, or a question word for \
-"no matter": 何を言っても, "whatever you say"; いつ会っても, "every \
-time I see him"."""
+B happens or holds whatever A is. Often たとえ (even if) comes first, or \
+a question word for "no matter".
+
+Even if:
+雨が降っても行きます — I'll go even if it rains.
+
+No matter, with a question word:
+何を言っても — Whatever you say
+いつ会っても — Every time I see him"""
 notes = [
   "After nouns and な-adjectives it is でも (雨でも, 静かでも), spelled like the particle でも (\"or something, even\").",
   "どんなに〜ても means \"however much\".",
   "It is the reverse of たら and ば: B doesn't depend on A.",
-  "A pair covers both cases: 行っても行かなくても, \"whether I go or not\".",
+  "A pair covers both cases:\n行っても行かなくても — Whether I go or not",
   "Casual speech says 〜たって / 〜だって (高くたって).",
   "〜てもいい (permission) is built on it: \"even if you do it, it's fine\".",
 ]
@@ -4972,13 +4979,14 @@ formation = [
 ]
 explanation = """
 The て-form of ない. It usually gives a reason, followed by a feeling or \
-a result: 行けなくて残念です, "I'm sorry I can't go"; 彼女が来なくてがっか\
-りした, "I was disappointed she didn't come"."""
-notes = """
-For "without doing" or "instead of doing", use 〜ないで, not なくて: 朝\
-ご飯を食べないで出かけた. なくて gives causes; ないで tells how, or \
-what instead, and requests are always 〜ないでください. "Not A but B" \
-with nouns is ではなくて (じゃなくて)."""
+a result.
+
+行けなくて残念です — I'm sorry I can't go.
+彼女が来なくてがっかりした — I was disappointed she didn't come."""
+notes = [
+  "For \"without doing\" or \"instead of doing\", use 〜ないで, not なくて; requests are always 〜ないでください:\n朝ご飯を食べないで出かけた — I went out without eating breakfast.",
+  "\"Not A but B\" with nouns is ではなくて (じゃなくて).",
+]
 related = ["naide", "de-wa-naku", "kute"]
 examples = [
   { tatoeba = "28662_173368", ja = "行け{なくて}残念です。", en = "I'm sorry I can't go." },
@@ -5295,16 +5303,17 @@ formation = [
 ]
 explanation = """
 Turns a verb into respectful language, raising the person who does it: \
-a teacher, a customer, someone older. 先生はもうお帰りになりました, "the \
-teacher has already gone home". It is the respectful rung of keigo; the \
-humble rung (お〜する) lowers your own actions, and です／ます are just \
-polite."""
-notes = """
-Never about yourself or your own family. Verbs with a respectful verb of \
-their own use that instead: いる／行く／来る → いらっしゃる, する → \
-なさる, 食べる → 召し上がる, 言う → おっしゃる, 見る → ご覧になる. \
-Verbs with a one-kana stem (見る, いる, 寝る) don't take it. Most native \
-verbs take お, most kanji compounds ご."""
+a teacher, a customer, someone older. It is the respectful rung of \
+keigo; the humble rung (お〜する) lowers your own actions, and です／ます are \
+just polite.
+
+先生はもうお帰りになりました — The teacher has already gone home."""
+notes = [
+  "Never about yourself or your own family.",
+  "Verbs with a respectful verb of their own use that instead: いる／行く／来る → いらっしゃる, する → なさる, 食べる → 召し上がる, 言う → おっしゃる, 見る → ご覧になる.",
+  "Verbs with a one-kana stem (見る, いる, 寝る) don't take it.",
+  "Most native verbs take お, most kanji compounds ご.",
+]
 related = ["o-suru", "irassharu", "nasaru", "o-kudasai"]
 examples = [
   { tatoeba = "37614_200412", ja = "どのくらい私を{お待ちになって}いましたか。", en = "How long have you been waiting for me?" },
@@ -5329,17 +5338,17 @@ formation = [
 ]
 explanation = """
 The humble rung of keigo: you lower your own action to show respect to \
-the person it is done for or toward. 荷物をお持ちしましょうか, "shall I \
-carry your bag?". Using いたす for する (お持ちいたします) makes it \
-humbler still. The respectful rung, for the other person's actions, is \
-お〜になる."""
-notes = """
-Only for actions that involve or affect the other person: お送りする \
-(see someone home), お知らせする (let someone know); not for something \
-you do on your own, like walking or sleeping. Never for the listener's \
-actions: for those use お〜になる or お〜ください. Kanji compounds take \
-ご, with a few common exceptions (お電話する, お約束する). お願いします \
-is this pattern, worn into a set phrase."""
+the person it is done for or toward. Using いたす for する (お持ちいたします) makes \
+it humbler still. The respectful rung, for the other person's actions, \
+is お〜になる.
+
+荷物をお持ちしましょうか — Shall I carry your bag?"""
+notes = [
+  "Only for actions that involve or affect the other person: お送りする (see someone home), お知らせする (let someone know); not for something you do on your own, like walking or sleeping.",
+  "Never for the listener's actions: for those use お〜になる or お〜ください.",
+  "Kanji compounds take ご, with a few common exceptions (お電話する, お約束する).",
+  "お願いします is this pattern, worn into a set phrase.",
+]
 related = ["o-ni-naru", "itasu", "te-oru"]
 examples = [
   { tatoeba = "24133_186996", ja = "家まで車で{お送りしましょう}か。", en = "Shall I drive you home?" },
@@ -5363,17 +5372,17 @@ formation = [
   "ご + Noun (a する-verb noun) + ください   (連絡 → ご連絡ください)",
 ]
 explanation = """
-A more respectful version of 〜てください, heard from shop staff, on \
-signs and in announcements: 少々お待ちください, "please wait a moment". \
-It asks the listener to do something while raising them, like \
-お〜になる."""
-notes = """
-Not the same as お茶をください, which asks for a thing (お茶 is just a \
-noun). Verbs with a special respectful verb use it instead: \
-いらっしゃってください (or おいでください), 召し上がってください, \
-ご覧ください. Like お〜になる, it doesn't work with one-kana stems: \
-not お見ください. Negative: お〜にならないでください, though signs \
-prefer ご遠慮ください."""
+A more respectful version of 〜てください, heard from shop staff, on signs \
+and in announcements. It asks the listener to do something while \
+raising them, like お〜になる.
+
+少々お待ちください — Please wait a moment."""
+notes = [
+  "Not the same as お茶をください, which asks for a thing (お茶 is just a noun).",
+  "Verbs with a special respectful verb use it instead: いらっしゃってください (or おいでください), 召し上がってください, ご覧ください.",
+  "Like お〜になる, it doesn't work with one-kana stems: not お見ください.",
+  "Negative: お〜にならないでください, though signs prefer ご遠慮ください.",
+]
 related = ["te-kudasai", "o-ni-naru", "wo-kudasai"]
 examples = [
   { tatoeba = "64133_226784", ja = "{お入りください}。", en = "Come right in." },
@@ -5398,16 +5407,16 @@ formation = [
   "Noun + でいらっしゃる   (respectful です: 田中様でいらっしゃいますか)",
 ]
 explanation = """
-The respectful verb standing in for いる, 行く and 来る when the subject \
-is someone you look up to: 社長は会議室にいらっしゃいます, "the \
-president is in the meeting room". Which of the three it means comes \
-from context. After a て-form it replaces ている: 待っていらっしゃる."""
-notes = """
-Its ます-form is いらっしゃいます, not いらっしゃります; the same goes \
-for なさる, くださる and おっしゃる. いらっしゃいませ, "welcome", greets \
-customers; plain いらっしゃい welcomes guests or, to a child, means \
-"come here". Never for yourself: the humble verbs are おる (いる) and \
-参る (行く, 来る)."""
+The respectful verb standing in for いる, 行く and 来る when the subject is \
+someone you look up to. Which of the three it means comes from \
+context. After a て-form it replaces ている (待っていらっしゃる).
+
+社長は会議室にいらっしゃいます — The president is in the meeting room."""
+notes = [
+  "Its ます-form is いらっしゃいます, not いらっしゃります; the same goes for なさる, くださる and おっしゃる.",
+  "いらっしゃいませ, \"welcome\", greets customers; plain いらっしゃい welcomes guests or, to a child, means \"come here\".",
+  "Never for yourself: the humble verbs are おる (いる) and 参る (行く, 来る).",
+]
 related = ["o-ni-naru", "nasaru", "te-oru"]
 examples = [
   { tatoeba = "278078_125914", ja = "長く{いらっしゃる}つもりですか。", en = "Are you going to stay long?" },
@@ -5432,14 +5441,16 @@ formation = [
 ]
 explanation = """
 The respectful verb for する, used for what a customer, a guest or a \
-superior does. 何になさいますか, "what will you have?", is the stock \
-question when someone orders. It replaces する after a noun too: \
-ご心配なさらないでください, "please don't worry"."""
-notes = """
-The ます-form is なさいます, not なさります. Its command form, なさい, \
-became a firm instruction to children (早く寝なさい): same root, very \
-different feel. Never for yourself: the humble する is いたす. In very \
-polite speech, ご + noun + なさる is common (ご利用なさる)."""
+superior does. It replaces する after a noun too.
+
+何になさいますか — What will you have?
+ご心配なさらないでください — Please don't worry."""
+notes = [
+  "The ます-form is なさいます, not なさります.",
+  "Its command form, なさい, became a firm instruction to children (早く寝なさい): same root, very different feel.",
+  "Never for yourself: the humble する is いたす.",
+  "In very polite speech, ご + noun + なさる is common (ご利用なさる).",
+]
 related = ["nasai", "itasu", "irassharu", "o-ni-naru"]
 examples = [
   { tatoeba = "39470_202257", ja = "デザートは何に{なさいます}か？", en = "What would you like for dessert?" },
@@ -5465,14 +5476,15 @@ formation = [
 ]
 explanation = """
 The humble verb for する: you lower your own doing, mostly in work \
-settings, to customers, in speeches. 私がご案内いたします, "I will show \
-you the way". よろしくお願いいたします is a humbler よろしくお願いし\
-ます, closing emails and introductions."""
-notes = """
-Almost always in its ます-form; written in kana more often than as 致す. \
-Never for the listener's actions: that is なさる. Other humble verbs at \
-this level: おる for いる (te-oru), 参る for 行く／来る (明日参ります), \
-申す for 言う (田中と申します, "my name is Tanaka")."""
+settings, to customers, in speeches. よろしくお願いいたします is a humbler \
+よろしくお願いします, closing emails and introductions.
+
+私がご案内いたします — I will show you the way."""
+notes = [
+  "Almost always in its ます-form; written in kana more often than as 致す.",
+  "Never for the listener's actions: that is なさる.",
+  "Other humble verbs at this level: おる for いる (te-oru), 参る for 行く／来る (明日参ります), 申す for 言う:\n田中と申します — My name is Tanaka.",
+]
 related = ["nasaru", "o-suru", "te-oru"]
 examples = [
   { tatoeba = "52790_215488", ja = "ジョンソン氏をご紹介{いたします}。", en = "May I present Mr Johnson to you?" },
@@ -5496,17 +5508,17 @@ formation = [
   "Noun + でございます   (= です)",
 ]
 explanation = """
-A very polite way of saying あります, and with で, of です. It is the \
-voice of shops, hotels and announcements: お手洗いは二階でございます, \
-"the restroom is on the second floor". It also lives on in set phrases: \
-ありがとうございます, おはようございます."""
-notes = """
-For a person's presence, use いらっしゃる (someone else) or おります \
-(you or your side), not ございます. でございます can describe yourself, \
-though: 受付の田中でございます. Plain ござる is old: you'll meet it in \
-samurai films, not in speech. With い-adjectives it gives old \
-forms like おいしゅうございます, now rare outside set greetings \
-(おめでとうございます)."""
+A very polite way of saying あります, and with で, of です. It is the voice \
+of shops, hotels and announcements. It also lives on in set phrases: \
+ありがとうございます, おはようございます.
+
+お手洗いは二階でございます — The restroom is on the second floor."""
+notes = [
+  "For a person's presence, use いらっしゃる (someone else) or おります (you or your side), not ございます.",
+  "でございます can describe yourself, though:\n受付の田中でございます — This is Tanaka at reception.",
+  "Plain ござる is old: you'll meet it in samurai films, not in speech.",
+  "With い-adjectives it gives old forms like おいしゅうございます, now rare outside set greetings (おめでとうございます).",
+]
 related = ["desu", "ga-aru", "irassharu"]
 examples = [
   { tatoeba = "280025_123970", ja = "当店にはいろいろな種類の本が{ございます}。", en = "We have a wide choice of books." },
@@ -5527,14 +5539,17 @@ rank = 263
 meaning = "(humble, formal) am doing, have been doing"
 formation = ["Verb［て］ + おる   (ます-form おります)"]
 explanation = """
-The humble version of ている, for what you or your side are doing: \
-お待ちしております, "we look forward to seeing you". It sounds formal \
-and is common at work, in shops and in letters. おる on its own is the \
-humble いる: 父は家におります, "my father is at home"."""
-notes = """
-For your own actions or your group's, never the listener's: for theirs, \
-use ていらっしゃる. Almost always in its ます-form. In western Japan \
-おる is ordinary dialect for いる and isn't humble there."""
+The humble version of ている, for what you or your side are doing. It \
+sounds formal and is common at work, in shops and in letters. おる on \
+its own is the humble いる.
+
+お待ちしております — We look forward to seeing you.
+父は家におります — My father is at home."""
+notes = [
+  "For your own actions or your group's, never the listener's: for theirs, use ていらっしゃる.",
+  "Almost always in its ます-form.",
+  "In western Japan おる is ordinary dialect for いる and isn't humble there.",
+]
 related = ["te-iru", "irassharu", "itasu"]
 examples = [
   { tatoeba = "54417_217110", ja = "ご親切に感謝し{ております}。", en = "I appreciate your kindness." },
@@ -5591,15 +5606,16 @@ formation = [
 ]
 explanation = """
 Sets up the situation and leaves the sentence hanging so the listener \
-can offer help or reply: すみません、駅に行きたいんですが…, "excuse me, \
-I'm trying to get to the station…". It is how a request or a question \
-usually starts politely, and the request can follow: 〜んですが、教えて\
-もらえませんか."""
-notes = """
-The が／けど isn't really "but": it softens and opens the floor. \
-のですが is more formal, んだけど casual. After a wish, it adds a hint \
-of doubt: 間に合うといいんだけど, "I hope we make it…". Without ん \
-(行きたいですが) it sounds like a flat contrast rather than a lead-in."""
+can offer help or reply. It is how a request or a question usually \
+starts politely, and the request can follow.
+
+すみません、駅に行きたいんですが… — Excuse me, I'm trying to get to the station…"""
+notes = [
+  "The が／けど isn't really \"but\": it softens and opens the floor.",
+  "のですが is more formal, んだけど casual.",
+  "After a wish, it adds a hint of doubt:\n間に合うといいんだけど — I hope we make it…",
+  "Without ん (行きたいですが) it sounds like a flat contrast rather than a lead-in.",
+]
 related = ["n-desu", "kedo"]
 examples = [
   { tatoeba = "27874_202853", ja = "ちょっとお願いしたいことがある{んだけど}。", en = "I have a favor to ask of you." },
@@ -5624,15 +5640,17 @@ formation = [
 ]
 explanation = """
 Says you want someone else to do something; the person is marked with \
-に: 弟に手伝ってほしい, "I want my brother to help". For something you \
-want to do yourself, use 〜たい. It conjugates like the い-adjective \
-ほしい: 来てほしかった, "I wanted you to come"."""
-notes = """
-Said straight to a superior it sounds pushy: 〜ていただきたいんですが is \
-the polite version. For a third person's wish, add と思っている \
-(父は私に医者になってほしいと思っている). ようにしてほしい asks for a \
-habit or effort rather than one act: 遅れないようにしてほしい. \
-〜ないでほしい ("I want you not to") is more common than 〜てほしくない."""
+に. For something you want to do yourself, use 〜たい. It conjugates like \
+the い-adjective ほしい.
+
+弟に手伝ってほしい — I want my brother to help.
+来てほしかった — I wanted you to come."""
+notes = [
+  "Said straight to a superior it sounds pushy: 〜ていただきたいんですが is the polite version.",
+  "For a third person's wish, add と思っている:\n父は私に医者になってほしいと思っている — My father wants me to become a doctor.",
+  "ようにしてほしい asks for a habit or effort rather than one act:\n遅れないようにしてほしい — I want you to make sure you're not late.",
+  "〜ないでほしい (\"I want you not to\") is more common than 〜てほしくない.",
+]
 related = ["tai", "ga-hoshii", "te-morau", "you-ni-suru"]
 examples = [
   { tatoeba = "257068_157464", ja = "すぐ来{てほしい}。", en = "I want you to come at once." },
@@ -5657,16 +5675,17 @@ formation = [
   "Person + に + Verb［ない］ + ように言う   (tell not to)",
 ]
 explanation = """
-Reports an instruction or a request without quoting it word for word: \
-母は私に早く帰るように言った, "my mother told me to come home early". \
-言う can be swapped for 頼む (ask), 伝える (pass on) or 注意する (warn)."""
+Reports an instruction or a request without quoting it word for word. \
+言う can be swapped for 頼む (ask), 伝える (pass on) or 注意する (warn).
+
+母は私に早く帰るように言った — My mother told me to come home early."""
 notes = [
   "The verb before ように stays in the plain dictionary or ない form, whatever the original words were.",
   "に can drop: 来るよう言った.",
   "A direct quote uses と instead: 「早く帰って」と言った.",
   "Passive ように言われた is how you say you were told to do something.",
-  "With 頼む, 〜てくれるように頼む makes the request softer: 待ってくれるように頼んだ.",
-  "It passes on an order, so for a superior, ask politely instead: 部長に来ていただくようにお願いした.",
+  "With 頼む, 〜てくれるように頼む makes the request softer:\n待ってくれるように頼んだ — I asked him to wait for me.",
+  "It passes on an order, so for a superior, ask politely instead:\n部長に来ていただくようにお願いした — I asked the manager if he could come.",
 ]
 related = ["you-ni-suru", "tte", "you-ni-inoru"]
 examples = [
@@ -5692,16 +5711,20 @@ formation = [
   "Verb［stem］ + ますように   (on its own: a wish)",
 ]
 explanation = """
-Expresses a hope for something outside your control: 合格するように祈っ\
-ています, "I'm praying you pass". Cut short as 〜ますように it becomes a \
-wish on its own, the kind written on shrine plaques and cards: 夢が\
-かないますように, "may my dream come true"."""
-notes = """
-The verb is one you can't simply do at will: a happening, or a potential \
-form (会えますように). For your own effort, use ようにする. 願う works \
-like 祈る but sounds more like "wish" than "pray". Cut short, a wish \
-keeps its ます: a bare plain 〜ないように at the end of a sentence is \
-usually a reminder instead (遅れないように, "don't be late")."""
+Expresses a hope for something outside your control. Cut short as \
+〜ますように it becomes a wish on its own, the kind written on shrine \
+plaques and cards.
+
+Hoping, with 祈る:
+合格するように祈っています — I'm praying you pass.
+
+A wish on its own:
+夢がかないますように — May my dream come true."""
+notes = [
+  "The verb is one you can't simply do at will: a happening, or a potential form (会えますように). For your own effort, use ようにする.",
+  "願う works like 祈る but sounds more like \"wish\" than \"pray\".",
+  "Cut short, a wish keeps its ます: a bare plain 〜ないように at the end of a sentence is usually a reminder instead:\n遅れないように — Don't be late.",
+]
 related = ["you-ni-purpose", "you-ni-iu", "you-ni-suru"]
 examples = [
   { tatoeba = "284020_119642", ja = "彼が長生きし{ますように}。", en = "May he live long!" },
@@ -5726,15 +5749,16 @@ formation = [
 ]
 explanation = """
 Gives the aim behind an action, when that aim is a state or a result \
-rather than something you choose to do: よく見えるように前に座った, "I \
-sat at the front so I could see well". With ない it means "so as not \
-to": 忘れないようにメモした, "I wrote it down so I wouldn't forget"."""
-notes = """
-ように takes a result you can't just do (potentials, ない forms, \
-わかる, 見える) or someone else's action (子供が使うように); ために \
-takes your own act on purpose: 見るために, but 見えるように. Ending a \
-sentence, it reminds or advises: 忘れないように, "don't forget". ように \
-after a noun + の means "like, as" (いつものように), a different use."""
+rather than something you choose to do. With ない it means "so as not \
+to".
+
+よく見えるように前に座った — I sat at the front so I could see well.
+忘れないようにメモした — I wrote it down so I wouldn't forget."""
+notes = [
+  "ように takes a result you can't just do (potentials, ない forms, わかる, 見える) or someone else's action (子供が使うように); ために takes your own act on purpose: 見るために, but 見えるように.",
+  "Ending a sentence, it reminds or advises:\n忘れないように — Don't forget.",
+  "ように after a noun + の means \"like, as\" (いつものように), a different use.",
+]
 related = ["tame-ni", "you-ni-suru", "you-ni-inoru"]
 examples = [
   { source = "yomeru", id = "y1", ja = "よく見える{ように}、前に座った。", en = "I sat at the front so I could see well." },
@@ -5759,9 +5783,10 @@ formation = [
 ]
 explanation = """
 Says what something is used for, good for, or what it takes to do \
-something: この箱は本を入れるのに使う, "I use this box to keep books \
-in"; 駅まで行くのに二十分かかる, "it takes twenty minutes to get to the \
-station". A noun takes に alone: 料理に使う."""
+something. A noun takes に alone (料理に使う).
+
+この箱は本を入れるのに使う — I use this box to keep books in.
+駅まで行くのに二十分かかる — It takes twenty minutes to get to the station."""
 notes = [
   "Different from ために, which states a purpose for any action: のに only comes before words of use, usefulness, need, time or cost.",
   "With a する-verb, the noun alone can take に: 旅行に必要, as well as 旅行するのに必要.",
@@ -5792,12 +5817,17 @@ formation = [
 ]
 explanation = """
 Joins two facts where the second goes against what the first led you \
-to expect, usually with disappointment or surprise: 約束したのに、来な\
-かった, "he promised, yet he didn't come". At the end of a sentence it \
-voices regret: 言ってくれればよかったのに, "you could have told me"."""
+to expect, usually with disappointment or surprise. At the end of a \
+sentence it voices regret.
+
+Although, with frustration:
+約束したのに、来なかった — He promised, yet he didn't come.
+
+Regret, at the end:
+言ってくれればよかったのに — You could have told me."""
 notes = [
-  "The second half is a fact, so it can't be a request, an invitation, a wish or a plan: not ×雨なのに行こう; use けど or ても there.",
-  "It can still ask about a surprising fact with の: 休みなのに、学校に来たの？",
+  "The second half is a fact, so it can't be a request, an invitation, a wish or a plan (use けど or ても there):\n×雨なのに行こう",
+  "It can still ask about a surprising fact with の:\n休みなのに、学校に来たの？ — You came to school even though it's a holiday?",
   "けど is neutral where のに complains.",
   "A noun or な-adjective needs な: 日曜日なのに.",
   "Don't confuse with のに \"for (doing)\" (noni-purpose).",
@@ -5826,10 +5856,14 @@ formation = [
   "［な］Adjective / Noun + だし",
 ]
 explanation = """
-Lists points, often as reasons that add up: この店は安いし、おいしい\
-し、よく来る, "this place is cheap, the food's good, so I come here a \
-lot". A single し hints there are other reasons left unsaid: 雨だし、\
-家にいよう, "it's raining (and all), let's stay in"."""
+Lists points, often as reasons that add up. A single し hints there are \
+other reasons left unsaid.
+
+Several reasons:
+この店は安いし、おいしいし、よく来る — This place is cheap, the food's good, so I come here a lot.
+
+One reason among others:
+雨だし、家にいよう — It's raining (and all), let's stay in."""
 notes = [
   "Each part is a full clause in plain or polite form; unlike the て-form, it doesn't list events in order.",
   "The points should weigh about the same: a serious reason next to a trivial one sounds odd.",
@@ -5862,14 +5896,14 @@ formation = [
   "［な］Adjective + な + だけでなく",
 ]
 explanation = """
-Says that A is true and so is B, usually with も on the second item: 料\
-理だけでなく、掃除も上手だ, "he's good not only at cooking but at \
-cleaning too". It works with nouns, verbs and adjectives alike."""
-notes = """
-だけじゃなくて is the casual spoken form, だけではなく a little more \
-formal. More formal still: ばかりでなく, and in writing のみならず. \
-Don't confuse with だけ alone ("only"): 英語だけ話せる means English \
-is all she speaks."""
+Says that A is true and so is B, usually with も on the second item. It \
+works with nouns, verbs and adjectives alike.
+
+料理だけでなく、掃除も上手だ — He's good not only at cooking but at cleaning too."""
+notes = [
+  "だけじゃなくて is the casual spoken form, だけではなく a little more formal. More formal still: ばかりでなく, and in writing のみならず.",
+  "Don't confuse with だけ alone (\"only\"):\n英語だけ話せる — English is all she speaks.",
+]
 related = ["dake", "mo-particle"]
 examples = [
   { tatoeba = "293954_109736", ja = "彼は英語{だけでなく}フランス語も話す。", en = "He speaks French as well as English." },
@@ -5893,15 +5927,20 @@ formation = [
   "［な］Adjective + にする   (静かにする: make quiet)",
 ]
 explanation = """
-Picks one option out of several, typically when ordering or planning: \
-私はコーヒーにします, "I'll have coffee"; 会議は金曜日にしましょう, \
-"let's make the meeting Friday". With a な-adjective it means making \
-something that way: 静かにしてください, "please be quiet"."""
-notes = """
-For deciding to do an action, use a verb and ことにする (行くことにする). \
-にする is the choice you make; になる is how things turned out \
-(会議は金曜日になった: it ended up on Friday). An い-adjective takes く \
-instead: 部屋を明るくする."""
+Picks one option out of several, typically when ordering or planning. \
+With a な-adjective it means making something that way.
+
+Choosing:
+私はコーヒーにします — I'll have coffee.
+会議は金曜日にしましょう — Let's make the meeting Friday.
+
+Making something that way:
+静かにしてください — Please be quiet."""
+notes = [
+  "For deciding to do an action, use a verb and ことにする (行くことにする).",
+  "にする is the choice you make; になる is how things turned out:\n会議は金曜日になった — The meeting ended up on Friday.",
+  "An い-adjective takes く instead: 部屋を明るくする.",
+]
 related = ["koto-ni-suru", "naru"]
 examples = [
   { tatoeba = "238677_175788", ja = "結構です。それ{にしましょう}。", en = "All right. I'll take it." },
@@ -5961,10 +6000,11 @@ formation = [
 ]
 explanation = """
 A guess based on something you heard, read or noticed, said with some \
-distance, as information rather than your own judgement: 田中さんは会\
-社をやめるらしい, "apparently Tanaka is quitting the company". It \
-conjugates like an い-adjective, but as a guess it mostly stays as it \
-is; らしかった, "it seemed", is possible."""
+distance, as information rather than your own judgement. It conjugates \
+like an い-adjective, but as a guess it mostly stays as it is; らしかった, \
+"it seemed", is possible.
+
+田中さんは会社をやめるらしい — Apparently Tanaka is quitting the company."""
 notes = [
   "No だ before it after nouns: 雨らしい, not ×雨だらしい.",
   "Next to its look-alikes: そうだ (stem) is what something looks like; ようだ / みたい are your own judgement from evidence; らしい leans on outside information, close to hearsay.",
@@ -5992,14 +6032,16 @@ rank = 301
 meaning = "typical of, like a real, befitting"
 formation = ["Noun + らしい   (男らしい, 春らしい)"]
 explanation = """
-After a noun, says something has the qualities you'd expect of it: 春\
-らしい天気, "real spring weather"; 彼らしい, "just like him". It is an \
-い-adjective: 子供らしくない, "not childlike"; 学生らしく, "the way a \
-student should"."""
+After a noun, says something has the qualities you'd expect of it. It \
+is an い-adjective: 子供らしくない, "not childlike"; 学生らしく, "the way a student \
+should".
+
+春らしい天気 — Real spring weather
+彼らしい — Just like him"""
 notes = [
   "The same spelling as the らしい of \"apparently\" (雨らしい, \"it seems it's rain\"); only context tells them apart.",
   "～っぽい is close but looser, \"-ish\", and can be a bit negative: 子供っぽい is \"childish\", 子供らしい \"childlike\".",
-  "The same noun on both sides means \"a real one\": 春らしい春, \"a proper spring\".",
+  "The same noun on both sides means \"a real one\":\n春らしい春 — A proper spring",
   "Some are words of their own: 男らしい \"manly\", 女らしい \"feminine\".",
 ]
 related = ["rashii"]
@@ -6029,14 +6071,17 @@ formation = [
   "Noun + の + ようだ   (留守のようだ)",
 ]
 explanation = """
-Your own conclusion, drawn from what you see, hear or feel: 電気が消え\
-ている。留守のようだ, "the lights are off; they seem to be out". It \
-also compares: 夢のようだ, "it's like a dream". It conjugates like a \
-な-adjective: ような + noun, ように + verb."""
+It conjugates like a な-adjective: ような + noun, ように + verb.
+
+Your own conclusion, from what you see, hear or feel:
+電気が消えている。留守のようだ — The lights are off; they seem to be out.
+
+A comparison:
+夢のようだ — It's like a dream."""
 notes = [
   "みたい means the same and is its casual form; ようだ suits writing and polite speech.",
   "そうだ (stem) is a first look; ようだ weighs the signs; らしい leans on what others say.",
-  "It also softens something you're fairly sure of, to sound less blunt: どうも間違いのようです.",
+  "It also softens something you're fairly sure of, to sound less blunt:\nどうも間違いのようです — It seems to be a mistake.",
   "Often with どうやら or まるで (まるで夢のようだ). As a comparison it follows nouns and verbs, not な-adjectives.",
   "Not ように \"so that\" (you-ni-purpose).",
 ]
@@ -6063,10 +6108,14 @@ formation = [
   "［な］Adjective / Noun + みたい   (元気みたい, 夢みたい)",
 ]
 explanation = """
-The everyday form of ようだ, for a guess from what you notice or for a \
-comparison: 誰もいないみたい, "looks like nobody's here"; 夢みたい, \
-"it's like a dream". It conjugates like a な-adjective: みたいな + noun, \
-みたいに + verb."""
+The everyday form of ようだ. It conjugates like a な-adjective: みたいな + \
+noun, みたいに + verb.
+
+A guess from what you notice:
+誰もいないみたい — Looks like nobody's here.
+
+A comparison:
+夢みたい — It's like a dream."""
 notes = [
   "Unlike ようだ, no の or な before it: 子供みたい, not ×子供のみたい.",
   "Always in kana; don't mix it up with 見たい \"want to see\", or with the てみたい of \"I'd like to try\" (食べてみたい).",
@@ -6096,14 +6145,19 @@ formation = [
   "Noun + のように + Verb / Adjective   (雪のように白い)",
 ]
 explanation = """
-Compares one thing to another or gives an example: 雪のように白い, \
-"white as snow"; 東京のような大きい町, "a big city like Tokyo". Use \
-ような before a noun and ように before a verb or adjective. いつものよ\
-うに means "as usual"."""
-notes = """
-The casual equivalent is みたいな / みたいに, with no の: 東京みたいな町. \
-A verb can also come before ような: 夢を見ているような気持ち. Not ように \
-"so that" after a verb (you-ni-purpose), which has no の."""
+Compares one thing to another or gives an example. Use ような before a \
+noun and ように before a verb or adjective. いつものように means "as usual".
+
+Comparing:
+雪のように白い — White as snow
+
+Giving an example:
+東京のような大きい町 — A big city like Tokyo"""
+notes = [
+  "The casual equivalent is みたいな / みたいに, with no の: 東京みたいな町.",
+  "A verb can also come before ような:\n夢を見ているような気持ち — A feeling as if I were dreaming",
+  "Not ように \"so that\" after a verb (you-ni-purpose), which has no の.",
+]
 related = ["you-da", "mitai", "mai-no-you-ni", "you-ni-purpose", "you-na"]
 homographs = ["you-na"]
 examples = [
@@ -6128,13 +6182,14 @@ rank = 198
 meaning = "almost every (day, week…)"
 formation = ["毎 + time word + のように   (毎日のように, 毎週のように)"]
 explanation = """
-"Practically every day / week": something happens so often it feels \
-like every time, without being strictly so. 毎日のようにコーヒーを飲\
-む, "I drink coffee nearly every day". Without のように, 毎日 means \
-every single day."""
-notes = """
-Stick to のように here: みたいに sounds odd with time words. Often with \
-the past ていた or ている for a habit: 毎週のように会っていた."""
+Something happens so often it feels like every time, without being \
+strictly so. Without のように, 毎日 means every single day.
+
+毎日のようにコーヒーを飲む — I drink coffee nearly every day."""
+notes = [
+  "Stick to のように here: みたいに sounds odd with time words.",
+  "Often with the past ていた or ている for a habit:\n毎週のように会っていた — We met almost every week.",
+]
 related = ["no-you-na"]
 examples = [
   { tatoeba = "303902_99795", ja = "彼は{毎日のように}電話をしてきた。", en = "He called me up almost every day." },
@@ -6160,14 +6215,21 @@ formation = [
   "Noun + のように見える   (医者のように見える)",
 ]
 explanation = """
-Says how something looks, based on its appearance: 若く見える, "looks \
-young"; 静かに見える, "looks quiet". With ように or そうに it becomes \
-more of a guess: 医者のように見える, "looks like a doctor"; 高そうに\
-見える, "looks expensive"."""
-notes = """
-A noun right before に見える says what it looks like it is: 学生に見え\
-る, "looks like a student". Often written にみえる in kana. 見える alone \
-means "can be seen" (山が見える)."""
+Says how something looks, based on its appearance. With ように or そうに it \
+becomes more of a guess.
+
+How it looks:
+若く見える — Looks young.
+静かに見える — Looks quiet.
+
+A guess, with ように or そうに:
+医者のように見える — Looks like a doctor.
+高そうに見える — Looks expensive."""
+notes = [
+  "A noun right before に見える says what it looks like it is:\n学生に見える — Looks like a student.",
+  "Often written にみえる in kana.",
+  "見える alone means \"can be seen\" (山が見える).",
+]
 related = ["mieru", "sou-da-appearance", "you-da", "kikoeru"]
 examples = [
   { tatoeba = "299153_104537", ja = "彼は若く{見えた}。", en = "He appeared young." },
@@ -6189,15 +6251,15 @@ rank = 206
 meaning = "can be seen, be visible; can see (without trying)"
 formation = ["Noun + が + 見える   (山が見える)"]
 explanation = """
-Something comes into view on its own: 窓から海が見える, "you can see \
-the sea from the window". What is seen takes が, and the person who sees \
-it, if mentioned, takes は or に."""
-notes = """
-見られる, the potential form of 見る, is about having the chance or \
-ability: 東京で富士山が見られる, "you get to see Mt Fuji from Tokyo". \
-見える is what reaches your eyes anyway. With an adjective, 見える means \
-"look": 若く見える (ni-mieru). The pair 聞こえる / 聞ける works the same \
-way."""
+Something comes into view on its own. What is seen takes が, and the \
+person who sees it, if mentioned, takes は or に.
+
+窓から海が見える — You can see the sea from the window."""
+notes = [
+  "見られる, the potential form of 見る, is about having the chance or ability; 見える is what reaches your eyes anyway:\n東京で富士山が見られる — You get to see Mt Fuji from Tokyo.",
+  "With an adjective, 見える means \"look\": 若く見える (ni-mieru).",
+  "The pair 聞こえる / 聞ける works the same way.",
+]
 related = ["kikoeru", "potential-form", "ni-mieru"]
 examples = [
   { tatoeba = "240619_173851", ja = "向こうに大きな山が{見えます}。", en = "We can see a big mountain over there." },
@@ -6223,14 +6285,19 @@ formation = [
   "［な］Adjective / Noun + に聞こえる   (変に聞こえる)",
 ]
 explanation = """
-A sound reaches your ears without effort: 鳥の声が聞こえる, "I can hear \
-birds". What you hear takes が. On the phone, 聞こえますか is "can you \
-hear me?". With an adjective it means "sound": 変に聞こえる, "sounds \
-strange"."""
-notes = """
-聞ける, the potential of 聞く, is about getting the chance: ここでジャズ\
-が聞ける, "you can listen to jazz here". 聞こえる is what you hear \
-anyway. The same split as 見える / 見られる."""
+A sound reaches your ears without effort. What you hear takes が. With \
+an adjective it means "sound".
+
+Can be heard:
+鳥の声が聞こえる — I can hear birds.
+聞こえますか — Can you hear me?
+
+Sounds, with an adjective:
+変に聞こえる — Sounds strange."""
+notes = [
+  "聞ける, the potential of 聞く, is about getting the chance; 聞こえる is what you hear anyway:\nここでジャズが聞ける — You can listen to jazz here.",
+  "The same split as 見える / 見られる.",
+]
 related = ["mieru", "potential-form"]
 examples = [
   { tatoeba = "25441_188299", ja = "音楽が{聞こえる}。", en = "I hear music." },
@@ -6255,15 +6322,17 @@ formation = [
   "［な］Adjective / Noun + だ + と思う   (学生だと思う)",
 ]
 explanation = """
-Gives your opinion or guess: 明日は晴れると思います, "I think it'll be \
-sunny tomorrow". The thought is in the plain form, so a noun needs だ: \
-本当だと思う. It also softens statements, and is very common in polite \
-speech for that reason."""
-notes = """
-For what someone else thinks, use と思っている: 田中さんは無理だと思っ\
-ている. "I don't think" is usually ないと思う (the thought is \
-negative), not と思わない. Volitional + と思う is "I'm thinking of \
-doing" (you-to-omou). Casual speech often uses って思う."""
+Gives your opinion or guess. The thought is in the plain form, so a \
+noun needs だ (本当だと思う). It also softens statements, and is very common \
+in polite speech for that reason.
+
+明日は晴れると思います — I think it'll be sunny tomorrow."""
+notes = [
+  "For what someone else thinks, use と思っている:\n田中さんは無理だと思っている — Tanaka thinks it's impossible.",
+  "\"I don't think\" is usually ないと思う (the thought is negative), not と思わない.",
+  "Volitional + と思う is \"I'm thinking of doing\" (you-to-omou).",
+  "Casual speech often uses って思う.",
+]
 related = ["you-to-omou", "deshou", "to-kiita", "to-quote"]
 examples = [
   { tatoeba = "36557_199355", ja = "ない{と思う}けど。", en = "I don't think so." },
@@ -6288,16 +6357,18 @@ formation = [
   "Noun A を Noun B + と + 呼ぶ   (call A B)",
 ]
 explanation = """
-と marks what someone says, thinks, writes or calls something, and a verb \
-of saying follows: 彼は行くと言った, "he said he would go". The words can \
-be quoted exactly in 「」 or reported. With 呼ぶ it gives a name: 私をケン\
-と呼ぶ, "they call me Ken"."""
-notes = """
-A reported quote is usually in plain form, even if the speaker was polite; \
-an exact quote in 「」 keeps the original words. In casual speech って \
-often replaces it: 行くって言った. Not と "and" or "with" (本とペン, 友達と\
-話す), nor と "when" (押すと開く): here a verb of saying, thinking or \
-naming comes after it. と思う has its own entry."""
+と marks what someone says, thinks, writes or calls something, and a \
+verb of saying follows. The words can be quoted exactly in 「」 or \
+reported. With 呼ぶ it gives a name.
+
+彼は行くと言った — He said he would go.
+私をケンと呼ぶ — They call me Ken."""
+notes = [
+  "A reported quote is usually in plain form, even if the speaker was polite; an exact quote in 「」 keeps the original words.",
+  "In casual speech って often replaces it: 行くって言った.",
+  "Not と \"and\" or \"with\" (本とペン, 友達と話す), nor と \"when\" (押すと開く): here a verb of saying, thinking or naming comes after it.",
+  "と思う has its own entry.",
+]
 related = ["to-omou", "tte", "to-iu", "to-particle", "to-conditional"]
 homographs = ["to-particle", "to-conditional"]
 examples = [
@@ -6324,9 +6395,10 @@ formation = [
   "［な］Adjective / Noun + だ + と聞いた   (休みだと聞いた)",
 ]
 explanation = """
-Reports something you were told: 田中さんは来月結婚すると聞きました, \
-"I heard Tanaka is getting married next month". The source takes から: \
-友達から聞いた. In casual speech, って聞いた."""
+Reports something you were told. The source takes から (友達から聞いた). In \
+casual speech, って聞いた.
+
+田中さんは来月結婚すると聞きました — I heard Tanaka is getting married next month."""
 notes = [
   "聞く also means \"ask\", so 彼に…と聞いた can be \"I asked him …\"; a question before と (どこかと聞いた) makes it \"asked\".",
   "For news you were told and still hold, と聞いている is common (polite と聞いています); the plain present と聞く belongs to writing, and ×と聞きます isn't said.",
@@ -6356,10 +6428,11 @@ formation = [
   "［な］Adjective / Noun + だ + と言われている   (天才だと言われている)",
 ]
 explanation = """
-Presents what people in general say or believe, not one person: 彼は天\
-才だと言われている, "he is said to be a genius". With と考えられている \
-it is "is thought to be"; とされている is more formal still, for what is \
-officially accepted. Common in news and writing."""
+Presents what people in general say or believe, not one person. With \
+と考えられている it is "is thought to be"; とされている is more formal still, for \
+what is officially accepted. Common in news and writing.
+
+彼は天才だと言われている — He is said to be a genius."""
 notes = [
   "After a noun or な-adjective, だ is optional: 天才だと / 天才と言われている, and it is usually left out with とされている and と考えられている.",
   "It is for what many people say or believe: not for one person's words (use そうだ or と聞いた) nor for plain facts nobody doubts.",
@@ -6386,15 +6459,19 @@ rank = 151
 meaning = "the fact that; that means; I hear that"
 formation = ["Sentence (plain) + ということ   (学生だということ)"]
 explanation = """
-Wraps a whole statement into a noun: 問題はお金がないということです, \
-"the problem is that we have no money". It also checks or sums up what \
-something means: 来られないということですか, "so you mean you can't \
-come?". At the end of a sentence, ということだ can pass on hearsay."""
+Wraps a whole statement into a noun. At the end of a sentence, ということだ \
+can pass on hearsay.
+
+The fact that:
+問題はお金がないということです — The problem is that we have no money.
+
+What something means:
+来られないということですか — So you mean you can't come?"""
 notes = [
   "After nouns and な-adjectives, keep だ: 休みだということ.",
   "Casual speech shortens it to ってこと (行けないってこと？).",
   "Plain こと also turns a verb into a noun (行くこと); ということ is needed when the statement ends in だ, or when it says what something means.",
-  "XということはY draws a conclusion from X: 電気がついているということは、家にいるんだ, \"the light is on, so they must be home\".",
+  "XということはY draws a conclusion from X:\n電気がついているということは、家にいるんだ — The light is on, so they must be home.",
   "As hearsay it's a little formal, like とのことだ; casual speech says んだって.",
 ]
 related = ["no-nominalizer", "sou-da-hearsay", "tte", "to-no-koto-da"]
@@ -6419,12 +6496,14 @@ meaning = "you could say, it's fair to say"
 formation = ["Noun / Sentence + と言ってもいい   (家族と言ってもいい)"]
 explanation = """
 Puts a strong description forward while admitting it stretches things \
-a little: 彼女はもう家族と言ってもいい, "you could say she's family \
-now". Often followed by だろう or くらいだ to soften it further."""
-notes = """
-Built from Verb［て］ + もいい, "it's fine to say": the speaker allows \
-themselves the word. Usually written in kana. Close to と言える, "can be \
-said", which is more neutral."""
+a little. Often followed by だろう or くらいだ to soften it further.
+
+彼女はもう家族と言ってもいい — You could say she's family now."""
+notes = [
+  "Built from Verb［て］ + もいい, \"it's fine to say\": the speaker allows themselves the word.",
+  "Usually written in kana.",
+  "Close to と言える, \"can be said\", which is more neutral.",
+]
 related = ["te-mo-ii", "to-iwarete-iru"]
 examples = [
   { tatoeba = "303778_99919", ja = "彼は本の虫{と言ってもいい}ような人だ。", en = "He is what you might call a bookworm." },
@@ -6449,14 +6528,21 @@ formation = [
   "［な］Adjective / Noun + かな   (本当かな)",
 ]
 explanation = """
-Wonders aloud, mostly to yourself: 明日は晴れるかな, "I wonder if it'll \
-be sunny tomorrow". After a volitional it means "maybe I'll …": 何を食\
-べようかな, "what shall I eat?". Said to someone, ないかな softens a \
-request or wish: 来てくれないかな."""
-notes = """
-Casual; it rarely follows です or ます. Used by everyone today; かしら is \
-the softer, older, mostly feminine version. More formal ways of \
-wondering: のだろうか, でしょうか. No だ after nouns: 雨かな."""
+Wonders aloud, mostly to yourself.
+
+Wondering:
+明日は晴れるかな — I wonder if it'll be sunny tomorrow.
+
+Maybe I'll…, after a volitional:
+何を食べようかな — What shall I eat?
+
+Softening a request or wish, with ないかな:
+来てくれないかな — I wish you'd come."""
+notes = [
+  "Casual; it rarely follows です or ます. Used by everyone today; かしら is the softer, older, mostly feminine version.",
+  "More formal ways of wondering: のだろうか, でしょうか.",
+  "No だ after nouns: 雨かな.",
+]
 related = ["kashira", "no-darou-ka", "ka-particle", "volitional"]
 examples = [
   { tatoeba = "271565_143003", ja = "晴れるの{かなあ}？", en = "I wonder if it will be nice." },
@@ -6480,16 +6566,20 @@ formation = [
   "［な］Adjective / Noun + な + のだろうか   (本当なのだろうか)",
 ]
 explanation = """
-Wonders about something you can't explain, often to yourself: 彼はなぜ\
-来ないのだろうか, "I wonder why he isn't coming". The polite のでしょう\
-か is a gentle way to ask someone: どこで乗り換えるのでしょうか, \
-"where should I change trains?"."""
-notes = """
-More serious than かな: のだろうか fits writing and reflection, かな \
-casual chat. Speech shortens の to ん: んだろう. Without の, だろうか / \
-でしょうか is a plain "I wonder"; with の it asks about a reason or \
-explanation behind what you see. Without か, のだろう / んだろう is a \
-confident guess at the reason: 疲れているんだろう, "he must be tired"."""
+Wonders about something you can't explain, often to yourself. The \
+polite のでしょうか is a gentle way to ask someone.
+
+Wondering:
+彼はなぜ来ないのだろうか — I wonder why he isn't coming.
+
+Asking gently:
+どこで乗り換えるのでしょうか — Where should I change trains?"""
+notes = [
+  "More serious than かな: のだろうか fits writing and reflection, かな casual chat.",
+  "Speech shortens の to ん: んだろう.",
+  "Without の, だろうか / でしょうか is a plain \"I wonder\"; with の it asks about a reason or explanation behind what you see.",
+  "Without か, のだろう / んだろう is a confident guess at the reason:\n疲れているんだろう — He must be tired.",
+]
 related = ["kana", "deshou", "n-desu", "kashira"]
 examples = [
   { source = "yomeru", id = "y5", ja = "明日は晴れる{のだろうか}。", en = "Will it be sunny tomorrow, I wonder?" },
@@ -6514,14 +6604,15 @@ formation = [
 ]
 explanation = """
 Not a real negative: it asks the listener to agree with something both \
-can see, or points it out with surprise or blame: いつも言ってるじゃない\
-か, "I always tell you, don't I!". Politely, じゃないですか: 駅は近いじゃ\
-ないですか, "the station's close, isn't it?"."""
-notes = """
-The tone falls; with a rising tone (and often ん before it: 雨なんじゃない\
-か), it is a guess, "isn't it maybe …?". じゃないか sounds masculine; \
-じゃない alone is softer, and じゃん more casual still. Volitional + じゃな\
-いか (行こうじゃないか) is a firm "let's"."""
+can see, or points it out with surprise or blame. Politely, じゃないですか.
+
+いつも言ってるじゃないか — I always tell you, don't I!
+駅は近いじゃないですか — The station's close, isn't it?"""
+notes = [
+  "The tone falls; with a rising tone (and often ん before it), it is a guess:\n雨なんじゃないか — Isn't it maybe raining?",
+  "じゃないか sounds masculine; じゃない alone is softer, and じゃん more casual still.",
+  "Volitional + じゃないか is a firm \"let's\":\n行こうじゃないか — Come on, let's go.",
+]
 related = ["deshou", "desu", "volitional"]
 examples = [
   { source = "yomeru", id = "y1", ja = "駅は近い{じゃないですか}。歩きましょう。", en = "The station's close, isn't it? Let's walk." },
@@ -6542,15 +6633,19 @@ rank = 185
 meaning = "there's a (sound, smell, taste); feel (that)"
 formation = ["Noun + がする   (音がする, においがする, 味がする, 気がする)"]
 explanation = """
-Says a sense is reaching you: いいにおいがする, "something smells \
-good"; 変な音がした, "there was a strange noise". With 気, it is a \
-feeling or hunch: 雨が降るような気がする, "I have a feeling it'll \
-rain"."""
-notes = """
-Used for sound, smell, taste and feelings, not for sight: for looks, \
-use に見える. The thing giving off the sense is the topic: このスープは\
-変な味がする, "this soup tastes odd". 寒気がする "feel a chill" and 吐き\
-気がする "feel sick" are set phrases."""
+Says a sense is reaching you. With 気, it is a feeling or hunch.
+
+A sound, smell or taste:
+いいにおいがする — Something smells good.
+変な音がした — There was a strange noise.
+
+A feeling, with 気:
+雨が降るような気がする — I have a feeling it'll rain."""
+notes = [
+  "Used for sound, smell, taste and feelings, not for sight: for looks, use に見える.",
+  "The thing giving off the sense is the topic:\nこのスープは変な味がする — This soup tastes odd.",
+  "寒気がする \"feel a chill\" and 吐き気がする \"feel sick\" are set phrases.",
+]
 related = ["ni-mieru", "kikoeru"]
 examples = [
   { source = "yomeru", id = "y4", ja = "台所からいいにおい{がした}。", en = "A nice smell came from the kitchen." },
@@ -6574,15 +6669,16 @@ formation = [
   "Question word … ［な］Adjective / Noun + か   (誰が先生か)",
 ]
 explanation = """
-Puts a question inside a longer sentence, usually before わかる, 知る, \
-教える or 聞く: 何時に始まるかわかりません, "I don't know what time it \
-starts". It also works without a question word: 来るか教えて, "tell me \
-if you're coming"."""
-notes = """
-Usually no だ before it: 誰が先生か, not 誰が先生だか. With a question word, \
-use just か; for a yes-or-no question, かどうか is more common \
-(来るかどうか). Not the か of 誰か "someone", which follows the question \
-word directly."""
+Puts a question inside a longer sentence, usually before わかる, 知る, 教える \
+or 聞く. It also works without a question word.
+
+何時に始まるかわかりません — I don't know what time it starts.
+来るか教えて — Tell me if you're coming."""
+notes = [
+  "Usually no だ before it: 誰が先生か, not 誰が先生だか.",
+  "With a question word, use just か; for a yes-or-no question, かどうか is more common (来るかどうか).",
+  "Not the か of 誰か \"someone\", which follows the question word directly.",
+]
 related = ["ka-dou-ka", "ka-particle", "ka-mo-question-words"]
 homographs = ["ka-particle"]
 examples = [
@@ -6604,12 +6700,14 @@ rank = 167
 meaning = "be about to, be just going to"
 formation = ["Verb［る］ + ところだ"]
 explanation = """
-The action hasn't started yet but is about to, right now: 今から出かけ\
-るところです, "I'm just about to go out". ところ is literally "place", \
-here a point in time: the speaker is standing just before the action."""
+The action hasn't started yet but is about to, right now. ところ is \
+literally "place", here a point in time: the speaker is standing just \
+before the action.
+
+今から出かけるところです — I'm just about to go out."""
 notes = [
   "Three moments of one action: 食べるところ (about to eat), 食べているところ (in the middle of eating), 食べたところ (just finished eating).",
-  "In the past, るところだった often means \"nearly\": 遅れるところだった, \"I almost missed it\" (see ところだった).",
+  "In the past, るところだった often means \"nearly\" (see ところだった):\n遅れるところだった — I almost missed it.",
   "Casual speech shortens ところ to とこ (出るとこ). In this sense it is written in kana; 所 usually means a real place.",
 ]
 related = ["te-iru-tokoro", "ta-tokoro", "tsumori", "tokoro-datta"]
@@ -6633,14 +6731,14 @@ meaning = "be in the middle of doing, be busy doing (right now)"
 formation = ["Verb［て］ + いるところだ"]
 explanation = """
 Stresses that the action is going on at this very moment, often as an \
-answer or excuse: 今、宿題をしているところです, "I'm in the middle of my \
-homework right now". Plain ている can also mean a habit or a state; \
-ているところ is only "right now, in progress"."""
-notes = """
-Three moments of one action: 食べるところ (about to eat), 食べている\
-ところ (in the middle of eating), 食べたところ (just finished eating). \
-Before a noun, ところ can simply be a place: 父の働いているところ, "the \
-place where my father works"."""
+answer or excuse. Plain ている can also mean a habit or a state; ているところ \
+is only "right now, in progress".
+
+今、宿題をしているところです — I'm in the middle of my homework right now."""
+notes = [
+  "Three moments of one action: 食べるところ (about to eat), 食べているところ (in the middle of eating), 食べたところ (just finished eating).",
+  "Before a noun, ところ can simply be a place:\n父の働いているところ — The place where my father works",
+]
 related = ["ru-tokoro", "ta-tokoro", "te-iru"]
 examples = [
   { source = "yomeru", id = "y1", ja = "今、宿題をし{ているところです}。", en = "I'm in the middle of my homework right now." },
