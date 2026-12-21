@@ -9,7 +9,7 @@ use dioxus::prelude::*;
 
 use crate::audio::example_audio_url;
 use crate::example_words::TappableExample;
-use crate::grammar::{Example, GrammarEntry, Span};
+use crate::grammar::{Example, GrammarEntry, Span, struck_runs};
 use crate::icons::{Icon, IconName};
 use crate::types::CardItem;
 
@@ -100,7 +100,7 @@ pub fn GrammarEntryCard(
                 }
                 if !is_open {
                     if let Some(first) = entry.formation.first() {
-                        div { class: "grammar-structure", lang: "ja", "{first}" }
+                        div { class: "grammar-structure", lang: "ja", Struck { text: first.clone() } }
                     }
                 }
             }
@@ -115,7 +115,7 @@ pub fn GrammarEntryCard(
                     div { class: "grammar-section-title", "Formation" }
                     ul { class: "grammar-patterns", lang: "ja",
                         for (i, line) in entry.formation.iter().enumerate() {
-                            li { key: "{i}", "{line}" }
+                            li { key: "{i}", Struck { text: line.clone() } }
                         }
                     }
                 }
@@ -224,7 +224,7 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
                 div { class: "grammar-section-title", "Formation" }
                 ul { class: "grammar-patterns", lang: "ja",
                     for (i, line) in entry.formation.iter().enumerate() {
-                        li { key: "{i}", "{line}" }
+                        li { key: "{i}", Struck { text: line.clone() } }
                     }
                 }
             }
@@ -255,12 +255,29 @@ fn ExplanationText(text: String) -> Element {
         for (i, para) in text.split("\n\n").enumerate() {
             p { key: "{i}", class: "grammar-p",
                 if let Some((label, rest)) = para.split_once('\n').filter(|(l, _)| l.ends_with(':')) {
-                    strong { "{label}" }
+                    strong {
+                        Struck { text: label.to_owned() }
+                    }
                     br {}
                     Lines { text: rest.to_owned() }
                 } else {
                     Lines { text: para.to_owned() }
                 }
+            }
+        }
+    }
+}
+
+/// `text` with its struck letters (［い̶］) drawn struck: fonts misplace
+/// the combining stroke the notation writes them with.
+#[component]
+pub(crate) fn Struck(text: String) -> Element {
+    rsx! {
+        for (i, (run, struck)) in struck_runs(&text).into_iter().enumerate() {
+            if struck {
+                s { key: "{i}", "{run}" }
+            } else {
+                span { key: "{i}", "{run}" }
             }
         }
     }
@@ -274,7 +291,7 @@ fn Lines(text: String) -> Element {
             if i > 0 {
                 br {}
             }
-            "{line}"
+            Struck { text: line.to_owned() }
         }
     }
 }

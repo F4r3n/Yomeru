@@ -183,9 +183,14 @@ SCRIPT = """
 GRAMMAR_WORD = re.compile(r"[぀-ヿ一-鿿]")
 
 
+def strike(html):
+    """Letters marked dropped with U+0336 (［い̶］), struck as the app does."""
+    return re.sub("((?:.\u0336)+)", lambda m: f"<s>{m[1].replace(chr(0x336), '')}</s>", html)
+
+
 def lines(s):
     """`s`'s lines one under another, as the app shows them."""
-    return "<br>".join(esc(l) for l in s.split("\n"))
+    return "<br>".join(strike(esc(l)) for l in s.split("\n"))
 
 
 def explanation(s):
@@ -195,7 +200,7 @@ def explanation(s):
     for para in s.strip().split("\n\n"):
         head, _, rest = para.partition("\n")
         if rest and head.endswith(":"):
-            out.append(f'<p class="text"><strong>{esc(head)}</strong><br>{lines(rest)}</p>')
+            out.append(f'<p class="text"><strong>{strike(esc(head))}</strong><br>{lines(rest)}</p>')
         else:
             out.append(f'<p class="text">{lines(para)}</p>')
     return "".join(out)
@@ -220,7 +225,7 @@ def rule(line):
         # The part learners add (the grammar) is in kana with no "-adj"/"V-" tag.
         grammar = GRAMMAR_WORD.search(p) and not re.search(r"[A-Za-z]", p)
         # Bunpro-style form tags (Verb［て］, ［い］Adjective) stand out.
-        body_html = re.sub(r"［(.*?)］", r'<span class="tag">［\1］</span>', esc(p))
+        body_html = re.sub(r"［(.*?)］", r'<span class="tag">［\1］</span>', strike(esc(p)))
         out.append(f'<span class="piece{" grammar" if grammar else ""}" lang="ja">{body_html}</span>')
         if i < len(seps):
             sep = seps[i][0] or seps[i][1]

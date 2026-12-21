@@ -29,7 +29,7 @@ use crate::srs::{ReviewOutcome, apply_review, now_ms, rating_from_u8};
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardDirection, ReviewKind, SrsCard};
 
-use super::lookup_grammar::{ExampleList, GrammarExplanation};
+use super::lookup_grammar::{ExampleList, GrammarExplanation, Struck};
 use super::review::next_due_message;
 use super::review_common::{
     Answered, ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
@@ -590,7 +590,7 @@ pub(crate) fn GrammarReview() -> Element {
                 if a.formation || show_back_v {
                     ul { class: "grammar-patterns", lang: "ja",
                         for (k, line) in point.formation.iter().enumerate() {
-                            li { key: "{k}", "{line}" }
+                            li { key: "{k}", Struck { text: line.clone() } }
                         }
                     }
                 }
@@ -669,7 +669,7 @@ pub(crate) fn GrammarReview() -> Element {
             div { class: "face",
                 div { class: "grammar-formation", lang: "ja",
                     for (k, line) in point.formation.iter().enumerate() {
-                        div { key: "{k}", {bare_formation(line)} }
+                        div { key: "{k}", Struck { text: bare_formation(line).to_owned() } }
                     }
                 }
                 if !point.reading.is_empty() {

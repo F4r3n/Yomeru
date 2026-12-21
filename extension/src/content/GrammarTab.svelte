@@ -25,6 +25,21 @@
             .catch(() => {});
     });
 
+    /** `line` in runs, each struck or not: the notation marks a dropped
+     *  letter with U+0336 after it (［い̶］), which fonts draw badly. */
+    function struckRuns(line: string): { text: string; struck: boolean }[] {
+        const runs: { text: string; struck: boolean }[] = [];
+        const chars = [...line];
+        chars.forEach((c, i) => {
+            if (c === "\u0336") return;
+            const struck = chars[i + 1] === "\u0336";
+            const last = runs[runs.length - 1];
+            if (last && last.struck === struck) last.text += c;
+            else runs.push({ text: c, struck });
+        });
+        return runs;
+    }
+
     /** Adds the point (staging, like a word), or bumps its priority once staged. */
     async function add(seq: number, staged: boolean) {
         busy = seq;
@@ -88,7 +103,7 @@
                 </button>
             {/if}
             {#each entry.formation.slice(0, 2) as line}
-                <div class="jp-grammar-structure">{line}</div>
+                <div class="jp-grammar-structure">{#each struckRuns(line) as run}{#if run.struck}<s>{run.text}</s>{:else}{run.text}{/if}{/each}</div>
             {/each}
             {#if entry.examples.length > 0}
                 <div class="jp-grammar-examples">

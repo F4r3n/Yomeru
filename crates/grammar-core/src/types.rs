@@ -394,6 +394,25 @@ pub fn bare_formation(line: &str) -> &str {
     }
 }
 
+/// `text` in runs, each with whether it is struck out: the notation marks a
+/// dropped letter with U+0336 after it (［い̶］), which fonts draw badly, so
+/// clients strike the run themselves. The marks are left out.
+pub fn struck_runs(text: &str) -> Vec<(String, bool)> {
+    let mut out: Vec<(String, bool)> = Vec::new();
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        if c == '\u{0336}' {
+            continue;
+        }
+        let struck = chars.peek() == Some(&'\u{0336}');
+        match out.last_mut() {
+            Some((run, s)) if *s == struck => run.push(c),
+            _ => out.push((c.to_string(), struck)),
+        }
+    }
+    out
+}
+
 /// Splits `ja` at its `{…}` mark: "この本を借り{てもいい}ですか。".
 /// `None` unless there is exactly one well-formed mark.
 pub fn parse_marked(ja: &str) -> Option<Rich> {
@@ -435,7 +454,22 @@ impl GrammarEntry {
 
 #[cfg(test)]
 mod tests {
-    use super::bare_formation;
+    use super::{bare_formation, struck_runs};
+
+    #[test]
+    fn struck_letters_come_out_as_runs() {
+        let runs = |s: &str| struck_runs(s);
+        assert_eq!(
+            runs("Verb［な̶い̶］ + ずに"),
+            [
+                ("Verb［".to_owned(), false),
+                ("ない".to_owned(), true),
+                ("］ + ずに".to_owned(), false)
+            ]
+        );
+        assert_eq!(runs("高い"), [("高い".to_owned(), false)]);
+        assert!(runs("").is_empty());
+    }
 
     #[test]
     fn bare_formation_drops_the_example_only() {

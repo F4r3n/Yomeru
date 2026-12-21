@@ -267,7 +267,7 @@ pub fn NewWordsTab() -> Element {
                                         div { class: "entry-detail",
                                             div { class: "gloss", "{p.meaning}" }
                                             for (i, line) in p.formation.iter().enumerate() {
-                                                div { key: "{i}", class: "pos", lang: "ja", "{line}" }
+                                                div { key: "{i}", class: "pos", lang: "ja", super::lookup_grammar::Struck { text: line.clone() } }
                                             }
                                         }
                                     }
