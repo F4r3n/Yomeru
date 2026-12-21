@@ -10391,14 +10391,14 @@ formation = [
 ]
 explanation = """
 However much the first part happens or is true, the result doesn't \
-change. The second half is often a disappointment or a firm fact: \
-いくら食べても太らない, "however much I eat, I don't gain weight"."""
-notes = """
-いくら stresses amount or repetition (いくら呼んでも, "however many times \
-I call"); どんなに stresses degree, often with adjectives (どんなに寒くて\
-も). いくら + Noun + でも means "even for a…": いくら子供でも、それは\
-分かるはずだ. Alone, いくら is "how much (price)"; the "no matter how" \
-use always needs ても / でも."""
+change. The second half is often a disappointment or a firm fact.
+
+いくら食べても太らない — However much I eat, I don't gain weight."""
+notes = [
+  "いくら stresses amount or repetition; どんなに stresses degree, often with adjectives:\nいくら呼んでも — However many times I call\nどんなに寒くても — However cold it is",
+  "いくら + Noun + でも means \"even for a…\":\nいくら子供でも、それは分かるはずだ — Even a child should understand that.",
+  "Alone, いくら is \"how much (price)\"; the \"no matter how\" use always needs ても / でも.",
+]
 related = ["temo", "tatoe-temo", "sonnani"]
 examples = [
   { tatoeba = "66519_229161", ja = "{いくら呼んでも}返事がない。", en = "I've called and called, but there's no answer." },
@@ -10423,15 +10423,15 @@ formation = [
 ]
 explanation = """
 Puts the same word in the positive and the negative to say that either \
-way, the result is the same: 雨が降っても降らなくても、行きます, "I'll \
-go whether it rains or not". The second half is often 関係ない, \
-かまわない or 同じだ."""
-notes = """
-The same verb is repeated; with する verbs the second one is just \
-しなくても (賛成してもしなくても). Two different choices work the \
-same way: 晴れても雨でも, "rain or shine". Compare 〜かどう\
-か, which asks whether something happens rather than saying it \
-doesn't matter."""
+way, the result is the same. The second half is often 関係ない, かまわない or \
+同じだ.
+
+雨が降っても降らなくても、行きます — I'll go whether it rains or not."""
+notes = [
+  "The same verb is repeated; with する verbs the second one is just しなくても (賛成してもしなくても).",
+  "Two different choices work the same way:\n晴れても雨でも — Rain or shine",
+  "Compare 〜かどうか, which asks whether something happens rather than saying it doesn't matter.",
+]
 related = ["temo", "ka-dou-ka", "te-mo-kamawanai", "ni-kakawarazu"]
 examples = [
   { tatoeba = "283681_120328", ja = "彼が賛成し{てもしなくても}かまわない。", en = "It doesn't matter whether he agrees or not." },
@@ -10457,13 +10457,15 @@ formation = [
 ]
 explanation = """
 Picks the most extreme case to show how far something goes: if even \
-this is true, the rest goes without saying. 名前さえ書けない, "can't \
-even write his own name"; 子供でさえ知っている, "even a child knows"."""
+this is true, the rest goes without saying.
+
+名前さえ書けない — He can't even write his own name.
+子供でさえ知っている — Even a child knows."""
 notes = [
   "さえ replaces が and を but follows other particles (に, と, から). With a person as subject, でさえ is common.",
   "It is close to も in 名前も書けない, but more emphatic.",
   "In negative sentences it often shows surprise or criticism.",
-  "It can also add one more bad thing: 雨さえ降ってきた, \"and now it's even started to rain\".",
+  "It can also add one more bad thing:\n雨さえ降ってきた — And now it's even started to rain.",
   "Followed by a ば condition it means \"as long as\" instead: see さえ〜ば.",
 ]
 related = ["sae-ba", "mo-particle", "demo"]
@@ -10493,9 +10495,10 @@ formation = [
 ]
 explanation = """
 Names the one condition that is enough: if only this is met, nothing \
-else matters. 時間さえあれば、行けるのに, "if only I had the time, I \
-could go"; この薬を飲みさえすれば治る, "all you have to do is take this \
-medicine"."""
+else matters.
+
+時間さえあれば、行けるのに — If only I had the time, I could go.
+この薬を飲みさえすれば治る — All you have to do is take this medicine."""
 notes = [
   "The ending is usually ば, sometimes たら; a noun or な-adjective can take なら: 体さえ丈夫なら.",
   "With a verb, さえ goes between the stem and すれば (行きさえすれば), or between て and いれば.",
@@ -10527,14 +10530,14 @@ formation = [
 ]
 explanation = """
 Says that as one thing increases, another changes with it. The same \
-word appears twice, first in the ば form, then plain before ほど: \
-歩けば歩くほど疲れる, "the more you walk, the more tired you \
-get"."""
+word appears twice, first in the ば form, then plain before ほど.
+
+歩けば歩くほど疲れる — The more you walk, the more tired you get."""
 notes = [
   "With する verbs, the second half is just するほど (勉強すればするほど).",
   "A noun or な-adjective can also use the more formal であればあるほど.",
   "The first half can be dropped: 歩くほど疲れる means the same, a little more plainly.",
-  "早ければ早いほどいい is a set phrase: \"the sooner the better\".",
+  "A set phrase:\n早ければ早いほどいい — The sooner the better.",
 ]
 related = ["ba", "hodo-nai"]
 examples = [
@@ -10560,15 +10563,15 @@ formation = [
   "［な］Adjective / Noun + ながらも   (子供ながらも)",
 ]
 explanation = """
-Joins two facts that don't seem to fit together: "although A, still B". \
-悪いと知りながらも、うそをついた, "although he knew it was wrong, he \
-lied". It sounds written or formal."""
-notes = """
-With a verb it uses the same stem as ながら "while", but here the two \
-facts clash: no simultaneous action is meant, and the verb is usually \
-a state or feeling (思う, 知っている). ながら alone can also \
-mean "although" with some words (残念ながら, 知っていながら); も makes \
-the contrast clearer. In speech, のに or けど is more usual."""
+Joins two facts that don't seem to fit together: "although A, still \
+B". It sounds written or formal.
+
+悪いと知りながらも、うそをついた — Although he knew it was wrong, he lied."""
+notes = [
+  "With a verb it uses the same stem as ながら \"while\", but here the two facts clash: no simultaneous action is meant, and the verb is usually a state or feeling (思う, 知っている).",
+  "ながら alone can also mean \"although\" with some words (残念ながら, 知っていながら); も makes the contrast clearer.",
+  "In speech, のに or けど is more usual.",
+]
 related = ["nagara", "noni", "kedo"]
 examples = [
   { source = "yomeru", id = "y5", ja = "幼い{ながらも}、その子はよく頑張った。", en = "Young as she was, the child did her best." },
@@ -10594,14 +10597,15 @@ formation = [
 ]
 explanation = """
 Like のに, but it blames the person: what they do doesn't fit who they \
-are or what they know. 分かっているくせに黙っている, "she understands \
-perfectly, and still says nothing". It is spoken and emotional."""
-notes = """
-Strong: it can sound rude, so avoid it about a superior or in polite \
-talk. Unlike のに, both halves must be about the same person. At \
-the end of a sentence it scolds or teases: 嬉しいくせに, "you're happy, \
-admit it". のに states a surprise or disappointment without blaming \
-anyone."""
+are or what they know. It is spoken and emotional.
+
+分かっているくせに黙っている — She understands perfectly, and still says nothing."""
+notes = [
+  "Strong: it can sound rude, so avoid it about a superior or in polite talk.",
+  "Unlike のに, both halves must be about the same person.",
+  "At the end of a sentence it scolds or teases:\n嬉しいくせに — You're happy, admit it.",
+  "のに states a surprise or disappointment without blaming anyone.",
+]
 related = ["noni", "nagara-mo", "ni-shite-wa"]
 examples = [
   { tatoeba = "20618_183495", ja = "嬉しい{くせに}。素直に喜びなよ。", en = "I know you're happy about it. Why don't you just show it?" },
@@ -10626,12 +10630,13 @@ formation = [
 ]
 explanation = """
 Compares something with what you'd expect from X, and finds it \
-different: ６月にしては寒い, "it's cold for June". The result can be \
-better or worse than expected."""
+different. The result can be better or worse than expected.
+
+６月にしては寒い — It's cold for June."""
 notes = [
   "X is a specific fact (this is June, he is a child), and the speaker judges from it.",
   "Unlike のに, it doesn't require X to be confirmed; X can be just assumed.",
-  "割に is close but weighs the result against a measure (age, price, effort): 値段の割に質がいい.",
+  "割に is close but weighs the result against a measure (age, price, effort):\n値段の割に質がいい — The quality is good for the price.",
   "It mostly judges others, rarely the speaker.",
   "Don't confuse with the にしてはいけない of 馬鹿にしてはいけない, \"you mustn't make fun of\", which is just にする + てはいけない.",
 ]
@@ -10661,15 +10666,17 @@ formation = [
   "［な］Adjective + な + 割に",
 ]
 explanation = """
-Says the result doesn't match the degree you'd expect from X: 年の割に\
-若く見える, "looks young for his age". X is often a measure (age, \
-price, effort), and the result is out of balance with it."""
-notes = """
-Also spelled わりに. Without a word in front, わりに / 割と is an adverb, \
-"fairly, rather": わりにおいしい. にしては is close but takes a \
-specific fact (a child, June), not a measure. Don't confuse with \
-代わりに, "instead", or 終わりに, "at the end", which only contain the \
-same sounds, and from 割に合わない, "it doesn't pay"."""
+Says the result doesn't match the degree you'd expect from X. X is \
+often a measure (age, price, effort), and the result is out of balance \
+with it.
+
+年の割に若く見える — He looks young for his age."""
+notes = [
+  "Also spelled わりに.",
+  "Without a word in front, わりに / 割と is an adverb, \"fairly, rather\":\nわりにおいしい — It's fairly good.",
+  "にしては is close but takes a specific fact (a child, June), not a measure.",
+  "Don't confuse with 代わりに, \"instead\", or 終わりに, \"at the end\", which only contain the same sounds, and from 割に合わない, \"it doesn't pay\".",
+]
 related = ["ni-shite-wa", "noni"]
 examples = [
   { tatoeba = "282145_101369", ja = "彼は年の{割には}若く見える。", en = "He looks young considering his age." },
@@ -10690,13 +10697,16 @@ rank = 510
 meaning = "if possible, if you can, ideally"
 formation = ["できれば / できたら + request or wish"]
 explanation = """
-Softens a request or a wish by adding "if it's possible": できれば明日\
-来てください, "please come tomorrow, if you can". With a negative wish \
-it means "if I can avoid it": できれば行きたくない."""
-notes = """
-It goes at the start, before the request. できたら is a little more \
-casual. It is also the plain "if (someone) can": 一人でできれば, "if \
-you can do it alone". For the most one can do, see できるだけ."""
+Softens a request or a wish by adding "if it's possible". With a \
+negative wish it means "if I can avoid it".
+
+できれば明日来てください — Please come tomorrow, if you can.
+できれば行きたくない — I'd rather not go, if I can help it."""
+notes = [
+  "It goes at the start, before the request. できたら is a little more casual.",
+  "It is also the plain \"if (someone) can\": 一人でできれば, \"if you can do it alone\".",
+  "For the most one can do, see できるだけ.",
+]
 related = ["dekiru-dake", "de-yokereba", "narubeku"]
 examples = [
   { tatoeba = "39570_202359", ja = "{できたら}火曜日に来なさい。", en = "Come on Tuesday if possible." },
@@ -10720,16 +10730,17 @@ formation = [
   "(もし) よかったら + offer or invitation",
 ]
 explanation = """
-Offers something modestly, leaving the choice to the listener: 私でよけ\
-れば、手伝います, "if I'm of any use, I'll help". Alone, よかったら is the \
-everyday way to invite or offer: よかったら一緒に行きませんか, "would \
-you like to come along?"."""
-notes = """
-The offer is humble: it suggests X may not be perfect (古いのでよければ, \
-"if an old one is fine"). でもよければ is even more modest. Don't read \
-every よければ this way: 天気がよければ is just "if the weather is \
-good". できれば asks the listener for something; よかったら offers \
-something to them."""
+Offers something modestly, leaving the choice to the listener. Alone, \
+よかったら is the everyday way to invite or offer.
+
+私でよければ、手伝います — If I'm of any use, I'll help.
+よかったら一緒に行きませんか — Would you like to come along?"""
+notes = [
+  "The offer is humble: it suggests X may not be perfect:\n古いのでよければ — If an old one is fine",
+  "でもよければ is even more modest.",
+  "Don't read every よければ this way: 天気がよければ is just \"if the weather is good\".",
+  "できれば asks the listener for something; よかったら offers something to them.",
+]
 related = ["dekireba", "ba", "tara"]
 examples = [
   { tatoeba = "30004_192838", ja = "{よかったら}一緒にいらっしゃい。", en = "Come along with us if you like." },
@@ -10754,13 +10765,15 @@ formation = [
 ]
 explanation = """
 Imagines a situation that isn't real and the result it would bring, \
-with regret that it isn't so: お金があれば買えるのに, "if I had money, \
-I could buy it (but I don't)". It sounds wistful or frustrated."""
-notes = """
-The first half is contrary to fact. The common wish 〜ばいいのに / \
-〜たらいいのに ("I wish…") is the same shape: see たらいい. About the \
-past, 〜ばよかったのに is "should have" (see ばよかった). Without のに, \
-the sentence would be a real condition, not a regret."""
+with regret that it isn't so. It sounds wistful or frustrated.
+
+お金があれば買えるのに — If I had money, I could buy it (but I don't)."""
+notes = [
+  "The first half is contrary to fact.",
+  "The common wish 〜ばいいのに / 〜たらいいのに (\"I wish…\") is the same shape: see たらいい.",
+  "About the past, 〜ばよかったのに is \"should have\" (see ばよかった).",
+  "Without のに, the sentence would be a real condition, not a regret.",
+]
 related = ["ba-yokatta", "tara-ii", "noni", "ba"]
 examples = [
   { tatoeba = "30859_193691", ja = "もし健康{なら研究を続けられるのに}。", en = "If I were in good health, I could pursue my studies." },
@@ -10821,14 +10834,16 @@ formation = [
 ]
 explanation = """
 Says that something is acceptable, literally "even if…, it doesn't \
-matter". It is close to 〜てもいい but a bit more formal, and stresses \
-that the speaker has no objection: 窓を開けてもかまいませんか, "do you \
-mind if I open the window?"."""
+matter". It is close to 〜てもいい but a bit more formal, and stresses that \
+the speaker has no objection.
+
+窓を開けてもかまいませんか — Do you mind if I open the window?
+少し古くてもかまわない — It's fine even if it's a bit old."""
 notes = [
   "As a question it asks for permission; かまいませんか is more reserved than いいですか.",
   "To grant it, ええ、どうぞ sounds friendlier, and a superior shouldn't be granted permission with かまいません.",
-  "It also accepts a second best: 少し古くてもかまわない, \"it's fine even if it's a bit old\".",
-  "After a question word it means \"any … is fine\": いつ来てもかまわない.",
+  "It also accepts a second best, as in 少し古くてもかまわない.",
+  "After a question word it means \"any … is fine\":\nいつ来てもかまわない — You can come any time.",
   "The past てもかまわなかった says another choice was possible: \"you could have…\".",
   "The negative 〜なくてもかまわない is \"you don't have to\" (see なくてもいい).",
   "Alone, かまわない also means \"it doesn't matter\".",
@@ -10858,9 +10873,10 @@ formation = [
 ]
 explanation = """
 Draws the natural conclusion from what has just been said or seen: \
-everything fits together. 毎日練習しているから、上手なわけだ, \
-"she practises every day, so no wonder she's good". With \
-つまり, it restates the point: "in other words…"."""
+everything fits together. With つまり, it restates the point: "in other \
+words…".
+
+毎日練習しているから、上手なわけだ — She practises every day, so no wonder she's good."""
 notes = [
   "はずだ expects something before checking; わけだ explains a fact already known.",
   "It can also give the cause of a fact just mentioned: \"that's why\".",
@@ -10893,13 +10909,15 @@ formation = [
 ]
 explanation = """
 Rejects an idea outright: there is no reason at all for it to be so. \
-一日で覚えられるわけがない, "there's no way I can learn it in one \
-day". In casual speech the particle drops: 分かるわけない."""
-notes = """
-Very close to はずがない; わけがない is more emotional and common in \
-speech. Don't confuse with わけではない, which only denies one \
-conclusion ("it's not that…"). わけない alone can also mean "easy, no \
-trouble": そんなのわけないよ, "that's nothing"."""
+In casual speech the particle drops.
+
+一日で覚えられるわけがない — There's no way I can learn it in one day.
+分かるわけない — No way he'd understand."""
+notes = [
+  "Very close to はずがない; わけがない is more emotional and common in speech.",
+  "Don't confuse with わけではない, which only denies one conclusion (\"it's not that…\").",
+  "わけない alone can also mean \"easy, no trouble\":\nそんなのわけないよ — That's nothing.",
+]
 related = ["hazu-ga-nai", "wake-de-wa-nai", "wake-da"]
 examples = [
   { source = "yomeru", id = "y1", ja = "一日で覚えられる{わけがない}。", en = "There's no way I can learn it in one day." },
@@ -10924,15 +10942,16 @@ formation = [
 ]
 explanation = """
 Something is possible, but common sense, duty or the situation rules \
-it out: 仕事が残っているから、帰るわけにはいかない, "there's work left, \
-so I can't just go home". After a negative it means "have no choice \
-but to": 行かないわけにはいかない, "I can't not go"."""
-notes = """
-Not for ability: "I can't swim" is 泳げない. わけにもいかない adds \
-"nor can I…" when another option was also ruled out. Compare わけがない \
-"there's no way it's true", about facts, not choices. \
-ないわけにはいかない is a firm "must", from duty or circumstances, \
-stronger than なければならない."""
+it out. After a negative it means "have no choice but to".
+
+仕事が残っているから、帰るわけにはいかない — There's work left, so I can't just go home.
+行かないわけにはいかない — I can't not go."""
+notes = [
+  "Not for ability: \"I can't swim\" is 泳げない.",
+  "わけにもいかない adds \"nor can I…\" when another option was also ruled out.",
+  "Compare わけがない \"there's no way it's true\", about facts, not choices.",
+  "ないわけにはいかない is a firm \"must\", from duty or circumstances, stronger than なければならない.",
+]
 related = ["wake-de-wa-nai", "wake-ga-nai", "nakereba-naranai"]
 examples = [
   { tatoeba = "18018_157461", ja = "それをさせる{わけにはいかない}。", en = "I can't allow you to do that." },
@@ -10957,14 +10976,15 @@ formation = [
   "［な］Adjective / Noun + に決まっている   (no だ: うそに決まっている)",
 ]
 explanation = """
-The speaker is completely sure, with no room for doubt: そんな計画は\
-失敗するに決まっている, "a plan like that is bound to fail". Mostly \
-spoken, usually shortened to に決まってる; also "of course!": いいに\
-決まってるよ."""
-notes = """
-More subjective and forceful than に違いない, which is calmer and more \
-written; it can sound pushy, as if no other view were possible. Don't \
-confuse with 〜に決まった, "it was decided on…" (会議は月曜に決まった)."""
+The speaker is completely sure, with no room for doubt. Mostly spoken, \
+usually shortened to に決まってる; it also works as "of course!".
+
+そんな計画は失敗するに決まっている — A plan like that is bound to fail.
+いいに決まってるよ — Of course it's fine!"""
+notes = [
+  "More subjective and forceful than に違いない, which is calmer and more written; it can sound pushy, as if no other view were possible.",
+  "Don't confuse with 〜に決まった, \"it was decided on…\":\n会議は月曜に決まった — The meeting was set for Monday.",
+]
 related = ["ni-chigai-nai", "hazu", "kitto"]
 examples = [
   { tatoeba = "41397_204155", ja = "そんな計画は失敗する{に決まっている}。", en = "Such a plan is bound to fail." },
@@ -10989,14 +11009,15 @@ formation = [
   "必ずしも + 〜わけではない / 〜とは限らない",
 ]
 explanation = """
-Softens a negative into a partial one: what is usually true isn't \
-true every time. 金持ちは必ずしも幸せではない, "the rich are not \
-always happy". It is almost always followed by わけではない, とは限\
-らない or a plain negative."""
-notes = """
-必ず alone is the opposite, "always, without fail", with positive \
-verbs: 必ず来る. 必ずしも never goes with a positive. A bit formal; in \
-conversation いつも〜わけじゃない is common."""
+Softens a negative into a partial one: what is usually true isn't true \
+every time. It is almost always followed by わけではない, とは限らない or a plain \
+negative.
+
+金持ちは必ずしも幸せではない — The rich are not always happy."""
+notes = [
+  "必ず alone is the opposite, \"always, without fail\", with positive verbs: 必ず来る. 必ずしも never goes with a positive.",
+  "A bit formal; in conversation いつも〜わけじゃない is common.",
+]
 related = ["to-wa-kagiranai", "wake-de-wa-nai", "kanarazu"]
 examples = [
   { tatoeba = "245079_169408", ja = "山は{必ずしも}緑ではない。", en = "Mountains are not necessarily green." },
@@ -11021,11 +11042,16 @@ formation = [
   "［な］Adjective / Noun + じゃないことはない",
 ]
 explanation = """
-A double negative giving a reluctant or partial yes: 辛い料理は食べら\
-れないことはない, "it's not that I can't eat spicy food". Something is \
-possible or true, but with reservations, often followed by けど."""
+A double negative giving a reluctant or partial yes: something is \
+possible or true, but with reservations, often followed by けど. It can \
+also firmly correct a "can't".
+
+A hesitant yes:
+辛い料理は食べられないことはない — It's not that I can't eat spicy food.
+
+Correcting a "can't":
+できないことはないよ — Of course you can."""
 notes = [
-  "It can also firmly correct a \"can't\": できないことはないよ, \"of course you can\".",
   "ないこともない is softer, for the hesitant yes only. なくもない works the same way.",
   "Don't confuse with ことはない after a plain verb, \"there's no need to\" (心配することはない): only the ない before こと makes the double negative.",
 ]
@@ -11049,15 +11075,16 @@ rank = 374
 meaning = "there's no need to, you don't have to"
 formation = ["Verb［る］ + ことはない   (心配することはない)"]
 explanation = """
-Reassures someone or tells them an action is unnecessary: そんなに急ぐ\
-ことはないよ, "there's no need to rush like that". こともない adds \
-"not even": 謝ることもない, "you don't even need to apologise"."""
-notes = """
-Gentler than 〜なくてもいい; なにも or わざわざ often come before it, and \
-said sharply it turns into criticism. The same words can also \
-say something never happens: 日曜日に家にいることはありません, "I'm \
-never home on Sundays"; context tells which. After た it is "have never": \
-行ったことはない (see たことがある)."""
+Reassures someone or tells them an action is unnecessary. こともない adds \
+"not even".
+
+そんなに急ぐことはないよ — There's no need to rush like that.
+謝ることもない — You don't even need to apologise."""
+notes = [
+  "Gentler than 〜なくてもいい; なにも or わざわざ often come before it, and said sharply it turns into criticism.",
+  "The same words can also say something never happens; context tells which:\n日曜日に家にいることはありません — I'm never home on Sundays.",
+  "After た it is \"have never\": 行ったことはない (see たことがある).",
+]
 related = ["nakute-mo-ii", "nai-koto-wa-nai", "ta-koto-ga-aru"]
 examples = [
   { tatoeba = "22108_184978", ja = "皆さんは心配する{ことはありません}。", en = "You don't have to trouble yourselves." },
@@ -11083,14 +11110,15 @@ formation = [
   "Verb［る］ + べき + Noun   (読むべき本)",
 ]
 explanation = """
-States what is right or expected by duty or common sense: 約束は守る\
-べきだ, "you should keep your promises". べきではない is "should not"; \
-べきだった looks back with regret: "I should have…"."""
-notes = """
-Stronger and more judging than 〜たほうがいい, which is friendly advice; \
-said to a superior, べきです sounds rude. Not for rules or physical \
-necessity: for "I have to go to work", use なければならない. The \
-negative goes on べき, not on the verb: 行くべきではない."""
+States what is right or expected by duty or common sense. べきではない is \
+"should not"; べきだった looks back with regret: "I should have…".
+
+約束は守るべきだ — You should keep your promises."""
+notes = [
+  "Stronger and more judging than 〜たほうがいい, which is friendly advice; said to a superior, べきです sounds rude.",
+  "Not for rules or physical necessity: for \"I have to go to work\", use なければならない.",
+  "The negative goes on べき, not on the verb:\n行くべきではない — You shouldn't go.",
+]
 related = ["ta-hou-ga-ii", "nakereba-naranai", "koto-da-advice", "mono-da"]
 examples = [
   { tatoeba = "248556_165947", ja = "私たちは規則に従う{べきだ}。", en = "We should obey the rules." },
@@ -11115,14 +11143,14 @@ formation = [
   "Verb［ない］ + ことだ   (無理をしないことだ)",
 ]
 explanation = """
-Advice on the best way to reach a goal, often after a condition: 上手に\
-なりたければ、毎日練習することだ, "if you want to get better, practise \
-every day". It sounds like someone with experience telling you what \
-works."""
+Advice on the best way to reach a goal, often after a condition. It \
+sounds like someone with experience telling you what works.
+
+上手になりたければ、毎日練習することだ — If you want to get better, practise every day."""
 notes = [
   "Said to equals or people below; to a superior it sounds bossy.",
   "ものだ states what people in general should do (a social norm), べきだ what duty requires; ことだ is advice for this listener and this goal.",
-  "After a feeling adjective it voices emotion instead: 残念なことだ, \"how unfortunate\".",
+  "After a feeling adjective it voices emotion instead:\n残念なことだ — How unfortunate.",
   "The plain ことだ after a noun (趣味は踊ることだ) is just \"it is doing…\".",
 ]
 related = ["mono-da", "beki-da", "ta-hou-ga-ii"]
@@ -11150,16 +11178,23 @@ formation = [
   "Verb［stem］ + たいものだ   (wish: 行ってみたいものだ)",
 ]
 explanation = """
-Presents something as the nature of things: 子供はじっとしていないもの\
-だ, "children just never keep still". It also states what people are \
-expected to do (年上の人には敬語を使うものだ), and voices a feeling: \
-時間がたつのは早いものだ, "how time flies!"."""
+Presents something as the nature of things, states what people are \
+expected to do, or voices a feeling.
+
+The nature of things:
+子供はじっとしていないものだ — Children just never keep still.
+
+What one should do:
+年上の人には敬語を使うものだ — You should use polite language with older people.
+
+A feeling:
+時間がたつのは早いものだ — How time flies!"""
 notes = [
-  "ものではない is \"one shouldn't\" (人の悪口を言うものではない).",
+  "ものではない is \"one shouldn't\":\n人の悪口を言うものではない — You shouldn't speak ill of others.",
   "ことだ is advice to one listener; ものだ is a general rule.",
   "After た, ものだ recalls a past habit (see たものだ).",
-  "After たい it is a heartfelt wish: 一度行ってみたいものだ, \"I'd really love to go once\".",
-  "With よく(も) it shows amazement: よくそんなことが言えたものだ, \"how could you say that\".",
+  "After たい it is a heartfelt wish:\n一度行ってみたいものだ — I'd really love to go once.",
+  "With よく(も) it shows amazement:\nよくそんなことが言えたものだ — How could you say that?",
   "Casual: もんだ.",
 ]
 related = ["koto-da-advice", "beki-da", "ta-mono-da", "mono-reason"]
@@ -11182,14 +11217,15 @@ rank = 427
 meaning = "used to (fond memory of a past habit)"
 formation = ["Verb［た］ + ものだ   (よく泳いだものだ)"]
 explanation = """
-Looks back fondly on something done again and again in the past: 子供\
-の頃よくこの川で泳いだものだ, "as kids we used to swim in this river". \
-It is often paired with よく or 昔 and carries nostalgia."""
-notes = """
-Only for repeated actions or long states, not one event: "I went to \
-Kyoto once" is 行ったことがある. 〜ていた is a neutral "was doing / \
-used to"; たものだ adds feeling. Also an exclamation of admiration: \
-よくがんばったものだ, "you really did well"."""
+Looks back fondly on something done again and again in the past. It is \
+often paired with よく or 昔 and carries nostalgia.
+
+子供の頃よくこの川で泳いだものだ — As kids we used to swim in this river."""
+notes = [
+  "Only for repeated actions or long states, not one event: \"I went to Kyoto once\" is 行ったことがある.",
+  "〜ていた is a neutral \"was doing / used to\"; たものだ adds feeling.",
+  "Also an exclamation of admiration:\nよくがんばったものだ — You really did well.",
+]
 related = ["mono-da", "ta-koto-ga-aru"]
 examples = [
   { tatoeba = "248771_165734", ja = "私たちは子供の頃よくこの川で泳い{だものだ}。", en = "We used to bathe in this river in our childhood." },
@@ -11214,13 +11250,16 @@ formation = [
   "［な］Adjective / Noun + だもの / だもん",
 ]
 explanation = """
-Ends a sentence with a reason, often to justify oneself: 行きたくない。\
-寒いもん, "I don't want to go. It's cold". Often with だって at the \
-start: だって、まだ子供だもん, "well, I'm still a kid"."""
-notes = """
-Casual and a bit childish or pouting; avoid it at work. もの is a little \
-softer than もん, ですもの polite but dated. Only at the end of a \
-sentence: in the middle, use から."""
+Ends a sentence with a reason, often to justify oneself. Often with \
+だって at the start.
+
+行きたくない。寒いもん — I don't want to go. It's cold.
+だって、まだ子供だもん — Well, I'm still a kid."""
+notes = [
+  "Casual and a bit childish or pouting; avoid it at work.",
+  "もの is a little softer than もん, ですもの polite but dated.",
+  "Only at the end of a sentence: in the middle, use から.",
+]
 related = ["kara-reason", "datte-question", "mono-da"]
 examples = [
   { source = "yomeru", id = "y1", ja = "だって、だれも教えてくれなかったん{だもん}。", en = "Well, nobody told me!" },
@@ -11247,13 +11286,15 @@ formation = [
 ]
 explanation = """
 An exclamation that stresses how strong a feeling or how great an \
-amount is: 何度言ったことか, "how many times have I told you!". It \
-usually comes with a question word like なんと, どんなに or 何度."""
-notes = """
-It isn't a question: no answer is expected. Mostly written, or \
-dramatic in speech; ことだろう is softer. The set phrase 知ったことか means "none of my \
-business!". In everyday talk, なんて〜んだろう says the same more \
-lightly."""
+amount is. It usually comes with a question word like なんと, どんなに or 何度.
+
+何度言ったことか — How many times have I told you!"""
+notes = [
+  "It isn't a question: no answer is expected.",
+  "Mostly written, or dramatic in speech; ことだろう is softer.",
+  "The set phrase 知ったことか means \"none of my business!\".",
+  "In everyday talk, なんて〜んだろう says the same more lightly.",
+]
 related = ["nante", "koto-ni-emotion"]
 examples = [
   { tatoeba = "60067_222737", ja = "この花はなんときれいな{ことか}。", en = "How pretty is this flower!" },
@@ -11279,14 +11320,16 @@ formation = [
   "［な］Adjective + な + ことに   (残念なことに)",
 ]
 explanation = """
-Opens a sentence by stating the speaker's feeling about what follows: \
-驚いたことに、彼は歌が上手かった, "to my surprise, he sang well". Only \
-with words of feeling: 驚く, 困る, うれしい, 悲しい, 残念, 不思議."""
-notes = """
-A bit formal, common in writing and speeches. What follows is a fact, \
-not a wish or request. Not the ことに of ことに\
-する / ことになる, which follow a plain verb and are about decisions. \
-ことに alone as an adverb (殊に) means "especially"."""
+Opens a sentence by stating the speaker's feeling about what follows. \
+Only with words of feeling: 驚く, 困る, うれしい, 悲しい, 残念, 不思議.
+
+驚いたことに、彼は歌が上手かった — To my surprise, he sang well."""
+notes = [
+  "A bit formal, common in writing and speeches.",
+  "What follows is a fact, not a wish or request.",
+  "Not the ことに of ことにする / ことになる, which follow a plain verb and are about decisions.",
+  "ことに alone as an adverb (殊に) means \"especially\".",
+]
 related = ["koto-ni-suru", "koto-ni-naru", "koto-ka"]
 examples = [
   { tatoeba = "18915_180055", ja = "驚いた{ことに}、彼は歌が上手かった。", en = "To my surprise, he had a beautiful voice." },
@@ -11313,12 +11356,16 @@ formation = [
   "Verb / ［い］Adjective + 気がする   (without ような)",
 ]
 explanation = """
-States an impression or hunch without claiming it is true: 彼女は今日\
-来るような気がする, "I have a feeling she'll come today". It softens an \
-opinion too: 少し高いような気がします, "it seems a bit expensive to me"."""
-notes = """
-Vaguer than と思う: it is a feeling, not a judgement. 〜たい気がする is \
-"I feel like doing". 気がつく is different: "to notice"."""
+States an impression or hunch without claiming it is true. It softens \
+an opinion too.
+
+彼女は今日来るような気がする — I have a feeling she'll come today.
+少し高いような気がします — It seems a bit expensive to me."""
+notes = [
+  "Vaguer than と思う: it is a feeling, not a judgement.",
+  "〜たい気がする is \"I feel like doing\".",
+  "気がつく is different: \"to notice\".",
+]
 related = ["ga-suru", "you-da", "to-omou"]
 examples = [
   { tatoeba = "320004_83713", ja = "分かる{ような気がする}。", en = "I think I understand." },
@@ -11343,9 +11390,11 @@ formation = [
   "まさか！   (on its own)",
 ]
 explanation = """
-Shows disbelief: the speaker can hardly believe something is or will be \
-so. まさか、うそでしょう, "no way, you're joking". With とは思わなかっ\
-た it means "I never dreamed that": まさか彼が来るとは思わなかった."""
+Shows disbelief: the speaker can hardly believe something is or will \
+be so. With とは思わなかった it means "I never dreamed that".
+
+まさか、うそでしょう — No way, you're joking.
+まさか彼が来るとは思わなかった — I never dreamed he'd come."""
 notes = [
   "Other doubting endings follow it too: はずがない, わけがない, the written まい.",
   "もしかして raises a possibility the speaker half expects; まさか doubts or rejects one.",
@@ -11375,12 +11424,15 @@ formation = [
   "Verb［る］ + んじゃない   (prohibition: 触るんじゃない)",
 ]
 explanation = """
-With a rising tone or か, かな, it is a soft guess: 雨になるんじゃないか\
-な, "I think it might rain". のではないだろうか is its written cousin. \
-Said firmly to a child or junior after a dictionary form, it forbids: \
-触るんじゃない, "don't touch that!"."""
+A soft guess with a rising tone, or a stern order with a falling one.
+
+A guess, with か, かな or a rising tone:
+雨になるんじゃないかな — I think it might rain.
+
+Don't, said firmly to a child or junior after a dictionary form:
+触るんじゃない — Don't touch that!"""
 notes = [
-  "The guess form hedges an opinion, so it is very common in polite discussion. It has a rising tone; the prohibition falls.",
+  "The guess form hedges an opinion, so it is very common in polite discussion; のではないだろうか is its written cousin.",
   "Without ん, じゃないか asks for agreement about something plain to see (see じゃないか).",
   "The prohibition is stern and only for those below you, more often said by men. よ at the end softens it; んじゃありません is the polite version.",
 ]
@@ -11408,13 +11460,15 @@ formation = [
   "［な］Adjective / Noun + だ + とみえる   (病気だとみえる)",
 ]
 explanation = """
-Infers something from visible signs, like "judging by this, it seems": \
-部屋が暗い。もう寝たとみえる, "the room is dark: they must be asleep". \
-とみえて links the guess to what follows."""
-notes = """
-Written or narrative; in speech ようだ or らしい is usual. It sounds \
-fairly confident, as there is a clear sign to go on. Spelled \
-と見える, it can also simply mean "can be seen as" (はっきりと見える)."""
+Infers something from visible signs, like "judging by this, it seems". \
+とみえて links the guess to what follows.
+
+部屋が暗い。もう寝たとみえる — The room is dark. They must be asleep."""
+notes = [
+  "Written or narrative; in speech ようだ or らしい is usual.",
+  "It sounds fairly confident, as there is a clear sign to go on.",
+  "Spelled と見える, it can also simply mean \"can be seen as\" (はっきりと見える).",
+]
 related = ["you-da", "rashii", "sou-da-appearance"]
 examples = [
   { source = "yomeru", id = "y1", ja = "部屋が暗い。もう寝た{とみえる}。", en = "The room is dark. They seem to be asleep already." },
@@ -11441,15 +11495,19 @@ formation = [
   "Noun + の + うちに   (午前のうちに)",
 ]
 explanation = """
-Marks a window of time that won't last: do it now, while the state still \
-holds. 若いうちに旅行したい, "I want to travel while I'm young". With an \
-ongoing action, it means something changed without you noticing: 話して\
-いるうちに仲良くなった, "as we talked, we became friends"."""
-notes = """
-間に just places an event inside a stretch; うちに adds "before it ends" \
-or "little by little". うちは stresses the stretch itself, often against \
-what comes later: 若いうちは無理がきく, "while you're young, you can push \
-yourself". Not to be confused with うち (home): うちに帰る, "go home"."""
+Marks a window of time that won't last, or a stretch in which \
+something changed without you noticing.
+
+While it still holds, do it now:
+若いうちに旅行したい — I want to travel while I'm young.
+
+In the course of an ongoing action:
+話しているうちに仲良くなった — As we talked, we became friends."""
+notes = [
+  "間に just places an event inside a stretch; うちに adds \"before it ends\" or \"little by little\".",
+  "うちは stresses the stretch itself, often against what comes later:\n若いうちは無理がきく — While you're young, you can push yourself.",
+  "Not to be confused with うち (home): うちに帰る, \"go home\".",
+]
 related = ["aida-ni", "nai-uchi-ni", "saichuu-ni"]
 examples = [
   { tatoeba = "52330_215034", ja = "スープは熱い{うちに}召し上がれ。", en = "Eat your soup while it is hot." },
@@ -11470,16 +11528,18 @@ rank = 323
 meaning = "before (something happens), while not yet"
 formation = ["Verb［ない］ + うちに   (暗くならないうちに)"]
 explanation = """
-Do something before a change you'd rather avoid sets in: 暗くならない\
-うちに帰ろう, "let's go home before it gets dark". In the past, it says \
-something happened sooner than expected: 五分も待たないうちにバスが来た, \
-"the bus came before I'd even waited five minutes"."""
-notes = """
-Close to 前に, but 前に is just order in time; ないうちに adds urgency or \
-surprise, so it fits changes like getting dark, cold, forgetting or \
-being found out. It can also mean "while not (noticing), before you \
-knew it": しばらく会わないうちに大きくなったね, "you've grown so much \
-since I last saw you"."""
+Do something before a change you'd rather avoid sets in. In the past, \
+it says something happened sooner than expected.
+
+Before a change:
+暗くならないうちに帰ろう — Let's go home before it gets dark.
+
+Sooner than expected:
+五分も待たないうちにバスが来た — The bus came before I'd even waited five minutes."""
+notes = [
+  "Close to 前に, but 前に is just order in time; ないうちに adds urgency or surprise, so it fits changes like getting dark, cold, forgetting or being found out.",
+  "It can also mean \"while not (noticing), before you knew it\":\nしばらく会わないうちに大きくなったね — You've grown so much since I last saw you.",
+]
 related = ["uchi-ni", "mae-ni"]
 examples = [
   { tatoeba = "267108_147452", ja = "暑くなら{ないうちに}出かけよう。", en = "Let's go out before it gets hot." },
@@ -11501,14 +11561,15 @@ meaning = "the moment (that), just as, as soon as"
 formation = ["Verb［た］ + とたん(に)   (立ったとたん)"]
 explanation = """
 Something happens right at the moment another action ends, usually \
-something sudden or unexpected: 立ち上がったとたん、頭が痛くなった, \
-"the moment I stood up, I got a headache". The first part is past \
-whatever the tense of the sentence."""
-notes = """
-The second part is what you saw or what happened to you, not a choice, \
-an order or a negative: ×家に着いたとたん、テレビをつけよう. For "as soon as" with a plan, use \
-次第 or すぐ. Compare たら, which is neutral, and や否や (N1), which is \
-written."""
+something sudden or unexpected. The first part is past whatever the \
+tense of the sentence.
+
+立ち上がったとたん、頭が痛くなった — The moment I stood up, I got a headache."""
+notes = [
+  "The second part is what you saw or what happened to you, not a choice, an order or a negative:\n×家に着いたとたん、テレビをつけよう",
+  "For \"as soon as\" with a plan, use 次第 or すぐ.",
+  "Compare たら, which is neutral, and や否や (N1), which is written.",
+]
 related = ["shidai", "tara", "to-douji-ni"]
 examples = [
   { tatoeba = "24212_187075", ja = "家に着い{たとたん}嵐になった。", en = "I had barely got home when the storm broke." },
@@ -11529,14 +11590,14 @@ rank = 481
 meaning = "every time, whenever"
 formation = ["Verb［る］ + たびに   (会うたびに)", "Noun + の + たびに   (旅行のたびに)"]
 explanation = """
-Each time the first thing happens, the second follows too: この歌を聞く\
-たびに、夏を思い出す, "every time I hear this song, I think of summer". \
-The two things come round together, again and again."""
-notes = """
-Not for natural laws or plain conditions: for "when you press it, it \
-opens" use と. The first part is an action or event that comes round \
-again, not a plain stretch of time: for "every two weeks" use ごとに \
-(二週間ごとに)."""
+Each time the first thing happens, the second follows too. The two \
+things come round together, again and again.
+
+この歌を聞くたびに、夏を思い出す — Every time I hear this song, I think of summer."""
+notes = [
+  "Not for natural laws or plain conditions: for \"when you press it, it opens\" use と.",
+  "The first part is an action or event that comes round again, not a plain stretch of time: for \"every two weeks\" use ごとに (二週間ごとに).",
+]
 related = ["to-conditional", "toki", "goto-ni"]
 examples = [
   { tatoeba = "58776_221452", ja = "この写真を見る{たびに}私の父を思い出す。", en = "Every time I see this picture, I remember my father." },
@@ -11562,14 +11623,15 @@ formation = [
 ]
 explanation = """
 Puts something right in the busiest part of an action, often as an \
-interruption: 食事の最中に電話が鳴った, "the phone rang right in the \
-middle of dinner". 最中だ on its own says you're deep in it now: 今、\
-勉強している最中だ."""
-notes = """
-Stronger than 間に or ているところ: it's the peak of the action, so it \
-suits things with a clear course (meetings, meals, games), and the \
-event is usually unwelcome. 真っ最中 is the emphatic form. Read さい\
-ちゅう; もなか is a sweet."""
+interruption. 最中だ on its own says you're deep in it now.
+
+食事の最中に電話が鳴った — The phone rang right in the middle of dinner.
+今、勉強している最中だ — I'm right in the middle of studying."""
+notes = [
+  "Stronger than 間に or ているところ: it's the peak of the action, so it suits things with a clear course (meetings, meals, games), and the event is usually unwelcome.",
+  "真っ最中 is the emphatic form.",
+  "Read さいちゅう; もなか is a sweet.",
+]
 related = ["aida-ni", "te-iru-tokoro", "uchi-ni"]
 examples = [
   { tatoeba = "26469_189321", ja = "映画の{最中に}彼は震え始めた。", en = "He began to tremble during the movie." },
@@ -11592,14 +11654,14 @@ meaning = "only after, not until (doing)"
 formation = ["Verb［て］ + 初めて   (失って初めて)"]
 explanation = """
 Something only becomes true, often a realization, once an experience \
-has happened: 病気になって初めて健康の大切さがわかった, "it wasn't until \
-I got ill that I understood how important health is". The second part \
-is usually わかる, 気づく or a change that came late."""
-notes = """
-Don't mix it up with plain 初めて, "for the first time": 生まれて初めて\
-海を見た is "I saw the sea for the first time in my life", not "only \
-after". If the sentence works with "not until", it's this pattern. \
-The second part can't be a wish or a request."""
+has happened. The second part is usually わかる, 気づく or a change that \
+came late.
+
+病気になって初めて健康の大切さがわかった — It wasn't until I got ill that I understood how important health is."""
+notes = [
+  "Don't mix it up with plain 初めて, \"for the first time\". If the sentence works with \"not until\", it's this pattern:\n生まれて初めて海を見た — I saw the sea for the first time in my life.",
+  "The second part can't be a wish or a request.",
+]
 related = ["te-kara", "te-irai"]
 examples = [
   { tatoeba = "326576_77143", ja = "話すのを聞い{て初めて}彼だとわかった。", en = "It wasn't until I heard him speak that I recognized him." },
@@ -11621,13 +11683,14 @@ rank = 538
 meaning = "(ever) since"
 formation = ["Verb［て］ + 以来   (日本に来て以来)", "Noun + 以来   (去年以来, それ以来)"]
 explanation = """
-From a point in the past up to now, a state has held: 日本に来て以来、\
-毎日日本語を話している, "since coming to Japan, I've spoken Japanese \
-every day". それ以来, "since then", is very common on its own."""
+From a point in the past up to now, a state has held. それ以来, "since \
+then", is very common on its own.
+
+日本に来て以来、毎日日本語を話している — Since coming to Japan, I've spoken Japanese every day."""
 notes = [
   "The span runs to the present and the state is ongoing or unchanged, so it fits ている or a negative (以来、会っていない).",
   "The starting point isn't very recent: not for something that happened an hour ago.",
-  "For a single next step use てから: ×朝ご飯を食べて以来、出かけた.",
+  "For a single next step use てから:\n×朝ご飯を食べて以来、出かけた",
   "Slightly formal; てからずっと is the everyday way to say it.",
 ]
 related = ["te-kara", "zutto", "te-hajimete"]
@@ -11654,15 +11717,16 @@ formation = [
   "Noun + の + 上で   (相談の上で)",
 ]
 explanation = """
-First do one thing properly, then act on it: よく考えた上で決めます, \
-"I'll decide after thinking it over carefully". The first step is a \
+First do one thing properly, then act on it. The first step is a \
 needed check, talk or look, and the second is a decision or action \
-built on it."""
+built on it.
+
+よく考えた上で決めます — I'll decide after thinking it over carefully."""
 notes = [
   "More formal and more deliberate than てから, typical of business and notices: 確認の上でご連絡ください.",
   "Both steps are deliberate, so verbs of will go on both sides: not 雨が降った上で.",
   "The で often drops: 相談の上、決めます.",
-  "With a dictionary form, 上で means \"for, when doing\" instead: 生活する上で大切なこと, \"something important for daily life\".",
+  "With a dictionary form, 上で means \"for, when doing\" instead:\n生活する上で大切なこと — Something important for daily life",
 ]
 related = ["te-kara", "ta-ato-de", "sue-ni"]
 examples = [
@@ -11689,13 +11753,15 @@ formation = [
   "する-noun + 次第   (到着次第)",
 ]
 explanation = """
-The moment the first thing is done, the speaker will do the second: \
-着き次第、電話します, "I'll call as soon as I arrive". It's formal and \
-forward-looking, typical in business and announcements."""
-notes = """
-The second part is a plan, request or promise, so it doesn't narrate \
-the past: ×着き次第、雨が降った (use たとたん). Not to be confused with \
-Noun + 次第, "depending on", or the adverb 次第に, "gradually"."""
+The moment the first thing is done, the speaker will do the second. \
+It's formal and forward-looking, typical in business and \
+announcements.
+
+着き次第、電話します — I'll call as soon as I arrive."""
+notes = [
+  "The second part is a plan, request or promise, so it doesn't narrate the past (use たとたん):\n×着き次第、雨が降った",
+  "Not to be confused with Noun + 次第, \"depending on\", or the adverb 次第に, \"gradually\".",
+]
 related = ["shidai-depending", "ta-totan-ni", "te-kara"]
 examples = [
   { tatoeba = "238542_175922", ja = "決まり{次第}教えてください。", en = "Please let me know as soon as it's decided." },
@@ -11718,14 +11784,14 @@ homographs = ["shidai"]
 meaning = "depending on, up to (someone)"
 formation = ["Noun + 次第で / 次第だ   (天気次第で, 君次第だ)"]
 explanation = """
-The outcome rests on the noun: 天気次第で、行くかどうか決める, "we'll \
-decide whether to go depending on the weather". 次第だ ends the sentence: \
-あなた次第です, "it's up to you"."""
-notes = """
-Close to によって, but 次第 says the noun is what decides it, often \
-something someone can influence (努力次第, "it depends on your \
-effort"). によって can also just list how things differ. The adverb \
-次第に, "gradually", is a different word."""
+The outcome rests on the noun. 次第だ ends the sentence.
+
+天気次第で、行くかどうか決める — We'll decide whether to go depending on the weather.
+あなた次第です — It's up to you."""
+notes = [
+  "Close to によって, but 次第 says the noun is what decides it, often something someone can influence (努力次第, \"it depends on your effort\"). によって can also just list how things differ.",
+  "The adverb 次第に, \"gradually\", is a different word.",
+]
 related = ["shidai", "ni-yotte"]
 examples = [
   { tatoeba = "237713_231410", ja = "あなた{次第です}。", en = "It's up to you." },
@@ -11747,14 +11813,15 @@ rank = 538
 meaning = "after (a long effort), in the end, finally"
 formation = ["Verb［た］ + 末に   (悩んだ末に)", "Noun + の + 末に   (長い議論の末に)"]
 explanation = """
-After a long or hard process, a result came at last: さんざん悩んだ末\
-に、仕事をやめた, "after agonizing for ages, I quit my job". 末 is "the \
-end", so the stress is on how much came before."""
-notes = """
-For the past and for real results, not plans. The first part is \
-something long: thinking, arguing, trying. た上で is a careful step \
-before acting; 末に is the end of a struggle. 末 alone can also mean \
-"end of a period": 今月の末, "the end of this month"."""
+After a long or hard process, a result came at last. 末 is "the end", \
+so the stress is on how much came before.
+
+さんざん悩んだ末に、仕事をやめた — After agonizing for ages, I quit my job."""
+notes = [
+  "For the past and for real results, not plans. The first part is something long: thinking, arguing, trying.",
+  "た上で is a careful step before acting; 末に is the end of a struggle.",
+  "末 alone can also mean \"end of a period\": 今月の末, \"the end of this month\".",
+]
 related = ["ta-ue-de", "ageku"]
 examples = [
   { tatoeba = "278034_125950", ja = "長い議論{の末}、彼らは一つの計画を出した。", en = "They came up with a plan after a long discussion." },
@@ -11780,14 +11847,15 @@ formation = [
   "Noun + の + 際に   (お帰りの際に)",
 ]
 explanation = """
-A formal とき, for one particular occasion: お帰りの際は、忘れ物にご注意\
-ください, "when you leave, please make sure you have all your things". \
-Typical of notices, instructions and polite speech."""
-notes = """
-In everyday talk, とき is the natural choice; 際 sounds stiff with \
-small daily things. It's for a specific occasion, not a long stretch: \
-×子供の際. Inside words like 実際, 国際 or 間際, 際 is not this \
-pattern."""
+A formal とき, for one particular occasion. Typical of notices, \
+instructions and polite speech.
+
+お帰りの際は、忘れ物にご注意ください — When you leave, please make sure you have all your things."""
+notes = [
+  "In everyday talk, とき is the natural choice; 際 sounds stiff with small daily things.",
+  "It's for a specific occasion, not a long stretch:\n×子供の際",
+  "Inside words like 実際, 国際 or 間際, 際 is not this pattern.",
+]
 related = ["toki", "ni-atatte"]
 examples = [
   { tatoeba = "23823_186687", ja = "火事{の際は}１１９番に電話してください。", en = "In the case of fire, dial 119." },
@@ -11812,14 +11880,15 @@ formation = [
   "ついでに + sentence   (alone, at the start)",
 ]
 explanation = """
-Since you're doing one thing anyway, you do another along with it: \
-散歩のついでに郵便局に寄った, "I dropped by the post office on my walk". \
-On its own at the start, it adds a small extra request or remark: \
-ついでに、これもお願い, "while you're at it, this too, please"."""
-notes = """
-The first action is the main one; the second is extra and easy to \
-add. If both matter equally, use し or て instead. In speech, Noun + \
-ついでに without の also happens: 買い物ついでに."""
+Since you're doing one thing anyway, you do another along with it. On \
+its own at the start, it adds a small extra request or remark.
+
+散歩のついでに郵便局に寄った — I dropped by the post office on my walk.
+ついでに、これもお願い — While you're at it, this too, please."""
+notes = [
+  "The first action is the main one; the second is extra and easy to add. If both matter equally, use し or て instead.",
+  "In speech, Noun + ついでに without の also happens: 買い物ついでに.",
+]
 related = ["nagara"]
 examples = [
   { tatoeba = "39921_202687", ja = "{ついでに}、私にもコーヒーを淹れてください。", en = "While you are about it, please make some coffee for me." },
