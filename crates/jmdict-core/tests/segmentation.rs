@@ -341,14 +341,27 @@ fn convention(
                 .first()
                 .is_some_and(|w| w.start <= gs && !w.reasons.is_empty())
             && over.iter().skip(1).all(|w| kana(text(w.start, w.len)));
-        // A particle we split off a word the corpus keeps whole (と|見られて
-        // いる, 当面|の|間, で|は|あり): the grammar reads it, so the
-        // learner shouldn't merge it.
-        let particle = inside
-            .iter()
-            .any(|w| w.class == C::Particle && (w.start == p || w.start + w.len == p));
-        function || ending || particle
+        function || ending || particle_edge(p, chars, gold, pred)
     }
+}
+
+/// Whether we split a particle off a word the corpus keeps whole at `p`
+/// (と|見られている, 当面|の|間, で|は|あり): the grammar reads it, so the
+/// learner is taught our boundary.
+fn particle_edge(p: usize, chars: &[char], gold: &[(usize, usize)], pred: &[Word]) -> bool {
+    use jmdict_core::segment::Class as C;
+    let Some(&(gs, gl)) = gold.iter().find(|&&(s, l)| s < p && p < s + l) else {
+        return false;
+    };
+    // Not a kana run the corpus reads as one function word (には).
+    let whole = &chars[gs..gs + gl];
+    !kana(whole)
+        && pred.iter().any(|w| {
+            w.start >= gs
+                && w.start + w.len <= gs + gl
+                && w.class == C::Particle
+                && (w.start == p || w.start + w.len == p)
+        })
 }
 
 /// `spans` with those meeting at a `forgiven` boundary joined.
@@ -691,7 +704,10 @@ fn trusted_bounds(sentence: &str, gold: &[Gold]) -> Vec<jmdict_core::segment::le
             }
         }
     }
-    for &p in gb.difference(&forgiven) {
+    let ours = pb
+        .difference(&gb)
+        .filter(|&&p| particle_edge(p, &chars, &gold_list, &words));
+    for &p in gb.difference(&forgiven).chain(ours) {
         if let Some(b) = out.get_mut(p) {
             *b = Boundary::Required;
         }

@@ -31,13 +31,15 @@ pub(super) fn phrase_particles(surface: &str) -> Vec<usize> {
 ///
 /// `after` is the text following it, read along so the last word is what
 /// it is in the sentence: して of 気がしてならない is する's, not the
-/// particle して.
-pub fn split_phrase(surface: &str, after: &str) -> Option<Vec<Word>> {
+/// particle して. A conjugated phrase's last word holds its `reasons`
+/// (つけ of 気をつけ is つける's stem, not つく's command; 聞こえなく of
+/// 耳が聞こえなく is 聞こえる's negative too).
+pub fn split_phrase(surface: &str, after: &str, reasons: Reasons) -> Option<Vec<Word>> {
     let costs = Costs {
         phrase: NO_WHOLE,
         ..Costs::default()
     };
-    let (words, _) = split_with(surface, after, &costs)?;
+    let (words, _) = split_with(surface, after, &costs, reasons)?;
     let at = phrase_particles(surface);
     let chars: Vec<char> = surface.chars().collect();
     // A particle, or one of the kana expressions opening on one (とは,
@@ -70,7 +72,7 @@ pub fn split_expression(surface: &str, after: &str) -> Option<Vec<Word>> {
         expression: NO_WHOLE,
         ..Costs::default()
     };
-    let (words, nodes) = split_with(surface, after, &costs)?;
+    let (words, nodes) = split_with(surface, after, &costs, Reasons::default())?;
     if words.iter().all(|w| w.reasons.is_empty()) {
         return None;
     }
@@ -105,10 +107,18 @@ pub(super) fn split_with(
     surface: &str,
     after: &str,
     costs: &Costs,
+    reasons: Reasons,
 ) -> Option<(Vec<Word>, Vec<Vec<Node>>)> {
     let n = surface.chars().count();
     let chars: Vec<char> = surface.chars().chain(after.chars()).collect();
-    let nodes = lattice_nodes(&chars, costs);
+    let mut nodes = lattice_nodes(&chars, costs);
+    // Its last word ends with it (つけ of 気をつけ|なければ, not
+    // つけなければ), conjugated as it is.
+    for (start, here) in nodes.iter_mut().enumerate().take(n) {
+        here.retain(|node| {
+            start + node.len < n || (start + node.len == n && node.reasons.contains_all(reasons))
+        });
+    }
     let mut words = hand_decode(&chars, &nodes, costs);
     words.retain(|w| w.start < n);
     let whole = words.iter().map(|w| w.len).sum::<usize>() == n

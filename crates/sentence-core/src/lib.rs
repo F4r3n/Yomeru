@@ -162,7 +162,7 @@ fn split_phrases(
                 .collect()
         };
         let split = if w.phrase {
-            segment::split_phrase(&surface, &after).map(placed)
+            segment::split_phrase(&surface, &after, w.reasons).map(placed)
         } else if w.class == Class::Expression {
             hand_words(&w, hand).or_else(|| {
                 expressions
@@ -175,7 +175,10 @@ fn split_phrases(
         // A conjugated phrase keeps its conjugation on its last word: 気が
         // して isn't 気|が|して with the particle して.
         let split = split.filter(|parts: &Vec<Word>| {
-            w.reasons.is_empty() || parts.last().is_some_and(|p| p.reasons == w.reasons)
+            w.reasons.is_empty()
+                || parts
+                    .last()
+                    .is_some_and(|p| p.reasons.contains_all(w.reasons))
         });
         match split {
             Some(parts) => {
