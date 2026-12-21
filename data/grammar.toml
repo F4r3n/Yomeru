@@ -26925,13 +26925,15 @@ rank = 926
 meaning = "ended up (so bad that), and now even (X)"
 formation = ["Verb［る］ + 始末だ   (泣き出す始末だ)"]
 explanation = """
-After a run of bad events, the last one is the worst outcome: 遅刻ばか\
-りして、ついにクビになる始末だ, "he was always late, and in the end he \
-even got fired". It sounds exasperated."""
-notes = """
-Often with ついには, とうとう or 最後には. この始末だ, "and look at the \
-result", stands alone. Not 始末する, "deal with, dispose of", or 不始\
-末, "carelessness"."""
+After a run of bad events, the last one is the worst outcome. It \
+sounds exasperated.
+
+遅刻ばかりして、ついにクビになる始末だ — He was always late, and in the end he even got fired."""
+notes = [
+  "Often with ついには, とうとう or 最後には.",
+  "この始末だ, \"and look at the result\", stands alone.",
+  "Not 始末する, \"deal with, dispose of\", or 不始末, \"carelessness\".",
+]
 related = ["hame-ni-naru", "kekka"]
 examples = [
   { source = "yomeru", id = "y1", ja = "遅刻ばかりして、ついにクビになる{始末だ}。", en = "He was always late, and in the end he even got fired." },
@@ -26953,13 +26955,14 @@ rank = 946
 meaning = "end up having to (something unpleasant)"
 formation = ["Verb［る］ + 羽目になる   (払う羽目になる)"]
 explanation = """
-Through bad luck or one's own fault, one lands in an unwanted duty: 終\
-電を逃して、タクシー代を払う羽目になった, "I missed the last train and \
-ended up paying for a taxi". Spoken and written."""
-notes = """
-The subject is the one who suffers, unlike 始末だ, which describes \
-someone else's bad end with exasperation. 羽目に陥る is more \
-written."""
+Through bad luck or one's own fault, one lands in an unwanted duty. \
+Spoken and written.
+
+終電を逃して、タクシー代を払う羽目になった — I missed the last train and ended up paying for a taxi."""
+notes = [
+  "The subject is the one who suffers, unlike 始末だ, which describes someone else's bad end with exasperation.",
+  "羽目に陥る is more written.",
+]
 related = ["shimatsu-da", "koto-ni-naru", "te-shimau"]
 examples = [
   { tatoeba = "310911_92798", ja = "彼女はしまいには入院する{はめになった}。", en = "She ended up in the hospital." },
@@ -26981,13 +26984,15 @@ rank = 946
 meaning = "keep (getting worse / rising), on a steady course of"
 formation = ["Noun + の + 一途をたどる   (悪化の一途をたどる)"]
 explanation = """
-A trend moves only one way, without turning back: 景気は悪化の一途を\
-たどっている, "the economy keeps getting worse". News and written \
-language, usually with 悪化, 増加, 減少, 拡大."""
-notes = """
-Mostly about bad trends. 一途 here is read いっと; 一途 (いちず) \
-"single-minded" is another word. ばかりだ (N3) is the everyday way to \
-say "keeps getting"."""
+A trend moves only one way, without turning back. News and written \
+language, usually with 悪化, 増加, 減少, 拡大.
+
+景気は悪化の一途をたどっている — The economy keeps getting worse."""
+notes = [
+  "Mostly about bad trends.",
+  "一途 here is read いっと; 一途 (いちず) \"single-minded\" is another word.",
+  "ばかりだ (N3) is the everyday way to say \"keeps getting\".",
+]
 related = ["ippou-da", "bakari-da"]
 examples = [
   { source = "yomeru", id = "y1", ja = "景気は悪化の{一途をたどっている}。", en = "The economy keeps getting worse." },
@@ -27009,12 +27014,16 @@ rank = 946
 meaning = "there's no way to, no means of (literary)"
 formation = ["Verb［る］ + 術がない / 術もない   (なす術もない)"]
 explanation = """
-There is no method or means to act: 今となっては確かめる術がない, "by \
-now there's no way to check". なす術もない, "helpless, nothing to be \
-done", is the most common phrase. Written or literary."""
-notes = """
-術もない adds "not even". Everyday speech says 方法がない or しようが\
-ない. 術 is read すべ here."""
+There is no method or means to act. なす術もない, "helpless, nothing to be \
+done", is the most common phrase. Written or literary.
+
+今となっては確かめる術がない — By now there's no way to check.
+大きな波を前に、なす術もなかった — Faced with the huge wave, there was nothing we could do."""
+notes = [
+  "術もない adds \"not even\".",
+  "Everyday speech says 方法がない or しようがない.",
+  "術 is read すべ here.",
+]
 related = ["you-ga-nai", "hoka-nai"]
 examples = [
   { source = "yomeru", id = "y4", ja = "助けを呼ぶ{術もなく}、ただ待つしかなかった。", en = "With no means of calling for help, all we could do was wait." },
@@ -27039,14 +27048,23 @@ formation = [
   "Verb［る］ + べからざる + Noun   (欠くべからざる)",
 ]
 explanation = """
-The old ending behind べきだ, still seen in mottos, rules and signs: 芝\
-生に入るべからず, "keep off the grass". べし states a duty or strong \
-advice (若者よ、大志を抱くべし); べからず forbids. べからざる sits before \
-a noun: 欠くべからざるもの, "something indispensable"."""
-notes = """
-Only written or for effect: in speech use べきだ and てはいけない. \
-する usually becomes すべし, すべからず. Don't read すべからく \
-("all, by duty") as part of this pattern: it's an adverb."""
+The old ending behind べきだ, still seen in mottos, rules and signs. べし \
+states a duty or strong advice; べからず forbids. べからざる sits before a \
+noun.
+
+A duty:
+若者よ、大志を抱くべし — Young people, be ambitious.
+
+Forbidden:
+芝生に入るべからず — Keep off the grass.
+
+Before a noun:
+欠くべからざるもの — something indispensable"""
+notes = [
+  "Only written or for effect: in speech use べきだ and てはいけない.",
+  "する usually becomes すべし, すべからず.",
+  "Don't read すべからく (\"all, by duty\") as part of this pattern: it's an adverb.",
+]
 related = ["beki-da", "beku", "majiki"]
 examples = [
   { tatoeba = "265289_149268", ja = "芝生に入る{べからず}。", en = "Keep off the grass!" },
@@ -27067,14 +27085,15 @@ rank = 804
 meaning = "in order to, so as to (formal written)"
 formation = ["Verb［る］ + べく   (する → すべく)"]
 explanation = """
-States the purpose behind an action, in a formal, written style: 夢を\
-かなえるべく、彼は東京へ出た, "to make his dream come true, he moved \
-to Tokyo". It is a stiff ために."""
-notes = """
-The purpose is the subject's own aim, so the main clause is a deliberate \
-action, never a request or an order (×合格すべく勉強してください). \
-する becomes すべく (するべく is also seen). Separate set uses: べくもない (no way), べくして \
-(bound to)."""
+States the purpose behind an action, in a formal, written style. It is \
+a stiff ために.
+
+夢をかなえるべく、彼は東京へ出た — To make his dream come true, he moved to Tokyo."""
+notes = [
+  "The purpose is the subject's own aim, so the main clause is a deliberate action, never a request or an order.\n×合格すべく勉強してください",
+  "する becomes すべく (するべく is also seen).",
+  "Separate set uses: べくもない (no way), べくして (bound to).",
+]
 related = ["tame-ni", "beshi", "beku-mo-nai", "beku-shite", "n-ga-tame"]
 examples = [
   { tatoeba = "307125_96580", ja = "彼らは男を逮捕す{べく}追いかけた。", en = "They chased the man to arrest him." },
@@ -27095,12 +27114,15 @@ rank = 920
 meaning = "there's no way (one could), out of the question"
 formation = ["Verb［る］ + べくもない   (望むべくもない)"]
 explanation = """
-Says something can't be done or hoped for, given the situation: この給\
-料では、家など望むべくもない, "on this salary, a house is out of the \
-question". The verbs are few: 望む, 知る, 比べる, 疑う."""
-notes = """
-Written and fixed. 比べるべくもない means "beyond compare", usually \
-with one side far better. 疑うべくもない, "beyond doubt"."""
+Says something can't be done or hoped for, given the situation. The \
+verbs are few: 望む, 知る, 比べる, 疑う.
+
+この給料では、家など望むべくもない — On this salary, a house is out of the question."""
+notes = [
+  "Written and fixed.",
+  "比べるべくもない means \"beyond compare\", usually with one side far better.",
+  "疑うべくもない, \"beyond doubt\".",
+]
 related = ["beku", "you-ga-nai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "この給料では、家など望む{べくもない}。", en = "On this salary, a house is out of the question." },
@@ -27122,11 +27144,13 @@ meaning = "as was bound to (happen), inevitably"
 formation = ["Verb［る］ + べくして + same Verb［た］   (起こるべくして起こった)"]
 explanation = """
 The same verb comes twice: what happened was going to happen sooner or \
-later: 準備不足のチームは負けるべくして負けた, "the under-prepared team \
-lost, as it was bound to". 勝つべくして勝った says a win was fully deserved, not luck."""
-notes = """
-Common with 起こる, 勝つ, 負ける, 生まれる. It looks back at an \
-outcome, so the second verb is in the past."""
+later. 勝つべくして勝った says a win was fully deserved, not luck.
+
+準備不足のチームは負けるべくして負けた — The under-prepared team lost, as it was bound to."""
+notes = [
+  "Common with 起こる, 勝つ, 負ける, 生まれる.",
+  "It looks back at an outcome, so the second verb is in the past.",
+]
 related = ["beku", "beshi"]
 examples = [
   { tatoeba = "327474_76244", ja = "起こる{べくして}起こった事故だった。", en = "It was an accident that was waiting to happen." },
@@ -27150,13 +27174,15 @@ formation = [
   "Verb［る］ + まじき + Noun   (許すまじき)",
 ]
 explanation = """
-Condemns behaviour as unfit for someone's position: 警察官にあるまじ\
-き行為, "conduct unbecoming of a police officer". The role comes first, \
-and the noun after is usually 行為, 発言 or 態度. Formal and written."""
-notes = """
-Almost always as あるまじき. It's the old negative of べし, so it says \
-"must not", and is much stronger than べきではない. する becomes すまじ\
-き."""
+Condemns behaviour as unfit for someone's position. The role comes \
+first, and the noun after is usually 行為, 発言 or 態度. Formal and written.
+
+警察官にあるまじき行為 — conduct unbecoming of a police officer"""
+notes = [
+  "Almost always as あるまじき.",
+  "It's the old negative of べし, so it says \"must not\", and is much stronger than べきではない.",
+  "する becomes すまじき.",
+]
 related = ["beshi", "mai", "taru-mono"]
 examples = [
   { tatoeba = "8318783_8318782", ja = "教師に{あるまじき}行為だ。", en = "Such conduct is unworthy of a teacher." },
@@ -27181,15 +27207,16 @@ formation = [
   "Noun + ごとき   (私ごとき)",
 ]
 explanation = """
-The literary form of ようだ: ごとし ends a sentence, ごとく works like \
-ように, ごとき like ような. 光陰矢のごとし, "time flies like an arrow"; \
-脱兎のごとく逃げた, "ran off like a startled rabbit". Mostly proverbs, \
-writing and speeches."""
-notes = """
-ごとき straight after a noun belittles: 私ごときに, "to the likes of \
-me" (humble), お前ごとき, "the likes of you" (scornful). 前述のごとく, \
-"as stated above", is common in writing. ことごとく ("entirely") is \
-a different word."""
+The literary form of ようだ: ごとし ends a sentence, ごとく works like ように, ごとき \
+like ような. Mostly proverbs, writing and speeches.
+
+光陰矢のごとし — Time flies like an arrow.
+男は脱兎のごとく逃げた — The man ran off like a startled rabbit."""
+notes = [
+  "ごとき straight after a noun belittles: 私ごときに, \"to the likes of me\" (humble), お前ごとき, \"the likes of you\" (scornful).",
+  "前述のごとく, \"as stated above\", is common in writing.",
+  "ことごとく (\"entirely\") is a different word.",
+]
 related = ["you-da", "ka-no-you-da"]
 examples = [
   { tatoeba = "240402_174068", ja = "光陰矢の{ごとし}と言うのをよく耳にする。", en = "We often hear it said that time flies." },
@@ -27215,14 +27242,21 @@ formation = [
   "［な］Adjective + である / な + (が) + ゆえ(に)",
 ]
 explanation = """
-A formal "because": 若さゆえの失敗, "a mistake made out of youth"; 子\
-供を愛するがゆえに厳しくする, "I'm strict precisely because I love my \
-children". At the start of a sentence, ゆえに means "therefore", as in \
-logic: 我思う、ゆえに我あり."""
-notes = """
-Written or for effect; in speech use から or ので. がゆえに stresses \
-that this very fact is the cause. ゆえの + Noun names a result typical \
-of the cause. Search-only, because 故 also ends words like 事故."""
+A formal "because". At the start of a sentence, ゆえに means "therefore", \
+as in logic.
+
+Because:
+若さゆえの失敗 — a mistake made out of youth
+子供を愛するがゆえに厳しくする — I'm strict precisely because I love my children.
+
+Therefore:
+我思う、ゆえに我あり — I think, therefore I am."""
+notes = [
+  "Written or for effect; in speech use から or ので.",
+  "がゆえに stresses that this very fact is the cause.",
+  "ゆえの + Noun names a result typical of the cause.",
+  "Search-only, because 故 also ends words like 事故.",
+]
 related = ["kara-reason", "node", "dake-ni"]
 examples = [
   { tatoeba = "454514_357576", ja = "我思う、{故に}我あり。", say = "われ思う、故にわれあり。", en = "I think, therefore I am." },
@@ -27243,12 +27277,15 @@ rank = 851
 meaning = "in order to, for the sake of (strongly determined)"
 formation = ["Verb［ない］ + んがため(に)   (勝たんがため; する → せんがため)"]
 explanation = """
-An old, emphatic "in order to": the aim is pursued at all costs: 勝たん\
-がために、手段を選ばなかった, "to win, he would stop at nothing". It \
-uses the old volitional ん on the ない stem."""
-notes = """
-Literary and dramatic. ために is the everyday form; べく is formal but \
-calmer. Often followed by 手段を選ばない or a sacrifice."""
+An old, emphatic "in order to": the aim is pursued at all costs. It \
+uses the old volitional ん on the ない stem.
+
+勝たんがために、手段を選ばなかった — To win, he would stop at nothing."""
+notes = [
+  "Literary and dramatic.",
+  "ために is the everyday form; べく is formal but calmer.",
+  "Often followed by 手段を選ばない or a sacrifice.",
+]
 related = ["tame-ni", "beku"]
 examples = [
   { source = "yomeru", id = "y1", ja = "勝た{んがために}、手段を選ばなかった。", en = "To win, he would stop at nothing." },
@@ -27272,14 +27309,19 @@ formation = [
   "Quote + と言わんばかりに   (帰れと言わんばかりに)",
 ]
 explanation = """
-Something looks as if it were just about to happen, though it doesn't: \
-彼女は泣かんばかりに頼んだ, "she begged, almost in tears". と言わんばか\
-りに means someone's attitude says it without words: 早く帰れと言わん\
-ばかりの顔, "a look that said 'go home'"."""
-notes = """
-Describes what one sees in others, not oneself. Common: あふれんばか\
-り (brimming), 気も狂わんばかり (nearly mad with). とばかりに also \
-means "as if to say", with the attitude more openly shown."""
+Something looks as if it were just about to happen, though it doesn't. \
+と言わんばかりに means someone's attitude says it without words.
+
+As if about to:
+彼女は泣かんばかりに頼んだ — She begged, almost in tears.
+
+As if to say:
+早く帰れと言わんばかりの顔 — a look that said "go home""""
+notes = [
+  "Describes what one sees in others, not oneself.",
+  "Common: あふれんばかり (brimming), 気も狂わんばかり (nearly mad with).",
+  "とばかりに also means \"as if to say\", with the attitude more openly shown.",
+]
 related = ["to-bakari-ni", "sou-da-appearance", "ka-no-you-da"]
 examples = [
   { tatoeba = "302044_101649", ja = "彼は同意すると言わ{んばかりに}うなずいた。", en = "He nodded as much as to say, I agree." },
@@ -27300,13 +27342,15 @@ rank = 863
 meaning = "as if to say, as though thinking (X)"
 formation = ["Quote / Noun + とばかりに   (今だとばかりに)"]
 explanation = """
-Someone acts in a way that plainly shows what they're thinking: 今がチ\
-ャンスとばかりに、彼は手を挙げた, "as if to say 'now's my chance', he \
-raised his hand". The quote is the thought behind the action."""
-notes = """
-Describes others, often with eager or forceful actions. と言わんばか\
-りに says almost the same; とばかりに often has a short phrase like 今\
-だ, ここぞ, チャンス. Not ばかりに, "just because"."""
+Someone acts in a way that plainly shows what they're thinking. The \
+quote is the thought behind the action.
+
+今がチャンスとばかりに、彼は手を挙げた — As if to say "now's my chance", he raised his hand."""
+notes = [
+  "Describes others, often with eager or forceful actions.",
+  "と言わんばかりに says almost the same; とばかりに often has a short phrase like 今だ, ここぞ, チャンス.",
+  "Not ばかりに, \"just because\".",
+]
 related = ["n-bakari", "bakari-ni"]
 examples = [
   { tatoeba = "272617_141953", ja = "絶好の機会{とばかりに}飛びついた。", en = "The opportunity was grasped at immediately." },
@@ -27330,13 +27374,14 @@ formation = [
   "Noun + たる + Noun   (教師たる者)",
 ]
 explanation = """
-Sets up a role and what it demands: 教師たるもの、生徒の手本であるべき\
-だ, "a teacher, of all people, should set an example to students". The \
-sentence usually ends with べきだ or なければならない. Formal."""
-notes = """
-The noun is a respected role: 教師, 医者, 親, 政治家, 社会人. たる \
-also appears in written adjectives (確固たる, 堂々たる): a different, \
-old ending. Search-only for that reason."""
+Sets up a role and what it demands. The sentence usually ends with べきだ \
+or なければならない. Formal.
+
+教師たるもの、生徒の手本であるべきだ — A teacher, of all people, should set an example to students."""
+notes = [
+  "The noun is a respected role: 教師, 医者, 親, 政治家, 社会人.",
+  "たる also appears in written adjectives (確固たる, 堂々たる): a different, old ending. Search-only for that reason.",
+]
 related = ["beki-da", "majiki", "to-shite"]
 examples = [
   { tatoeba = "28074_190914", ja = "医者{たる者}は最新の医学の発達についていくべきだ。", say = "医者たるものは最新の医学の発達についていくべきだ。", en = "Doctors should keep abreast with all the latest developments in medicine." },
@@ -27357,14 +27402,17 @@ rank = 946
 meaning = "must, have to (written or stiff)"
 formation = ["Verb［ない］ + ねばならない   (行かねばならない; する → せねば)"]
 explanation = """
-The old form of なければならない, still used in writing and in firm \
-speeches: 我々は前に進まねばならない, "we must move forward". On its \
-own, せねば or 行かねば means "I've got to (do it)", a determined \
-self-reminder."""
-notes = """
-Same meaning as なければならない, just stiffer. ねばなるまい softens \
-it: "I suppose I'll have to". ねば alone is the old "if not": 行かね\
-ば間に合わない."""
+The old form of なければならない, still used in writing and in firm speeches. \
+On its own, せねば or 行かねば means "I've got to (do it)", a determined \
+self-reminder.
+
+我々は前に進まねばならない — We must move forward.
+そろそろ行かねば — I've got to get going."""
+notes = [
+  "Same meaning as なければならない, just stiffer.",
+  "ねばなるまい softens it: \"I suppose I'll have to\".",
+  "ねば alone is the old \"if not\":\n急がねば間に合わない — If we don't hurry, we won't make it.",
+]
 related = ["nakereba-naranai", "beki-da", "zaru-wo-enai"]
 examples = [
   { tatoeba = "270113_144452", ja = "人は働か{ねばならぬ}。", en = "A man must work." },
@@ -27386,14 +27434,17 @@ rank = 808
 meaning = "back and forth, alternately (set phrases)"
 formation = ["Verb A［stem］ + つ + Verb B［stem］ + つ   (行きつ戻りつ)"]
 explanation = """
-Two opposite or paired verbs alternate: 行きつ戻りつ, "pacing back and \
-forth"; 持ちつ持たれつ, "give and take, helping each other"; 抜きつ抜\
-かれつ, "neck and neck, overtaking each other in turn". Only in these \
-fixed pairs."""
-notes = """
-Learn them as phrases. The pair is either opposites (行く/戻る) or \
-active and passive of one verb (持つ/持たれる). Not つつ, "while", a \
-separate ending."""
+Two opposite or paired verbs alternate. Only in fixed pairs: 行きつ戻りつ, \
+"pacing back and forth"; 持ちつ持たれつ, "give and take, helping each other"; \
+抜きつ抜かれつ, "neck and neck, overtaking each other in turn".
+
+駅のホームで、彼女は行きつ戻りつしながら電車を待った — She paced up and down the platform, waiting for the train.
+近所同士、持ちつ持たれつの関係だ — As neighbours, we help each other out."""
+notes = [
+  "Learn them as phrases.",
+  "The pair is either opposites (行く/戻る) or active and passive of one verb (持つ/持たれる).",
+  "Not つつ, \"while\", a separate ending.",
+]
 related = ["tari-tari", "tsutsu"]
 examples = [
   { tatoeba = "239913_143470", ja = "世の中は{持ちつ持たれつ}だ。", en = "Live and let live." },
@@ -27416,11 +27467,16 @@ meaning = "whether (X) or (Y), either way (set phrases)"
 formation = ["［い］Adjective A［い̶］ + かれ + ［い］Adjective B［い̶］ + かれ   (遅かれ早かれ)"]
 explanation = """
 An old command form of adjectives, paired with its opposite to mean \
-"whichever it is": 遅かれ早かれ, "sooner or later"; 多かれ少なかれ, "to \
-some degree, more or less"; 良かれ悪しかれ, "for better or worse"."""
-notes = """
-These three cover nearly every use: learn them as phrases. 良かれと思\
-って, "meaning well", uses the same old form alone."""
+"whichever it is". The set phrases are 遅かれ早かれ, "sooner or later"; \
+多かれ少なかれ, "to some degree, more or less"; 良かれ悪しかれ, "for better or \
+worse".
+
+遅かれ早かれ、真実は分かる — Sooner or later, the truth will come out.
+多かれ少なかれ、誰にでも欠点はある — Everyone has faults, to some degree."""
+notes = [
+  "These three cover nearly every use: learn them as phrases.",
+  "良かれと思って, \"meaning well\", uses the same old form alone.",
+]
 related = ["ni-shiro"]
 examples = [
   { tatoeba = "301492_102202", ja = "彼は{遅かれ早かれ}戻ってくるよ。", en = "He will come back sooner or later." },
@@ -27442,13 +27498,15 @@ rank = 946
 meaning = "nothing beats, it's best to (literary)"
 formation = ["Noun / Verb［る］ + に如くはない   (用心に如くはない)"]
 explanation = """
-Says nothing is better than the option named: 用心するに如くはない, \
-"there's nothing like being careful". 如く is an old verb "match, \
-equal", so the phrase means "nothing equals it". Very literary."""
-notes = """
-に越したことはない is the common everyday version. Proverb: 逃げるに如\
-くはなし, from 三十六計逃げるに如かず, "running away is the best \
-plan"."""
+Says nothing is better than the option named. 如く is an old verb \
+"match, equal", so the phrase means "nothing equals it". Very \
+literary.
+
+用心するに如くはない — There's nothing like being careful."""
+notes = [
+  "に越したことはない is the common everyday version.",
+  "Proverb: 逃げるに如くはなし, from 三十六計逃げるに如かず, \"running away is the best plan\".",
+]
 related = ["ni-koshita-koto-wa-nai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "何事も用心する{に如くはない}。", say = "何事も用心するにしくはない。", en = "In everything, nothing beats being careful." },
@@ -27472,14 +27530,16 @@ formation = [
   "Noun + の + こととて   (子供のこととて)",
 ]
 explanation = """
-Gives a reason that asks for understanding, often in apologies: 初めて\
-のこととて、失礼があればお許しください, "it being my first time, please \
-forgive any rudeness". 子供のこととて、許してやってください, "he's only a child, so \
-please forgive him". Old-fashioned and formal."""
-notes = """
-The reason excuses what follows, so it pairs with apologies or pleas \
-for patience. ことだから is the plain version. Not とて after a noun \
-("even"), a different point."""
+Gives a reason that asks for understanding, often in apologies. \
+Old-fashioned and formal.
+
+初めてのこととて、失礼があればお許しください — It being my first time, please forgive any rudeness.
+子供のこととて、許してやってください — He's only a child, so please forgive him."""
+notes = [
+  "The reason excuses what follows, so it pairs with apologies or pleas for patience.",
+  "ことだから is the plain version.",
+  "Not とて after a noun (\"even\"), a different point.",
+]
 related = ["koto-dakara", "kara-reason"]
 examples = [
   { source = "yomeru", id = "y1", ja = "初めての{こととて}、失礼があればお許しください。", en = "It being my first time, please forgive any rudeness." },
@@ -27500,14 +27560,19 @@ rank = 931
 meaning = "will surely (cause), can't fail to; will definitely (do)"
 formation = ["Verb［ない］ + ずにはおかない   (考えさせずにはおかない; する → せずに)"]
 explanation = """
-Two uses. A thing will inevitably cause a reaction: この映画は見る人\
-を考えさせずにはおかない, "this film can't fail to make you think". \
-Or a person's firm resolve: 犯人を見つけずにはおかない, "I won't rest \
-until I find the culprit"."""
-notes = """
-In the first use, the verb is usually causative (させる). ずにはいら\
-れない is the speaker's own urge; ずにはおかない is what something \
-does to others, or a declared intention. Formal."""
+Two uses. A thing will inevitably cause a reaction. Or a person's firm \
+resolve.
+
+Will surely cause:
+この映画は見る人を考えさせずにはおかない — This film can't fail to make you think.
+
+Firm resolve:
+犯人を見つけずにはおかない — I won't rest until I find the culprit."""
+notes = [
+  "In the first use, the verb is usually causative (させる).",
+  "ずにはいられない is the speaker's own urge; ずにはおかない is what something does to others, or a declared intention.",
+  "Formal.",
+]
 related = ["zu-ni-wa-irarenai", "zu-ni-wa-sumanai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "この映画は見る人を考えさせ{ずにはおかない}。", en = "This film can't fail to make its viewers think." },
@@ -27529,13 +27594,14 @@ meaning = "can't get away without (doing), will have to"
 formation = ["Verb［ない］ + ずにはすまない   (謝らずにはすまない; する → せずに)"]
 explanation = """
 Given the situation, or what people expect, the action can't be \
-avoided: 大事な物を壊したのだから、弁償せずにはすまない, "I broke \
-something precious, so I'll have to pay for it". The pressure comes \
-from outside, from common sense or social duty."""
-notes = """
-ずにはいられない is an inner urge; ずにはすまない is an outside \
-obligation. では済まない (N2) says "an apology won't be enough": it \
-follows what is being done, not what is missing."""
+avoided. The pressure comes from outside, from common sense or social \
+duty.
+
+大事な物を壊したのだから、弁償せずにはすまない — I broke something precious, so I'll have to pay for it."""
+notes = [
+  "ずにはいられない is an inner urge; ずにはすまない is an outside obligation.",
+  "では済まない (N2) says \"an apology won't be enough\": it follows what is being done, not what is missing.",
+]
 related = ["zu-ni-wa-okanai", "de-wa-sumanai", "zu-ni-wa-irarenai"]
 examples = [
   { tatoeba = "285404_118260", ja = "彼のふしだらな行為は気付かれ{ずにはすまなかった}。", en = "His immoral actions did not go unnoticed." },
@@ -27556,13 +27622,14 @@ rank = 946
 meaning = "I shouldn't have (done it) (regret)"
 formation = ["Verb［る］ + んじゃなかった   (来るんじゃなかった)"]
 explanation = """
-Looks back on something one did and wishes one hadn't: こんな映画、\
-見るんじゃなかった, "I shouldn't have watched this movie". Spoken and \
-emotional; のではなかった is the written form."""
-notes = """
-The verb stays in the dictionary form even though the act is past. \
-Same idea as なければよかった; ばよかった is the reverse, regret for \
-something not done."""
+Looks back on something one did and wishes one hadn't. Spoken and \
+emotional; のではなかった is the written form.
+
+こんな映画、見るんじゃなかった — I shouldn't have watched this movie."""
+notes = [
+  "The verb stays in the dictionary form even though the act is past.",
+  "Same idea as なければよかった; ばよかった is the reverse, regret for something not done.",
+]
 related = ["ba-yokatta", "beki-da"]
 examples = [
   { tatoeba = "1442_4858", ja = "ログアウトする{んじゃなかった}よ。", en = "I shouldn't have logged off." },
@@ -27588,12 +27655,14 @@ formation = [
 ]
 explanation = """
 A spoken, emphatic "not": the speaker is sure, often annoyed or \
-dismissive: そんな話、誰も信じやしない, "nobody's going to believe \
-that". It comes from Verb［stem］ + はしない, which is calmer."""
-notes = """
-With potential verbs it often means "can't possibly": 眠れやしない. \
-After り, the ending fuses: 分かりはしない → 分かりゃしない. Search-\
-only: やしない is also a form of 養う (やしなう)."""
+dismissive. It comes from Verb［stem］ + はしない, which is calmer.
+
+そんな話、誰も信じやしない — Nobody's going to believe that."""
+notes = [
+  "With potential verbs it often means \"can't possibly\":\nこううるさくては眠れやしない — With this noise, I can't possibly sleep.",
+  "After り, the ending fuses: 分かりはしない → 分かりゃしない.",
+  "Search-only: やしない is also a form of 養う (やしなう).",
+]
 related = ["mono-ka", "nai-de-mo-nai"]
 examples = [
   { tatoeba = "32315_195141", ja = "まるで眠れ{やしない}。", en = "I can't sleep at all!" },
@@ -27619,12 +27688,17 @@ formation = [
 explanation = """
 A formal を + 持って with two uses. With a means, usually abstract \
 (sincerity, a document, one's own experience), it stresses what \
-something is done with: 書面をもってお知らせします, "we will inform you \
-in writing". With a date, it marks where something that went on until \
-then ends: 本日をもって閉店します, "we close as of today". \
-をもちまして is the politer form heard in announcements."""
+something is done with. With a date, it marks where something that \
+went on until then ends. をもちまして is the politer form heard in \
+announcements.
+
+A means:
+書面をもってお知らせします — We will inform you in writing.
+
+A time:
+本日をもって閉店します — We close as of today."""
 notes = [
-  "をもってしても means \"even with X (it fails)\": 彼の力をもってしても無理だった.",
+  "をもってしても means \"even with X (it fails)\":\n彼の力をもってしても無理だった — Even with his ability, it was impossible.",
   "In everyday speech the means use is just で, and the time use is で or までで.",
   "Not for a start with nothing before it (a film's release date), nor for tools at hand (a fork).",
   "Plain を持って (holding, having) is the same spelling: read the context.",
@@ -27650,15 +27724,15 @@ meaning = "other than, apart from (no one but X)"
 formation = ["Noun + をおいて + (ほかに) + negative   (彼をおいていない)"]
 explanation = """
 Names the one person, place or thing that fits, by saying there is no \
-other: 彼をおいて、この仕事ができる人はいない, "apart from him, \
-there's no one who can do this job". It praises X as the only real \
-choice. The sentence ends in a negative such as いない, ない or \
-考えられない."""
-notes = """
-Usually followed by ほかに or 他に. Literal を置いて (put down, leave \
-behind) shares the kana: ペンをおいて, 彼をおいて出発した. Close to \
-しかない, but をおいて is formal and always singles out something \
-highly rated."""
+other. It praises X as the only real choice. The sentence ends in a \
+negative such as いない, ない or 考えられない.
+
+彼をおいて、この仕事ができる人はいない — Apart from him, there's no one who can do this job."""
+notes = [
+  "Usually followed by ほかに or 他に.",
+  "Literal を置いて (put down, leave behind) shares the kana: ペンをおいて, 彼をおいて出発した.",
+  "Close to しかない, but をおいて is formal and always singles out something highly rated.",
+]
 related = ["shika-nai", "igai", "wo-nozoite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "彼{をおいて}、この仕事ができる人はいない。", en = "Apart from him, there's no one who can do this job." },
@@ -27679,16 +27753,16 @@ rank = 900
 meaning = "ignoring, paying no attention to, in spite of"
 formation = ["Noun + をよそに   (親の心配をよそに)"]
 explanation = """
-Someone goes ahead with no regard for what others feel or expect: \
-親の心配をよそに、彼は一人で旅に出た, "ignoring his parents' \
-worry, he set off traveling alone". The noun is usually others' \
-worry, hopes, criticism or opposition, or a situation around the \
-person."""
-notes = """
-Written and a little critical or wry in tone. It describes others, \
-not one's own will. Compare をものともせず (undaunted by danger or \
-hardship, admiring) and を顧みず (without regard for one's own \
-safety or cost)."""
+Someone goes ahead with no regard for what others feel or expect. The \
+noun is usually others' worry, hopes, criticism or opposition, or a \
+situation around the person.
+
+親の心配をよそに、彼は一人で旅に出た — Ignoring his parents' worry, he set off traveling alone."""
+notes = [
+  "Written and a little critical or wry in tone.",
+  "It describes others, not one's own will.",
+  "Compare をものともせず (undaunted by danger or hardship, admiring) and を顧みず (without regard for one's own safety or cost).",
+]
 related = ["wo-mono-tomo-sezu", "wo-kaerimizu", "mo-kamawazu", "ni-mo-kakawarazu"]
 examples = [
   { source = "yomeru", id = "y1", ja = "親の心配{をよそに}、彼は一人で旅に出た。", en = "Ignoring his parents' worry, he set off traveling alone." },
@@ -27709,14 +27783,16 @@ rank = 819
 meaning = "undaunted by, in the face of, making light of"
 formation = ["Noun + をものともせず(に)   (危険をものともせず)"]
 explanation = """
-Someone overcomes a danger or hardship as if it were nothing: \
-寒さをものともせずに外へ出た, "making nothing of the cold, he went \
-out". The noun is an obstacle (danger, injury, bad weather, \
-pressure), and the tone admires the person's courage."""
-notes = """
-Describes someone else, not the speaker. Compare をよそに (ignoring \
-others' worry, often critical) and を顧みず (without thinking of \
-the risk to oneself)."""
+Someone overcomes a danger or hardship as if it were nothing. The noun \
+is an obstacle (danger, injury, bad weather, pressure), and the tone \
+admires the person's courage.
+
+寒さをものともせずに外へ出た — Making nothing of the cold, he went out.
+彼女は足のけがをものともせず、最後まで走った — Undaunted by her injured leg, she ran to the end."""
+notes = [
+  "Describes someone else, not the speaker.",
+  "Compare をよそに (ignoring others' worry, often critical) and を顧みず (without thinking of the risk to oneself).",
+]
 related = ["wo-yoso-ni", "wo-kaerimizu", "wo-oshite"]
 examples = [
   { tatoeba = "27782_190622", ja = "一行は危険{をものともせず}前進した。", en = "The party went forward in the face of danger." },
@@ -27741,14 +27817,14 @@ formation = [
   "［な］Adjective + なのをいいことに",
 ]
 explanation = """
-Someone uses a situation as an excuse to do something they shouldn't: \
-先生がいないのをいいことに、生徒たちは騒いでいた, "taking advantage \
-of the teacher's absence, the students were making noise". The tone \
-is always critical."""
-notes = """
-Not for a fair use of a chance: that is を機に or をきっかけに. The \
-situation is usually someone's absence, ignorance, kindness or \
-silence."""
+Someone uses a situation as an excuse to do something they shouldn't. \
+The tone is always critical.
+
+先生がいないのをいいことに、生徒たちは騒いでいた — Taking advantage of the teacher's absence, the students were making noise."""
+notes = [
+  "Not for a fair use of a chance: that is を機に or をきっかけに.",
+  "The situation is usually someone's absence, ignorance, kindness or silence.",
+]
 related = ["wo-ki-ni", "wo-kikkake-ni"]
 examples = [
   { tatoeba = "246920_167580", ja = "私が知らない{のをいいことに}彼は私をだました。", en = "He took advantage of my ignorance and deceived me." },
@@ -27773,15 +27849,15 @@ formation = [
   "Noun + を余儀なくさせる   (make someone do it)",
 ]
 explanation = """
-Circumstances leave someone no choice: 台風で、試合は中止を余儀なく\
-された, "because of the typhoon, the game had to be called off". \
-The noun is an action noun (中止, 辞任, 変更, 引退). Formal; common in \
-news."""
-notes = """
-The cause is outside the person's will: illness, weather, money, \
-public opinion. With させる, the cause is the subject: 不況が会社に\
-閉鎖を余儀なくさせた. Compare ざるを得ない (one's own judgment that \
-there's no choice)."""
+Circumstances leave someone no choice. The noun is an action noun (中止, \
+辞任, 変更, 引退). Formal; common in news.
+
+台風で、試合は中止を余儀なくされた — Because of the typhoon, the game had to be called off."""
+notes = [
+  "The cause is outside the person's will: illness, weather, money, public opinion.",
+  "With させる, the cause is the subject:\n不況が会社に閉鎖を余儀なくさせた — The recession forced the company to close.",
+  "Compare ざるを得ない (one's own judgment that there's no choice).",
+]
 related = ["zaru-wo-enai", "te-mo-yamu-wo-enai", "hoka-nai"]
 examples = [
   { tatoeba = "271223_143343", ja = "世論のため彼は引退{を余儀なくされた}。", en = "Public opinion obliged him to retire." },
@@ -27806,15 +27882,15 @@ formation = [
   "Noun + を踏まえた + Noun",
 ]
 explanation = """
-A decision or plan builds on facts, results or past experience: \
-前回の反省を踏まえて、計画を立て直した, "taking last time's lessons \
-into account, we redrew the plan". Common in reports, meetings and \
-the news."""
-notes = """
-をもとに (N2) names the material something is made from (a story \
-based on facts). を踏まえて names what is taken into account when \
-judging or deciding. に基づいて (N3) is "on the basis of" a rule or \
-data."""
+A decision or plan builds on facts, results or past experience. Common \
+in reports, meetings and the news.
+
+前回の反省を踏まえて、計画を立て直した — Taking last time's lessons into account, we redrew the plan."""
+notes = [
+  "をもとに (N2) names the material something is made from (a story based on facts).",
+  "を踏まえて names what is taken into account when judging or deciding.",
+  "に基づいて (N3) is \"on the basis of\" a rule or data.",
+]
 related = ["wo-moto-ni", "ni-motozuite", "ni-terashite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "前回の反省{を踏まえて}、計画を立て直した。", en = "Taking last time's lessons into account, we redrew the plan." },
@@ -27839,15 +27915,19 @@ formation = [
   "Noun + を押し切って   (反対を押し切って)",
 ]
 explanation = """
-Someone does something even though a condition should stop them: \
-彼は病気を押して会議に出た, "despite being ill, he attended the \
-meeting". The noun is usually illness, fatigue or a bad condition. \
-を押し切って takes others' opposition: 親の反対を押し切って留学した, \
-"I went abroad overriding my parents' objections"."""
-notes = """
-The same spelling is the literal "push": ボタンを押して. Compare をもの\
-ともせず (undaunted by danger) and をよそに (ignoring others' \
-worry)."""
+Someone does something even though a condition should stop them. The \
+noun is usually illness, fatigue or a bad condition. を押し切って takes \
+others' opposition.
+
+Despite a condition:
+彼は病気を押して会議に出た — Despite being ill, he attended the meeting.
+
+Overriding opposition:
+親の反対を押し切って留学した — I went abroad overriding my parents' objections."""
+notes = [
+  "The same spelling is the literal \"push\": ボタンを押して.",
+  "Compare をものともせず (undaunted by danger) and をよそに (ignoring others' worry).",
+]
 related = ["wo-mono-tomo-sezu", "wo-yoso-ni", "wo-kaerimizu"]
 examples = [
   { source = "yomeru", id = "y1", ja = "彼は病気{を押して}会議に出た。", en = "Despite being ill, he attended the meeting." },
@@ -27870,14 +27950,15 @@ meaning = "without regard for, heedless of"
 formation = ["Noun + を顧みず   (危険を顧みず, 身の危険も顧みず)"]
 explanation = """
 Someone acts without thinking of a risk or cost, usually to \
-themselves: 危険を顧みず、子どもを助けた, "heedless of the danger, \
-he saved the child". The noun is danger, one's safety, cost, family \
-or others' trouble. Written and formal."""
-notes = """
-With も (も顧みず) it stresses "even". The tone can admire courage \
-(danger) or blame (家族を顧みず, neglecting the family). Compare \
-をものともせず (undaunted, always admiring) and をよそに (ignoring \
-others' worry)."""
+themselves. The noun is danger, one's safety, cost, family or others' \
+trouble. Written and formal.
+
+危険を顧みず、子どもを助けた — Heedless of the danger, he saved the child."""
+notes = [
+  "With も (も顧みず) it stresses \"even\".",
+  "The tone can admire courage (danger) or blame (家族を顧みず, neglecting the family).",
+  "Compare をものともせず (undaunted, always admiring) and をよそに (ignoring others' worry).",
+]
 related = ["wo-mono-tomo-sezu", "wo-yoso-ni", "mo-kamawazu"]
 examples = [
   { tatoeba = "295029_108660", ja = "彼は危険{をかえりみず}勇気を示した。", en = "He showed courage in the face of danger." },
@@ -27902,15 +27983,15 @@ formation = [
   "Noun + を重ねた + Noun / 結果",
 ]
 explanation = """
-Something is done again and again, and a result follows: 努力を重ねて、\
-ついに夢をかなえた, "after years of hard work, she finally made her \
-dream come true". The noun is something that builds up: 努力, 苦労, \
-話し合い, 失敗, 練習, 年齢."""
-notes = """
-Repeating the noun with に stresses how much: 努力に努力を重ねて, \
-"after effort upon effort"; 失敗に失敗を重ねる, "one failure after \
-another". Literal 重ねる is "to pile up" (皿を重ねる); 年を重ねる is \
-"to grow older"."""
+Something is done again and again, and a result follows. The noun is \
+something that builds up: 努力, 苦労, 話し合い, 失敗, 練習, 年齢.
+
+努力を重ねて、ついに夢をかなえた — After years of hard work, she finally made her dream come true.
+話し合いを重ねて、ようやく合意した — After many rounds of talks, they finally agreed."""
+notes = [
+  "Repeating the noun with に stresses how much: 努力に努力を重ねて, \"after effort upon effort\"; 失敗に失敗を重ねる, \"one failure after another\".",
+  "Literal 重ねる is \"to pile up\" (皿を重ねる); 年を重ねる is \"to grow older\".",
+]
 related = ["wo-hete", "sue-ni", "ageku"]
 examples = [
   { source = "yomeru", id = "y1", ja = "努力{を重ねて}、ついに夢をかなえた。", en = "After years of hard work, she finally made her dream come true." },
@@ -27932,14 +28013,15 @@ rank = 946
 meaning = "starting from, beginning with (a first post or stop)"
 formation = ["Noun + を振り出しに   (営業を振り出しに)"]
 explanation = """
-Names the first step of a career, a tour or a series that goes on \
-from there: 彼は営業を振り出しに、社長にまでなった, "starting out \
-in sales, he rose to company president". 振り出し is the starting \
-square of a board game, so 振り出しに戻る means "back to square one"."""
-notes = """
-Close to を皮切りに (N1), which stresses a first event setting off \
-many more. を振り出しに often follows a career or a journey step by \
-step."""
+Names the first step of a career, a tour or a series that goes on from \
+there. 振り出し is the starting square of a board game, so 振り出しに戻る means \
+"back to square one".
+
+彼は営業を振り出しに、社長にまでなった — Starting out in sales, he rose to company president."""
+notes = [
+  "Close to を皮切りに (N1), which stresses a first event setting off many more.",
+  "を振り出しに often follows a career or a journey step by step.",
+]
 related = ["wo-kawakiri-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "彼は営業{を振り出しに}、社長にまでなった。", en = "Starting out in sales, he rose to company president." },
@@ -27964,13 +28046,14 @@ formation = [
   "Verb + ことを前提に",
 ]
 explanation = """
-Something is done on the understanding that X holds or will happen: \
-全員が来ることを前提に準備した, "we prepared assuming everyone \
-would come". 結婚を前提に付き合う is the set phrase for dating \
-"with marriage in mind"."""
-notes = """
-前提 is "premise". The X is an assumed condition, not a source of \
-data (that would be に基づいて or をもとに)."""
+Something is done on the understanding that X holds or will happen. \
+結婚を前提に付き合う is the set phrase for dating "with marriage in mind".
+
+全員が来ることを前提に準備した — We prepared assuming everyone would come."""
+notes = [
+  "前提 is \"premise\".",
+  "The X is an assumed condition, not a source of data (that would be に基づいて or をもとに).",
+]
 related = ["wo-moto-ni", "ni-motozuite", "wo-fumaete"]
 examples = [
   { tatoeba = "248622_165882", ja = "私たちは結婚{を前提として}交際しています。", en = "We are dating with a view to marriage." },
@@ -27992,14 +28075,15 @@ rank = 946
 meaning = "in the name of, under the banner of"
 formation = ["Noun + の名のもとに   (正義の名のもとに)"]
 explanation = """
-An action is done, or excused, in the name of a value or authority: \
-正義の名のもとに、多くの人が傷つけられた, "in the name of justice, \
-many people were hurt". Often critical: the noble name hides what is \
-really going on."""
-notes = """
-Written and formal. The noun is a value or an institution: 正義, \
-自由, 教育, 科学, 法, 神. Compare のもとで (N2, under someone's \
-guidance or a condition)."""
+An action is done, or excused, in the name of a value or authority. \
+Often critical: the noble name hides what is really going on.
+
+正義の名のもとに、多くの人が傷つけられた — In the name of justice, many people were hurt."""
+notes = [
+  "Written and formal.",
+  "The noun is a value or an institution: 正義, 自由, 教育, 科学, 法, 神.",
+  "Compare のもとで (N2, under someone's guidance or a condition).",
+]
 related = ["no-moto-de", "to-shite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "正義{の名のもとに}、多くの人が傷つけられた。", en = "In the name of justice, many people were hurt." },
@@ -28024,15 +28108,16 @@ formation = [
   "［な］Adjective + なのにひきかえ",
 ]
 explanation = """
-Sets two things side by side to stress how different they are: \
-姉が料理上手なのにひきかえ、私は卵も焼けない, "unlike my sister, who's \
-a great cook, I can't even fry an egg". The comparison \
-usually carries the speaker's judgment, praise on one side and blame \
-on the other."""
-notes = """
-に比べて (N3) compares neutrally; にひきかえ is subjective and \
-written. それにひきかえ opens a sentence: "by contrast". For one \
-thing changing completely from before, use とは打って変わって."""
+Sets two things side by side to stress how different they are. The \
+comparison usually carries the speaker's judgment, praise on one side \
+and blame on the other.
+
+姉が料理上手なのにひきかえ、私は卵も焼けない — Unlike my sister, who's a great cook, I can't even fry an egg."""
+notes = [
+  "に比べて (N3) compares neutrally; にひきかえ is subjective and written.",
+  "それにひきかえ opens a sentence: \"by contrast\".",
+  "For one thing changing completely from before, use とは打って変わって.",
+]
 related = ["ni-kurabete", "ni-hanshite", "to-wa-utte-kawatte"]
 examples = [
   { source = "yomeru", id = "y1", ja = "姉が料理上手なの{にひきかえ}、私は卵も焼けない。", en = "Unlike my sister, who's a great cook, I can't even fry an egg." },
@@ -28057,13 +28142,18 @@ formation = [
   "Question word + にもまして   (何にもまして: above all)",
 ]
 explanation = """
-X is already high, and Y goes beyond it: 今年は去年にもまして暑い, \
-"this year is even hotter than last". With a question word it means \
-"more than anything / anyone": 何にもまして健康が大事だ, "health \
-matters above all"."""
-notes = """
-The も says X itself is already notable, unlike plain より. 以前にも\
-まして ("more than ever") is the most common use."""
+X is already high, and Y goes beyond it. With a question word it means \
+"more than anything / anyone".
+
+Even more than:
+今年は去年にもまして暑い — This year is even hotter than last.
+
+Above all:
+何にもまして健康が大事だ — Health matters above all."""
+notes = [
+  "The も says X itself is already notable, unlike plain より.",
+  "以前にもまして (\"more than ever\") is the most common use.",
+]
 related = ["yori-hou-ga", "nani-yori", "ijou-ni"]
 examples = [
   { tatoeba = "24814_187675", ja = "何もの{にもまして}私は健康になりたい。", en = "Above all, I want to be healthy." },
@@ -28088,12 +28178,15 @@ formation = [
   "Noun + も相まって",
 ]
 explanation = """
-Two factors come together and strengthen a result: 晴天も相まって、\
-会場は大勢の人でにぎわった, "helped by the fine weather, the venue \
-was crowded". AとBが相まって puts both factors as subjects."""
-notes = """
-Written. The result can be good or bad, but the two factors push the \
-same way. Compare に加えて (N2, simply "in addition to")."""
+Two factors come together and strengthen a result. AとBが相まって puts both \
+factors as subjects.
+
+晴天も相まって、会場は大勢の人でにぎわった — Helped by the fine weather, the venue was crowded."""
+notes = [
+  "Written.",
+  "The result can be good or bad, but the two factors push the same way.",
+  "Compare に加えて (N2, simply \"in addition to\").",
+]
 related = ["ni-kuwaete", "to-tomo-ni"]
 examples = [
   { tatoeba = "265271_149287", ja = "実用性と芸術性が{相まって}住みよい家ができる。", en = "Practical utility and artistic beauty combine to make a comfortable house to live in." },
@@ -28118,16 +28211,16 @@ formation = [
 ]
 explanation = """
 X is so obvious that it hardly needs saying; even the more extreme Y \
-is true: 走ることはおろか、歩くこともできない, "he can't even walk, \
-let alone run". The second part takes も, さえ or まで. Most often \
-negative, with a regretful tone."""
-notes = """
-The order is the reverse of English: the easier case comes first \
-in English (can't walk, let alone run) but the obvious case comes \
-first in Japanese (走ることはおろか). Not for requests or commands. \
-Same idea as はもちろん, but \
-はおろか is written and usually negative. Don't confuse with \
-愚か (foolish): 彼はおろかだ."""
+is true. The second part takes も, さえ or まで. Most often negative, with \
+a regretful tone.
+
+走ることはおろか、歩くこともできない — He can't even walk, let alone run."""
+notes = [
+  "The order is the reverse of English: the easier case comes first in English (can't walk, let alone run) but the obvious case comes first in Japanese (走ることはおろか).",
+  "Not for requests or commands.",
+  "Same idea as はもちろん, but はおろか is written and usually negative.",
+  "Don't confuse with 愚か (foolish): 彼はおろかだ.",
+]
 related = ["wa-mochiron", "dokoroka", "sae", "mo-saru-koto-nagara"]
 examples = [
   { tatoeba = "253370_159150", ja = "私はバイオリン{はおろか}ギターも弾けない。", en = "I can't play the guitar, much less the violin." },
@@ -28149,13 +28242,13 @@ meaning = "X, of course, but (even more) Y"
 formation = ["Noun + もさることながら   (味もさることながら)"]
 explanation = """
 Grants that X is good or important, then adds Y as just as much or \
-more so: この店は味もさることながら、雰囲気がすばらしい, "this \
-place's food is great, of course, but the atmosphere is wonderful". \
-Formal, and usually positive."""
-notes = """
-Unlike はおろか (mostly negative, X is the obvious case), もさることな\
-がら is often praise, and Y is the point the speaker wants to stress. \
-はもちろん is the plain, everyday version."""
+more so. Formal, and usually positive.
+
+この店は味もさることながら、雰囲気がすばらしい — This place's food is great, of course, but the atmosphere is wonderful."""
+notes = [
+  "Unlike はおろか (mostly negative, X is the obvious case), もさることながら is often praise, and Y is the point the speaker wants to stress.",
+  "はもちろん is the plain, everyday version.",
+]
 related = ["wa-mochiron", "wa-oroka", "nomi-narazu"]
 examples = [
   { source = "yomeru", id = "y5", ja = "値段{もさることながら}、品質の良さに驚いた。", en = "The price was one thing, but what really amazed me was the quality." },
@@ -28179,13 +28272,16 @@ formation = [
   "Clause + かどうかはさておき",
 ]
 explanation = """
-Puts a topic aside for now to move to what matters: 冗談はさておき、\
-本題に入ろう, "joking aside, let's get to the point". 何はさておき \
-means "before anything else, first of all"."""
-notes = """
-はともかく (N2) is close: "never mind X". はさておき feels more like \
-deliberately setting X aside to talk about something else, and is \
-often a turn in conversation. それはさておき: "anyway"."""
+Puts a topic aside for now to move to what matters. 何はさておき means \
+"before anything else, first of all".
+
+冗談はさておき、本題に入ろう — Joking aside, let's get to the point.
+何はさておき、まず休もう — Before anything else, let's rest."""
+notes = [
+  "はともかく (N2) is close: \"never mind X\".",
+  "はさておき feels more like deliberately setting X aside to talk about something else, and is often a turn in conversation.",
+  "それはさておき: \"anyway\".",
+]
 related = ["wa-tomokaku", "wa-betsu-to-shite"]
 examples = [
   { tatoeba = "268453_146109", ja = "冗談{はさておき}、君は何が言いたいのだ。", en = "Joking aside, what are you trying to say?" },
@@ -28210,13 +28306,13 @@ formation = [
 ]
 explanation = """
 Someone leaves aside what they ought to be doing and gets absorbed in \
-something else: 勉強はそっちのけで、ゲームばかりしている, "he's \
-neglecting his studies and doing nothing but play games". Spoken, \
-and usually critical."""
-notes = """
-The thing left aside is the proper one (work, study, the guest, the \
-main topic). Xそっちのけ can also stand before a noun: 本人そっちのけの\
-議論, "a debate that ignores the person concerned"."""
+something else. Spoken, and usually critical.
+
+勉強はそっちのけで、ゲームばかりしている — He's neglecting his studies and doing nothing but play games."""
+notes = [
+  "The thing left aside is the proper one (work, study, the guest, the main topic).",
+  "Xそっちのけ can also stand before a noun: 本人そっちのけの議論, \"a debate that ignores the person concerned\".",
+]
 related = ["wa-sateoki", "bakari-noun", "wo-yoso-ni"]
 examples = [
   { source = "yomeru", id = "y1", ja = "彼は勉強{はそっちのけで}、ゲームばかりしている。", en = "He's neglecting his studies and doing nothing but play games." },
@@ -28241,15 +28337,14 @@ formation = [
   "Noun + に則った + Noun",
 ]
 explanation = """
-An action follows a rule, law or custom as its model: 大会は国際\
-ルールに則って行われる, "the tournament is held according to \
-international rules". The noun is a standard set beforehand: 法律, \
-規則, 伝統, 手順, 古式. Formal."""
-notes = """
-に沿って (N2) follows a plan or wish; に基づいて (N3) is "based on" \
-data or a rule; に則って stresses doing it by the book. 則る is also \
-read in に則して (rules), but に即して (facts) is a different word: \
-see ni-soku-shite."""
+An action follows a rule, law or custom as its model. The noun is a \
+standard set beforehand: 法律, 規則, 伝統, 手順, 古式. Formal.
+
+大会は国際ルールに則って行われる — The tournament is held according to international rules."""
+notes = [
+  "に沿って (N2) follows a plan or wish; に基づいて (N3) is \"based on\" data or a rule; に則って stresses doing it by the book.",
+  "則る is also read in に則して (rules), but に即して (facts) is a different word: see ni-soku-shite.",
+]
 related = ["ni-soku-shite", "ni-sotte", "ni-motozuite", "ni-junjite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "大会は国際ルール{に則って}行われる。", en = "The tournament is held according to international rules." },
@@ -28274,13 +28369,15 @@ formation = [
   "Noun + に即した + Noun",
 ]
 explanation = """
-Something matches the actual facts or situation rather than theory: \
-現実に即して考えるべきだ, "we should think in line with reality". \
-The noun is usually 事実, 現実, 実態, 状況 or 経験. Formal."""
-notes = """
-即する is "fit closely". The spelling 則して (same reading) is used \
-with rules and laws, close to に則って. Compare に照らして (judging \
-against a standard) and に応じて (N2, adjusting to each case)."""
+Something matches the actual facts or situation rather than theory. \
+The noun is usually 事実, 現実, 実態, 状況 or 経験. Formal.
+
+現実に即して考えるべきだ — We should think in line with reality."""
+notes = [
+  "即する is \"fit closely\".",
+  "The spelling 則して (same reading) is used with rules and laws, close to に則って.",
+  "Compare に照らして (judging against a standard) and に応じて (N2, adjusting to each case).",
+]
 related = ["ni-nottotte", "ni-terashite", "ni-oujite"]
 examples = [
   { tatoeba = "287210_116459", ja = "彼の伝記は全くの事実{に即して}書かれたものだ。", en = "His biography is quite true to life." },
@@ -28302,14 +28399,16 @@ rank = 889
 meaning = "in light of, judged against (a rule or past case)"
 formation = ["Noun + に照らして / に照らせば   (法律に照らして)"]
 explanation = """
-Something is judged by checking it against a standard: 法律に照らして\
-判断する, "judge it against the law". The noun is a measure (法, \
-規則, 経験, 常識, 過去の例). 照らす is "to shine a light on", so the \
-idea is holding X up to the light of Y."""
-notes = """
-Formal. に照らしても often ends in a verdict: 常識に照らしてもおかしい, \
-"even by common sense, it's strange". Compare に即して (matching \
-the facts) and を踏まえて (taking into account)."""
+Something is judged by checking it against a standard. The noun is a \
+measure (法, 規則, 経験, 常識, 過去の例). 照らす is "to shine a light on", so the \
+idea is holding X up to the light of Y.
+
+法律に照らして判断する — We judge it against the law."""
+notes = [
+  "Formal.",
+  "に照らしても often ends in a verdict:\n常識に照らしてもおかしい — Even by common sense, it's strange.",
+  "Compare に即して (matching the facts) and を踏まえて (taking into account).",
+]
 related = ["ni-soku-shite", "wo-fumaete", "kara-miru-to"]
 examples = [
   { tatoeba = "58968_221642", ja = "この事実{に照らして}彼に罪がないことは明らかだ。", en = "In the light of this fact, it is clear that he is innocent." },
@@ -28332,13 +28431,15 @@ meaning = "in view of, considering (official, formal)"
 formation = ["Noun + に鑑みて / に鑑み   (現状に鑑み)"]
 explanation = """
 Gives the facts that justify a decision, in the stiff style of \
-official notices: 事故の多さに鑑みて、規則を見直した, "in view of \
-the number of accidents, the rules were reviewed". The noun is a \
-situation or past events; what follows is a decision or action."""
-notes = """
-Very formal: government, company or school announcements. In \
-everyday speech, を考えて or を考えると says the same. Compare を\
-踏まえて (building on facts), which is a little less stiff."""
+official notices. The noun is a situation or past events; what follows \
+is a decision or action.
+
+事故の多さに鑑みて、規則を見直した — In view of the number of accidents, the rules were reviewed."""
+notes = [
+  "Very formal: government, company or school announcements.",
+  "In everyday speech, を考えて or を考えると says the same.",
+  "Compare を踏まえて (building on facts), which is a little less stiff.",
+]
 related = ["wo-fumaete", "ni-terashite", "kara-shite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "事故の多さ{に鑑みて}、規則を見直した。", en = "In view of the number of accidents, the rules were reviewed." },
@@ -28363,14 +28464,15 @@ formation = [
   "Noun + に準じる / に準ずる + Noun",
 ]
 explanation = """
-Treats something on the same terms as a standard, or in step with \
-it: パートの給料も正社員に準じて決める, "part-timers' pay is set on \
-the same basis as full-time staff". Common in rules and contracts: \
-これに準じる, "the same applies"."""
-notes = """
-準 is "quasi": X is not exactly the standard but is handled like it. \
-Also "in proportion to" (成績に準じて). Compare に則って (strictly by \
-the rules) and に応じて (adjusting to each case)."""
+Treats something on the same terms as a standard, or in step with it. \
+Common in rules and contracts: これに準じる, "the same applies".
+
+パートの給料も正社員に準じて決める — Part-timers' pay is set on the same basis as full-time staff."""
+notes = [
+  "準 is \"quasi\": X is not exactly the standard but is handled like it.",
+  "Also \"in proportion to\" (成績に準じて).",
+  "Compare に則って (strictly by the rules) and に応じて (adjusting to each case).",
+]
 related = ["ni-nottotte", "ni-oujite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "パートの給料も正社員{に準じて}決める。", en = "Part-timers' pay is set on the same basis as full-time staff's." },
@@ -28391,14 +28493,15 @@ rank = 816
 meaning = "connected with, surrounding (stories, rumors)"
 formation = ["Noun + にまつわる + Noun   (城にまつわる伝説)"]
 explanation = """
-Describes stories, rumors or memories tied to something: この城に\
-まつわる伝説, "the legend connected with this castle". The noun after \
-it is usually 話, 伝説, うわさ, 思い出, エピソード or 謎."""
-notes = """
-Mostly before a noun. 纏わる literally means "to wind around, cling": \
-猫が足にまつわりつく, "the cat clings to my legs". Compare に関する \
-(N3, neutral "about"): にまつわる suggests interesting or mysterious \
-tales."""
+Describes stories, rumors or memories tied to something. The noun \
+after it is usually 話, 伝説, うわさ, 思い出, エピソード or 謎.
+
+この城にまつわる伝説 — the legend connected with this castle"""
+notes = [
+  "Mostly before a noun.",
+  "纏わる literally means \"to wind around, cling\": 猫が足にまつわりつく, \"the cat clings to my legs\".",
+  "Compare に関する (N3, neutral \"about\"): にまつわる suggests interesting or mysterious tales.",
+]
 related = ["ni-kanshite", "ni-tsuite"]
 examples = [
   { source = "yomeru", id = "y1", ja = "この城{にまつわる}伝説を知っていますか。", en = "Do you know the legend connected with this castle?" },
@@ -28421,15 +28524,16 @@ meaning = "if you ask (X), according to (X's own view)"
 formation = ["Noun (person) + に言わせると / に言わせれば   (私に言わせれば)"]
 explanation = """
 Gives one person's frank opinion, often different from the general \
-view: 私に言わせれば、あの映画はつまらない, "if you ask me, that \
-movie is boring". Literally "if one lets X say it". The opinion \
-that follows is personal and often critical."""
-notes = """
-Only with people (or a group speaking as one). によると (N4) reports \
-what someone said; に言わせると frames it as their own judgment, \
-often one the speaker doesn't share. 私に言わせれば can sound \
-blunt or self-important: use it sparingly. から言わせれば is also \
-heard."""
+view. Literally "if one lets X say it". The opinion that follows is \
+personal and often critical.
+
+私に言わせれば、あの映画はつまらない — If you ask me, that movie is boring."""
+notes = [
+  "Only with people (or a group speaking as one).",
+  "によると (N4) reports what someone said; に言わせると frames it as their own judgment, often one the speaker doesn't share.",
+  "私に言わせれば can sound blunt or self-important: use it sparingly.",
+  "から言わせれば is also heard.",
+]
 related = ["ni-yoru-to", "kara-iu-to", "ni-shitara"]
 examples = [
   { tatoeba = "250105_164403", ja = "私{に言わせれば}、彼女は少し変わっている。", en = "If you ask me, she's a little unusual." },
@@ -28451,14 +28555,14 @@ rank = 946
 meaning = "owes a great deal to, is largely due to"
 formation = ["Noun + に負うところが大きい   (彼の努力に負うところが大きい)"]
 explanation = """
-Credits a result mostly to one person or factor: この成功は、彼の努力\
-に負うところが大きい, "this success owes a great deal to his \
-effort". 負う here is "to owe". Formal, and usually used to give \
-credit or thanks."""
-notes = """
-によるところが大きい is the same with よる (due to), a bit more \
-neutral; it can also name a bad cause. おかげだ (N4) is the plain \
-spoken way to give credit."""
+Credits a result mostly to one person or factor. 負う here is "to owe". \
+Formal, and usually used to give credit or thanks.
+
+この成功は、彼の努力に負うところが大きい — This success owes a great deal to his effort."""
+notes = [
+  "によるところが大きい is the same with よる (due to), a bit more neutral; it can also name a bad cause.",
+  "おかげだ (N4) is the plain spoken way to give credit.",
+]
 related = ["okage-de", "ni-yotte"]
 examples = [
   { tatoeba = "286930_116738", ja = "彼の成功は奥さんの力{によるところが大きい}。", en = "He owes much of his success to his wife." },
