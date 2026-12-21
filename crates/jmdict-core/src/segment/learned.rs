@@ -168,6 +168,11 @@ fn freq_band(f: i32) -> u64 {
 /// expressions out made no difference to the split and lost 1.3 points
 /// of right entries.)
 fn lexical(node: &Node, surface: &[char]) -> bool {
+    // Not a ます-stem: ではあり|得ない isn't ではある, which the corpus
+    // keeps whole.
+    if node.reasons.contains(Reason::MasuStem) {
+        return false;
+    }
     match node.class {
         Class::Particle
         | Class::Auxiliary

@@ -320,8 +320,18 @@ impl<'a> Analyzer<'a> {
     /// its words (not こう of こう|いった). Positions within `surface`.
     fn expression_words(&self, w: &Word, surface: &str) -> Option<Vec<Word>> {
         // Cheapest first: most expressions are points spelled as written.
-        if !self.dict.lookup(surface).is_empty() || !self.dict.lookup(&w.base).is_empty() {
-            return None;
+        let point = !self.dict.lookup(surface).is_empty() || !self.dict.lookup(&w.base).is_empty();
+        // Though a point made polite and negative (なければなりません)
+        // shows its ません.
+        if point {
+            if !surface.ends_with("ません") && !surface.ends_with("ませんでした") {
+                return None;
+            }
+            return segment::split_expression(surface, "").filter(|parts| {
+                parts
+                    .last()
+                    .is_some_and(|p| p.reasons.contains(Reason::Polite))
+            });
         }
         let parts = segment::split_expression(surface, "")?;
         if self
