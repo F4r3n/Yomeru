@@ -118,6 +118,7 @@ article:target { border-color: var(--accent); }
 
 p.text { margin: 0; max-width: 68ch; }
 p.text + p.text { margin-top: 12px; }
+.use { color: var(--subtext); }
 .notes { background: var(--surface); border-radius: 8px; padding: 12px 14px; max-width: 72ch; }
 .notes p, .notes ul { margin: 0; }
 .notes ul { padding-left: 1.2em; }
@@ -200,7 +201,7 @@ def explanation(s):
     for para in s.strip().split("\n\n"):
         head, _, rest = para.partition("\n")
         if rest and head.endswith(":"):
-            out.append(f'<p class="text"><strong>{strike(esc(head))}</strong><br>{lines(rest)}</p>')
+            out.append(f'<p class="text"><span class="use">{strike(esc(head))}</span><br>{lines(rest)}</p>')
         else:
             out.append(f'<p class="text">{lines(para)}</p>')
     return "".join(out)

@@ -44,7 +44,7 @@
 #                Japanese sentence in it. Then, after a blank line, its
 #                examples one `日本語 — English` a line; for a point of
 #                several uses, a paragraph per use instead: a label line
-#                ending in a colon (shown bold), its examples under it
+#                ending in a colon (shown muted), its examples under it
 #   notes        nuances, pitfalls, look-alikes (optional): one paragraph
 #                string, or a list of short notes shown as bullets. Like
 #                the explanation, no Japanese sentence in a note's prose:

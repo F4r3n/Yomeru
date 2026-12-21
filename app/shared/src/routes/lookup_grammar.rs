@@ -248,14 +248,15 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
 
 /// The explanation: paragraphs split on a blank line, their lines kept
 /// apart. A paragraph of several lines whose first ends in a colon opens
-/// with that line as a label: a use, then its examples under it.
+/// with that line as a label, in the muted colour: a use, then its
+/// examples under it.
 #[component]
 fn ExplanationText(text: String) -> Element {
     rsx! {
         for (i, para) in text.split("\n\n").enumerate() {
             p { key: "{i}", class: "grammar-p",
                 if let Some((label, rest)) = para.split_once('\n').filter(|(l, _)| l.ends_with(':')) {
-                    strong {
+                    span { class: "grammar-use",
                         Struck { text: label.to_owned() }
                     }
                     br {}

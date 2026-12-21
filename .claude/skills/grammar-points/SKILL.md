@@ -274,7 +274,7 @@ a Read first, and the file is thousands of lines. Instead:
   `日本語 — English` a line, each line without the trailing `\` (the
   app shows paragraphs and keeps those lines apart). A point of several
   uses takes a paragraph per use: a short label line ending in a colon
-  ("Giving advice, often with よ:", shown bold), then its examples
+  ("Giving advice, often with よ:", shown in a muted colour), then its examples
   (see tara-ii, to-ii, de-particle). Entries written before 2026-12-21
   still hold in-line examples: move them out whenever you touch one.
 - **notes**: optional: pitfalls, form details, register, and the
