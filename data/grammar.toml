@@ -46,7 +46,10 @@
 #                several uses, a paragraph per use instead: a label line
 #                ending in a colon (shown bold), its examples under it
 #   notes        nuances, pitfalls, look-alikes (optional): one paragraph
-#                string, or a list of short notes shown as bullets
+#                string, or a list of short notes shown as bullets. Like
+#                the explanation, no Japanese sentence in a note's prose:
+#                its examples on lines under it ("…:\n日本語 — English"),
+#                a wrong form on its own line, "×…", untranslated
 #   related      ids of patterns worth comparing
 #   homographs   optional: ids of entries sharing a spelling with this one
 #                (passive and potential られる); each names the other, and
@@ -1947,7 +1950,7 @@ A total or a set price:
 A cause:
 風邪で休む — Stay home with a cold."""
 notes = [
-  "に marks where something is (ある, いる, 住む) or where it arrives; で where something is done: 公園で遊ぶ, but 公園にいる.",
+  "に marks where something is (ある, いる, 住む) or where it arrives; で where something is done:\n公園で遊ぶ — Play in the park.\n公園にいる — Be in the park.",
 ]
 related = ["ni-particle", "ga-ichiban"]
 homographs = ["kansai-de"]
@@ -4782,8 +4785,8 @@ Making a wish, often with のに or なあ:
 晴れたらいいのに — I wish it would clear up."""
 notes = [
   "〜たらいい is a little more casual. 〜ばいい stresses that this one thing is enough (\"just do X\"), so as a reply to someone's worry it can sound dismissive.",
-  "To advise against something, use 〜なければいい (食べなければいい); ×〜なかったらいい sounds odd.",
-  "〜といい also hopes and advises (晴れるといいね), but never asks what to do: ×どうするといいですか.",
+  "To advise against something, use 〜なければいい; 〜なかったらいい sounds odd:\n食べなければいい — You just shouldn't eat it.\n×食べなかったらいい",
+  "〜といい also hopes and advises, but never asks what to do:\nどうしたらいいですか — What should I do?\n×どうするといいですか",
   "To ask for permission, use 〜てもいいですか. For regrets about the past: 〜ばよかった.",
 ]
 related = ["ba", "tara", "to-ii", "ba-yokatta", "te-mo-ii"]
@@ -4818,11 +4821,11 @@ Hoping, often with ね or な:
 Giving advice, often with よ or ですよ:
 早く寝るといいよ — You should get to bed early."""
 notes = [
-  "Unlike 〜たらいい and 〜ばいい, it can't ask what to do: ×どうするといいですか, say どうしたらいいですか. As the answer, all three work.",
+  "Unlike 〜たらいい and 〜ばいい, it can't ask what to do; as the answer, all three work:\nどうしたらいいですか — What should I do?\n×どうするといいですか",
   "As advice it says what is generally a good idea, so it sounds soft and friendly. In writing, 〜とよい.",
-  "What comes before it is out of the speaker's hands (晴れる, 治る, 合格できる); for something you just decide to do, say 〜たい: 行きたいな, not ×(私が)行くといいな.",
-  "When the hope seems unlikely, add のに or けど: 一緒に来られるといいのに, \"I wish you could come with us\".",
-  "Not Noun + といい + Noun + といい, \"both X and Y\" (味といい値段といい), nor 〜といいます, \"is called\".",
+  "What comes before it is out of the speaker's hands (晴れる, 治る, 合格できる). For something you just decide to do, say 〜たい:\n行きたいな — I'd like to go.\n×私が行くといいな",
+  "When the hope seems unlikely, add のに or けど:\n一緒に来られるといいのに — I wish you could come with us.",
+  "Not Noun + といい + Noun + といい, \"both X and Y\", nor 〜といいます, \"is called\":\n味といい値段といい — Both the taste and the price\n田中といいます — My name is Tanaka.",
 ]
 related = ["tara-ii", "to-conditional", "to-ii-to-ii", "te-hoshii"]
 examples = [

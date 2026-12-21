@@ -275,12 +275,16 @@ a Read first, and the file is thousands of lines. Instead:
   app shows paragraphs and keeps those lines apart). A point of several
   uses takes a paragraph per use: a short label line ending in a colon
   ("Giving advice, often with よ:", shown bold), then its examples
-  (see tara-ii, to-ii). Entries written before 2026-12-21 still hold in-line
-  examples: move them out whenever you touch one.
+  (see tara-ii, to-ii, de-particle). Entries written before 2026-12-21
+  still hold in-line examples: move them out whenever you touch one.
 - **notes**: optional: pitfalls, form details, register, and the
   look-alikes to tell apart (ようにする vs ようになる vs ことにする). A list
   of notes, one fact each, shown as bullets, as many as the point needs,
-  each a one-line string (`notes = ["…", "…"]`). Older entries hold one
+  each a one-line string (`notes = ["…", "…"]`). Same rule as the
+  explanation: no Japanese sentence in a note's prose; its examples go on
+  lines under it, `"…, add のに:\n一緒に来られるといいのに — I wish you
+  could come with us."`, and a wrong form on a line of its own,
+  `×どうするといいですか`, untranslated. Older entries hold one
   paragraph (`notes = """…"""`); convert one to a list when you edit its
   notes. Explain a term the first time it appears ("the short form" →
   what it is).

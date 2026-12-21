@@ -254,17 +254,27 @@ fn ExplanationText(text: String) -> Element {
     rsx! {
         for (i, para) in text.split("\n\n").enumerate() {
             p { key: "{i}", class: "grammar-p",
-                for (j, line) in para.lines().enumerate() {
-                    if j > 0 {
-                        br {}
-                    }
-                    if j == 0 && line.ends_with(':') && para.contains('\n') {
-                        strong { "{line}" }
-                    } else {
-                        "{line}"
-                    }
+                if let Some((label, rest)) = para.split_once('\n').filter(|(l, _)| l.ends_with(':')) {
+                    strong { "{label}" }
+                    br {}
+                    Lines { text: rest.to_owned() }
+                } else {
+                    Lines { text: para.to_owned() }
                 }
             }
+        }
+    }
+}
+
+/// `text`'s lines, one under another: a note's fact, then its examples.
+#[component]
+fn Lines(text: String) -> Element {
+    rsx! {
+        for (i, line) in text.lines().enumerate() {
+            if i > 0 {
+                br {}
+            }
+            "{line}"
         }
     }
 }
@@ -276,14 +286,18 @@ fn GrammarNotes(notes: Vec<String>) -> Element {
         if let [note] = notes.as_slice() {
             div { class: "grammar-section",
                 div { class: "grammar-section-title", "Notes" }
-                p { class: "grammar-p", "{note}" }
+                p { class: "grammar-p",
+                    Lines { text: note.clone() }
+                }
             }
         } else if !notes.is_empty() {
             div { class: "grammar-section",
                 div { class: "grammar-section-title", "Notes" }
                 ul { class: "grammar-notes",
                     for (i, note) in notes.iter().enumerate() {
-                        li { key: "{i}", "{note}" }
+                        li { key: "{i}",
+                            Lines { text: note.clone() }
+                        }
                     }
                 }
             }
