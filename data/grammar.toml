@@ -1923,15 +1923,32 @@ formation = [
   "Noun (tool, means, language) + で",
 ]
 explanation = """
-Marks the place where an action happens: 図書館で勉強する, "study in the \
-library". It also marks the means or tool: バスで行く, "go by bus"; ペン\
-で書く, "write with a pen"; 日本語で話す, "speak in Japanese"."""
-notes = """
-に marks where something is (ある, いる, 住む) or arrives; で where \
-something is done: 公園で遊ぶ, but 公園にいる. で also sets a range, \
-日本で一番高い山; a number of people, 三人で行く, "go as a group of \
-three"; a total or set, 全部で千円, "1,000 yen altogether", 三つで百円, \
-"three for 100 yen"; or a cause, 風邪で休む, "stay home with a cold"."""
+The particle で goes after a noun and tells the setting of an action: \
+where it happens, what it is done with, and a few related uses.
+
+Where an action happens:
+図書館で勉強する — Study in the library.
+
+The means, tool or language:
+バスで行く — Go by bus.
+ペンで書く — Write with a pen.
+日本語で話す — Speak in Japanese.
+
+The range of a "most" or "best":
+日本で一番高い山 — The highest mountain in Japan
+
+How many people do it together:
+三人で行く — Go as a group of three.
+
+A total or a set price:
+全部で千円 — 1,000 yen altogether
+三つで百円 — Three for 100 yen
+
+A cause:
+風邪で休む — Stay home with a cold."""
+notes = [
+  "に marks where something is (ある, いる, 住む) or where it arrives; で where something is done: 公園で遊ぶ, but 公園にいる.",
+]
 related = ["ni-particle", "ga-ichiban"]
 homographs = ["kansai-de"]
 examples = [
