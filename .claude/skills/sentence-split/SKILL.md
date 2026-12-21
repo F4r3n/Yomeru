@@ -161,6 +161,17 @@ sets were marked for to-naru (102) and the particles a split phrase now
 shows; the と of 〜となる isn't to-particle (none of 124 is marked), and
 a point covering a conjugation drops its ta-form (となった, くなった).
 `compare.sh OLD NEW`: `<` is fixed by NEW, `>` broken by it.
+news14 (drawn 2026-12-21, unseen when the code was written): found 97.3%,
+right 96.1% (25 noise of 647, 0.25 per sentence), against 98.8 / 97.7 on
+average over news1-13, which fixes were measured on: ~1.5 points of
+overfitting. Its errors by count: 間 read as aida in a section (賢島間) or
+name (4); として / としている read as the wrong と point (4); で after a
+noun as the て form (2) and でも as demo (2); 前の as mae-ni (2); a point
+inside a word (心当たり, 隔たり, 売り上げる: 3); ており never found (te-oru
+lacks the stem: 3). Not scored but common: kanji names cut into single
+kanji (加野, 酒井, 橋下, 宮古島, 御前崎: 11 sentences); 行った as 行く for
+行う (2). Mark the next set the same way (draw_news.py, then judge every
+shown point) before trusting the old sets' numbers.
 Precision
 of all shown points, judged by hand on 100 random corpus sentences: ~88%
 (45 wrong of 390), ~96% after the fixes of 2026-11-20 (about 15 of 372). Always take a fresh baseline: these move with every change.
