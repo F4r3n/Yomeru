@@ -201,7 +201,7 @@ fn split_phrases(
 /// and `w`'s dictionary form is several words too (a JMdict expression, or
 /// split by the hand costs): の|せい|で in のせいで,
 /// やって|みろ in やってみろ, but not 話して|いる in 話している (話す is
-/// one word).
+/// one word), or a name no entry covers (加野).
 fn hand_words(w: &Word, hand: &[Word]) -> Option<Vec<Word>> {
     let end = w.start + w.len;
     let first = hand.iter().position(|h| h.start == w.start)?;
@@ -214,6 +214,7 @@ fn hand_words(w: &Word, hand: &[Word]) -> Option<Vec<Word>> {
     }
     let tiles = parts.last().is_some_and(|h| h.start + h.len == end);
     (tiles
+        && w.class != Class::Unknown
         && parts.len() >= 2
         && parts.iter().all(|h| h.entry.is_some())
         && (w

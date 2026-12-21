@@ -171,7 +171,10 @@ inside a word (心当たり, 隔たり, 売り上げる: 3); ており never fou
 lacks the stem: 3). Not scored but common: kanji names cut into single
 kanji (加野, 酒井, 橋下, 宮古島, 御前崎: 11 sentences); 行った as 行く for
 行う (2). Mark the next set the same way (draw_news.py, then judge every
-shown point) before trusting the old sets' numbers.
+shown point) before trusting the old sets' numbers. Since fixed: aida
+needs の or その before it (間 after a noun is かん), te-oru lists
+ており, lone kanji in a row read as one name (`join_lone_kanji`): noise
+405, missed 212 with news14 counted (21 and 14 of it).
 Precision
 of all shown points, judged by hand on 100 random corpus sentences: ~88%
 (45 wrong of 390), ~96% after the fixes of 2026-11-20 (about 15 of 372). Always take a fresh baseline: these move with every change.
@@ -220,6 +223,10 @@ Grammar points (breakdown):
   the shape of 加奈子), a given name JMdict lists (山田太郎 as 山|田|太郎),
   大垣先生 as 大|垣. The corpus drops names, so `score.sh` can't see these;
   retraining after the change cost recall on the news sets (reverted).
+  Since 2026-12-21 the model's lone kanji in a row join after the decode
+  (加|野 → 加野; numerals, counters, 彼/時… and a tail 島/駅/氏/前… stay
+  apart). Still open: a name whose kanji the model reads as a word
+  (御前|崎, 姉歯秀|次元).
 - は〜が across a relative clause (はコンサートが始まるのを…).
 - 待たされた is 待たす + passive, not causative-passive: a short causative
   (待たす) and a transitive verb (鳴らす, 動かす, 減らす) look the same,

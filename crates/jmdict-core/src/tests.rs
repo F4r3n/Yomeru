@@ -906,8 +906,8 @@ fn the_lattice_reads_two_words_over_a_word_and_a_leftover() {
 fn kanji_before_an_honorific_read_as_one_name() {
     ensure_test_dict();
     assert_eq!(split("田中さんは"), ["田中", "さん", "は"]);
-    // Without the honorific they stay two words.
-    assert_eq!(split("田中は"), ["田", "中", "は"]);
+    // Without it too, as lone kanji in a row.
+    assert_eq!(split("田中は"), ["田中", "は"]);
 }
 
 #[test]
