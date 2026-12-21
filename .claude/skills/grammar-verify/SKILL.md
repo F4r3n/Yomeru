@@ -43,7 +43,9 @@ ZIP=~/.cache/yomeru-grammar/bee.zip
 5. **Fix and add.** Rewrite wrong or missing facts in your own words;
    explanation and notes have no word limit, so add every fact that
    matters. Notes still in one paragraph become a list of short
-   notes when you change them (see grammar-points' **notes**). Add **at
+   notes when you change them (see grammar-points' **notes**), and
+   in-line examples in the explanation move to a paragraph of their own
+   (see grammar-points' **explanation**). Add **at
    least one** example, aimed at a gap from step 4: Tatoeba first (`python3 -I $S/grammar-points/tatoeba.py
    '<regex>' --count 10`, copied exactly), else our own
    (`source = "yomeru"`, next `y<n>`, never a removed number). Never base

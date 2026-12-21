@@ -119,7 +119,7 @@ pub fn GrammarEntryCard(
                         }
                     }
                 }
-                p { class: "grammar-p", "{entry.explanation}" }
+                ExplanationText { text: entry.explanation.clone() }
                 GrammarNotes { notes: entry.notes.clone() }
             }
             if !entry.examples.is_empty() {
@@ -228,7 +228,7 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
                     }
                 }
             }
-            p { class: "grammar-p", "{entry.explanation}" }
+            ExplanationText { text: entry.explanation.clone() }
             GrammarNotes { notes: entry.notes.clone() }
             if !entry.examples.is_empty() {
                 div { class: "grammar-section",
@@ -240,6 +240,24 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
                 div { class: "grammar-see",
                     span { class: "muted", "Compare" }
                     span { lang: "ja", "{related}" }
+                }
+            }
+        }
+    }
+}
+
+/// The explanation: paragraphs split on a blank line, and in one the
+/// lines kept apart (the examples paragraph, one `日本語 — English` a line).
+#[component]
+fn ExplanationText(text: String) -> Element {
+    rsx! {
+        for (i, para) in text.split("\n\n").enumerate() {
+            p { key: "{i}", class: "grammar-p",
+                for (j, line) in para.lines().enumerate() {
+                    if j > 0 {
+                        br {}
+                    }
+                    "{line}"
                 }
             }
         }

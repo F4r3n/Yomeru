@@ -266,9 +266,14 @@ a Read first, and the file is thousands of lines. Instead:
   でもいい`); a short example in parentheses when the attachment isn't
   obvious. Write each line yourself: the notation is a convention, their
   lines are theirs. Use the same notation in explanations and notes.
-- **explanation**: what it does, when it's used, one tiny in-line
-  example with its translation. Usually 2–4 sentences; no word limit,
-  so never drop a fact or squeeze the prose to fit one.
+- **explanation**: what it does and when it's used, in plain prose:
+  usually 2–4 sentences, no word limit, so never drop a fact or squeeze
+  the prose to fit one. No Japanese sentence inside the prose (a pattern
+  like 〜ばいい is fine): it reads badly. Examples go in a paragraph of
+  their own after a blank line, one `日本語 — English` a line, each line
+  without the trailing `\` (the app shows paragraphs and keeps those
+  lines apart). Entries written before 2026-12-21 still hold in-line
+  examples: move them out whenever you touch one.
 - **notes**: optional: pitfalls, form details, register, and the
   look-alikes to tell apart (ようにする vs ようになる vs ことにする). A list
   of notes, one fact each, shown as bullets, as many as the point needs,
