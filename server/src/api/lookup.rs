@@ -195,6 +195,8 @@ pub struct SentenceBody {
 pub struct SentenceWord {
     pub start: usize,
     pub len: usize,
+    /// How the text is conjugated (`deinflect::Reason` names).
+    pub reasons: Vec<&'static str>,
     pub entry: &'static ArchivedWordEntry,
 }
 
@@ -571,7 +573,12 @@ pub async fn sentence_words_handler(
     let words = run_blocking("sentence_words", move || {
         Ok(jmdict_core::vocab::sentence_words(&text)
             .into_iter()
-            .map(|(start, len, entry)| SentenceWord { start, len, entry })
+            .map(|w| SentenceWord {
+                start: w.start,
+                len: w.len,
+                reasons: w.reason_names(),
+                entry: w.entry,
+            })
             .collect::<Vec<_>>())
     })
     .await?;

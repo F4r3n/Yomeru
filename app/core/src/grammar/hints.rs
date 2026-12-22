@@ -113,7 +113,12 @@ mod tests {
                 ..Sense::default()
             }],
         };
-        let word = |start, len, entry| SentenceWord { start, len, entry };
+        let word = |start, len, entry| SentenceWord {
+            start,
+            len,
+            reasons: None,
+            entry,
+        };
         // 傘を持ってき{てよかった}。
         let example = Example {
             ja: parse_marked("傘を持ってき{てよかった}。").unwrap(),

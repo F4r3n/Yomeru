@@ -147,6 +147,11 @@ pub fn unsure_point(id: grammar_core::PointId) -> bool {
 pub struct SentenceWord {
     pub start: usize,
     pub len: usize,
+    /// How the text is conjugated from the entry (`deinflect::Reason`
+    /// names: `past`, `polite`), empty for the dictionary form. `None` from
+    /// an older server, which doesn't say.
+    #[serde(default)]
+    pub reasons: Option<Vec<String>>,
     pub entry: WordEntry,
 }
 

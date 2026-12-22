@@ -65,15 +65,37 @@ pub fn word_len_at(text: &str, char_offset: usize) -> usize {
     crate::lookup_longest_match(rest, MAX_WORD_CHARS).map_or(1, |(_, n)| n.max(1))
 }
 
+/// A word [`sentence_words`] found: where it is, in chars, its entry, and
+/// how the text is conjugated from it.
+#[derive(Clone, Copy)]
+pub struct SentenceWord {
+    pub start: usize,
+    pub len: usize,
+    pub entry: &'static jmdict_types::ArchivedWordEntry,
+    pub reasons: deinflect::Reasons,
+}
+
+impl SentenceWord {
+    /// The conjugation's names (`past`, `te-form`), as the clients get them.
+    pub fn reason_names(&self) -> Vec<&'static str> {
+        self.reasons.iter().map(deinflect::Reason::name).collect()
+    }
+}
+
 /// The words of `sentence` in order, for a production card's vocabulary
-/// hint: `(start, len, entry)` in chars. Read by [`crate::segment`], the
+/// hint and the comparison on its back. Read by [`crate::segment`], the
 /// likeliest split of the whole sentence; text no dictionary word covers
 /// is left out.
-pub fn sentence_words(
-    sentence: &str,
-) -> Vec<(usize, usize, &'static jmdict_types::ArchivedWordEntry)> {
+pub fn sentence_words(sentence: &str) -> Vec<SentenceWord> {
     crate::segment::segment(sentence)
         .into_iter()
-        .filter_map(|w| Some((w.start, w.len, w.entry?)))
+        .filter_map(|w| {
+            Some(SentenceWord {
+                start: w.start,
+                len: w.len,
+                entry: w.entry?,
+                reasons: w.reasons,
+            })
+        })
         .collect()
 }

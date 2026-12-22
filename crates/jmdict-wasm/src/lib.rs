@@ -28,6 +28,8 @@ struct LookupAtResult {
 struct SentenceWord {
     start: usize,
     len: usize,
+    /// `deinflect::Reason` names: how the text is conjugated.
+    reasons: Vec<&'static str>,
     entry: &'static ArchivedWordEntry,
 }
 
@@ -121,12 +123,17 @@ impl Dictionary {
         serde_wasm_bindgen::to_value(&entries).map_err(|e| JsError::new(&e.to_string()))
     }
 
-    /// `[{start, len, entry}]`: the words of `sentence`, in chars
+    /// `[{start, len, reasons, entry}]`: the words of `sentence`, in chars
     /// (`jmdict_core::vocab::sentence_words`).
     pub fn sentence_words(&self, sentence: &str) -> Result<JsValue, JsError> {
         let words: Vec<SentenceWord> = jmdict_core::vocab::sentence_words(sentence)
             .into_iter()
-            .map(|(start, len, entry)| SentenceWord { start, len, entry })
+            .map(|w| SentenceWord {
+                start: w.start,
+                len: w.len,
+                reasons: w.reason_names(),
+                entry: w.entry,
+            })
             .collect();
         serde_wasm_bindgen::to_value(&words).map_err(|e| JsError::new(&e.to_string()))
     }

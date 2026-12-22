@@ -480,6 +480,7 @@ mod tests {
         let word = |start, len, kanji, reading| SentenceWord {
             start,
             len,
+            reasons: None,
             entry: entry(kanji, reading),
         };
         // Each sentence with the words the dictionary finds in it.
@@ -499,6 +500,7 @@ mod tests {
         let both = || SentenceWord {
             start: 2,
             len: 5,
+            reasons: None,
             entry: entry2(&["持ってくる", "持って来る"], "もってくる"),
         };
         let (kanji, kana) = ([both()], [both()]);

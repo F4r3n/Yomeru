@@ -367,11 +367,12 @@ impl DictClient for LocalDict {
         self.ensure(Part::Words).await?;
         Ok(jmdict_core::vocab::sentence_words(sentence)
             .into_iter()
-            .filter_map(|(start, len, e)| {
+            .filter_map(|w| {
                 Some(SentenceWord {
-                    start,
-                    len,
-                    entry: owned(e)?,
+                    start: w.start,
+                    len: w.len,
+                    reasons: Some(w.reason_names().into_iter().map(str::to_owned).collect()),
+                    entry: owned(w.entry)?,
                 })
             })
             .collect())

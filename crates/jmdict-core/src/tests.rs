@@ -795,9 +795,14 @@ fn same_answers_as_the_reference() {
 #[test]
 fn a_sentence_is_read_into_its_words() {
     ensure_test_dict();
-    let words: Vec<(usize, usize, String)> = crate::vocab::sentence_words("日本で本を飲みました")
+    let found = crate::vocab::sentence_words("日本で本を飲みました");
+    assert_eq!(
+        found.last().unwrap().reasons,
+        deinflect::Reasons::of(&[deinflect::Reason::Past, deinflect::Reason::Polite])
+    );
+    let words: Vec<(usize, usize, String)> = found
         .into_iter()
-        .map(|(start, len, e)| (start, len, e.headword().to_string()))
+        .map(|w| (w.start, w.len, w.entry.headword().to_string()))
         .collect();
     // で and を are no words of the test dictionary: skipped.
     assert_eq!(
