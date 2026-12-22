@@ -4,12 +4,9 @@
  */
 
 import {
-  putCard,
   putCards,
-  getCard,
   getCardsOf,
   getAllCards,
-  getDueCards,
   getStagingCards,
   promoteCard,
   bumpPriority,
@@ -17,14 +14,12 @@ import {
   getWordStatus,
   deleteCard,
   addLookupHistory,
-  putCardLogged,
 } from "./idb";
 import { getSettings, saveSettings } from "./settings";
 import { importCards } from "./cards-backup";
 import { getSrs, getKanji, getExamples, getJmdict, getGrammar } from "./engines";
 import { bumpDbVersion } from "./sync";
 import type {
-  CardDirection,
   CardKey,
   CardKind,
   ExampleEntry,
@@ -37,20 +32,23 @@ import type {
   WordEntry,
   WordStatus,
 } from "../shared/types.ts";
-import { ADDED_DIRECTIONS, cardId, isWordCard, knownWords, MS_PER_DAY, wordKey } from "../shared/types.ts";
-import {
-  mergeReview,
-  applyIntervalScale,
-  checkGraduation,
-  type SrsSchedFields,
-} from "./review-utils.ts";
+import { ADDED_DIRECTIONS, cardId, isWordCard, knownWords, wordKey } from "../shared/types.ts";
 
 // The Rust SrsCard the WASM works with is the FSRS scheduling subset plus
 // `sequence` + `added_ms` — no id/kind/item/direction/status. Its `sequence`
-// is unused by the scheduler: 0 goes in, and it is dropped on the way out. We
-// never trust the JS-typed shape after a WASM round-trip; mergeReview
-// reattaches the JS-only fields from the original card.
-type WasmCardShape = SrsSchedFields & Pick<SrsCard, "added_ms"> & { sequence?: number };
+// is unused by the scheduler: 0 goes in, and it is dropped on the way out.
+type WasmCardShape = Pick<
+  SrsCard,
+  | "due_ms"
+  | "stability"
+  | "difficulty"
+  | "stability_fast"
+  | "reps"
+  | "lapses"
+  | "state"
+  | "last_review_ms"
+  | "added_ms"
+> & { sequence?: number };
 
 /** Stages the cards of `key`, one per added direction of its kind, unless it
  * has some already. */
@@ -85,44 +83,6 @@ export async function handleAddWord({ sequence }: { sequence: number }) {
 export async function handleAddGrammar({ seq }: { seq: number }) {
   if (!Number.isInteger(seq) || seq <= 0) return { error: "not a grammar point" };
   return addItem({ kind: "grammar", item: String(seq) });
-}
-
-export async function handleReviewCard({
-  kind,
-  item,
-  direction,
-  rating,
-}: CardKey & {
-  direction: CardDirection;
-  rating: number;
-}) {
-  const srs = await getSrs();
-  const card = await getCard({ kind, item }, direction);
-  if (!card) return { error: "Card not found" };
-  const settings = await getSettings();
-  const now_ms = Date.now();
-  const wasmOut = srs.review_card({ ...card, sequence: 0 }, rating, now_ms) as WasmCardShape;
-  const scaled = applyIntervalScale(wasmOut, settings.intervalScale, now_ms);
-  const intervalDays = (scaled.due_ms - now_ms) / MS_PER_DAY;
-  const reviewed = mergeReview(card, scaled);
-  if (rating === 1) reviewed.again_count = (card.again_count ?? 0) + 1;
-  // The card and its log row are written together, so the log can neither
-  // record a review that didn't apply nor miss one that did.
-  const row = { card_id: card.id, rating, kind: "review" as const, reviewed_ms: now_ms };
-  if (checkGraduation(intervalDays, settings.graduationIntervalDays)) {
-    await putCardLogged({ ...reviewed, status: "graduated" }, row);
-    await bumpDbVersion();
-    return { success: true, graduated: true };
-  }
-  await putCardLogged(reviewed, row);
-  await bumpDbVersion();
-  return { success: true, graduated: false };
-}
-
-export async function handleGetDue() {
-  const settings = await getSettings();
-  const due = await getDueCards(Date.now());
-  return { cards: due.slice(0, settings.maxSessionCards) };
 }
 
 export async function handleGetStaging() {

@@ -3,7 +3,6 @@ import {
   cardId,
   isKnownCard,
   isWellFormedCard,
-  isWordCard,
   KIND_DIRECTIONS,
   MAX_PRIORITY,
   versionMs,
@@ -201,9 +200,9 @@ async function tx<T>(
  * key, and doing it at the single write point means reviews, promotions and
  * adds all get it without each call site remembering to.
  *
- * `mergeReview` and the various `{...c, status}` spreads carry the *old*
- * `updated_ms` forward, so without this stamp an extension review would upload
- * under a stale version and be silently discarded by the server.
+ * The various `{...c, status}` spreads carry the *old* `updated_ms` forward,
+ * so without this stamp a change would upload under a stale version and be
+ * silently discarded by the server.
  */
 function stamped(card: SrsCard, now: number): SrsCard {
   return { ...card, updated_ms: now };
@@ -295,47 +294,6 @@ export async function getAllRawCards(): Promise<SrsCard[]> {
 /** Every card this build can read. */
 export async function getAllCards(): Promise<SrsCard[]> {
   return (await getAllRawCards()).filter(isKnownCard);
-}
-
-export async function getDueCards(nowMs: number): Promise<SrsCard[]> {
-  return openDb().then(
-    (database) =>
-      new Promise((resolve, reject) => {
-        const req = database
-          .transaction("cards", "readonly")
-          .objectStore("cards")
-          .index("due_ms")
-          .getAll(IDBKeyRange.upperBound(nowMs));
-        req.onsuccess = () => {
-          const all = (req.result as unknown[]).filter(isKnownCard);
-          // Word cards only, like the app's `get_due_cards`: kanji and grammar
-          // cards are reviewed in their own sessions.
-          const due = all.filter((c) => c.status === "active" && isWordCard(c));
-          // Studied cards first, oldest-due first, then never-reviewed ones,
-          // like the app's `order_due`: a new card's due_ms is only when it
-          // was added, so it would otherwise crowd out real reviews.
-          due.sort(
-            (a, b) =>
-              Number(a.state === "new") - Number(b.state === "new") || a.due_ms - b.due_ms,
-          );
-          resolve(holdSiblings(due));
-        };
-        req.onerror = () => reject(req.error);
-      }),
-  );
-}
-
-/** One card per item in a session, like the app's `srs::hold_siblings`: a
- * word's recognition and recall cards answer each other, so only the first
- * of `due` is kept; the other stays due for the next session. */
-export function holdSiblings(due: SrsCard[]): SrsCard[] {
-  const seen = new Set<string>();
-  return due.filter((c) => {
-    const key = `${c.kind}:${c.item}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
 }
 
 export async function getStagingCards(): Promise<SrsCard[]> {
@@ -487,27 +445,6 @@ export async function clearTombstones(ids: string[]): Promise<void> {
     const t = database.transaction(TOMB_STORE, "readwrite");
     const store = t.objectStore(TOMB_STORE);
     for (const id of ids) store.delete(id);
-    t.oncomplete = () => resolve();
-    t.onerror = () => reject(t.error);
-    t.onabort = () => reject(t.error);
-  });
-}
-
-/**
- * Saves a reviewed card and queues its answer for the next sync in one
- * transaction, so the log can neither record a review that didn't apply nor
- * miss one that did — even if the service worker is suspended mid-way. Stamps
- * the card like `putCard`. Mirrors `put_card_logged` in app/shared/src/idb.rs.
- */
-export async function putCardLogged(card: SrsCard, row: ReviewLog): Promise<void> {
-  const now = Date.now();
-  const c = stamped(card, now);
-  const database = await openDb();
-  return new Promise((resolve, reject) => {
-    const t = database.transaction(["cards", DIRTY_STORE, REVIEW_STORE], "readwrite");
-    t.objectStore("cards").put(c);
-    t.objectStore(DIRTY_STORE).put({ id: c.id, v: now });
-    t.objectStore(REVIEW_STORE).put(row);
     t.oncomplete = () => resolve();
     t.onerror = () => reject(t.error);
     t.onabort = () => reject(t.error);

@@ -179,7 +179,8 @@ export interface SrsCard {
   added_ms: number;
   /** "graduated" = FSRS's computed next-review interval reached
    * `SrsSettings.graduationIntervalDays`. Kept (not deleted), excluded from
-   * Review, reversible — see `checkGraduation`. "known" = marked as already
+   * Review, reversible — see `apply_review` in
+   * `app/core/src/srs.rs`. "known" = marked as already
    * known, never reviewed: out of Review and the page underline. */
   status: "staging" | "active" | "graduated" | "known";
   /** Bumped when Lookup (in the app) or the hover popup re-clicks "+Priority"

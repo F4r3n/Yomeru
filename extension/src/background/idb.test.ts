@@ -30,88 +30,6 @@ describe("idb", () => {
     idb = await import("./idb.ts");
   });
 
-  describe("getDueCards", () => {
-    it("returns active cards with due_ms <= now", async () => {
-      const now = Date.now();
-      await idb.putCard(makeCard({ sequence: CAT, due_ms: now - 1000, status: "active" }));
-
-      const due = await idb.getDueCards(now);
-
-      expect(due).toHaveLength(1);
-      expect(Number(due[0].item)).toBe(CAT);
-    });
-
-    it("excludes kanji cards, which have their own session", async () => {
-      const now = Date.now();
-      await idb.putCard(
-        makeCard({ kind: "kanji", item: "猫", due_ms: now - 1000, status: "active" }),
-      );
-
-      expect(await idb.getDueCards(now)).toHaveLength(0);
-    });
-
-    it("excludes grammar cards, which have their own session", async () => {
-      const now = Date.now();
-      await idb.putCard(
-        makeCard({ ...GRAMMAR, direction: "recognition", due_ms: now - 1000, status: "active" }),
-      );
-
-      expect(await idb.getDueCards(now)).toHaveLength(0);
-    });
-
-    it("excludes staging cards even when overdue", async () => {
-      const now = Date.now();
-      await idb.putCard(makeCard({ sequence: CAT, due_ms: now - 1000, status: "staging" }));
-
-      const due = await idb.getDueCards(now);
-
-      expect(due).toHaveLength(0);
-    });
-
-    it("excludes active cards not yet due", async () => {
-      const now = Date.now();
-      await idb.putCard(makeCard({ sequence: CAT, due_ms: now + 86_400_000, status: "active" }));
-
-      const due = await idb.getDueCards(now);
-
-      expect(due).toHaveLength(0);
-    });
-
-    it("returns multiple due active cards", async () => {
-      const now = Date.now();
-      await idb.putCard(makeCard({ sequence: CAT, due_ms: now - 2000, status: "active" }));
-      await idb.putCard(makeCard({ sequence: DOG, due_ms: now - 1000, status: "active" }));
-      await idb.putCard(makeCard({ sequence: BIRD, due_ms: now - 500, status: "staging" }));
-
-      const due = await idb.getDueCards(now);
-
-      expect(due).toHaveLength(2);
-      expect(due.map((c) => Number(c.item))).toEqual(expect.arrayContaining([CAT, DOG]));
-    });
-
-    it("puts studied cards before new ones, oldest-due first", async () => {
-      const now = Date.now();
-      await idb.putCard(makeCard({ sequence: CAT, due_ms: now - 3000, state: "new", status: "active" }));
-      await idb.putCard(makeCard({ sequence: DOG, due_ms: now - 1000, state: "review", status: "active" }));
-      await idb.putCard(makeCard({ sequence: BIRD, due_ms: now - 2000, state: "relearning", status: "active" }));
-
-      const due = await idb.getDueCards(now);
-
-      expect(due.map((c) => Number(c.item))).toEqual([BIRD, DOG, CAT]);
-    });
-
-    it("takes one card per word: its other card waits for tomorrow", async () => {
-      const now = Date.now();
-      await idb.putCard(makeCard({ sequence: CAT, direction: "recognition", due_ms: now - 2000, state: "review", status: "active" }));
-      await idb.putCard(makeCard({ sequence: CAT, direction: "recall", due_ms: now - 1000, state: "review", status: "active" }));
-
-      const due = await idb.getDueCards(now);
-
-      expect(due.map((c) => c.direction)).toEqual(["recognition"]);
-    });
-
-  });
-
   describe("getStagingCards", () => {
     it("returns only staging cards", async () => {
       await idb.putCard(makeCard({ sequence: CAT, status: "staging" }));
@@ -597,9 +515,9 @@ describe("idb", () => {
 
   describe("updated_ms stamping", () => {
     it("putCard advances updated_ms even when the spread carries an old one", async () => {
-      // mergeReview and the `{...c, status}` spreads copy the previous
-      // updated_ms forward. Without the stamp an extension review would upload
-      // under a stale version and the server would silently discard it.
+      // The `{...c, status}` spreads copy the previous updated_ms forward.
+      // Without the stamp the change would upload under a stale version and
+      // the server would silently discard it.
       const stale = makeCard({
         sequence: CAT,
         direction: "recognition",
@@ -702,16 +620,6 @@ describe("idb", () => {
 
     it("leaves a fresh install (oldVersion = 0) with an empty cards store", async () => {
       expect(await idb.getAllCards()).toEqual([]);
-    });
-  });
-
-  describe("putCardLogged", () => {
-    it("saves the card and queues its answer together", async () => {
-      const row = { card_id: cardId(wordKey(CAT), "recall"), rating: 3, kind: "review" as const, reviewed_ms: 7 };
-      await idb.putCardLogged(makeCard({ sequence: CAT, direction: "recall", reps: 2 }), row);
-      expect((await idb.getCard(wordKey(CAT), "recall"))?.reps).toBe(2);
-      expect(await idb.getOutbox()).toEqual([row]);
-      expect((await idb.getDirty()).map((d) => d.id)).toEqual([cardId(wordKey(CAT), "recall")]);
     });
   });
 

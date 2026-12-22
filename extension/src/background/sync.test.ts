@@ -404,7 +404,6 @@ describe("sync", () => {
 
       expect(await idb.getAllRawCards()).toEqual([UNKNOWN]);
       expect(await idb.getAllCards()).toEqual([]);
-      expect(await idb.getDueCards(Number.MAX_SAFE_INTEGER)).toEqual([]);
     });
 
     it("adopts newer settings from the server", async () => {

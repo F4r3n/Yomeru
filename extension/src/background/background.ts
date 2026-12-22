@@ -20,7 +20,6 @@ import {
   handleSentenceWords,
   handleDeleteCard,
   handleGetAllCards,
-  handleGetDue,
   handleGetExamples,
   handleGrammarLookup,
   handleGrammarSearch,
@@ -42,10 +41,9 @@ import {
   handleBumpPriority,
   handleResetCard,
   handleGetWordStatus,
-  handleReviewCard,
   handleSaveSettings,
 } from "./handlers";
-import type { CardDirection, CardKey, CardKind, SrsSettings } from "../shared/types.ts";
+import type { CardKey, CardKind, SrsSettings } from "../shared/types.ts";
 
 warmUp();
 void applyDevConfig();
@@ -73,15 +71,6 @@ function dispatch(msg: { type: string; payload?: unknown }): Promise<unknown> {
       return handleAddWord(msg.payload as { sequence: number });
     case "ADD_GRAMMAR":
       return handleAddGrammar(msg.payload as { seq: number });
-    case "REVIEW_CARD":
-      return handleReviewCard(
-        msg.payload as CardKey & {
-          direction: CardDirection;
-          rating: number;
-        },
-      );
-    case "GET_DUE":
-      return handleGetDue();
     case "GET_ALL_CARDS":
       return handleGetAllCards();
     case "DELETE_CARD":
