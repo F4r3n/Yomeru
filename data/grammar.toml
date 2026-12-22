@@ -5268,6 +5268,7 @@ Giving advice, often with よ or ですよ:
 notes = [
   "Unlike 〜たらいい and 〜ばいい, it can't ask what to do; as the answer, all three work:\nどうしたらいいですか — What should I do?\n×どうするといいですか",
   "As advice it says what is generally a good idea, so it sounds soft and friendly. In writing, 〜とよい.",
+  "To advise against something, use 〜ない方がいい; 〜ないといい only hopes it won't happen:\n今は買わない方がいいよ — You'd better not buy it now.\n雨が降らないといいね — I hope it doesn't rain.",
   "What comes before it is out of the speaker's hands (晴れる, 治る, 合格できる). For something you just decide to do, say 〜たい:\n行きたいな — I'd like to go.\n×私が行くといいな",
   "When the hope seems unlikely, add のに or けど:\n一緒に来られるといいのに — I wish you could come with us.",
   "Not Noun + といい + Noun + といい, \"both X and Y\", nor 〜といいます, \"is called\":\n味といい値段といい — Both the taste and the price\n田中といいます — My name is Tanaka.",
@@ -5279,6 +5280,7 @@ examples = [
   { tatoeba = "73557_236182", ja = "「彼は来ると思いますか」「来ない{といい}ね」", en = "\"Do you think he will come?\" \"I hope not.\"" },
   { tatoeba = "25043_187904", ja = "何か悩みがあるのなら、彼に相談する{といい}ですよ。", en = "If you have some troubles, I recommend you confer with him." },
   { source = "yomeru", id = "y1", ja = "試験に合格できる{といい}ですね。", en = "I hope you pass the exam." },
+  { source = "yomeru", id = "y2", ja = "新しい先生が親切だ{といい}な。", en = "I hope the new teacher is kind." },
 ]
 after = ["predicate"]
 
@@ -13263,6 +13265,7 @@ examples = [
   { tatoeba = "284530_99847", ja = "彼は妹の良い夫{となる}だろう。", en = "He will make my sister a good husband." },
   { source = "yomeru", id = "y1", ja = "今年の夏は記録的な暑さ{となった}。", en = "This summer turned out to be record-breakingly hot." },
   { source = "yomeru", id = "y2", ja = "会議は来週に延期{となりました}。", en = "The meeting has been postponed until next week." },
+  { tatoeba = "51336_214046", ja = "セクシャルハラスメントはいまや社会問題{となった}。", en = "Sexual harassment has now become a social issue." },
 ]
 after = ["noun-or-demonstrative"]
 
