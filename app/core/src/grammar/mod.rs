@@ -17,7 +17,7 @@ mod reading;
 use compare::Keys;
 pub use compare::{Diff, Register, closest_also, register, sentence_diff, topic_is_optional};
 pub use hints::{WordHint, hint_words};
-pub use politeness::{Level, PairWord, WordPair, word_pairs};
+pub use politeness::{PairWord, Respect, Tone, WordPair, WordRegister, word_pairs};
 
 /// Deletes the grammar dictionary earlier versions downloaded and converted
 /// on the device (bee-san's, never ours to keep around). Once per device;

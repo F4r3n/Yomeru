@@ -25,18 +25,18 @@ const GRADES: [(&str, &str); 8] = [
 /// The JLPT levels as written, which are also the `Jlpt` variant names.
 const LEVELS: [&str; 5] = ["N5", "N4", "N3", "N2", "N1"];
 
-/// The levels of `data/word-families.tsv`, and their `Level` variants.
-const WORD_LEVELS: [(&str, &str); 10] = [
+/// The values of `data/word-families.tsv`'s columns, and the variants of
+/// `WordRegister` and `Respect` they become.
+const REGISTERS: [(&str, &str); 4] = [
     ("rough", "Rough"),
-    ("male", "Male"),
     ("casual", "Casual"),
     ("neutral", "Neutral"),
     ("formal", "Formal"),
-    ("polite", "Polite"),
+];
+const RESPECTS: [(&str, &str); 3] = [
+    ("-", "Plain"),
     ("honorific", "Honorific"),
     ("humble", "Humble"),
-    ("own", "Own"),
-    ("theirs", "Theirs"),
 ];
 
 fn main() {
@@ -180,18 +180,27 @@ fn word_groups(path: &Path) -> String {
     code
 }
 
-/// `(entry id, family, level)`, sorted; a family is its number in the file.
+/// `(entry id, family, tone)`, sorted; a family is its number in the file.
 fn word_families(path: &Path) -> String {
     let mut names: Vec<String> = Vec::new();
-    let mut words: Vec<(u32, usize, &str)> = Vec::new();
+    // The tone as code.
+    let mut words: Vec<(u32, usize, String)> = Vec::new();
     for (n, line) in data_lines(path) {
         let fail = |what: &str| -> ! { panic!("{}:{n}: {what}: {line:?}", path.display()) };
         let cols: Vec<&str> = line.split('\t').collect();
-        let [family, level, seq, _word] = cols[..] else {
-            fail("expected 4 tab-separated columns")
+        let [family, register, respect, speaker, seq, _word] = cols[..] else {
+            fail("expected 6 tab-separated columns")
         };
-        let Some((_, variant)) = WORD_LEVELS.iter().find(|(name, _)| *name == level) else {
-            fail("unknown level")
+        let Some((_, register)) = REGISTERS.iter().find(|(name, _)| *name == register) else {
+            fail("unknown register")
+        };
+        let Some((_, respect)) = RESPECTS.iter().find(|(name, _)| *name == respect) else {
+            fail("unknown respect")
+        };
+        let masculine = match speaker {
+            "masculine" => true,
+            "-" => false,
+            _ => fail("unknown speaker"),
         };
         let Ok(seq) = seq.parse::<u32>() else {
             fail("the entry id isn't a number")
@@ -203,15 +212,22 @@ fn word_families(path: &Path) -> String {
             names.push(family.to_owned());
         }
         let family = names.len() - 1;
-        if words.iter().any(|&(s, f, _)| (s, f) == (seq, family)) {
+        if words.iter().any(|(s, f, _)| (*s, *f) == (seq, family)) {
             fail("the word is in the family twice");
         }
-        words.push((seq, family, variant));
+        words.push((
+            seq,
+            family,
+            format!(
+                "Tone {{ register: WordRegister::{register}, respect: Respect::{respect}, \
+                 masculine: {masculine} }}"
+            ),
+        ));
     }
     words.sort_unstable();
-    let mut code = String::from("const FAMILIES: &[(u32, u8, Level)] = &[\n");
-    for (seq, family, variant) in words {
-        code += &format!("    ({seq}, {family}, Level::{variant}),\n");
+    let mut code = String::from("const FAMILIES: &[(u32, u8, Tone)] = &[\n");
+    for (seq, family, tone) in words {
+        code += &format!("    ({seq}, {family}, {tone}),\n");
     }
     code += "];\n";
     code

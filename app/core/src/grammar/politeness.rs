@@ -1,5 +1,5 @@
 //! Words of a production answer that say the same as a word of the sentence
-//! it is compared with, at another level of politeness: 購入した for 買った,
+//! it is compared with, in another tone: 購入した for 買った,
 //! 召し上がる for 食べる. Only the words of `data/word-families.tsv`, written
 //! by hand: a wrong synonym would teach a mistake, so any other word is left
 //! without a comment. A help for the eye, never a grade.
@@ -11,50 +11,40 @@ use jmdict_types::{PartOfSpeech as P, WordEntry};
 
 use crate::platform::SentenceWord;
 
-// FAMILIES: (entry id, family, level), sorted by entry. A word can be in
+// FAMILIES: (entry id, family, tone), sorted by entry. A word can be in
 // several: いただく is the humble "eat" and "receive".
 include!(concat!(env!("OUT_DIR"), "/word_families.rs"));
 
-/// How a word sounds, or whom it is for.
+/// How a word differs from others of the same meaning. A です or ます isn't
+/// part of it: that is the sentence's ([`super::register`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Level {
+pub struct Tone {
+    pub register: WordRegister,
+    pub respect: Respect,
+    /// Mostly men say it: 俺, 食う.
+    pub masculine: bool,
+}
+
+/// How a word sounds, least formal first.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WordRegister {
     Rough,
-    Male,
     Casual,
     Neutral,
-    /// Written or businesslike.
     Formal,
-    Polite,
-    /// What someone respected does or is: never oneself.
+}
+
+/// Whom a word raises or lowers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Respect {
+    Plain,
+    /// For someone respected, or their family: never oneself.
     Honorific,
-    /// What the speaker or their side does.
+    /// For what the speaker or their side does.
     Humble,
-    /// One's own family, spoken of to others.
-    Own,
-    /// Someone else's family.
-    Theirs,
 }
 
-impl Level {
-    /// Its place from casual to polite; `None` for a level that isn't a
-    /// matter of degree: changing it changes who is meant, or how the
-    /// speaker comes across.
-    fn degree(self) -> Option<u8> {
-        match self {
-            Self::Casual => Some(0),
-            Self::Neutral => Some(1),
-            Self::Formal | Self::Polite => Some(2),
-            Self::Rough
-            | Self::Male
-            | Self::Honorific
-            | Self::Humble
-            | Self::Own
-            | Self::Theirs => None,
-        }
-    }
-}
-
-/// Two words of one family, at different levels, that stand in the same place
+/// Two words of one family, of different tones, that stand in the same place
 /// of two sentences.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WordPair {
@@ -67,10 +57,13 @@ pub struct WordPair {
 
 impl WordPair {
     /// Whether the answer's word is as good as the reference's: conjugated
-    /// alike and a step more or less polite at most.
+    /// alike, and only a step more or less formal. Another respect changes
+    /// who is meant, and a rough word how one comes across.
     pub fn is_close(&self) -> bool {
-        let degrees = (self.answer.level.degree(), self.reference.level.degree());
-        self.same_form && matches!(degrees, (Some(a), Some(r)) if a.abs_diff(r) <= 1)
+        let (a, r) = (self.answer.tone, self.reference.tone);
+        let step = (a.register as u8).abs_diff(r.register as u8) <= 1;
+        let rough = a.register == WordRegister::Rough || r.register == WordRegister::Rough;
+        self.same_form && step && !rough && a.respect == r.respect && a.masculine == r.masculine
     }
 }
 
@@ -80,11 +73,11 @@ pub struct PairWord {
     pub at: Range<usize>,
     /// The dictionary form, in kana when the sentence writes it so.
     pub word: String,
-    pub level: Level,
+    pub tone: Tone,
 }
 
-/// The words of `answer` that stand for a word of `reference` at another
-/// level, in order. `in_point` flags the reference's chars that are the
+/// The words of `answer` that stand for a word of `reference` in another
+/// tone, in order. `in_point` flags the reference's chars that are the
 /// grammar point: a word that starts there is the point's, not vocabulary.
 pub fn word_pairs(
     answer: &str,
@@ -166,11 +159,11 @@ fn gaps<'a>(
 }
 
 fn pair(answer: &str, a: &SentenceWord, reference: &str, r: &SentenceWord) -> Option<WordPair> {
-    let (of_a, of_r) = levels(a.entry.sequence, r.entry.sequence)?;
-    let word = |text: &str, w: &SentenceWord, level: Level| PairWord {
+    let (of_a, of_r) = tones(a.entry.sequence, r.entry.sequence)?;
+    let word = |text: &str, w: &SentenceWord, tone: Tone| PairWord {
         at: w.start..w.start + w.len,
         word: dictionary_form(text, w),
-        level,
+        tone,
     };
     Some(WordPair {
         answer: word(answer, a, of_a),
@@ -179,9 +172,9 @@ fn pair(answer: &str, a: &SentenceWord, reference: &str, r: &SentenceWord) -> Op
     })
 }
 
-/// The levels of entries `a` and `b` in the first family they share, unless
+/// The tones of entries `a` and `b` in the first family they share, unless
 /// they are the same.
-fn levels(a: u32, b: u32) -> Option<(Level, Level)> {
+fn tones(a: u32, b: u32) -> Option<(Tone, Tone)> {
     let of = |seq: u32| {
         let from = FAMILIES.partition_point(|&(s, _, _)| s < seq);
         FAMILIES
@@ -285,9 +278,10 @@ mod tests {
         assert_eq!(found.len(), 1);
         let p = &found[0];
         assert!(p.is_close());
+        assert_eq!(p.answer.tone, tone(WordRegister::Formal, Respect::Plain));
         assert_eq!(
-            (p.answer.level, p.reference.level),
-            (Level::Formal, Level::Neutral)
+            p.reference.tone,
+            tone(WordRegister::Neutral, Respect::Plain)
         );
         assert_eq!((p.answer.at.clone(), p.reference.at.clone()), (2..8, 2..5));
     }
@@ -302,13 +296,23 @@ mod tests {
         assert!(!found[0].is_close());
     }
 
+    fn tone(register: WordRegister, respect: Respect) -> Tone {
+        Tone {
+            register,
+            respect,
+            masculine: false,
+        }
+    }
+
     #[test]
-    fn only_neighbouring_degrees_are_close() {
-        let close = |a: Level, r: Level| {
-            let word = |level| PairWord {
+    fn only_a_step_of_register_is_close() {
+        use Respect::{Honorific, Humble, Plain};
+        use WordRegister::{Casual, Formal, Neutral, Rough};
+        let close = |a: Tone, r: Tone| {
+            let word = |tone| PairWord {
                 at: 0..1,
                 word: String::new(),
-                level,
+                tone,
             };
             WordPair {
                 answer: word(a),
@@ -317,14 +321,20 @@ mod tests {
             }
             .is_close()
         };
-        assert!(close(Level::Casual, Level::Neutral));
-        assert!(close(Level::Neutral, Level::Polite));
-        assert!(!close(Level::Casual, Level::Formal));
-        // Whom it is for, or how one comes across.
-        assert!(!close(Level::Honorific, Level::Neutral));
-        assert!(!close(Level::Neutral, Level::Humble));
-        assert!(!close(Level::Own, Level::Theirs));
-        assert!(!close(Level::Rough, Level::Casual));
+        assert!(close(tone(Casual, Plain), tone(Neutral, Plain)));
+        assert!(close(tone(Formal, Plain), tone(Neutral, Plain)));
+        // 申し上げる, 申す.
+        assert!(close(tone(Formal, Humble), tone(Neutral, Humble)));
+        assert!(!close(tone(Casual, Plain), tone(Formal, Plain)));
+        assert!(!close(tone(Rough, Plain), tone(Casual, Plain)));
+        assert!(!close(tone(Neutral, Honorific), tone(Neutral, Plain)));
+        assert!(!close(tone(Neutral, Honorific), tone(Neutral, Humble)));
+        // 僕, 私.
+        let boku = Tone {
+            masculine: true,
+            ..tone(Neutral, Plain)
+        };
+        assert!(!close(boku, tone(Neutral, Plain)));
     }
 
     #[test]
@@ -332,11 +342,12 @@ mod tests {
         const ITADAKU: u32 = 1587290;
         const TABERU: u32 = 1358280;
         const MORAU: u32 = 1535910;
-        let humble = Some((Level::Humble, Level::Neutral));
-        assert_eq!(levels(ITADAKU, TABERU), humble);
-        assert_eq!(levels(ITADAKU, MORAU), humble);
-        assert_eq!(levels(TABERU, MORAU), None);
-        assert_eq!(levels(TABERU, TABERU), None);
+        let neutral = |respect| tone(WordRegister::Neutral, respect);
+        let humble = Some((neutral(Respect::Humble), neutral(Respect::Plain)));
+        assert_eq!(tones(ITADAKU, TABERU), humble);
+        assert_eq!(tones(ITADAKU, MORAU), humble);
+        assert_eq!(tones(TABERU, MORAU), None);
+        assert_eq!(tones(TABERU, TABERU), None);
     }
 
     #[test]

@@ -1,236 +1,218 @@
-# Words that say the same thing at another level of politeness, for the back
-# of a grammar production card: the meaning, the level, the JMdict entry id,
-# the word. Written and checked by hand. Only words a learner may take for
-# each other in a sentence; a synonym with a nuance of its own stays out.
+# Words that say the same thing in another tone, for the back of a grammar
+# production card. Written and checked by hand. A word stays out if it can
+# replace the other in only some of its meanings (帰宅 is "go home", not 国に
+# 帰る), and so does a synonym with a nuance of its own.
 #
-# Levels: rough, male, casual, neutral, formal (written, businesslike),
-# polite; honorific (what someone respected does or is), humble (what I or my
-# side do); own and theirs (one's own family, someone else's).
+# Columns: the meaning; the register (rough, casual, neutral, formal); the
+# respect (honorific: for someone respected, never oneself; humble: for what
+# I or my side do; - for none); the speaker (masculine, or - for anyone); the
+# JMdict entry id; the word. です and ます aren't here: the conjugation has them.
 # Verbs
-eat	rough	1592100	食う
-eat	neutral	1358280	食べる
-eat	honorific	1346370	召し上がる
-eat	humble	1587290	頂く
-drink	neutral	1169870	飲む
-drink	honorific	1346370	召し上がる
-drink	humble	1587290	頂く
-say	neutral	1587040	言う
-say	honorific	1238840	仰る
-say	humble	1363090	申す
-say	humble	1362950	申し上げる
-go	neutral	1578850	行く
-go	honorific	1000940	いらっしゃる
-go	humble	1302070	参る
-come	neutral	1547720	来る
-come	honorific	1000940	いらっしゃる
-come	humble	1302070	参る
-be (a person)	neutral	1577980	居る
-be (a person)	honorific	1000940	いらっしゃる
-be (a person)	humble	1577985	居る
-do	neutral	1157170	為る
-do	honorific	1157090	為さる
-do	humble	1421900	致す
-know	neutral	1420470	知る
-know	honorific	1593570	ご存知
-know	humble	1406140	存じる
-think	neutral	1589350	思う
-think	humble	1406140	存じる
-see	neutral	1259290	見る
-see	honorific	2217040	ご覧になる
-see	humble	1472270	拝見
-meet	neutral	1198180	会う
-meet	humble	1535140	お目にかかる
-give (to someone)	rough	1012980	遣る
-give (to someone)	neutral	1352320	上げる
-give (to someone)	humble	1291270	差し上げる
-give (to me)	neutral	1269130	呉れる
-give (to me)	honorific	1184280	下さる
-receive	neutral	1535910	貰う
-receive	humble	1587290	頂く
-ask	neutral	1591110	聞く
-ask	formal	1369940	尋ねる
-ask	humble	1305700	伺う
-visit	neutral	1518070	訪ねる
-visit	formal	1518120	訪問
-visit	humble	1305700	伺う
-read	neutral	1456360	読む
-read	humble	1472300	拝読
-borrow	neutral	1323560	借りる
-borrow	humble	1472280	拝借
-buy	neutral	1473740	買う
-buy	formal	1282440	購入
-use	neutral	1305990	使う
-use	formal	1306200	使用
-use	formal	1546210	用いる
-start	neutral	1307550	始める
-start	formal	1202760	開始
-end	neutral	1589600	終わる
-end	formal	1333040	終了
-die	rough	1003790	くたばる
-die	neutral	1310730	死ぬ
-die	polite	1518540	亡くなる
-die	formal	1310950	死亡
-go to bed	neutral	1360010	寝る
-go to bed	formal	1331740	就寝
-get up	neutral	1223640	起きる
-get up	formal	1223820	起床
-go home	neutral	1221270	帰る
-go home	formal	1221430	帰宅
-arrive	neutral	1422970	着く
-arrive	formal	1449870	到着
-differ	neutral	1158880	違う
-differ	formal	1157510	異なる
-choose	neutral	1588730	選ぶ
-choose	formal	1392290	選択
-answer	neutral	1449540	答える
-answer	formal	1199680	回答
-increase	neutral	1602440	増える
-increase	formal	1403160	増加
-decrease	neutral	1263120	減る
-decrease	formal	1263210	減少
-live (somewhere)	neutral	1334040	住む
-live (somewhere)	formal	1231810	居住
+eat	rough	-	masculine	1592100	食う
+eat	neutral	-	-	1358280	食べる
+eat	neutral	honorific	-	1346370	召し上がる
+eat	neutral	humble	-	1587290	頂く
+drink	neutral	-	-	1169870	飲む
+drink	neutral	honorific	-	1346370	召し上がる
+drink	neutral	humble	-	1587290	頂く
+say	neutral	-	-	1587040	言う
+say	neutral	honorific	-	1238840	仰る
+say	neutral	humble	-	1363090	申す
+say	formal	humble	-	1362950	申し上げる
+go	neutral	-	-	1578850	行く
+go	neutral	honorific	-	1000940	いらっしゃる
+go	neutral	humble	-	1302070	参る
+come	neutral	-	-	1547720	来る
+come	neutral	honorific	-	1000940	いらっしゃる
+come	neutral	humble	-	1302070	参る
+be (a person)	neutral	-	-	1577980	居る
+be (a person)	neutral	honorific	-	1000940	いらっしゃる
+be (a person)	neutral	humble	-	1577985	居る
+do	neutral	-	-	1157170	為る
+do	neutral	honorific	-	1157090	為さる
+do	neutral	humble	-	1421900	致す
+know	neutral	-	-	1420470	知る
+know	neutral	honorific	-	1593570	ご存知
+know	neutral	humble	-	1406140	存じる
+think	neutral	-	-	1589350	思う
+think	neutral	humble	-	1406140	存じる
+see	neutral	-	-	1259290	見る
+see	neutral	honorific	-	2217040	ご覧になる
+see	neutral	humble	-	1472270	拝見
+meet	neutral	-	-	1198180	会う
+meet	neutral	humble	-	1535140	お目にかかる
+give (to someone)	rough	-	-	1012980	遣る
+give (to someone)	neutral	-	-	1352320	上げる
+give (to someone)	neutral	humble	-	1291270	差し上げる
+give (to me)	neutral	-	-	1269130	呉れる
+give (to me)	neutral	honorific	-	1184280	下さる
+receive	neutral	-	-	1535910	貰う
+receive	neutral	humble	-	1587290	頂く
+ask	neutral	-	-	1591110	聞く
+ask	formal	-	-	1369940	尋ねる
+ask	neutral	humble	-	1305700	伺う
+visit	neutral	-	-	1518070	訪ねる
+visit	formal	-	-	1518120	訪問
+visit	neutral	humble	-	1305700	伺う
+read	neutral	-	-	1456360	読む
+read	neutral	humble	-	1472300	拝読
+borrow	neutral	-	-	1323560	借りる
+borrow	neutral	humble	-	1472280	拝借
+buy	neutral	-	-	1473740	買う
+buy	formal	-	-	1282440	購入
+use	neutral	-	-	1305990	使う
+use	formal	-	-	1306200	使用
+use	formal	-	-	1546210	用いる
+start	neutral	-	-	1307550	始める
+start	formal	-	-	1202760	開始
+end	neutral	-	-	1589600	終わる
+end	formal	-	-	1333040	終了
+die	rough	-	-	1003790	くたばる
+die	casual	-	-	1310730	死ぬ
+die	formal	-	-	1518540	亡くなる
+die	formal	-	-	1310950	死亡
+get up	neutral	-	-	1223640	起きる
+get up	formal	-	-	1223820	起床
+arrive	neutral	-	-	1422970	着く
+arrive	formal	-	-	1449870	到着
+choose	neutral	-	-	1588730	選ぶ
+choose	formal	-	-	1392290	選択
+answer	neutral	-	-	1449540	答える
+answer	formal	-	-	1199680	回答
+increase	neutral	-	-	1602440	増える
+increase	formal	-	-	1403160	増加
+decrease	neutral	-	-	1263120	減る
+decrease	formal	-	-	1263210	減少
+live (somewhere)	neutral	-	-	1334040	住む
+live (somewhere)	formal	-	-	1231810	居住
 # Time and degree
-today	neutral	1579110	今日
-today	formal	1523110	本日
-last year	neutral	1231690	去年
-last year	formal	1298230	昨年
-this year	neutral	1579130	今年
-this year	formal	1523120	本年
-now	neutral	1288850	今
-now	formal	1263650	現在
-a moment ago	neutral	1005180	さっき
-a moment ago	formal	1388170	先程
-later	neutral	1269350	後で
-later	formal	1269940	後程
-a little	casual	1163940	一寸
-a little	neutral	1348870	少し
-a little	formal	1594930	少々
-very	casual	2183440	めっちゃ
-very	casual	2272830	凄く
-very	neutral	1008630	迚も
-very	formal	1484930	非常に
-right away	neutral	1430620	直ぐに
-right away	formal	1430670	直ちに
-again	neutral	1524930	又
-again	formal	1292300	再び
-again	formal	1293240	再度
-probably	neutral	1407980	多分
-probably	formal	1236650	恐らく
-as expected	casual	1012810	やっぱり
-as expected	neutral	2772770	矢張り
-all	neutral	1396130	全部
-all	formal	1595730	全て
+today	neutral	-	-	1579110	今日
+today	formal	-	-	1523110	本日
+last year	neutral	-	-	1231690	去年
+last year	formal	-	-	1298230	昨年
+this year	neutral	-	-	1579130	今年
+this year	formal	-	-	1523120	本年
+a moment ago	neutral	-	-	1005180	さっき
+a moment ago	formal	-	-	1388170	先程
+later	neutral	-	-	1269350	後で
+later	formal	-	-	1269940	後程
+a little	casual	-	-	1163940	一寸
+a little	neutral	-	-	1348870	少し
+a little	formal	-	-	1594930	少々
+very	casual	-	-	2183440	めっちゃ
+very	casual	-	-	2272830	凄く
+very	neutral	-	-	1008630	迚も
+very	formal	-	-	1484930	非常に
+right away	neutral	-	-	1430620	直ぐに
+right away	formal	-	-	1430670	直ちに
+again	neutral	-	-	1524930	又
+again	formal	-	-	1292300	再び
+again	formal	-	-	1293240	再度
+probably	neutral	-	-	1407980	多分
+probably	formal	-	-	1236650	恐らく
+as expected	casual	-	-	1012810	やっぱり
+as expected	neutral	-	-	2772770	矢張り
+all	neutral	-	-	1396130	全部
+all	formal	-	-	1595730	全て
 # Small words
-why	casual	1611020	何で
-why	neutral	1466940	如何して
-why	formal	1577120	何故
-but	casual	1007370	だけど
-but	neutral	1008460	でも
-but	formal	1505990	然し
-well then	casual	1005900	じゃあ
-well then	neutral	1008450	では
-yes	casual	1001090	うん
-yes	neutral	1010080	はい
-no	casual	2002400	ううん
-no	neutral	1583250	いいえ
-who	neutral	1416830	誰
-who	honorific	1189370	何方
-where	neutral	1577140	何処
-where	polite	1189360	何方
-how	neutral	1008910	如何
-how	polite	2845606	如何
+why	casual	-	-	1611020	何で
+why	neutral	-	-	1466940	如何して
+why	formal	-	-	1577120	何故
+but	casual	-	-	1007370	だけど
+but	neutral	-	-	1008460	でも
+but	formal	-	-	1505990	然し
+well then	casual	-	-	1005900	じゃあ
+well then	neutral	-	-	1008450	では
+yes	casual	-	-	1001090	うん
+yes	neutral	-	-	1010080	はい
+no	casual	-	-	2002400	ううん
+no	neutral	-	-	1583250	いいえ
+who	neutral	-	-	1416830	誰
+who	neutral	honorific	-	1189370	何方
+how	neutral	-	-	1008910	如何
+how	formal	-	-	2845606	如何
 # Describing
-good	neutral	1605820	良い
-good	polite	1224880	宜しい
-big	casual	1008370	でかい
-big	neutral	1588880	大きい
-delicious	casual	1310460	旨い
-delicious	neutral	1486650	美味しい
+big	casual	-	-	1008370	でかい
+big	neutral	-	-	1588880	大きい
+delicious	casual	-	-	1310460	旨い
+delicious	neutral	-	-	1486650	美味しい
 # People
-I	neutral	1311110	私
-I	male	1521400	僕
-I	rough	1576870	俺
-we	neutral	1311300	私たち
-we	formal	1607050	我々
-we	male	1521420	僕たち
-we	rough	1863230	俺たち
-you	neutral	1223615	貴方
-you	casual	1247250	君
-you	rough	1002290	お前
-you	rough	1979920	あんた
-he	neutral	1483070	彼
-he	honorific	1000450	あの方
-he	rough	1483160	彼奴
-person	neutral	1580640	人
-person	honorific	1516925	方
-everyone	neutral	1202150	皆
-everyone	honorific	1202170	皆さん
-everyone	honorific	1202260	皆様
-man	casual	1419990	男
-man	neutral	1420020	男の人
-man	formal	1420160	男性
-woman	casual	1344930	女
-woman	neutral	1344980	女の人
-woman	formal	1345250	女性
-child	neutral	1307850	子供
-child	formal	1315060	児童
-child	theirs	1002000	お子さん
-friend	neutral	1540170	友達
-friend	formal	1540150	友人
-doctor	neutral	1159980	医者
-doctor	formal	1159930	医師
-# Family: one's own, and someone else's
-father	rough	1365330	親父
-father	own	1497610	父
-father	theirs	1002590	お父さん
-mother	rough	1002370	お袋
-mother	own	1514990	母
-mother	theirs	1002650	お母さん
-older brother	own	1249900	兄
-older brother	theirs	1001830	お兄さん
-older sister	own	1307630	姉
-older sister	theirs	1001990	お姉さん
-younger brother	own	1581930	弟
-younger brother	theirs	1436200	弟さん
-younger sister	own	1524590	妹
-younger sister	theirs	1524600	妹さん
-wife	own	1294330	妻
-wife	theirs	1179330	奥さん
-wife	theirs	1179630	奥様
-husband	own	1496480	夫
-husband	theirs	1270390	ご主人
-parents	own	1602710	両親
-parents	theirs	1878110	ご両親
-grandfather	own	1396840	祖父
-grandfather	theirs	1002320	お爺さん
-grandmother	own	1396860	祖母
-grandmother	theirs	1002330	お婆さん
-son	own	1404390	息子
-son	theirs	1404400	息子さん
-daughter	own	1531190	娘
-daughter	theirs	1531200	娘さん
-home	own	1191730	家
-home	theirs	1002400	お宅
+I	neutral	-	-	1311110	私
+I	neutral	-	masculine	1521400	僕
+I	casual	-	masculine	1576870	俺
+we	neutral	-	-	1311300	私たち
+we	formal	-	-	1607050	我々
+we	neutral	-	masculine	1521420	僕たち
+we	casual	-	masculine	1863230	俺たち
+you	neutral	-	-	1223615	貴方
+you	casual	-	-	1247250	君
+you	rough	-	masculine	1002290	お前
+you	rough	-	-	1979920	あんた
+he	neutral	-	-	1483070	彼
+he	neutral	honorific	-	1000450	あの方
+he	rough	-	-	1483160	彼奴
+person	neutral	-	-	1580640	人
+person	neutral	honorific	-	1516925	方
+everyone	neutral	-	-	1202150	皆
+everyone	neutral	honorific	-	1202170	皆さん
+everyone	formal	honorific	-	1202260	皆様
+man	rough	-	-	1419990	男
+man	neutral	-	-	1420020	男の人
+man	formal	-	-	1420160	男性
+woman	rough	-	-	1344930	女
+woman	neutral	-	-	1344980	女の人
+woman	formal	-	-	1345250	女性
+child	neutral	-	-	1307850	子供
+child	neutral	honorific	-	1002000	お子さん
+friend	neutral	-	-	1540170	友達
+friend	formal	-	-	1540150	友人
+doctor	neutral	-	-	1159980	医者
+doctor	formal	-	-	1159930	医師
+# Family: the honorific is for someone else's, or for calling one's own
+father	casual	-	masculine	1365330	親父
+father	neutral	-	-	1497610	父
+father	neutral	honorific	-	1002590	お父さん
+mother	casual	-	masculine	1002370	お袋
+mother	neutral	-	-	1514990	母
+mother	neutral	honorific	-	1002650	お母さん
+older brother	neutral	-	-	1249900	兄
+older brother	neutral	honorific	-	1001830	お兄さん
+older sister	neutral	-	-	1307630	姉
+older sister	neutral	honorific	-	1001990	お姉さん
+younger brother	neutral	-	-	1581930	弟
+younger brother	neutral	honorific	-	1436200	弟さん
+younger sister	neutral	-	-	1524590	妹
+younger sister	neutral	honorific	-	1524600	妹さん
+wife	neutral	-	-	1294330	妻
+wife	neutral	honorific	-	1179330	奥さん
+wife	formal	honorific	-	1179630	奥様
+husband	neutral	-	-	1496480	夫
+husband	neutral	honorific	-	1270390	ご主人
+parents	neutral	-	-	1602710	両親
+parents	neutral	honorific	-	1878110	ご両親
+grandfather	neutral	-	-	1396840	祖父
+grandfather	neutral	honorific	-	1002320	お爺さん
+grandmother	neutral	-	-	1396860	祖母
+grandmother	neutral	honorific	-	1002330	お婆さん
+son	neutral	-	-	1404390	息子
+son	neutral	honorific	-	1404400	息子さん
+daughter	neutral	-	-	1531190	娘
+daughter	neutral	honorific	-	1531200	娘さん
+home	neutral	-	-	1191730	家
+home	neutral	honorific	-	1002400	お宅
 # Things
-money	casual	1242590	金
-money	neutral	1001820	お金
-toilet	rough	1512520	便所
-toilet	neutral	1084810	トイレ
-toilet	polite	1002100	お手洗い
-meal	rough	1482010	飯
-meal	neutral	1270590	ご飯
-meal	formal	1358490	食事
-car	neutral	1323080	車
-car	formal	1318400	自動車
-book	neutral	1522150	本
-book	formal	1344090	書籍
-clothes	neutral	1500940	服
-clothes	formal	1158810	衣服
-name	neutral	1531710	名前
-name	formal	1311060	氏名
-name	honorific	2853328	お名前
-age	neutral	1468060	年
-age	formal	1600240	年齢
-shop	neutral	1582120	店
-shop	formal	1440800	店舗
+money	rough	-	-	1242590	金
+money	neutral	-	-	1001820	お金
+toilet	rough	-	-	1512520	便所
+toilet	neutral	-	-	1084810	トイレ
+toilet	formal	-	-	1002100	お手洗い
+meal	rough	-	masculine	1482010	飯
+meal	neutral	-	-	1270590	ご飯
+car	neutral	-	-	1323080	車
+car	formal	-	-	1318400	自動車
+clothes	neutral	-	-	1500940	服
+clothes	formal	-	-	1158810	衣服
+name	neutral	-	-	1531710	名前
+name	neutral	honorific	-	2853328	お名前
+age	neutral	-	-	1468060	年
+age	formal	-	-	1600240	年齢

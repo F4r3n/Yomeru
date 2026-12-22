@@ -22,7 +22,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::Once;
 
-use yomeru_core::grammar::{Level, PairWord, WordPair, word_pairs};
+use yomeru_core::grammar::{PairWord, Respect, Tone, WordPair, WordRegister, word_pairs};
 use yomeru_core::platform::SentenceWord;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
@@ -74,15 +74,37 @@ fn known_pairs() {
         let p = one(answer, reference);
         assert!(p.is_close(), "{p:?}");
     }
-    for (answer, reference, level) in [
-        ("先生が召し上がる", "先生が食べる", Level::Honorific),
-        ("パンを食う", "パンを食べる", Level::Rough),
-        ("母に会った", "お母さんに会った", Level::Own),
+    let plain = Tone {
+        register: WordRegister::Neutral,
+        respect: Respect::Plain,
+        masculine: false,
+    };
+    let honorific = Tone {
+        respect: Respect::Honorific,
+        ..plain
+    };
+    let kuu = Tone {
+        register: WordRegister::Rough,
+        masculine: true,
+        ..plain
+    };
+    let boku = Tone {
+        masculine: true,
+        ..plain
+    };
+    for (answer, reference, tone) in [
+        ("先生が召し上がる", "先生が食べる", honorific),
+        ("パンを食う", "パンを食べる", kuu),
+        ("お母さんに会った", "母に会った", honorific),
+        ("僕の本", "私の本", boku),
     ] {
         let p = one(answer, reference);
-        assert_eq!(p.answer.level, level);
+        assert_eq!((p.answer.tone, p.reference.tone), (tone, plain), "{p:?}");
         assert!(!p.is_close(), "{p:?}");
     }
+    // Both honorific, both humble.
+    assert!(one("奥様に会った", "奥さんに会った").is_close());
+    assert!(one("お礼を申し上げる", "お礼を申す").is_close());
     // Another tense stays one.
     assert!(!one("本を購入する", "本を買った").is_close());
     // Alike, but not the same: no comment.
@@ -92,6 +114,9 @@ fn known_pairs() {
         ("お金を貸す", "お金を借りる"),
         ("値段を上げる", "値段が上がる"),
         ("猫がある", "猫がいる"),
+        // Alike in some of their meanings only.
+        ("国に帰宅する", "国に帰る"),
+        ("天気がよろしい", "天気がよい"),
     ] {
         assert!(pairs(answer, reference).is_empty());
     }
@@ -105,11 +130,11 @@ fn the_families_name_their_entries() {
     let text = std::fs::read_to_string(format!("{ROOT}/data/word-families.tsv")).unwrap();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
         let c: Vec<&str> = line.split('\t').collect();
-        let e = jmdict_core::dictionary::lookup_by_sequence(c[2].parse().unwrap())
+        let e = jmdict_core::dictionary::lookup_by_sequence(c[4].parse().unwrap())
             .unwrap_or_else(|| panic!("no entry: {line}"));
         assert!(
-            e.kanji_forms.iter().any(|k| k.text == c[3])
-                || e.reading_forms.iter().any(|r| r.text == c[3]),
+            e.kanji_forms.iter().any(|k| k.text == c[5])
+                || e.reading_forms.iter().any(|r| r.text == c[5]),
             "{line}: {}",
             e.headword()
         );
@@ -142,7 +167,11 @@ fn tanaka() {
                 for p in word_pairs(a, wa, b, wb, &[]) {
                     found += 1;
                     close += usize::from(p.is_close());
-                    let word = |w: &PairWord| format!("{} {:?}", w.word, w.level);
+                    let word = |w: &PairWord| {
+                        let t = w.tone;
+                        let male = if t.masculine { " masculine" } else { "" };
+                        format!("{} {:?} {:?}{male}", w.word, t.register, t.respect)
+                    };
                     let (x, y) = (word(&p.answer), word(&p.reference));
                     writeln!(out, "{x}\t{y}\t{}\t{en}\t{a}\t{b}", p.is_close()).unwrap();
                 }
