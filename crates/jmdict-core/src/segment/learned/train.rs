@@ -3,9 +3,9 @@
 
 use std::collections::HashMap;
 
-use super::super::{Costs, START, gap_state};
-use super::features::{Feat, Prev, end_features, mix, pair_features};
-use super::lattice::Lattice;
+use super::super::{
+    Costs, Feat, Lattice, Prev, START, end_features, gap_state, mix, pair_features,
+};
 use super::{Boundary, Model};
 
 /// One training sentence: its text and a [`Boundary`] per char position
@@ -113,7 +113,7 @@ impl Model {
             for &ei in &order {
                 let ex = &examples[ei];
                 let lattice = Lattice::new(&ex.sentence, &costs);
-                let Some(pred) = lattice.decode(&model, &costs, None) else {
+                let Some(pred) = lattice.decode(Some(&model), &costs, None) else {
                     c += 1.0;
                     continue;
                 };
@@ -122,7 +122,7 @@ impl Model {
                     Lattice::allowed(info, lattice.node(info).len, &ex.bounds)
                 });
                 if !meets {
-                    match lattice.decode(&model, &costs, Some(&ex.bounds)) {
+                    match lattice.decode(Some(&model), &costs, Some(&ex.bounds)) {
                         None => unreachable += 1,
                         Some(gold) => {
                             wrong += 1;

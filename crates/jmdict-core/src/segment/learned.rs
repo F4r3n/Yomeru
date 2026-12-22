@@ -12,9 +12,6 @@
 //! expressions) are features of their own, Kudo's lexicalisation; other
 //! words go by class.
 //!
-//! The decoding is over nodes, not over (position, class) as in
-//! [`super::segment_with`]: a pair feature needs the previous word itself.
-//!
 //! [`super::segment`] reads with the weights in `data/segment-weights.bin`
 //! ([`builtin`]), trained by `tests/segmentation.rs`'s `train_segmenter`
 //! (feature `train`, which also brings the training itself).
@@ -23,29 +20,15 @@
 // an out-of-range one is a bug in it.
 #![allow(clippy::indexing_slicing)]
 
-mod features;
-mod lattice;
 mod train;
 mod weights;
 
+pub use super::lattice::Boundary;
 pub use train::{Epoch, Example, Settings};
 
 use std::collections::HashMap;
 
-use super::{Class, Costs, Word, hand_decode, join_lone_kanji, join_numbers, lattice_nodes};
-use features::Weights;
-use lattice::Lattice;
-
-/// What the corpus says of the boundary before char `p` of a sentence.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub enum Boundary {
-    /// Not annotated, or a matter of convention: either way.
-    Free,
-    /// A word must start (or end) here.
-    Required,
-    /// Inside a word: none may start or end here.
-    Forbidden,
-}
+use super::{Class, Costs, Lattice, Weights, Word, join_lone_kanji, join_numbers};
 
 /// The learned weights.
 #[derive(Default)]
@@ -85,12 +68,9 @@ pub fn env_model() -> Option<&'static Model> {
 /// right before a kanji (と|見られている, に|対する stay apart). The
 /// grammar reads the particle; the corpus keeps some such phrases whole,
 /// and the model learned to.
-fn particle_bounds(lattice: &Lattice, costs: &Costs) -> Vec<Boundary> {
+fn particle_bounds(lattice: &Lattice, hand: &[Word]) -> Vec<Boundary> {
     let mut bounds = vec![Boundary::Free; lattice.chars.len() + 1];
-    let Some(hand) = lattice.decode(&Model::default(), costs, None) else {
-        return bounds;
-    };
-    for w in lattice.words(&hand) {
+    for w in hand {
         let end = w.end();
         if w.class == Class::Particle
             && lattice
@@ -106,7 +86,12 @@ fn particle_bounds(lattice: &Lattice, costs: &Costs) -> Vec<Boundary> {
 }
 
 impl Model {
-    fn weight(&self, k: u64) -> f64 {
+    /// Whether it has no weights: the hand costs alone.
+    pub(super) fn is_empty(&self) -> bool {
+        self.w.is_empty()
+    }
+
+    pub(super) fn weight(&self, k: u64) -> f64 {
         self.w.get(&k).copied().unwrap_or(0.0)
     }
 
@@ -116,24 +101,24 @@ impl Model {
     }
 
     pub fn segment_with(&self, sentence: &str, costs: &Costs) -> Vec<Word> {
-        self.read(Lattice::new(sentence, costs), costs)
+        self.segment_and_hand(sentence, costs).0
     }
 
     /// [`Self::segment_with`] and [`super::segment_with`] (the hand costs
     /// alone), from one lattice.
     pub fn segment_and_hand(&self, sentence: &str, costs: &Costs) -> (Vec<Word>, Vec<Word>) {
-        let chars: Vec<char> = sentence.chars().collect();
-        let nodes = lattice_nodes(&chars, costs);
-        let hand = hand_decode(&chars, &nodes, costs);
-        (self.read(Lattice::from_nodes(chars, nodes), costs), hand)
+        let lattice = Lattice::new(sentence, costs);
+        let hand = lattice.hand_words(costs);
+        (self.read(&lattice, costs, &hand), hand)
     }
 
-    /// The words of `lattice`'s sentence.
-    fn read(&self, lattice: Lattice, costs: &Costs) -> Vec<Word> {
-        let held = particle_bounds(&lattice, costs);
+    /// The words of `lattice`'s sentence, which the hand costs alone read
+    /// as `hand`.
+    fn read(&self, lattice: &Lattice, costs: &Costs, hand: &[Word]) -> Vec<Word> {
+        let held = particle_bounds(lattice, hand);
         let Some(path) = lattice
-            .decode(self, costs, Some(&held))
-            .or_else(|| lattice.decode(self, costs, None))
+            .decode(Some(self), costs, Some(&held))
+            .or_else(|| lattice.decode(Some(self), costs, None))
         else {
             return Vec::new();
         };
@@ -151,9 +136,7 @@ impl Model {
             bounds[info.start] = Boundary::Required;
             bounds[end] = Boundary::Required;
         }
-        let path = lattice
-            .decode(&Self::default(), costs, Some(&bounds))
-            .unwrap_or(path);
+        let path = lattice.decode(None, costs, Some(&bounds)).unwrap_or(path);
         let words = join_lone_kanji(&lattice.chars, lattice.words(&path));
         join_numbers(&lattice.chars, words)
     }

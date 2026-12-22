@@ -15,9 +15,11 @@ use crate::dictionary::FstWalk;
 
 mod candidates;
 mod costs;
-mod decode;
 mod entries;
+mod features;
+mod lattice;
 pub mod learned;
+mod names;
 mod nodes;
 mod numbers;
 mod split;
@@ -29,8 +31,10 @@ pub use split::{split_expression, split_no_compound, split_phrase};
 pub use verbs::masu_stem_verbs;
 
 use candidates::*;
-use decode::*;
 use entries::*;
+use features::*;
+use lattice::*;
+use names::*;
 use nodes::*;
 use numbers::*;
 use split::*;
@@ -63,7 +67,6 @@ const CLASSES: [Class; 14] = [
 const START: usize = CLASSES.len();
 /// Past a number written in digits (3月): counters follow as after a noun.
 const AFTER_NUMBER: usize = CLASSES.len() + 1;
-const STATES: usize = CLASSES.len() + 2;
 
 /// One word of a sentence.
 #[derive(Clone)]
@@ -208,9 +211,7 @@ pub fn candidates_at(sentence: &str, at: usize, costs: &Costs) -> Vec<Candidate>
 
 /// [`segment`] with other costs, for tuning them.
 pub fn segment_with(sentence: &str, costs: &Costs) -> Vec<Word> {
-    let chars: Vec<char> = sentence.chars().collect();
-    let nodes = lattice_nodes(&chars, costs);
-    hand_decode(&chars, &nodes, costs)
+    Lattice::new(sentence, costs).hand_words(costs)
 }
 
 /// [`segment`] and [`segment_with`] at the default costs, from one

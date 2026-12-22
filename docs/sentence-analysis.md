@@ -27,8 +27,8 @@ sentence ──► segment (jmdict-core)    words: entry, base form, conjugation
 
 | Piece | Where |
 |---|---|
-| Word lattice | `crates/jmdict-core/src/segment.rs` (the flow), `segment/` (`candidates.rs`, `costs.rs`, `nodes.rs`, `decode.rs`, `split.rs`, `numbers.rs`…) |
-| Learned weights (where words split) | `crates/jmdict-core/src/segment/learned.rs` (reading with them), `learned/` (`features.rs`, `lattice.rs`, `train.rs`, `weights.rs`), `crates/jmdict-core/data/segment-weights.bin` |
+| Word lattice | `crates/jmdict-core/src/segment.rs` (the flow), `segment/` (`candidates.rs`, `costs.rs`, `nodes.rs`, `lattice.rs` with the decoder, `split.rs`, `names.rs`, `numbers.rs`…) |
+| Learned weights (where words split) | `crates/jmdict-core/src/segment/learned.rs` (reading with them), `learned/` (`train.rs`, `weights.rs`), `segment/features.rs`, `crates/jmdict-core/data/segment-weights.bin` |
 | Deinflection (conjugated → dictionary form) | `crates/deinflect` |
 | Grammar matching | `crates/sentence-core/src/`: `lib.rs` (`analyze`), `phrases.rs` (phrases split into their words), `matchers/` (text, slots, conjugations, word forms), `rules/` (the general rules; `rules/strays/` for points out of place), `head.rs` (`after` kinds, `inside_glosses`), `text.rs` (the sentence with its words, and where they let a pattern start and end) |
 | Answer check | `crates/sentence-core/src/check/` |
@@ -135,11 +135,16 @@ trained on the corpus boundaries we trust and leaves convention-only
 spans free (partial annotation, as in Neubig et al. 2011). The weights
 start at 0, so an empty model reads exactly as `segment_with`.
 
-The decode is over nodes rather than `(position, class)`, since a pair
-feature needs the previous word itself. The corpus only says where words
-split, so the model says only that: a second decode with the hand costs,
-held to the model's boundaries, picks each word's entry and class
-(なる a verb, not an auxiliary).
+One decoder (`Lattice::decode`) reads both ways. At the hand costs it
+keeps one path per class at each position; with weights, one per function
+word too, which the pair features read. A sentence takes three decodes:
+
+1. the hand costs alone, whose particles before a kanji the model may not
+   merge into a longer word;
+2. with the weights, for where words split;
+3. the hand costs again, held to those boundaries, for each word's entry
+   and class (なる a verb, not an auxiliary): the corpus only says where
+   words split, so the model says only that.
 
 `segment_with` is the hand costs alone; `split_phrase` and
 `sentence-core`'s expression split use it. The weights (about 23k, 280

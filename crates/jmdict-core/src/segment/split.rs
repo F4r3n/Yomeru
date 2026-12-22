@@ -76,7 +76,7 @@ pub fn split_no_compound(surface: &str) -> Option<Vec<Word>> {
     for (start, here) in nodes.iter_mut().enumerate() {
         here.retain(|n| start + n.len <= at || start > at || (start == at && n.len == 1));
     }
-    let words = hand_decode(&chars, &nodes, &costs);
+    let words = Lattice::from_nodes(chars, nodes).hand_words(&costs);
     let [left, no, last] = words.as_slice() else {
         return None;
     };
@@ -151,12 +151,13 @@ pub(super) fn split_with(
             start + node.len < n || (start + node.len == n && node.reasons.contains_all(reasons))
         });
     }
-    let mut words = hand_decode(&chars, &nodes, costs);
+    let lattice = Lattice::from_nodes(chars, nodes);
+    let mut words = lattice.hand_words(costs);
     words.retain(|w| w.start < n);
     let whole = words.iter().map(|w| w.len).sum::<usize>() == n
         && words.last().is_some_and(|w| w.end() == n);
     (whole && words.len() >= 2 && words.iter().all(|w| w.entry.is_some() && !w.phrase))
-        .then_some((words, nodes))
+        .then_some((words, lattice.nodes))
 }
 
 #[cfg(test)]

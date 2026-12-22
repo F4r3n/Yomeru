@@ -3,11 +3,14 @@
 //! by [`Feat::key`]: a change to a key, or to what it is made of, needs them
 //! trained again.
 
+// The indices are of the features' own tables.
+#![allow(clippy::indexing_slicing)]
+
 use std::collections::HashMap;
 
 use deinflect::Reason;
 
-use super::super::{AFTER_NUMBER, CLASSES, Class, Node, START, state};
+use super::{AFTER_NUMBER, CLASSES, Class, Node, START, state};
 
 /// Hashes a `u64` feature key as itself: [`key`] already mixes its bits,
 /// and the decoder looks a weight up for every pair of neighbours.
