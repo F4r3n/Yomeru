@@ -180,15 +180,15 @@ fn word_groups(path: &Path) -> String {
     code
 }
 
-/// `(entry id, family, tone)`, sorted; a family is its number in the file.
+/// The `Member`s, sorted by entry; a family is its number in the file.
 fn word_families(path: &Path) -> String {
     let mut names: Vec<String> = Vec::new();
-    // The tone as code.
+    // (entry id, family, the rest as code)
     let mut words: Vec<(u32, usize, String)> = Vec::new();
     for (n, line) in data_lines(path) {
         let fail = |what: &str| -> ! { panic!("{}:{n}: {what}: {line:?}", path.display()) };
         let cols: Vec<&str> = line.split('\t').collect();
-        let [family, register, respect, speaker, seq, _word] = cols[..] else {
+        let [family, register, respect, speaker, seq, word] = cols[..] else {
             fail("expected 6 tab-separated columns")
         };
         let Some((_, register)) = REGISTERS.iter().find(|(name, _)| *name == register) else {
@@ -219,15 +219,16 @@ fn word_families(path: &Path) -> String {
             seq,
             family,
             format!(
-                "Tone {{ register: WordRegister::{register}, respect: Respect::{respect}, \
-                 masculine: {masculine} }}"
+                "with_suru: {}, tone: Tone {{ register: WordRegister::{register}, \
+                 respect: Respect::{respect}, masculine: {masculine} }}",
+                word.ends_with("する")
             ),
         ));
     }
     words.sort_unstable();
-    let mut code = String::from("const FAMILIES: &[(u32, u8, Tone)] = &[\n");
-    for (seq, family, tone) in words {
-        code += &format!("    ({seq}, {family}, {tone}),\n");
+    let mut code = String::from("const FAMILIES: &[Member] = &[\n");
+    for (seq, family, rest) in words {
+        code += &format!("    Member {{ entry: {seq}, family: {family}, {rest} }},\n");
     }
     code += "];\n";
     code

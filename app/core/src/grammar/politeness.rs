@@ -11,8 +11,18 @@ use jmdict_types::{PartOfSpeech as P, WordEntry};
 
 use crate::platform::SentenceWord;
 
-// FAMILIES: (entry id, family, tone), sorted by entry. A word can be in
-// several: いただく is the humble "eat" and "receive".
+/// A word of a family. An entry can be in several: いただく is the humble
+/// "eat" and "receive".
+struct Member {
+    entry: u32,
+    family: u8,
+    /// The entry is a noun, and the word is it with する: 購入する, not the
+    /// 購入 of 購入の目的.
+    with_suru: bool,
+    tone: Tone,
+}
+
+// FAMILIES, sorted by entry.
 include!(concat!(env!("OUT_DIR"), "/word_families.rs"));
 
 /// How a word differs from others of the same meaning. A です or ます isn't
@@ -159,11 +169,11 @@ fn gaps<'a>(
 }
 
 fn pair(answer: &str, a: &SentenceWord, reference: &str, r: &SentenceWord) -> Option<WordPair> {
-    let (of_a, of_r) = tones(a.entry.sequence, r.entry.sequence)?;
-    let word = |text: &str, w: &SentenceWord, tone: Tone| PairWord {
+    let (of_a, of_r) = members(a, r)?;
+    let word = |text: &str, w: &SentenceWord, m: &Member| PairWord {
         at: w.start..w.start + w.len,
-        word: dictionary_form(text, w),
-        tone,
+        word: dictionary_form(text, w) + if m.with_suru { "する" } else { "" },
+        tone: m.tone,
     };
     Some(WordPair {
         answer: word(answer, a, of_a),
@@ -172,23 +182,30 @@ fn pair(answer: &str, a: &SentenceWord, reference: &str, r: &SentenceWord) -> Op
     })
 }
 
-/// The tones of entries `a` and `b` in the first family they share, unless
-/// they are the same.
-fn tones(a: u32, b: u32) -> Option<(Tone, Tone)> {
-    let of = |seq: u32| {
-        let from = FAMILIES.partition_point(|&(s, _, _)| s < seq);
+/// What `a` and `b` are in the first family they share, unless their tones
+/// are the same.
+fn members(a: &SentenceWord, b: &SentenceWord) -> Option<(&'static Member, &'static Member)> {
+    let of = |w: &SentenceWord| {
+        let seq = w.entry.sequence;
+        let suru = has_suru(w);
+        let from = FAMILIES.partition_point(|m| m.entry < seq);
         FAMILIES
             .iter()
             .skip(from)
-            .take_while(move |&&(s, _, _)| s == seq)
+            .take_while(move |m| m.entry == seq)
+            .filter(move |m| suru || !m.with_suru)
     };
     of(a)
-        .find_map(|&(_, family, x)| {
-            of(b)
-                .find(|&&(_, f, _)| f == family)
-                .map(|&(_, _, y)| (x, y))
-        })
-        .filter(|(x, y)| x != y)
+        .find_map(|x| of(b).find(|y| y.family == x.family).map(|y| (x, y)))
+        .filter(|(x, y)| x.tone != y.tone)
+}
+
+/// Whether a noun is used as a verb, with する (購入した). An older server
+/// doesn't say: then no.
+fn has_suru(w: &SentenceWord) -> bool {
+    w.reasons
+        .as_ref()
+        .is_some_and(|r| r.iter().any(|r| r == "suru-stem"))
 }
 
 /// The entry's word, as [`super::hint_words`] writes it: kana for kana.
@@ -288,12 +305,20 @@ mod tests {
 
     #[test]
     fn another_conjugation_or_an_unknown_one_is_not_close() {
-        assert!(!bought(&["polite"], &[])[0].is_close());
-        let mut old = book(word(2, 6, PURCHASE, &[]));
+        assert!(!bought(&["polite", "suru-stem"], &[])[0].is_close());
+        let mut old = book(word(2, 3, (1546210, "用いる", P::VerbIchidan), &[]));
         old[2].reasons = None;
-        let reference = book(word(2, 3, BUY, &[]));
-        let found = word_pairs("本を購入しました", &old, "本を買った", &reference, &[]);
+        let reference = book(word(2, 2, (1305990, "使う", P::VerbGodanU), &[]));
+        let found = word_pairs("本を用いる", &old, "本を使う", &reference, &[]);
         assert!(!found[0].is_close());
+    }
+
+    #[test]
+    fn a_noun_is_a_verb_only_with_suru() {
+        let found = bought(&["past", "suru-stem"], &[]);
+        assert_eq!(found[0].answer.word, "購入する");
+        // 本の購入 for 買う: a noun, not the verb.
+        assert!(bought(&[], &[]).is_empty());
     }
 
     fn tone(register: WordRegister, respect: Respect) -> Tone {
@@ -339,23 +364,24 @@ mod tests {
 
     #[test]
     fn a_word_of_several_families_is_read_beside_the_other() {
-        const ITADAKU: u32 = 1587290;
-        const TABERU: u32 = 1358280;
-        const MORAU: u32 = 1535910;
+        let itadaku = word(0, 4, (1587290, "頂く", P::VerbGodanKu), &[]);
+        let taberu = word(0, 3, (1358280, "食べる", P::VerbIchidan), &[]);
+        let morau = word(0, 3, (1535910, "貰う", P::VerbGodanU), &[]);
+        let tones = |a, b| members(a, b).map(|(x, y)| (x.tone, y.tone));
         let neutral = |respect| tone(WordRegister::Neutral, respect);
         let humble = Some((neutral(Respect::Humble), neutral(Respect::Plain)));
-        assert_eq!(tones(ITADAKU, TABERU), humble);
-        assert_eq!(tones(ITADAKU, MORAU), humble);
-        assert_eq!(tones(TABERU, MORAU), None);
-        assert_eq!(tones(TABERU, TABERU), None);
+        assert_eq!(tones(&itadaku, &taberu), humble);
+        assert_eq!(tones(&itadaku, &morau), humble);
+        assert_eq!(tones(&taberu, &morau), None);
+        assert_eq!(tones(&taberu, &taberu), None);
     }
 
     #[test]
     fn the_points_own_words_are_no_vocabulary() {
         let from = |at: usize| (0..5).map(|i| i >= at).collect::<Vec<_>>();
-        assert!(bought(&["past"], &from(2)).is_empty());
+        assert!(bought(&["past", "suru-stem"], &from(2)).is_empty());
         // 買っ{た}: only the ending is the point's.
-        assert_eq!(bought(&["past"], &from(4)).len(), 1);
+        assert_eq!(bought(&["past", "suru-stem"], &from(4)).len(), 1);
     }
 
     #[test]
@@ -368,7 +394,7 @@ mod tests {
             word(0, 1, (1522150, "本", P::Noun), &[]),
             word(1, 1, (2029010, "を", P::Particle), &[]),
             word(2, 2, (1415870, "沢山", P::Adverb), &[]),
-            word(4, 4, PURCHASE, &["past"]),
+            word(4, 4, PURCHASE, &["past", "suru-stem"]),
         ];
         assert!(word_pairs("本を沢山購入した", &two, "本を買った", &buy, &[]).is_empty());
     }

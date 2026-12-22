@@ -115,6 +115,9 @@ fn known_pairs() {
         ("値段を上げる", "値段が上がる"),
         ("猫がある", "猫がいる"),
         // Alike in some of their meanings only.
+        // A noun for a verb.
+        ("到着が遅れた", "着くが遅れた"),
+        ("購入の予定", "買う予定"),
         ("国に帰宅する", "国に帰る"),
         ("天気がよろしい", "天気がよい"),
     ] {
@@ -129,6 +132,8 @@ fn the_families_name_their_entries() {
     load();
     let text = std::fs::read_to_string(format!("{ROOT}/data/word-families.tsv")).unwrap();
     for line in text.lines().filter(|l| !l.starts_with('#')) {
+        // 購入する is the entry 購入.
+        let line = line.strip_suffix("する").unwrap_or(line);
         let c: Vec<&str> = line.split('\t').collect();
         let e = jmdict_core::dictionary::lookup_by_sequence(c[4].parse().unwrap())
             .unwrap_or_else(|| panic!("no entry: {line}"));
