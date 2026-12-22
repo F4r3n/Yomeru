@@ -306,10 +306,10 @@ mod tests {
     #[test]
     fn another_conjugation_or_an_unknown_one_is_not_close() {
         assert!(!bought(&["polite", "suru-stem"], &[])[0].is_close());
-        let mut old = book(word(2, 3, (1369940, "尋ねる", P::VerbIchidan), &[]));
+        let mut old = book(word(2, 2, (1012980, "遣る", P::VerbGodanRu), &[]));
         old[2].reasons = None;
-        let reference = book(word(2, 2, (1591110, "聞く", P::VerbGodanKu), &[]));
-        let found = word_pairs("本を尋ねる", &old, "本を聞く", &reference, &[]);
+        let reference = book(word(2, 3, (1352320, "上げる", P::VerbIchidan), &[]));
+        let found = word_pairs("本をやる", &old, "本をあげる", &reference, &[]);
         assert!(!found[0].is_close());
     }
 

@@ -46,7 +46,7 @@ see	neutral	honorific	-	2217040	ご覧になる
 see	neutral	humble	-	1472270	拝見する
 meet	neutral	-	-	1198180	会う
 meet	neutral	humble	-	1535140	お目にかかる
-give (to someone)	rough	-	-	1012980	遣る
+give (to someone)	casual	-	-	1012980	遣る
 give (to someone)	neutral	-	-	1352320	上げる
 give (to someone)	neutral	humble	-	1291270	差し上げる
 give (to me)	neutral	-	-	1269130	呉れる
@@ -54,7 +54,6 @@ give (to me)	neutral	honorific	-	1184280	下さる
 receive	neutral	-	-	1535910	貰う
 receive	neutral	humble	-	1587290	頂く
 ask	neutral	-	-	1591110	聞く
-ask	formal	-	-	1369940	尋ねる
 ask	neutral	humble	-	1305700	伺う
 visit	neutral	-	-	1518070	訪ねる
 visit	formal	-	-	1518120	訪問する
@@ -65,20 +64,8 @@ borrow	neutral	-	-	1323560	借りる
 borrow	neutral	humble	-	1472280	拝借する
 buy	neutral	-	-	1473740	買う
 buy	formal	-	-	1282440	購入する
-start	neutral	-	-	1307550	始める
-start	formal	-	-	1202760	開始する
-die	rough	-	-	1003790	くたばる
-die	casual	-	-	1310730	死ぬ
-die	formal	-	-	1518540	亡くなる
-die	formal	-	-	1310950	死亡する
 arrive	neutral	-	-	1422970	着く
 arrive	formal	-	-	1449870	到着する
-increase	neutral	-	-	1602440	増える
-increase	formal	-	-	1403160	増加する
-decrease	neutral	-	-	1263120	減る
-decrease	formal	-	-	1263210	減少する
-live (somewhere)	neutral	-	-	1334040	住む
-live (somewhere)	formal	-	-	1231810	居住する
 # Time and degree
 today	neutral	-	-	1579110	今日
 today	formal	-	-	1523110	本日
@@ -86,7 +73,7 @@ last year	neutral	-	-	1231690	去年
 last year	formal	-	-	1298230	昨年
 this year	neutral	-	-	1579130	今年
 this year	formal	-	-	1523120	本年
-a moment ago	neutral	-	-	1005180	さっき
+a moment ago	casual	-	-	1005180	さっき
 a moment ago	formal	-	-	1388170	先程
 a little	casual	-	-	1163940	一寸
 a little	neutral	-	-	1348870	少し
@@ -119,8 +106,6 @@ who	neutral	honorific	-	1189370	何方
 # Describing
 big	casual	-	-	1008370	でかい
 big	neutral	-	-	1588880	大きい
-delicious	casual	-	-	1310460	旨い
-delicious	neutral	-	-	1486650	美味しい
 # People
 I	neutral	-	-	1311110	私
 I	neutral	-	masculine	1521400	僕
@@ -133,9 +118,6 @@ you	neutral	-	-	1223615	貴方
 you	casual	-	-	1247250	君
 you	rough	-	masculine	1002290	お前
 you	rough	-	-	1979920	あんた
-he	neutral	-	-	1483070	彼
-he	neutral	honorific	-	1000450	あの方
-he	rough	-	-	1483160	彼奴
 person	neutral	-	-	1580640	人
 person	neutral	honorific	-	1516925	方
 everyone	neutral	-	-	1202150	皆
