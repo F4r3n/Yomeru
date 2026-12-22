@@ -200,7 +200,94 @@ fn ending_start(chars: &[char], w: &Word, lexical: Option<usize>) -> usize {
     (w.start + offset).min(last)
 }
 
+/// Whether `m` shows only points of the forms `of`.
+fn only_inflects(m: &GrammarMatch, of: &[Inflection]) -> bool {
+    m.entries.iter().all(|e| {
+        matches!(&e.check, AnswerCheck::Inflection { forms }
+            if forms.iter().all(|f| of.contains(f)))
+    })
+}
+
 impl Analyzer<'_> {
+    /// Adds the words' conjugation points to `grammar`, the points found in
+    /// the text, less those a point spelled as written already holds.
+    pub(crate) fn merge_conjugations(
+        &self,
+        text: &Text<'_>,
+        words: &[Word],
+        grammar: &mut Vec<GrammarMatch>,
+    ) {
+        // A verb form inside a conjugated word is what the word's
+        // conjugation says, not what its text spells: 開催された is
+        // passive, though れた also spells potential's ending.
+        for m in grammar.iter_mut() {
+            let in_conjugated = text.holder(words, m.start).is_some_and(|w| {
+                w.entry.is_some()
+                    && !w.reasons.is_empty()
+                    && w.start <= m.start
+                    && m.end() <= w.start + w.len
+            });
+            if in_conjugated {
+                m.entries
+                    .retain(|e| !matches!(e.check, AnswerCheck::Inflection { .. }));
+            }
+        }
+        grammar.retain(|m| !m.entries.is_empty());
+        // A conjugation the text matching already found (させられた as
+        // causative-passive's pattern) isn't shown twice.
+        let mut conjugations = self.conjugation_matches(text, words);
+        conjugations.retain(|c| {
+            !grammar
+                .iter()
+                .any(|m| c.start < m.end() && m.start < c.end() && c.shares_point(m))
+        });
+        // A point spelled as written holds its command, volitional,
+        // potential, past or negative form: the しろ of 雨にしろ, the ろう
+        // of てやろう, the いけない of てはいけない, the た of たことがある,
+        // the ない of ないでください aren't points of their own. But てくれ
+        // is てくれる as a command: its くれ shows (話してくれ).
+        conjugations.retain(|c| {
+            const FIXED: [Inflection; 5] = [
+                Inflection::Imperative,
+                Inflection::Volitional,
+                Inflection::Potential,
+                Inflection::Past,
+                Inflection::Negative,
+            ];
+            !only_inflects(c, &FIXED)
+                || !grammar.iter().any(|m| {
+                    m.start <= c.start
+                        && c.start + c.len <= m.start + m.len
+                        && (m.start, m.len) != (c.start, c.len)
+                        && {
+                            let t: String = text.chars.iter().skip(m.start).take(m.len).collect();
+                            !t.ends_with("くれ")
+                                && (self.dict
+                            .lookup(&t)
+                            .iter()
+                            .any(|e| m.entries.iter().any(|x| x.id == e.id))
+                            // Or conjugated itself: the いけなかった of
+                            // なければいけなかった.
+                            || t.contains("いけな")
+                                && m.end() == c.end()
+                                && m.entries
+                                    .iter()
+                                    .any(|e| e.keys().any(|k| k.ends_with("いけない"))))
+                        }
+                })
+        });
+        // The plain past and negative give way to any point their ending
+        // overlaps, even one starting inside it: the た of 行ったことがある
+        // and 降ったら is たことがある's and たら's.
+        conjugations.retain(|c| {
+            !only_inflects(c, &[Inflection::Past, Inflection::Negative])
+                || !grammar
+                    .iter()
+                    .any(|m| c.start < m.start + m.len && m.start < c.start + c.len)
+        });
+        grammar.extend(conjugations);
+    }
+
     /// The conjugation points of each conjugated word, on its ending. A
     /// causative-passive word shows that point, not causative and passive
     /// besides.

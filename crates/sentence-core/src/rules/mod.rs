@@ -6,6 +6,7 @@ mod casual;
 mod copula;
 mod misreads;
 mod quote;
+mod slots;
 mod strays;
 mod time;
 mod volitional;

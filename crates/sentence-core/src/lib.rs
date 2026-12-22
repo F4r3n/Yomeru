@@ -121,12 +121,6 @@ const NESTED_SHOWN: &[PointId] = &[
 /// The most chars after a phrase read along when splitting it.
 const MAX_PHRASE_CONTEXT: usize = 12;
 
-/// `words` with each phrase ([`Word::phrase`]) replaced by its words, and
-/// the phrases split. `hand` is the sentence as the hand costs read it
-/// ([`segment::segment_with`]): a word [`segment`] keeps whole that is
-/// itself several words (のせいで, やってみる) shows the hand words in it.
-/// With `expressions`, an expression both read whole shows its words too
-/// where grammar crosses them ([`Analyzer::expression_words`]).
 /// The text of `w` in `chars`.
 pub(crate) fn surface(chars: &[char], w: &Word) -> String {
     chars
@@ -136,6 +130,12 @@ pub(crate) fn surface(chars: &[char], w: &Word) -> String {
         .collect()
 }
 
+/// `words` with each phrase ([`Word::phrase`]) replaced by its words, and
+/// the phrases split. `hand` is the sentence as the hand costs read it
+/// ([`segment::segment_with`]): a word [`segment`] keeps whole that is
+/// itself several words (のせいで, やってみる) shows the hand words in it.
+/// With `expressions`, an expression both read whole shows its words too
+/// where grammar crosses them ([`Analyzer::expression_words`]).
 fn split_phrases(
     expressions: Option<&Analyzer<'_>>,
     chars: &[char],
@@ -375,74 +375,7 @@ impl<'a> Analyzer<'a> {
         let (words, phrases) = split_phrases(expressions.then_some(self), &chars, learned, hand);
         let text = Text::new(sentence, &words);
         let mut grammar = self.text_matches(&text, &words);
-        // A verb form inside a conjugated word is what the word's
-        // conjugation says, not what its text spells: 開催された is
-        // passive, though れた also spells potential's ending.
-        for m in &mut grammar {
-            let in_conjugated = text.holder(&words, m.start).is_some_and(|w| {
-                w.entry.is_some()
-                    && !w.reasons.is_empty()
-                    && w.start <= m.start
-                    && m.start + m.len <= w.start + w.len
-            });
-            if in_conjugated {
-                m.entries
-                    .retain(|e| !matches!(e.check, AnswerCheck::Inflection { .. }));
-            }
-        }
-        grammar.retain(|m| !m.entries.is_empty());
-        // A conjugation the text matching already found (させられた as
-        // causative-passive's pattern) isn't shown twice.
-        let mut conjugations = self.conjugation_matches(&text, &words);
-        conjugations.retain(|c| {
-            !grammar
-                .iter()
-                .any(|m| c.start < m.end() && m.start < c.end() && c.shares_point(m))
-        });
-        // A point spelled as written holds its command, volitional,
-        // potential, past or negative form: the しろ of 雨にしろ, the ろう
-        // of てやろう, the いけない of てはいけない, the た of たことがある,
-        // the ない of ないでください aren't points of their own. But てくれ
-        // is てくれる as a command: its くれ shows (話してくれ).
-        conjugations.retain(|c| {
-            let fixed = c.entries.iter().all(|e| {
-                matches!(&e.check, AnswerCheck::Inflection { forms }
-                    if forms.iter().all(|f| matches!(f, Inflection::Imperative | Inflection::Volitional | Inflection::Potential | Inflection::Past | Inflection::Negative)))
-            });
-            !fixed || !grammar.iter().any(|m| {
-                m.start <= c.start
-                    && c.start + c.len <= m.start + m.len
-                    && (m.start, m.len) != (c.start, c.len)
-                    && {
-                        let t: String = text.chars.iter().skip(m.start).take(m.len).collect();
-                        !t.ends_with("くれ") && (self.dict
-                            .lookup(&t)
-                            .iter()
-                            .any(|e| m.entries.iter().any(|x| x.id == e.id))
-                            // Or conjugated itself: the いけなかった of
-                            // なければいけなかった.
-                            || t.contains("いけな")
-                                && m.end() == c.end()
-                                && m.entries
-                                    .iter()
-                                    .any(|e| e.keys().any(|k| k.ends_with("いけない"))))
-                    }
-            })
-        });
-        // The plain past and negative give way to any point their ending
-        // overlaps, even one starting inside it: the た of 行ったことがある
-        // and 降ったら is たことがある's and たら's.
-        conjugations.retain(|c| {
-            let plain = c.entries.iter().all(|e| {
-                matches!(&e.check, AnswerCheck::Inflection { forms }
-                    if forms.iter().all(|f| matches!(f, Inflection::Past | Inflection::Negative)))
-            });
-            !plain
-                || !grammar
-                    .iter()
-                    .any(|m| c.start < m.start + m.len && m.start < c.start + c.len)
-        });
-        grammar.extend(conjugations);
+        self.merge_conjugations(&text, &words, &mut grammar);
         // A point read off a word's form is found that way only: its
         // pattern (く) also matches as a verb's ending (負けた as 負く).
         for m in &mut grammar {
@@ -470,101 +403,8 @@ impl<'a> Analyzer<'a> {
         self.time_words(&text, &words, &mut grammar);
         self.drop_strays(&text, &words, &mut grammar);
         self.dropped_particles(&words, &mut grammar);
-        let mut slots = self.slot_matches(&text);
-        for m in &mut slots {
-            // No slot on the は of には or では (私には, 交渉では).
-            if m.pieces.iter().any(|&(s, _)| {
-                s > 0
-                    && text
-                        .chars
-                        .get(s - 1)
-                        .is_some_and(|c| ['に', 'で'].contains(c))
-                    && !text.word_start(s)
-            }) {
-                m.entries.clear();
-            }
-            let head = head_before(&text.chars, &words, m.start);
-            m.entries
-                .retain(|e| e.after.is_empty() || e.after.iter().any(|&k| head.is(k)));
-            // A verb (or a する noun with its する) right after を takes it
-            // as its object: モックを推奨するロンドン学派とし isn't を〜とする.
-            if let Some(&(s, n)) = m.pieces.first()
-                && text.chars.get(s + n - 1) == Some(&'を')
-                && words
-                    .iter()
-                    .find(|w| w.start == s + n)
-                    .is_some_and(|w| w.class == Class::Verb || w.reasons.contains(Reason::SuruStem))
-            {
-                m.entries.clear();
-            }
-            // 食品をはじめとする: the phrase "such as", not を〜とする.
-            if let Some(&(s, n)) = m.pieces.first()
-                && text.chars.get(s + n - 1) == Some(&'を')
-                && ["はじめ", "始め", "初め"].iter().any(|k| {
-                    text.slice(s + n, s + n + 3) == Some(*k)
-                        || text.slice(s + n, s + n + 2) == Some(*k)
-                })
-            {
-                m.entries.clear();
-            }
-            // After a bare topic は, a が right after a verb or adjective
-            // joins two clauses, "but": 妻はいないとしてきたが、… isn't は〜が
-            // (ことは〜が's が is that "but", 行くことは行くが).
-            if m.pieces
-                .first()
-                .is_some_and(|&(s, n)| n == 1 && text.chars.get(s) == Some(&'は'))
-                && m.pieces.iter().any(|&(s, n)| {
-                    n == 1
-                        && text.chars.get(s) == Some(&'が')
-                        // Or a copula's ending (そうだが, のですが).
-                        && (head_before(&text.chars, &words, s).is(After::Predicate)
-                            || s > 0
-                                && ['だ', 'す'].contains(text.chars.get(s - 1).unwrap_or(&' '))
-                                && words.iter().any(|w| w.start + w.len == s && w.len >= 2))
-                })
-            {
-                m.entries.clear();
-            }
-        }
-        // として〜ない "not even one" counts one of something first (一人
-        // として, 誰一人として): not として "as" (証拠が無いとして).
-        for m in &mut slots {
-            if m.entries.iter().all(|e| e.id == PointId::ToShiteNai)
-                && !words
-                    .iter()
-                    .rfind(|w| w.start + w.len <= m.start)
-                    .is_some_and(|w| {
-                        text.slice(w.start, w.start + w.len)
-                            .is_some_and(|t| t.contains('一'))
-                    })
-                && !text
-                    .slice(m.start, m.start + m.len)
-                    .is_some_and(|t| t.starts_with('一') || t.contains("一つ"))
-            {
-                m.entries.clear();
-            }
-        }
-        slots.retain(|m| !m.entries.is_empty());
-        // まだ inside まだ〜ていない is that point's; with another negative
-        // later in its clause it is "not yet" too (まだ…したことがない).
-        let not_yet = self.dict.by_id(PointId::MadaTeInai);
-        grammar.retain_mut(|m| {
-            if !m.entries.iter().all(|e| e.id == PointId::Mada) {
-                return true;
-            }
-            if slots.iter().any(|s| {
-                s.start == m.start && s.entries.iter().any(|e| e.id == PointId::MadaTeInai)
-            }) {
-                return false;
-            }
-            let clause = clause_from(&text.chars, m.start + m.len);
-            if (clause.contains("ない") || clause.contains("ません"))
-                && let Some(e) = &not_yet
-            {
-                m.entries = vec![e.clone()];
-            }
-            true
-        });
+        let slots = self.fitting_slots(&text, &words);
+        self.not_yet(&text.chars, &slots, &mut grammar);
         grammar.extend(slots);
         grammar.sort_by_key(|m| (m.start, std::cmp::Reverse(m.len)));
         Breakdown {
