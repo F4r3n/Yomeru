@@ -278,9 +278,6 @@ The general rules in code (each comment in `rules/` and `matchers/` names its ex
   the same point, れば inside ければ). Only a point that is
   itself shown hides a longer one (みたい inside てみたい doesn't hide its
   たい). には, では and にも show their particles (not あさはかにも);
-- `drop_misreads`: an adverb's に (自由に) is no particle, ように after a
-  past verb or どの is not "so that", and あまり with no negative after
-  it is "too much", not あまり〜ない;
 - the く adverb is read only before the verb or adjective it describes:
   not before の, から, a comma or the end (多くの, 古くから, 青白く、),
   nor on a word that is a point of its own (まったく, そのように);
@@ -299,7 +296,9 @@ The general rules in code (each comment in `rules/` and `matchers/` names its ex
   its clause is "not yet", and inside まだ〜ていない it is that point's;
 - `drop_strays`: a point starting inside an unconjugated dictionary word
   (さもないと, いくらか, 難しさ, ええと); よ that ends nothing (よくない);
-  でも after a question word; ように after その/この/あの/どの; か after a
+  でも after a question word; ように "so that" after その/この/あの/どの or
+  a past verb; an adverb's に (自由に) as a particle; あまり〜ない with no
+  negative after it ("too much"); か after a
   question word is "some-" (何枚か); が必要 before とする (必要とする
   "to require"); にして that isn't "only at" is
   にする's (席にしてください); 聞いてよ is the て-form and よ; に応じた

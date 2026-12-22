@@ -18,7 +18,11 @@ impl Analyzer<'_> {
     ///   第一 before a kanji (第一四半期), あれ、 opening a sentence ("hey"),
     ///   ことに after の (僕のことに), the く adverb after an amount (５年
     ///   近く "nearly");
-    /// - ほど〜ない over ば〜ほど's ほど (急げば急ぐほど);
+    /// - ほど〜ない over ば〜ほど's ほど (急げば急ぐほど), the particle に of
+    ///   an adverb (自由に);
+    /// - ように "so that" after a past verb (言ったように "as"), あまり〜ない
+    ///   with no negative after it ("too much"), かも, 何も or あれ inside a
+    ///   longer word (あたかも, 何もかも, あれば);
     /// - か after a question word is "some-" (何枚か, どちらか);
     /// - にして that isn't "only at", "in an instant" or "both" (before 、)
     ///   is にする's (席にしてください);
@@ -39,6 +43,10 @@ impl Analyzer<'_> {
         // The particle a dropped point opened (が of がした), to show alone.
         let mut particle: Vec<(usize, PointId)> = Vec::new();
         for m in grammar.iter_mut() {
+            // Where a と quotes (ケンと呼ぶ), it isn't "and" or "with" too.
+            if m.entries.iter().any(|e| e.quote) {
+                m.entries.retain(|e| e.quote);
+            }
             let spot = around.spot(m);
             if around.reread(m, &spot, &mut added) {
                 continue;

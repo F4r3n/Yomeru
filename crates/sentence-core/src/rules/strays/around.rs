@@ -11,6 +11,9 @@ pub(super) struct Around<'a> {
     pub(super) dict: &'a GrammarDict,
     /// Where ば〜ほど matches lie: their ほど isn't ほど〜ない's.
     ba_hodo: Vec<(usize, usize)>,
+    /// Where the く and に adverbs lie: their に (自由に) isn't the
+    /// particle.
+    adverbs: Vec<(usize, usize)>,
     /// Where a さ noun ends (美しさ): its さ isn't the particle さ.
     sa_noun_ends: Vec<usize>,
 }
@@ -28,11 +31,13 @@ pub(super) struct Spot<'a> {
 
 impl<'a> Around<'a> {
     pub(super) fn new(text: &'a Text<'a>, dict: &'a GrammarDict, grammar: &[GrammarMatch]) -> Self {
-        let ba_hodo = grammar
-            .iter()
-            .filter(|m| m.has(PointId::BaHodo))
-            .map(|m| (m.start, m.len))
-            .collect();
+        let spans = |id: PointId| {
+            grammar
+                .iter()
+                .filter(|m| m.has(id))
+                .map(|m| (m.start, m.end()))
+                .collect()
+        };
         let sa_noun_ends = grammar
             .iter()
             .filter(|m| m.has(PointId::SaNoun))
@@ -42,7 +47,8 @@ impl<'a> Around<'a> {
             text,
             chars: &text.chars,
             dict,
-            ba_hodo,
+            ba_hodo: spans(PointId::BaHodo),
+            adverbs: spans(PointId::KuAdverb),
             sa_noun_ends,
         }
     }
@@ -100,7 +106,20 @@ impl<'a> Around<'a> {
 
     /// Whether `start..end` overlaps a ば〜ほど match.
     pub(super) fn in_ba_hodo(&self, start: usize, end: usize) -> bool {
-        self.ba_hodo.iter().any(|&(s, l)| s < end && start < s + l)
+        self.ba_hodo.iter().any(|&(s, e)| s < end && start < e)
+    }
+
+    /// Whether `start..end` is part of an adverb a point reads (自由に).
+    pub(super) fn in_adverb(&self, start: usize, end: usize) -> bool {
+        self.adverbs.iter().any(|&(s, e)| s <= start && end <= e)
+    }
+
+    /// Whether a negative comes from `at` to the clause's end.
+    pub(super) fn negative_after(&self, at: usize) -> bool {
+        let rest = clause_from(self.chars, at);
+        ["ない", "ません", "なかった", "ず", "ぬ"]
+            .iter()
+            .any(|n| rest.contains(n))
     }
 
     pub(super) fn sa_noun_ends_at(&self, end: usize) -> bool {
@@ -189,6 +208,19 @@ pub(super) fn around<T>(s: &str, f: impl FnOnce(&Around<'_>) -> T) -> T {
 mod tests {
     use super::*;
     use crate::tests::chars;
+
+    #[test]
+    fn a_negative_counts_up_to_the_clauses_end() {
+        around("あまり食べない", |a| {
+            assert!(a.negative_after(3) && !a.negative_after(7));
+        });
+        around("食べません", |a| assert!(a.negative_after(0)));
+        around("知らず", |a| assert!(a.negative_after(0)));
+        // Past the 、 is another clause.
+        around("食べる、食べない", |a| {
+            assert!(!a.negative_after(0))
+        });
+    }
 
     #[test]
     fn a_doubled_word_repeats_maybe_voiced() {

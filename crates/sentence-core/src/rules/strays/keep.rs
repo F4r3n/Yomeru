@@ -70,6 +70,15 @@ impl Around<'_> {
         match id {
             PointId::SaParticle => !self.inside_word(start) && !self.sa_noun_ends_at(end),
             PointId::NaiTo | PointId::NiIku | PointId::ToConditional => !self.inside_word(start),
+            // 自由に: the adverb's.
+            PointId::NiParticle => !self.in_adverb(start, end),
+            // かも of あたかも, 何も of 何もかも.
+            PointId::Kamoshirenai | PointId::KaMoQuestionWords => {
+                self.text.word_around(start).is_none() && self.text.word_around(end).is_none()
+            }
+            // 喜びのあまり, あんまりご無沙汰して: "too much". Not every
+            // 〜ない point: なかなか面白い, いいえ、少しも stand without one.
+            PointId::AmariNai => spelled.contains("ない") || self.negative_after(end),
             PointId::Yo => self.ends(end),
             // 私たちが必要とするもの: 必要とする "to require", with no がある (not 必要となる).
             PointId::HitsuyouGaAru => {
@@ -89,6 +98,15 @@ impl Around<'_> {
                 .get(end)
                 .is_some_and(|c| ['て', 'た'].contains(c)),
             PointId::Demo => !question(prev),
+            // 言ったように: "as".
+            PointId::YouNiPurpose
+                if self
+                    .text
+                    .word_ending(start)
+                    .is_some_and(|w| w.reasons.contains(Reason::Past)) =>
+            {
+                false
+            }
             PointId::YouNiPurpose | PointId::YouNiSuru => {
                 !(start >= 2
                     && KOSOADO_NO.contains(&self.text.slice(start - 2, start).unwrap_or_default()))
@@ -234,7 +252,8 @@ impl Around<'_> {
         }
     }
 
-    /// あれ、 opening a sentence is "hey"; それどころか is one word.
+    /// あれ、 opening a sentence is "hey"; それどころか is one word; あれ of
+    /// あれば is a verb's form (not その of そのよう).
     fn kosoado(&self, spot: &Spot<'_>) -> bool {
         !(spot.spelled == "あれ" && spot.start == 0 && self.char_is(spot.end, '、'))
             && !self.text.word_starting(spot.start).is_some_and(|w| {
@@ -243,6 +262,10 @@ impl Around<'_> {
                     && w.reasons.is_empty()
                     && w.class == Class::Conjunction
             })
+            && !self
+                .text
+                .word_at(spot.start)
+                .is_some_and(|w| !w.reasons.is_empty() && spot.end <= w.end())
     }
 
     /// 無駄なことだ, 思いついたことだ, ことだと思う: "it is a … thing",
@@ -352,6 +375,12 @@ mod tests {
         let mut particle = Vec::new();
         let keep = a.keeps(&a.spot(&m), id, &mut particle);
         (keep, particle)
+    }
+
+    #[test]
+    fn you_ni_after_a_past_verb_is_as() {
+        assert!(!keeps("食べたように", 3, 3, PointId::YouNiPurpose).0);
+        assert!(keeps("食べるように", 3, 3, PointId::YouNiPurpose).0);
     }
 
     #[test]

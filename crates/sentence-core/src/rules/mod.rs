@@ -6,7 +6,6 @@ use crate::*;
 mod asks;
 mod casual;
 mod copula;
-mod misreads;
 mod quote;
 mod slots;
 mod strays;
@@ -25,8 +24,7 @@ impl<'a> Analyzer<'a> {
     pub(crate) fn apply_rules(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         // The order matters: a rule reads the points the ones before it
         // left.
-        let rules: [Rule<'a>; 9] = [
-            Self::drop_misreads,
+        let rules: [Rule<'a>; 8] = [
             Self::unask_invitations,
             Self::ask_not,
             Self::try_to,
