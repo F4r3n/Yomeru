@@ -1224,7 +1224,7 @@ examples = [
 id = "desu"
 seq = 32
 pattern = "です"
-forms = ["だ", "でした", "だった", "ではありません", "じゃありません", "ではない", "じゃない", "ではなかった", "じゃなかった", "ですか", "でしたか"]
+forms = ["だ", "でした", "だった", "ではありません", "じゃありません", "ではない", "でない", "じゃない", "ではなかった", "じゃなかった", "ですか", "でしたか"]
 jlpt = "N5"
 rank = 1
 meaning = "is, am, are (linking a topic to what it is)"
@@ -15611,6 +15611,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "チャンスは一度{きり}だ。", en = "There's only one chance." },
   { source = "yomeru", id = "y4", ja = "会うのはこれ{っきり}にしよう。", en = "Let's make this the last time we meet." },
 ]
+inside_glosses = ["on one's own", "just the two", "only once", "just once", "last time", "no more than that", "since then", "staying with someone", "leaving everything", "confined to bed"]
 
 [[point]]
 id = "dake-shika"
@@ -15703,6 +15704,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "安全{という点から考えると}、この車がいい。", en = "From a safety point of view, this car is better." },
   { source = "yomeru", id = "y3", ja = "この部屋の悪い{点}は、駅から遠いことだ。", en = "The bad point about this room is that it's far from the station." },
 ]
+inside_glosses = ["point"]
 
 [[point]]
 id = "nashi"
@@ -24677,6 +24679,7 @@ examples = [
   { source = "yomeru", id = "y4", ja = "{好きだろうが嫌いだろうが}、全部食べなさい。", en = "Whether you like it or not, eat it all." },
   { source = "yomeru", id = "y5", ja = "{子供だろうが大人だろうが}、料金は同じだ。", en = "Child or adult, the price is the same." },
 ]
+no_quote = true
 
 [[point]]
 id = "darou-ni"

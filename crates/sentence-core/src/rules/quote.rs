@@ -216,7 +216,9 @@ impl<'a> Quote<'a> {
                 matches!(n.class, Class::Noun | Class::Unknown)
                     || (n.class == Class::Particle && n.base == "で")
             });
-        if w.class == Class::Adverb || (place && next.is_some_and(|n| n.class != Class::Particle)) {
+        if matches!(w.class, Class::Adverb | Class::Prenominal)
+            || (place && next.is_some_and(|n| n.class != Class::Particle))
+        {
             Some(at + w.len)
         } else if place || subject {
             Some(at + w.len + next.map_or(0, |n| n.len))

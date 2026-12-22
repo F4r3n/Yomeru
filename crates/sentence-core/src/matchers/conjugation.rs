@@ -207,7 +207,10 @@ impl Analyzer<'_> {
     pub(crate) fn conjugation_matches(&self, text: &Text<'_>, words: &[Word]) -> Vec<GrammarMatch> {
         let mut deinflector = deinflect::Deinflector::default();
         let mut out = Vec::new();
-        for w in words.iter().filter(|w| w.entry.is_some()) {
+        for w in words
+            .iter()
+            .filter(|w| w.entry.is_some() && !oh_no(text, w))
+        {
             // A causative JMdict lists as a verb of its own (働かせる,
             // 待たせる) is still one: its own verb's.
             let lexical = (!w.reasons.contains(Reason::Causative))

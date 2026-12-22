@@ -177,7 +177,9 @@ impl Window<'_> {
                 })
     }
 
-    /// The dictionary forms the deinflection rules read `surface` as.
+    /// The dictionary forms the deinflection rules read `surface` as, the
+    /// everyday words first: equal ways keep this order, and 分かった is
+    /// 分かる's, not 分かつ's.
     fn deinflected_nodes(
         &self,
         deinflector: &mut Deinflector,
@@ -185,11 +187,15 @@ impl Window<'_> {
         len: usize,
         out: &mut Vec<Node>,
     ) {
+        let from = out.len();
         for (form, reasons) in deinflector.run_with_reasons(surface) {
             let Some(entries) = self.entries(form) else {
                 continue;
             };
             push_nodes(self.costs, out, entries, surface, len, form, reasons);
+        }
+        if let Some(read) = out.get_mut(from..) {
+            everyday_first(read);
         }
     }
 
@@ -314,6 +320,25 @@ impl Window<'_> {
             n.cost = self.costs.word + self.costs.extra_form;
         }
         out.extend(stems);
+    }
+}
+
+/// Puts an everyday verb before another conjugated the same way at the same
+/// cost. Different forms keep their order: 待たされた stays as it was
+/// between 待つ's and 待たせる's.
+fn everyday_first(read: &mut [Node]) {
+    let everyday = |n: &Node| n.entry.is_some_and(costs::everyday);
+    for i in 0..read.len() {
+        let Some(n) = read.get(i).filter(|n| !n.reasons.is_empty()) else {
+            continue;
+        };
+        let same = |o: &Node| (o.reasons, o.class, o.cost) == (n.reasons, n.class, n.cost);
+        let better = read.iter().skip(i + 1).position(|o| same(o) && everyday(o));
+        if let Some(k) = better
+            && !everyday(n)
+        {
+            read.swap(i, i + 1 + k);
+        }
     }
 }
 
@@ -483,6 +508,19 @@ mod tests {
     fn a_verb_stem_ends_on_an_e_row_kana_or_ki() {
         assert!("れけべせき".chars().all(ends_verb_stem));
         assert!(!"るかいん".chars().any(ends_verb_stem));
+    }
+
+    #[test]
+    fn verbs_conjugated_otherwise_keep_their_order() {
+        let mut nodes = vec![
+            verb(2, 10, &[Reason::Passive], Some("食べる")),
+            verb(2, 10, &[Reason::Past], Some("食べる")),
+            verb(3, 10, &[Reason::Past], None),
+        ];
+        let lens = |n: &[Node]| n.iter().map(|n| (n.len, n.reasons)).collect::<Vec<_>>();
+        let before = lens(&nodes);
+        everyday_first(&mut nodes);
+        assert_eq!(lens(&nodes), before);
     }
 
     #[test]

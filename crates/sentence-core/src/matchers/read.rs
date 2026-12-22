@@ -44,7 +44,14 @@ fn reads_form(
     w.entry?;
     match reasons {
         r if r == Reasons::of(&[Reason::TeForm]) => te_join(text, words, i),
-        r if r == Reasons::of(&[Reason::Adverbial]) => adverb(words, i),
+        // Not the negative of なくては, なくちゃ (行かなく|ちゃ).
+        r if r == Reasons::of(&[Reason::Adverbial]) => adverb(words, i).filter(|_| {
+            !(w.class == Class::Verb
+                && w.reasons.contains(Reason::Negative)
+                && words.get(i + 1).is_some_and(|n| {
+                    n.start == w.start + w.len && ["ちゃ", "ては"].contains(&n.base.as_str())
+                }))
+        }),
         r if r == Reasons::of(&[Reason::Nominalization]) => sa_noun(w),
         r if r == Reasons::of(&[Reason::Presumptive]) => karou(w),
         _ => w.reasons.contains_all(reasons).then_some((w.start, w.len)),

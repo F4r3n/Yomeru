@@ -355,6 +355,7 @@
 て te-form-sequence
 ている te-iru
 ていたら te-iru
+たら tara
 は wa-particle
 の no-particle
 を@2 wo-particle

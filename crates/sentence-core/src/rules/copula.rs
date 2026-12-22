@@ -57,16 +57,26 @@ fn isnt_it(text: &Text<'_>, words: &[Word], start: usize, end: usize) -> bool {
             }))
 }
 
-/// Whether the で at `at`, before a 、, is the copula's て form: after a な
-/// adjective, or a noun the clause's topic names.
+/// Whether the で at `at` is the copula's て form: before a 、, after a な
+/// adjective or a noun the clause's topic names; or between a な adjective
+/// and another adjective.
 fn joins(text: &Text<'_>, words: &[Word], at: usize) -> bool {
-    text.chars.get(at + 1) == Some(&'、')
-        && (words.iter().any(|w| {
-            w.start + w.len == at
-                && w.reasons.is_empty()
-                && w.entry
-                    .is_some_and(|e| segment::classes(e).contains(Class::NaAdjective))
-        }) || topic_names(&text.chars, words, at))
+    let has = |w: &Word, class: Class| w.entry.is_some_and(|e| segment::classes(e).contains(class));
+    // 素直で明るい, 静かできれい: the second no noun, or で may be "at".
+    let na_before = words
+        .iter()
+        .any(|w| w.start + w.len == at && w.reasons.is_empty() && has(w, Class::NaAdjective));
+    if na_before
+        && words.iter().any(|w| {
+            w.start == at + 1
+                && w.base != "ない"
+                && (w.class == Class::Adjective
+                    || (has(w, Class::NaAdjective) && !has(w, Class::Noun)))
+        })
+    {
+        return true;
+    }
+    text.chars.get(at + 1) == Some(&'、') && (na_before || topic_names(&text.chars, words, at))
 }
 
 /// Whether the noun phrase ending at `at` names its clause's topic: back
@@ -128,6 +138,14 @@ mod tests {
         assert!(!names("彼女は、本、学校で", 7));
         // Not after a verb.
         assert!(!names("彼女は食べるで、", 6));
+    }
+
+    #[test]
+    fn a_na_adjectives_de_joins_another_adjective() {
+        let join = |s: &str, at: usize| with_words(s, |text, words| joins(text, words, at));
+        assert!(join("静かで高い", 2));
+        assert!(!join("学校で高い", 2));
+        assert!(!join("静かで食べる", 2));
     }
 
     #[test]

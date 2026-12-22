@@ -50,7 +50,7 @@
 魂のない肉体が人間でないのと同様に、愛のない家庭は家庭ではない。
 の no-particle
 が ga-particle
-で de-particle
+でない desu
 と to-particle
 同様に ku-adverb
 の@3 no-particle

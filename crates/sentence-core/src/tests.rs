@@ -103,11 +103,13 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(85, "交換", "こうかん", vec![P::Noun, P::VerbSuru], "exchange; swap"),
             word(86, "思う", "おもう", vec![P::VerbGodanU], "to think"),
             word(87, "必要", "ひつよう", vec![P::AdjectiveNa, P::Noun], "necessary; need"),
+            word(90, "忘れる", "わすれる", vec![P::VerbIchidan], "to forget"),
+            word(91, "", "しまう", vec![P::VerbGodanU], "to put away"),
             word(88, "必要とする", "ひつようとする", vec![P::Expression, P::VerbSuru], "to require"),
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 48\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 50\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("tachi", 2, "ら", "彼{ら}。", ""),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
@@ -225,6 +227,8 @@ pub(crate) fn dict() -> &'static GrammarDict {
                 "forms = [\"が必要\"]"
             ),
             point("te-form-sequence", 47, "て", "食べ{て}走る。", "reads = [\"te-form\"]"),
+            point("no-nominalizer", 48, "のは", "食べる{のは}いい。", ""),
+            point("ta-form", 49, "た", "食べ{た}。", "check = { inflection = [\"past\"] }"),
         );
         GrammarDict::from_bytes(&grammar_core::compile(&toml).unwrap().bytes).unwrap()
     })
@@ -661,6 +665,21 @@ fn a_verbs_past_ending_isnt_the_copula() {
     assert!(ids("本だ").contains(&"koso".to_owned()));
     assert!(!ids("本を選んだ").contains(&"koso".to_owned()));
     assert!(!ids("本を泳いだ").contains(&"koso".to_owned()));
+}
+
+#[test]
+fn a_dropped_particle_leaves_the_nominalizer() {
+    let nominalizes = |s: &str| ids(s).contains(&"no-nominalizer".to_owned());
+    assert!(nominalizes("食べるの忘れた"));
+    assert!(!nominalizes("本の時"));
+    assert!(!nominalizes("食べるの"));
+}
+
+#[test]
+fn shimatta_alone_is_no_past() {
+    let past = |s: &str| ids(s).contains(&"ta-form".to_owned());
+    assert!(!past("しまった、本を忘れる"));
+    assert!(past("本をしまった"));
 }
 
 #[test]

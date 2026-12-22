@@ -99,7 +99,7 @@ impl GrammarMatch {
 }
 
 /// The points shown inside a longer point that ends with them (see
-/// `text_matches`): ます, ている, ていた, ていく, てくる, たい, ば, なさい
+/// `text_matches`): ます, ている, ていた, ていく, てくる, たい, ば, たら, なさい
 /// and the particles の, に, は, か.
 const NESTED_SHOWN: &[PointId] = &[
     PointId::Masu,
@@ -110,6 +110,7 @@ const NESTED_SHOWN: &[PointId] = &[
     PointId::TeKuru,
     PointId::Tai,
     PointId::Ba,
+    PointId::Tara,
     PointId::NoParticle,
     PointId::NiParticle,
     PointId::WaParticle,
@@ -414,10 +415,17 @@ impl<'a> Analyzer<'a> {
                     && (m.start, m.len) != (c.start, c.len)
                     && {
                         let t: String = text.chars.iter().skip(m.start).take(m.len).collect();
-                        !t.ends_with("くれ") && self.dict
+                        !t.ends_with("くれ") && (self.dict
                             .lookup(&t)
                             .iter()
                             .any(|e| m.entries.iter().any(|x| x.id == e.id))
+                            // Or conjugated itself: the いけなかった of
+                            // なければいけなかった.
+                            || t.contains("いけな")
+                                && m.end() == c.end()
+                                && m.entries
+                                    .iter()
+                                    .any(|e| e.keys().any(|k| k.ends_with("いけない"))))
                     }
             })
         });
@@ -461,6 +469,7 @@ impl<'a> Analyzer<'a> {
         self.copula(&text, &words, &mut grammar);
         self.time_words(&text, &words, &mut grammar);
         self.drop_strays(&text, &words, &mut grammar);
+        self.dropped_particles(&words, &mut grammar);
         let mut slots = self.slot_matches(&text);
         for m in &mut slots {
             // No slot on the は of には or では (私には, 交渉では).

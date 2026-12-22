@@ -211,6 +211,16 @@ impl Costs {
     }
 }
 
+/// Whether `e` is in the everyday vocabulary list (`ichi1`), not only
+/// common in newspapers.
+pub(super) fn everyday(e: &ArchivedWordEntry) -> bool {
+    e.kanji_forms
+        .iter()
+        .flat_map(|k| k.priorities.iter())
+        .chain(e.reading_forms.iter().flat_map(|r| r.priorities.iter()))
+        .any(|f| matches!(f.kind, ArchivedFreqKind::Ichi) && f.value == 1)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

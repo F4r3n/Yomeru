@@ -30,12 +30,14 @@ fn content(w: &Word) -> bool {
 }
 
 /// Whether `t` is a word, conjugated or a verb's stem (書き|方, 太り|気味,
-/// 驚いた|ことに) too.
+/// 驚いた|ことに) too; not one cut at っ (けっ|こう, though けっ is an
+/// interjection).
 fn is_word(t: &str) -> bool {
     let n = t.chars().count();
     n > 0
+        && !t.ends_with('っ')
         && (jmdict_core::lookup_longest_match(t, n).is_some_and(|(_, l)| l == n)
-            || (!t.ends_with('っ') && !segment::masu_stem_verbs(t).is_empty()))
+            || !segment::masu_stem_verbs(t).is_empty())
 }
 
 /// Whether `t` is a verb's form: its stem, or a conjugation (あった, やり).
@@ -67,6 +69,8 @@ impl PatternStart<'_> {
             || self.before_own_masu(end)
             || (self.own_ending && len == 1 && e.pattern != "て")
             || self.copula_on_past(e, matched)
+            || self.negative_stem(e, end)
+            || self.even_if(e, end)
             || !self.affix(e, len)
         {
             return false;
@@ -258,6 +262,26 @@ impl PatternStart<'_> {
             && !e
                 .keys()
                 .any(|k| k.trim_start_matches('〜').starts_with('た'))
+    }
+
+    /// The て of ても is "even if", not なくて "not …, and" (しなくても) nor
+    /// どうやって "how" (どうやっても "no matter how").
+    fn even_if(&self, e: &GrammarEntry, end: usize) -> bool {
+        [PointId::Nakute, PointId::DouYatte].contains(&e.id)
+            && self.text.chars.get(end) == Some(&'も')
+    }
+
+    /// A godan verb's negative stem before its own ない is no point: やら of
+    /// やらなければ.
+    fn negative_stem(&self, e: &GrammarEntry, end: usize) -> bool {
+        !e.prefix
+            && self.text.holder(self.words, self.pos).is_some_and(|w| {
+                w.start == self.pos
+                    && w.class == Class::Verb
+                    && w.reasons.contains(Reason::Negative)
+                    && w.stem < w.attach
+                    && end == w.start + w.attach
+            })
     }
 
     /// Nor is the start of a conjugated word, stopping inside it (かな of

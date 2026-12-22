@@ -224,6 +224,9 @@ impl<'s> Text<'s> {
                 && text.ends_with(['か', 'よ', 'ね'])
             {
                 Some((w.start + 2, text.ends_with('か')))
+            } else if text == "いいね" {
+                // JMdict's interjection "nice!": いい and the ね.
+                Some((w.start + 2, true))
             } else if ["には", "では"].contains(&text.as_str())
                 // Not the にも of a な adjective: あさはかにも "foolishly".
                 || (text == "にも"

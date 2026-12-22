@@ -254,7 +254,8 @@ impl Analyzer<'_> {
 /// A は, に or の a listed form spells (の割には, ことは) stays in it; か
 /// shows unless the pattern itself spells it: ですか is a form of です,
 /// but its か is a question. ます always shows: the polite ending of
-/// ませんか, くれませんか is worth seeing. Only a point that is itself
+/// ませんか, くれませんか is worth seeing. So does たら, which てみたら
+/// lists. Only a point that is itself
 /// shown hides a longer one: みたい inside てみたい doesn't hide the たい.
 /// Any point hides a particle (ずに, itself inside a point, still holds
 /// its に).
@@ -270,10 +271,15 @@ fn drop_nested(found: Vec<GrammarMatch>, text: &Text<'_>, words: &[Word]) -> Vec
     let in_same = |m: &GrammarMatch| found.iter().any(|o| within(m, o) && m.shares_point(o));
     let hidden = |m: &GrammarMatch| {
         let shown = m.entries.iter().any(|e| NESTED_SHOWN.contains(&e.id));
-        let pattern_only = m
-            .entries
-            .iter()
-            .any(|e| [PointId::Masu, PointId::KaParticle, PointId::QuestionKa].contains(&e.id));
+        let pattern_only = m.entries.iter().any(|e| {
+            [
+                PointId::Masu,
+                PointId::Tara,
+                PointId::KaParticle,
+                PointId::QuestionKa,
+            ]
+            .contains(&e.id)
+        });
         let inner = text.slice(m.start, m.end()).unwrap_or_default();
         let end = m.end();
         // ます of a polite word, not of ますます.

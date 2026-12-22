@@ -237,19 +237,20 @@ Grammar points (breakdown):
 Casual text (`data/grammar-casual.txt`, 100 Tatoeba sentences outside the
 Tanaka corpus, `draw_casual.py` seed 2212): on first contact (2026-12-22)
 found 94.9%, right 95.6%, 22 missed, 19 noise. Once fixed on, it is tuned:
-draw a new seed for an honest number. Fixed the same day (13 missed, 13 noise
-left; all gold sets 424 → 417 noise, 234 → 225 missed; corpus unchanged):
-これって, 走れって (the deinflector undoes no potential or volitional before
-っ), 学んだの (`copula_on_past`: a point starts on a past's だ only if it is
-also spelled with た), 行かなきゃ (a deinflect rule, なきゃ → ない), ちまう.
-Still open; each repeats on other words:
-- 行っちまえ is one word, its てしまう not found; 聞かなきゃいけなかった shows
-  a potential on けなかった; 行かなくちゃ shows 行かなく as the く adverb.
-- やら in やらなければ, やらなきゃ shows as yara.
-- だって after a noun + a verb of knowing or saying (カナダ人だって分かった)
-  is だ + って.
-- てみたら hides its たら; 買うの忘れた (を dropped) misses the の.
-- 思いっきり shows kiri; けっこう in kana shows こう as こそあど.
+draw a new seed for an honest number. Fixed the same day (5 missed, 2 noise
+left; all gold sets 424 → 401 noise, 234 → 213 missed; corpus unchanged):
+- これって, 走れって (the deinflector undoes no potential or volitional before
+  っ), 学んだの (`copula_on_past`), 行かなきゃ (なきゃ → ない), ちまう.
+- `keep.rs`: やら of やらなければ (`negative_stem`), しなくても and
+  どうやっても (`even_if`), けっ|こう (`is_word`). たら shows inside てみたら.
+- `rules/casual.rs`: 買うの忘れた, 私がカナダ人だって分かった, しまった！
+- で between a な adjective and an adjective is te-form-sequence (素直で
+  明るい); でない is a form of です.
+- 分かった was 分かつ "to divide": equal ways now take the `ichi1` verb first
+  (`everyday_first`), among the same conjugation only.
+Still open: 行っちまえ is one word, its てしまう not found; だって needs a が
+before it (日本人だって知ってた shows nothing); じゃ of ノンアルじゃ、; でも
+of 日本でも、; 連絡するようにね; 見てろってのか.
 
 Answer check (`Analyzer::check_answer`, `answer_vs_breakdown.rs`):
 - Own examples still missed: 楽しかったです (i-adjective-forms), ５００００円

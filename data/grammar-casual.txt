@@ -478,7 +478,7 @@
 が ga-particle
 なの no-ending
 は wa-particle
-で desu
+で te-form-sequence
 が@2 ga-particle
 ね@2 ne
 
