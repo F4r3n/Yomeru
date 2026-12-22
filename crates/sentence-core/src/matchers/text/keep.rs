@@ -66,6 +66,7 @@ impl PatternStart<'_> {
             || self.cuts_conjugated_word(e, end)
             || self.before_own_masu(end)
             || (self.own_ending && len == 1 && e.pattern != "て")
+            || self.copula_on_past(e, matched)
             || !self.affix(e, len)
         {
             return false;
@@ -246,6 +247,17 @@ impl PatternStart<'_> {
             over.next().is_some_and(particle) && over.all(particle)
         };
         !e.keys().any(|k| k == matched) && (e.keys().all(fixed_word) || particles_only())
+    }
+
+    /// The だ of 学んだ is the past's, not the copula: a point starts on it
+    /// only as the voiced た it also spells (だら of 飲んだら, たら), not
+    /// だの of 学んだの, nor だから of 学んだから.
+    fn copula_on_past(&self, e: &GrammarEntry, matched: &str) -> bool {
+        self.own_ending
+            && matched.starts_with('だ')
+            && !e
+                .keys()
+                .any(|k| k.trim_start_matches('〜').starts_with('た'))
     }
 
     /// Nor is the start of a conjugated word, stopping inside it (かな of

@@ -194,12 +194,18 @@ impl Deinflector {
                 } else {
                     Reasons::EMPTY
                 };
+                // A potential goes on as an ichidan verb and a volitional not
+                // at all, neither with っ: これって isn't こる's (これる →
+                // これて) but これ + って, nor ここって こく's.
+                let before_tsu = (rule.reasons.contains(Reason::Potential)
+                    || rule.reasons.contains(Reason::Volitional))
+                    && text.chars().nth(new.chars().count()) == Some('っ');
                 let known = self.forms.iter().enumerate().any(|(i, f)| {
                     f.text(&self.buf) == new
                         && (!REASONS
                             || self.reasons.get(i).is_some_and(|r| r.contains_all(reasons)))
                 });
-                if known || new.chars().count() < min_chars {
+                if known || before_tsu || new.chars().count() < min_chars {
                     self.buf.truncate(new_start);
                     continue;
                 }
@@ -570,6 +576,30 @@ mod tests {
     }
 
     #[test]
+    fn spoken_nakya_is_nakereba() {
+        let unless = Reasons::of(&[Reason::Negative, Reason::Conditional]);
+        assert_eq!(reasons("行かなきゃ", "行く"), unless);
+        assert_eq!(reasons("食べなきゃ", "食べる"), unless);
+        assert_eq!(
+            reasons("飲まなきゃ", "飲む"),
+            reasons("飲まなければ", "飲む")
+        );
+    }
+
+    #[test]
+    fn a_potential_or_volitional_takes_no_tsu() {
+        for text in ["これって", "走れって", "ここって", "どこって"] {
+            for f in deinflect_with_reasons(text) {
+                let bad =
+                    f.reasons.contains(Reason::Potential) || f.reasons.contains(Reason::Volitional);
+                assert!(!bad, "{text}: {f:?}");
+            }
+        }
+        assert!(reasons("走れて", "走る").contains(Reason::Potential));
+        assert!(reasons("走ろう", "走る").contains(Reason::Volitional));
+    }
+
+    #[test]
     fn volitional() {
         for (surface, base) in [
             ("食べよう", "食べる"),
@@ -785,6 +815,12 @@ mod tests {
                 }
                 let new_text = format!("{}{}", stem, rule.suffix_out);
                 let n = new_text.chars().count();
+                if (rule.reasons.contains(Reason::Potential)
+                    || rule.reasons.contains(Reason::Volitional))
+                    && text.chars().nth(n) == Some('っ')
+                {
+                    continue;
+                }
                 if n < 1 || (input_char_count > 2 && n < 2) || seen.contains(&new_text) {
                     continue;
                 }
@@ -803,6 +839,7 @@ mod tests {
             "勉強しました",
             "来なかった",
             "行かなければならない",
+            "これって",
             "美しくなかった",
             "静かでした",
             "テスト",

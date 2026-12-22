@@ -349,7 +349,8 @@ fn piece_at(piece: &str, chars: &[char], start: usize) -> Option<usize> {
     // The piece's own conjugation, and its variants': 考えられない is
     // 考えられる + negative.
     let mut own: Vec<(String, Reasons)> = Vec::new();
-    for t in &targets {
+    // Not なきゃ's, which なければ shares: 降らなければ is only "if not".
+    for t in targets.iter().filter(|&&t| t != "なきゃ") {
         own.extend(
             deinflector
                 .run_with_reasons(t)
@@ -437,5 +438,12 @@ mod tests {
         assert_eq!(at("ている", "ていった"), None);
         assert_eq!(at("ている", "ていた"), Some(3));
         assert_eq!(at("ていく", "ていった"), Some(4));
+    }
+
+    #[test]
+    fn nakereba_alone_is_not_nakya() {
+        let at = |piece: &str, text: &str| piece_at(piece, &text.chars().collect::<Vec<_>>(), 0);
+        assert_eq!(at("なきゃ", "なければ私も"), None);
+        assert_eq!(at("なきゃ", "なきゃ。"), Some(3));
     }
 }

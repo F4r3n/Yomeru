@@ -3883,7 +3883,7 @@ examples = [
 id = "te-shimau"
 seq = 104
 pattern = "てしまう"
-forms = ["でしまう", "ちゃう", "じゃう", "て仕舞う"]
+forms = ["でしまう", "ちゃう", "じゃう", "ちまう", "じまう", "て仕舞う"]
 jlpt = "N4"
 rank = 237
 meaning = "end up doing, do completely; (regret)"
@@ -3893,7 +3893,8 @@ formation = [
 ]
 explanation = """
 Two feelings; context picks one, and often it is both. In casual \
-speech てしまう becomes ちゃう, and でしまう becomes じゃう.
+speech てしまう becomes ちゃう, and でしまう becomes じゃう. Rough \
+speech has ちまう and じまう: 忘れちまった.
 
 An action done all the way:
 宿題を全部やってしまった — I finished all my homework.
@@ -4895,7 +4896,7 @@ no_quote = true
 id = "nakereba-naranai"
 seq = 133
 pattern = "なければならない"
-forms = ["なければいけない", "なければなりません", "なければいけません", "なきゃ", "なければだめ"]
+forms = ["なければいけない", "なければなりません", "なければいけません", "なきゃ", "なければだめ", "なきゃいけない", "なきゃならない", "なきゃだめ"]
 jlpt = "N4"
 rank = 290
 meaning = "must, have to (obligation)"

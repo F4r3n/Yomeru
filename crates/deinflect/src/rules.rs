@@ -371,6 +371,8 @@ pub static RULES: &[Rule] = &[
     rule!("かった", "い", Past),
     rule!("くて", "い", TeForm),
     rule!("ければ", "い", Conditional),
+    // Spoken なければ: 行かなきゃ, 食べなきゃ, chaining through ない.
+    rule!("なきゃ", "ない", Conditional),
     rule!("かろう", "い", Presumptive),
     rule!("く", "い", Adverbial),
     rule!("さ", "い", Nominalization),
