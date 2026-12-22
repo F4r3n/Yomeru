@@ -297,8 +297,8 @@ export async function handleLookupPrefix({ text, max }: { text: string; max: num
 const MAX_ANSWER_CHARS = 100;
 
 /** The extension pages' `DictClient::grammar_check`: whether a typed
- * production `answer` uses the point `id`. JMdict answers the check's word
- * questions through callbacks: the two WASM modules don't share memory. */
+ * production `answer` uses the point `id`. JMdict is loaded first: the check
+ * reads the sentence's words. */
 export async function handleGrammarCheck({
   id,
   answer,
@@ -306,17 +306,11 @@ export async function handleGrammarCheck({
   id: string;
   answer: string;
 }): Promise<{ verdict: unknown }> {
-  const [dict, jmdict] = await Promise.all([getGrammar(), getJmdict()]);
+  const [dict] = await Promise.all([getGrammar(), getJmdict()]);
   if (!dict || [...answer].length > MAX_ANSWER_CHARS) {
     return { verdict: { kind: "self-graded" } };
   }
-  const verdict = dict.check_answer(
-    id,
-    answer,
-    (base: string) => jmdict.is_verb(base),
-    (text: string, at: number) => jmdict.word_len_at(text, at),
-  );
-  return { verdict };
+  return { verdict: dict.check_answer(id, answer) };
 }
 
 /** The extension pages' `DictClient::sentence_words`: the words of a

@@ -2872,9 +2872,10 @@ dependencies = [
 name = "grammar-wasm"
 version = "0.37.0"
 dependencies = [
- "console_error_panic_hook",
  "grammar-core",
- "js-sys",
+ "jmdict-core",
+ "jmdict-wasm",
+ "sentence-core",
  "serde",
  "serde-wasm-bindgen",
  "wasm-bindgen",

@@ -1,17 +1,22 @@
-//! Thin `#[wasm_bindgen]` shim over `grammar-core`, for the extension's
-//! background script. It loads the `data/grammar.bin` shipped with the
-//! extension.
+//! Thin `#[wasm_bindgen]` shim over `grammar-core` and `sentence-core`, for
+//! the extension's background script. It loads the `data/grammar.bin`
+//! shipped with the extension.
+//!
+//! The answer check reads the sentence's words, so JMdict must be in this
+//! module's memory: it links `jmdict-wasm` and exports its `Dictionary` too,
+//! and the background uses that one rather than load JMdict twice. The
+//! content script keeps the smaller `jmdict-wasm` on its own.
 
+use std::cell::OnceCell;
 use std::sync::Arc;
 
-use grammar_core::{GrammarDict, Vocabulary};
+use grammar_core::GrammarDict;
+use sentence_core::Analyzer;
 use serde::Serialize;
 use wasm_bindgen::prelude::*;
 
-#[wasm_bindgen(start)]
-pub fn init_grammar_wasm() {
-    console_error_panic_hook::set_once();
-}
+/// `Dictionary` and its start function (the panic hook), exported from here.
+pub use jmdict_wasm::Dictionary;
 
 fn to_js<T: Serialize + ?Sized>(value: &T) -> Result<JsValue, JsError> {
     // Plain objects rather than JS Maps, so the result survives
@@ -22,43 +27,11 @@ fn to_js<T: Serialize + ?Sized>(value: &T) -> Result<JsValue, JsError> {
         .map_err(|e| JsError::new(&e.to_string()))
 }
 
-/// The answer check's words, from the JMdict module through two JS
-/// callbacks: the two WASM modules don't share memory.
-struct JsVocabulary<'a> {
-    is_verb: &'a js_sys::Function,
-    word_len_at: &'a js_sys::Function,
-}
-
-impl Vocabulary for JsVocabulary<'_> {
-    fn is_verb(&self, base: &str) -> bool {
-        self.is_verb
-            .call1(&JsValue::NULL, &JsValue::from_str(base))
-            .is_ok_and(|v| v.as_bool() == Some(true))
-    }
-
-    fn word_len_at(&self, text: &str, char_offset: usize) -> usize {
-        let len = self
-            .word_len_at
-            .call2(
-                &JsValue::NULL,
-                &JsValue::from_str(text),
-                &JsValue::from(char_offset as u32),
-            )
-            .ok()
-            .and_then(|v| v.as_f64())
-            .unwrap_or(1.0);
-        // A JS number: whole and at least 1, or the check's ranges break.
-        if len.is_finite() && len >= 1.0 {
-            len as usize
-        } else {
-            1
-        }
-    }
-}
-
 #[wasm_bindgen]
 pub struct GrammarDictionary {
-    inner: GrammarDict,
+    /// Kept for the life of the page: the analyzer borrows it.
+    inner: &'static GrammarDict,
+    analyzer: OnceCell<Analyzer<'static>>,
 }
 
 #[derive(Serialize)]
@@ -102,7 +75,10 @@ impl GrammarDictionary {
     #[wasm_bindgen(constructor)]
     pub fn new(bytes: &[u8]) -> Result<GrammarDictionary, JsError> {
         let inner = GrammarDict::from_bytes(bytes).map_err(|e| JsError::new(&format!("{e:#}")))?;
-        Ok(GrammarDictionary { inner })
+        Ok(GrammarDictionary {
+            inner: Box::leak(Box::new(inner)),
+            analyzer: OnceCell::new(),
+        })
     }
 
     /// The full entries grammar cards with these `sequence`s review, `null`
@@ -164,26 +140,23 @@ impl GrammarDictionary {
         to_js(&self.inner.lookup_prefix(prefix, max))
     }
 
-    /// The production answer check (`GrammarDict::check_answer`) of
-    /// `answer` for the point `id`: a `Verdict` (`{kind, …}`).
-    /// `is_verb(base) -> bool` and `word_len_at(text, charOffset) -> number`
-    /// answer from JMdict.
-    pub fn check_answer(
-        &self,
-        id: &str,
-        answer: &str,
-        is_verb: &js_sys::Function,
-        word_len_at: &js_sys::Function,
-    ) -> Result<JsValue, JsError> {
-        let vocab = JsVocabulary {
-            is_verb,
-            word_len_at,
-        };
+    /// The production answer check of `answer` for the point `id`: a
+    /// `Verdict` (`{kind, …}`). On the sentence breakdown
+    /// (`sentence_core::Analyzer::check_answer`) when this module's
+    /// `Dictionary` is loaded, as on the server; the plain search otherwise.
+    pub fn check_answer(&self, id: &str, answer: &str) -> Result<JsValue, JsError> {
         // An id this build doesn't know grades like a point with no entry.
         let Some(id) = grammar_core::PointId::parse(id) else {
             return to_js(&grammar_core::Verdict::SelfGraded);
         };
-        to_js(&self.inner.check_answer(id, answer, &vocab))
+        let vocab = grammar_core::JmdictVocabulary;
+        to_js(&if jmdict_core::dictionary::is_loaded() {
+            self.analyzer
+                .get_or_init(|| Analyzer::new(self.inner))
+                .check_answer(id, answer, &vocab)
+        } else {
+            self.inner.check_answer(id, answer, &vocab)
+        })
     }
 
     /// The points of `level` ("N5"…"N1") in study order, for the Grammar

@@ -7,8 +7,7 @@ edition = "2024"
 [features]
 # The TOML → grammar.bin compiler, for xtask and the tests.
 build = ["dep:toml"]
-# `JmdictVocabulary`: the answer check over jmdict-core, for the app and
-# the server (the extension asks its own JMdict module instead).
+# `JmdictVocabulary`: the answer check over jmdict-core.
 jmdict = ["dep:jmdict-core"]
 
 [dependencies]

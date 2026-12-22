@@ -14,14 +14,13 @@
 import type * as SrsWasm from "../../_generated/srs-wasm/srs_wasm.js";
 import type * as KanjiWasm from "../../_generated/kanjidic-wasm/kanjidic_wasm.js";
 import type * as ExamplesWasm from "../../_generated/examples-wasm/examples_wasm.js";
-import type * as JmDictWasm from "../../_generated/jmdict-wasm/jmdict_wasm.js";
 import type * as GrammarWasm from "../../_generated/grammar-wasm/grammar_wasm.js";
 import { loadKanjiOverlays } from "../shared/kanji-overlays.ts";
 
 export type SrsEngine = InstanceType<typeof SrsWasm.SrsEngine>;
 export type KanjiDictionary = InstanceType<typeof KanjiWasm.KanjiDictionary>;
 export type ExamplesDict = InstanceType<typeof ExamplesWasm.ExamplesDict>;
-export type JmDictDictionary = InstanceType<typeof JmDictWasm.Dictionary>;
+export type JmDictDictionary = InstanceType<typeof GrammarWasm.Dictionary>;
 export type GrammarDictionary = InstanceType<typeof GrammarWasm.GrammarDictionary>;
 
 /**
@@ -50,7 +49,6 @@ let srs: SrsEngine | null = null;
 let kanji: KanjiDictionary | null = null;
 let examplesDict: ExamplesDict | null = null;
 let examplesUnavailable = false;
-let jmdict: JmDictDictionary | null = null;
 
 export async function getSrs(): Promise<SrsEngine> {
   if (!srs) {
@@ -88,29 +86,44 @@ export async function getExamples(): Promise<ExamplesDict | null> {
   return examplesDict;
 }
 
-export async function getJmdict(): Promise<JmDictDictionary> {
-  if (!jmdict) {
-    const mod = await loadModule<typeof JmDictWasm>(
-      "jmdict-wasm",
-      "jmdict_wasm",
-    );
-    jmdict = new mod.Dictionary(await loadData("jmdict.bin"));
-  }
+// ── JMdict and the grammar dictionary ────────────────────────────────────────
+//
+// Both live in the `grammar-wasm` module: the production answer check reads
+// the sentence's words, so it needs JMdict in its own memory. The promises are
+// kept rather than the results, so two callers at once share one load.
+
+let grammarModule: Promise<typeof GrammarWasm> | null = null;
+
+function getGrammarModule(): Promise<typeof GrammarWasm> {
+  grammarModule ??= loadModule<typeof GrammarWasm>("grammar-wasm", "grammar_wasm").catch((e) => {
+    grammarModule = null;
+    throw e;
+  });
+  return grammarModule;
+}
+
+let jmdict: Promise<JmDictDictionary> | null = null;
+
+export function getJmdict(): Promise<JmDictDictionary> {
+  jmdict ??= (async () => {
+    const mod = await getGrammarModule();
+    return new mod.Dictionary(await loadData("jmdict.bin"));
+  })().catch((e) => {
+    // The next caller tries again.
+    jmdict = null;
+    throw e;
+  });
   return jmdict;
 }
 
-// ── Grammar dictionary ───────────────────────────────────────────────────────
-//
-// Yomeru's own, compiled from data/grammar.toml and shipped in `data/` like
-// the others.
-
-/** The load in progress or done. */
+/** Yomeru's own grammar, compiled from data/grammar.toml and shipped in
+ * `data/` like the others: the load in progress or done. */
 let grammar: Promise<GrammarDictionary | null> | null = null;
 
 /** Null when the grammar data can't be loaded; the failure is logged once. */
 export function getGrammar(): Promise<GrammarDictionary | null> {
   grammar ??= (async () => {
-    const mod = await loadModule<typeof GrammarWasm>("grammar-wasm", "grammar_wasm");
+    const mod = await getGrammarModule();
     return new mod.GrammarDictionary(await loadData("grammar.bin"));
   })().catch((e) => {
     console.error("[yomeru] grammar dictionary load failed:", e);
