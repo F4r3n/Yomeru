@@ -306,10 +306,10 @@ mod tests {
     #[test]
     fn another_conjugation_or_an_unknown_one_is_not_close() {
         assert!(!bought(&["polite", "suru-stem"], &[])[0].is_close());
-        let mut old = book(word(2, 3, (1546210, "用いる", P::VerbIchidan), &[]));
+        let mut old = book(word(2, 3, (1369940, "尋ねる", P::VerbIchidan), &[]));
         old[2].reasons = None;
-        let reference = book(word(2, 2, (1305990, "使う", P::VerbGodanU), &[]));
-        let found = word_pairs("本を用いる", &old, "本を使う", &reference, &[]);
+        let reference = book(word(2, 2, (1591110, "聞く", P::VerbGodanKu), &[]));
+        let found = word_pairs("本を尋ねる", &old, "本を聞く", &reference, &[]);
         assert!(!found[0].is_close());
     }
 
@@ -348,8 +348,8 @@ mod tests {
         };
         assert!(close(tone(Casual, Plain), tone(Neutral, Plain)));
         assert!(close(tone(Formal, Plain), tone(Neutral, Plain)));
-        // 申し上げる, 申す.
-        assert!(close(tone(Formal, Humble), tone(Neutral, Humble)));
+        // 奥様, 奥さん.
+        assert!(close(tone(Formal, Honorific), tone(Neutral, Honorific)));
         assert!(!close(tone(Casual, Plain), tone(Formal, Plain)));
         assert!(!close(tone(Rough, Plain), tone(Casual, Plain)));
         assert!(!close(tone(Neutral, Honorific), tone(Neutral, Plain)));

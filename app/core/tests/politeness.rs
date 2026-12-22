@@ -66,7 +66,7 @@ fn known_pairs() {
     for (answer, reference) in [
         ("本を購入した", "本を買った"),
         ("本を購入しました", "本を買った"),
-        ("彼は医師です", "彼は医者です"),
+        ("彼は友人です", "彼は友達です"),
         ("友人に会った", "友達に会った"),
         ("でかい犬がいる", "大きい犬がいる"),
         ("ちょっと待って", "少し待って"),
@@ -102,9 +102,8 @@ fn known_pairs() {
         assert_eq!((p.answer.tone, p.reference.tone), (tone, plain), "{p:?}");
         assert!(!p.is_close(), "{p:?}");
     }
-    // Both honorific, both humble.
+    // Both honorific.
     assert!(one("奥様に会った", "奥さんに会った").is_close());
-    assert!(one("お礼を申し上げる", "お礼を申す").is_close());
     // Another tense stays one.
     assert!(!one("本を購入する", "本を買った").is_close());
     // Alike, but not the same: no comment.
@@ -115,6 +114,8 @@ fn known_pairs() {
         ("値段を上げる", "値段が上がる"),
         ("猫がある", "猫がいる"),
         // Alike in some of their meanings only.
+        // Two kinds of humble.
+        ("お礼を申し上げる", "お礼を申す"),
         // A noun for a verb.
         ("到着が遅れた", "着くが遅れた"),
         ("購入の予定", "買う予定"),

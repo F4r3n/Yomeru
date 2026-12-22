@@ -7,7 +7,12 @@
 # respect (honorific: for someone respected, never oneself; humble: for what
 # I or my side do; - for none); the speaker (masculine, or - for anyone); the
 # JMdict entry id; the word. A noun JMdict lists that is a verb here has its
-# する (購入する), and counts only with it: 購入の目的 is no 買う. です and ます aren't here: the conjugation has them.
+# する (購入する), and counts only with it: 購入の目的 is no 買う. です and ます
+# aren't here: the conjugation has them.
+#
+# Words of one family with the same tone are never compared: 申し上げる raises
+# the listener and 申す is only courteous, so neither replaces the other.
+#
 # Verbs
 eat	rough	-	masculine	1592100	食う
 eat	neutral	-	-	1358280	食べる
@@ -19,7 +24,7 @@ drink	neutral	humble	-	1587290	頂く
 say	neutral	-	-	1587040	言う
 say	neutral	honorific	-	1238840	仰る
 say	neutral	humble	-	1363090	申す
-say	formal	humble	-	1362950	申し上げる
+say	neutral	humble	-	1362950	申し上げる
 go	neutral	-	-	1578850	行く
 go	neutral	honorific	-	1000940	いらっしゃる
 go	neutral	humble	-	1302070	参る
@@ -60,25 +65,14 @@ borrow	neutral	-	-	1323560	借りる
 borrow	neutral	humble	-	1472280	拝借する
 buy	neutral	-	-	1473740	買う
 buy	formal	-	-	1282440	購入する
-use	neutral	-	-	1305990	使う
-use	formal	-	-	1306200	使用する
-use	formal	-	-	1546210	用いる
 start	neutral	-	-	1307550	始める
 start	formal	-	-	1202760	開始する
-end	neutral	-	-	1589600	終わる
-end	formal	-	-	1333040	終了する
 die	rough	-	-	1003790	くたばる
 die	casual	-	-	1310730	死ぬ
 die	formal	-	-	1518540	亡くなる
 die	formal	-	-	1310950	死亡する
-get up	neutral	-	-	1223640	起きる
-get up	formal	-	-	1223820	起床する
 arrive	neutral	-	-	1422970	着く
 arrive	formal	-	-	1449870	到着する
-choose	neutral	-	-	1588730	選ぶ
-choose	formal	-	-	1392290	選択する
-answer	neutral	-	-	1449540	答える
-answer	formal	-	-	1199680	回答する
 increase	neutral	-	-	1602440	増える
 increase	formal	-	-	1403160	増加する
 decrease	neutral	-	-	1263120	減る
@@ -94,8 +88,6 @@ this year	neutral	-	-	1579130	今年
 this year	formal	-	-	1523120	本年
 a moment ago	neutral	-	-	1005180	さっき
 a moment ago	formal	-	-	1388170	先程
-later	neutral	-	-	1269350	後で
-later	formal	-	-	1269940	後程
 a little	casual	-	-	1163940	一寸
 a little	neutral	-	-	1348870	少し
 a little	formal	-	-	1594930	少々
@@ -103,11 +95,6 @@ very	casual	-	-	2183440	めっちゃ
 very	casual	-	-	2272830	凄く
 very	neutral	-	-	1008630	迚も
 very	formal	-	-	1484930	非常に
-right away	neutral	-	-	1430620	直ぐに
-right away	formal	-	-	1430670	直ちに
-again	neutral	-	-	1524930	又
-again	formal	-	-	1292300	再び
-again	formal	-	-	1293240	再度
 probably	neutral	-	-	1407980	多分
 probably	formal	-	-	1236650	恐らく
 as expected	casual	-	-	1012810	やっぱり
@@ -119,7 +106,7 @@ why	casual	-	-	1611020	何で
 why	neutral	-	-	1466940	如何して
 why	formal	-	-	1577120	何故
 but	casual	-	-	1007370	だけど
-but	neutral	-	-	1008460	でも
+but	casual	-	-	1008460	でも
 but	formal	-	-	1505990	然し
 well then	casual	-	-	1005900	じゃあ
 well then	neutral	-	-	1008450	では
@@ -129,8 +116,6 @@ no	casual	-	-	2002400	ううん
 no	neutral	-	-	1583250	いいえ
 who	neutral	-	-	1416830	誰
 who	neutral	honorific	-	1189370	何方
-how	neutral	-	-	1008910	如何
-how	formal	-	-	2845606	如何
 # Describing
 big	casual	-	-	1008370	でかい
 big	neutral	-	-	1588880	大きい
@@ -166,8 +151,6 @@ child	neutral	-	-	1307850	子供
 child	neutral	honorific	-	1002000	お子さん
 friend	neutral	-	-	1540170	友達
 friend	formal	-	-	1540150	友人
-doctor	neutral	-	-	1159980	医者
-doctor	formal	-	-	1159930	医師
 # Family: the honorific is for someone else's, or for calling one's own
 father	casual	-	masculine	1365330	親父
 father	neutral	-	-	1497610	父
@@ -214,5 +197,3 @@ clothes	neutral	-	-	1500940	服
 clothes	formal	-	-	1158810	衣服
 name	neutral	-	-	1531710	名前
 name	neutral	honorific	-	2853328	お名前
-age	neutral	-	-	1468060	年
-age	formal	-	-	1600240	年齢
