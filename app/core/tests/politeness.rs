@@ -1,0 +1,156 @@
+//! The word pairs of a production answer ([`word_pairs`]) on the full
+//! dictionary: known pairs, and a report on the Tanaka corpus, whose
+//! sentences with the same English stand for an answer and its reference.
+//!
+//! ```sh
+//! JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p yomeru-core \
+//!     --test politeness -- --ignored --nocapture
+//! ```
+//!
+//! `tanaka` writes every pair to `PAIRS_OUT` (a TSV) for judging by hand.
+//! `JMDICT_BIN` is a shipped build, not a `jmdict-types/full` one.
+
+#![allow(
+    clippy::unwrap_used,
+    clippy::expect_used,
+    clippy::print_stderr,
+    clippy::print_stdout,
+    clippy::indexing_slicing
+)]
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::sync::Once;
+
+use yomeru_core::grammar::{Level, PairWord, WordPair, word_pairs};
+use yomeru_core::platform::SentenceWord;
+
+const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
+
+fn load() {
+    static LOADED: Once = Once::new();
+    LOADED.call_once(|| {
+        let path = std::env::var("JMDICT_BIN").expect("set JMDICT_BIN");
+        // Tests run in their package's directory.
+        let path = std::path::Path::new(ROOT).join(path);
+        jmdict_core::init(&std::fs::read(path).unwrap()).unwrap();
+    });
+}
+
+/// The words as a client gets them, through the server's JSON.
+fn words(sentence: &str) -> Vec<SentenceWord> {
+    jmdict_core::vocab::sentence_words(sentence)
+        .into_iter()
+        .map(|w| SentenceWord {
+            start: w.start,
+            len: w.len,
+            reasons: Some(w.reason_names().into_iter().map(str::to_owned).collect()),
+            entry: serde_json::from_value(serde_json::to_value(w.entry).unwrap()).unwrap(),
+        })
+        .collect()
+}
+
+fn pairs(answer: &str, reference: &str) -> Vec<WordPair> {
+    word_pairs(answer, &words(answer), reference, &words(reference), &[])
+}
+
+#[test]
+#[ignore = "needs JMDICT_BIN"]
+fn known_pairs() {
+    load();
+    let one = |answer: &str, reference: &str| {
+        let mut found = pairs(answer, reference);
+        assert_eq!(found.len(), 1, "{answer} / {reference}: {found:?}");
+        found.remove(0)
+    };
+    for (answer, reference) in [
+        ("本を購入した", "本を買った"),
+        ("本を購入しました", "本を買った"),
+        ("彼は医師です", "彼は医者です"),
+        ("友人に会った", "友達に会った"),
+        ("でかい犬がいる", "大きい犬がいる"),
+        ("ちょっと待って", "少し待って"),
+    ] {
+        let p = one(answer, reference);
+        assert!(p.is_close(), "{p:?}");
+    }
+    for (answer, reference, level) in [
+        ("先生が召し上がる", "先生が食べる", Level::Honorific),
+        ("パンを食う", "パンを食べる", Level::Rough),
+        ("母に会った", "お母さんに会った", Level::Own),
+    ] {
+        let p = one(answer, reference);
+        assert_eq!(p.answer.level, level);
+        assert!(!p.is_close(), "{p:?}");
+    }
+    // Another tense stays one.
+    assert!(!one("本を購入する", "本を買った").is_close());
+    // Alike, but not the same: no comment.
+    for (answer, reference) in [
+        ("とても嬉しい", "とても楽しい"),
+        ("学校に行く", "学校に来る"),
+        ("お金を貸す", "お金を借りる"),
+        ("値段を上げる", "値段が上がる"),
+        ("猫がある", "猫がいる"),
+    ] {
+        assert!(pairs(answer, reference).is_empty());
+    }
+}
+
+/// Every id of `data/word-families.tsv` is the entry its line names.
+#[test]
+#[ignore = "needs JMDICT_BIN"]
+fn the_families_name_their_entries() {
+    load();
+    let text = std::fs::read_to_string(format!("{ROOT}/data/word-families.tsv")).unwrap();
+    for line in text.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<&str> = line.split('\t').collect();
+        let e = jmdict_core::dictionary::lookup_by_sequence(c[2].parse().unwrap())
+            .unwrap_or_else(|| panic!("no entry: {line}"));
+        assert!(
+            e.kanji_forms.iter().any(|k| k.text == c[3])
+                || e.reading_forms.iter().any(|r| r.text == c[3]),
+            "{line}: {}",
+            e.headword()
+        );
+    }
+}
+
+#[test]
+#[ignore = "report: needs JMDICT_BIN and examples.utf"]
+fn tanaka() {
+    load();
+    let text = std::fs::read_to_string(format!("{ROOT}/examples.utf")).unwrap();
+    let mut by_english: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
+    for line in text.lines().filter_map(|l| l.strip_prefix("A: ")) {
+        let (ja, en) = line
+            .split_once("#ID")
+            .unwrap_or((line, ""))
+            .0
+            .split_once('\t')
+            .unwrap();
+        by_english.entry(en.trim()).or_default().insert(ja);
+    }
+    let mut out = String::from("answer\treference\tclose\tenglish\ta\tb\n");
+    let (mut compared, mut found, mut close) = (0, 0, 0);
+    for (en, sentences) in by_english.iter().filter(|(_, s)| s.len() > 1) {
+        let read: Vec<(&str, Vec<SentenceWord>)> =
+            sentences.iter().map(|s| (*s, words(s))).collect();
+        for (i, (a, wa)) in read.iter().enumerate() {
+            for (b, wb) in read.iter().skip(i + 1) {
+                compared += 1;
+                for p in word_pairs(a, wa, b, wb, &[]) {
+                    found += 1;
+                    close += usize::from(p.is_close());
+                    let word = |w: &PairWord| format!("{} {:?}", w.word, w.level);
+                    let (x, y) = (word(&p.answer), word(&p.reference));
+                    writeln!(out, "{x}\t{y}\t{}\t{en}\t{a}\t{b}", p.is_close()).unwrap();
+                }
+            }
+        }
+    }
+    eprintln!("{compared} sentence pairs: {found} word pairs, {close} close");
+    if let Ok(path) = std::env::var("PAIRS_OUT") {
+        std::fs::write(path, out).unwrap();
+    }
+}
