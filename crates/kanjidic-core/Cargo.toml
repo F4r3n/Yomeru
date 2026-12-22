@@ -1,6 +1,6 @@
 [package]
 name = "kanjidic-core"
-version = "0.37.0"
+version = "0.38.0"
 license.workspace = true
 edition = "2021"
 
