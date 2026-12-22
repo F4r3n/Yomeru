@@ -25,7 +25,8 @@ pub(crate) enum Head<'w> {
     Nothing,
 }
 
-pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> Head<'w> {
+pub(crate) fn head_before<'w>(text: &Text<'w>, at: usize) -> Head<'w> {
+    let chars = &text.chars;
     let gap_digits = |from: usize| {
         let gap = chars.get(from..at).unwrap_or_default();
         !gap.is_empty() && gap.iter().all(|&c| is_numeral(c))
@@ -39,7 +40,7 @@ pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> H
             .find(|c| !c.is_whitespace())
             .is_some_and(|&c| c.is_ascii_alphanumeric() || matches!(c, 'Ａ'..='Ｚ' | 'ａ'..='ｚ'))
     };
-    let Some(w) = words.iter().rfind(|w| w.start < at) else {
+    let Some(w) = text.words_in(0, at).last() else {
         return if gap_digits(0) {
             Head::Digits
         } else if latin(0) {
@@ -48,42 +49,39 @@ pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> H
             Head::Nothing
         };
     };
-    let text = |end: usize| chars.get(w.start..end).unwrap_or_default().iter().collect();
-    match (w.start + w.len).cmp(&at) {
+    let spelled = |end: usize| chars.get(w.start..end).unwrap_or_default().iter().collect();
+    match (w.end()).cmp(&at) {
         std::cmp::Ordering::Equal => {
             let numeral_before = w
                 .start
                 .checked_sub(1)
                 .and_then(|i| chars.get(i))
                 .is_some_and(|&c| is_numeral(c) || matches!(c, '数' | '何' | '幾'));
-            let after_verb = words
-                .iter()
-                .rfind(|p| p.start + p.len == w.start)
-                .is_some_and(|p| {
-                    matches!(p.class, Class::Verb | Class::Adjective | Class::Auxiliary)
-                });
+            let after_verb = text.word_ending(w.start).is_some_and(|p| {
+                matches!(p.class, Class::Verb | Class::Adjective | Class::Auxiliary)
+            });
             Head::Word {
                 word: w,
-                text: text(at),
+                text: spelled(at),
                 numeral_before,
                 after_verb,
             }
         }
         // A gap between it and the match: digits, or punctuation.
-        std::cmp::Ordering::Less if gap_digits(w.start + w.len) => Head::Digits,
-        std::cmp::Ordering::Less if latin(w.start + w.len) => Head::Latin,
+        std::cmp::Ordering::Less if gap_digits(w.end()) => Head::Digits,
+        std::cmp::Ordering::Less if latin(w.end()) => Head::Latin,
         std::cmp::Ordering::Less => Head::Nothing,
         // The counter inside a number word: 代 of ２０代.
         std::cmp::Ordering::Greater if at == w.start + leading_digits(chars, w) => Head::Digits,
-        std::cmp::Ordering::Greater => Head::Text(text(at)),
+        std::cmp::Ordering::Greater => Head::Text(spelled(at)),
     }
 }
 
 /// Whether a sentence may end at `at`: the end, punctuation, a line
 /// break, or a sentence-ending particle (よ, ね, さ, な, かな…) closing it.
 /// 、 counts only with `comma`.
-pub(crate) fn ends_here(chars: &[char], words: &[Word], at: usize, comma: bool) -> bool {
-    let Some(&next) = chars.get(at) else {
+pub(crate) fn ends_here(text: &Text<'_>, at: usize, comma: bool) -> bool {
+    let Some(&next) = text.chars.get(at) else {
         return true;
     };
     if next == '、' {
@@ -97,10 +95,9 @@ pub(crate) fn ends_here(chars: &[char], words: &[Word], at: usize, comma: bool) 
     {
         return true;
     }
-    words.iter().find(|w| w.start == at).is_some_and(|w| {
-        let t = surface(chars, w);
-        ["よ", "ね", "さ", "な", "かな", "かしら", "よね"].contains(&t.as_str())
-            && ends_here(chars, words, w.start + w.len, comma)
+    text.word_starting(at).is_some_and(|w| {
+        ["よ", "ね", "さ", "な", "かな", "かしら", "よね"].contains(&text.word(w))
+            && ends_here(text, w.end(), comma)
     })
 }
 

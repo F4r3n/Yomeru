@@ -997,12 +997,9 @@ pub(crate) fn chars(s: &str) -> Vec<char> {
 }
 
 /// Runs `f` on `s` as the matcher reads it, with the fixture's words.
-pub(crate) fn with_words<T>(
-    s: &str,
-    f: impl FnOnce(&crate::text::Text<'_>, &[jmdict_core::segment::Word]) -> T,
-) -> T {
+pub(crate) fn with_words<T>(s: &str, f: impl FnOnce(&crate::text::Text<'_>) -> T) -> T {
     let words = dict_words(s);
-    f(&crate::text::Text::new(s, &words), &words)
+    f(&crate::text::Text::new(s, &words))
 }
 
 #[test]
@@ -1020,12 +1017,25 @@ fn a_kana_letter_isnt_a_mark() {
 }
 
 #[test]
-fn the_word_ending_at_a_position() {
-    let words = dict_words("本を食べる");
-    let at = |p| crate::text::word_ending_at(&words, p).map(|w| w.base.as_str());
-    assert_eq!(
-        (at(1), at(2), at(5)),
-        (Some("本"), Some("を"), Some("食べる"))
-    );
-    assert_eq!((at(0), at(3)), (None, None));
+fn the_words_at_and_around_a_position() {
+    // The lattice leaves 、 out: no word is there.
+    with_words("本を、食べる", |text| {
+        let base = |w: Option<&jmdict_core::segment::Word>| w.map(|w| w.base.clone());
+        let is = |w, b: &str| base(w).as_deref() == Some(b);
+        assert!(is(text.word_at(0), "本") && is(text.word_at(4), "食べる"));
+        assert!(text.word_at(2).is_none() && text.word_at(6).is_none());
+        assert!(is(text.word_starting(3), "食べる") && text.word_starting(4).is_none());
+        assert!(is(text.word_ending(1), "本") && is(text.word_ending(6), "食べる"));
+        assert!(text.word_ending(0).is_none() && text.word_ending(3).is_none());
+        assert!(is(text.word_around(4), "食べる") && text.word_around(3).is_none());
+        let bases = |w: &[jmdict_core::segment::Word]| -> Vec<String> {
+            w.iter().map(|w| w.base.clone()).collect()
+        };
+        // By where they start; by any char.
+        assert_eq!(bases(text.words_in(1, 5)), ["を", "食べる"]);
+        assert_eq!(bases(text.words_in(4, 6)), Vec::<String>::new());
+        assert_eq!(bases(text.words_over(4, 5)), ["食べる"]);
+        assert_eq!(bases(text.words_over(0, 3)), ["本", "を"]);
+        assert!(text.words_over(2, 3).is_empty());
+    });
 }

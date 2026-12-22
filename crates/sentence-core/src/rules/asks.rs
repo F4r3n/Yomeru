@@ -28,18 +28,13 @@ impl Analyzer<'_> {
     /// request) or one nobody chooses (ありませんか, わかりませんか: a
     /// question), it is ます's negative and a question か; so it is after
     /// ている (知っていませんか: "don't you know?").
-    pub(crate) fn unask_invitations(
-        &self,
-        text: &Text<'_>,
-        words: &[Word],
-        grammar: &mut Vec<GrammarMatch>,
-    ) {
+    pub(crate) fn unask_invitations(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         let entries = |ids: &[PointId]| -> Vec<Arc<GrammarEntry>> {
             ids.iter().filter_map(|&id| self.dict.by_id(id)).collect()
         };
         let mut added = Vec::new();
         for m in grammar.iter_mut() {
-            if !m.has(PointId::MasenKa) || m.len != 4 || !masen_ka_asks(text, words, m.start) {
+            if !m.has(PointId::MasenKa) || m.len != 4 || !masen_ka_asks(text, m.start) {
                 continue;
             }
             m.entries.retain(|e| e.id != PointId::MasenKa);
@@ -78,12 +73,12 @@ impl Analyzer<'_> {
 /// Whether the ませんか at `at` asks rather than invites: after ている
 /// (知っていませんか) or a verb one doesn't choose (ありませんか) or a
 /// potential (いただけませんか).
-fn masen_ka_asks(text: &Text<'_>, words: &[Word], at: usize) -> bool {
+fn masen_ka_asks(text: &Text<'_>, at: usize) -> bool {
     let state = at >= 2 && matches!(text.slice(at - 2, at), Some("てい" | "でい"));
     state
-        || words
-            .iter()
-            .find(|w| w.start < at && at + 3 == w.start + w.len)
+        || text
+            .word_ending(at + 3)
+            .filter(|w| w.start < at)
             .is_some_and(|w| {
                 w.reasons.contains(Reason::Potential) || NOT_CHOSEN.contains(&w.base.as_str())
             })
@@ -124,7 +119,7 @@ mod tests {
     fn masen_ka_after_te_iru_or_aru_asks() {
         let asks = |s: &str, at: usize| {
             let words = crate::tests::dict_words(s);
-            masen_ka_asks(&Text::new(s, &words), &words, at)
+            masen_ka_asks(&Text::new(s, &words), at)
         };
         assert!(asks("知っていませんか", 4));
         assert!(asks("ありませんか", 2));

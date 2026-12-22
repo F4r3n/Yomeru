@@ -116,11 +116,8 @@ impl PatternStart<'_> {
         let (text, start) = (self.text, self.pos);
         !e.prefix
             && text.soft(end)
-            && text.holder(self.words, start).is_some_and(|w| {
-                w.start == start
-                    && end < w.start + w.len
-                    && w.class == Class::Verb
-                    && w.entry.is_some()
+            && text.word_at(start).is_some_and(|w| {
+                w.start == start && end < w.end() && w.class == Class::Verb && w.entry.is_some()
             })
             && !segment::masu_stem_verbs(text.slice(start, end).unwrap_or_default()).is_empty()
     }
@@ -132,11 +129,11 @@ impl PatternStart<'_> {
     fn not_its_ending(&self, e: &GrammarEntry, end: usize, matched: &str) -> bool {
         let (text, start) = (self.text, self.pos);
         !e.keys().any(|k| k == matched)
-            && text.holder(self.words, start).is_some_and(|w| {
+            && text.word_at(start).is_some_and(|w| {
                 w.entry.is_some()
                     && w.start < start
                     && start < w.start + w.stem
-                    && end <= w.start + w.len
+                    && end <= w.end()
                     && !e.keys().any(|k| w.base.ends_with(k))
                     // After a ます-stem: a compound verb (not 取っ of
                     // 取ってくれた, read as 取って来る's).
@@ -152,8 +149,7 @@ impl PatternStart<'_> {
     fn not_said_inside(&self, e: &GrammarEntry) -> bool {
         let start = self.pos;
         self.text
-            .holder(self.words, start)
-            .filter(|w| w.start < start && start < w.start + w.len)
+            .word_around(start)
             .and_then(|w| w.entry)
             .is_some_and(|entry| !said_inside(e, entry))
     }
@@ -199,7 +195,7 @@ impl PatternStart<'_> {
     /// it is a bare negative stem: から of 分から|へん.
     fn in_stem(&self) -> bool {
         let (text, start) = (self.text, self.pos);
-        text.holder(self.words, start).is_some_and(|w| {
+        text.word_at(start).is_some_and(|w| {
             let bare = self.bare_negative_stem(w);
             content(w)
                 && (w.class != Class::Verb || bare)
@@ -215,7 +211,7 @@ impl PatternStart<'_> {
     /// form (あった|ら, やり|かねない) or ends in の (いつもの|ように).
     fn in_kana_word(&self, end: usize) -> bool {
         let (text, start) = (self.text, self.pos);
-        text.holder(self.words, start).is_some_and(|w| {
+        text.word_at(start).is_some_and(|w| {
             let before = text.slice(w.start, start).unwrap_or_default();
             w.entry.is_some()
                 && matches!(w.class, Class::Adverb | Class::Adjective)
@@ -245,10 +241,7 @@ impl PatternStart<'_> {
         // The words under the point are all particles, one at least.
         let particles_only = || {
             let particle = |w: &Word| w.class == Class::Particle && w.reasons.is_empty();
-            let mut over = self
-                .words
-                .iter()
-                .filter(|w| w.start < end && start < w.start + w.len);
+            let mut over = self.text.words_over(start, end).iter();
             over.next().is_some_and(particle) && over.all(particle)
         };
         !e.keys().any(|k| k == matched) && (e.keys().all(fixed_word) || particles_only())
@@ -274,16 +267,13 @@ impl PatternStart<'_> {
         let particle = |w: &Word| w.class == Class::Particle;
         [PointId::Desu, PointId::DeParticle, PointId::DeWaNaku].contains(&e.id)
             && matched.starts_with('で')
-            && self.text.holder(self.words, self.pos).is_some_and(|w| {
+            && self.text.word_at(self.pos).is_some_and(|w| {
                 w.start == self.pos
                     && w.base == "でる"
                     && w.entry.is_some_and(|e| crate::entry::spelled(e, "出る"))
             })
             && self.pos > 0
-            && self
-                .text
-                .holder(self.words, self.pos - 1)
-                .is_some_and(particle)
+            && self.text.word_at(self.pos - 1).is_some_and(particle)
     }
 
     /// The て of ても is "even if", not なくて "not …, and" (しなくても) nor
@@ -294,7 +284,7 @@ impl PatternStart<'_> {
             && self.text.chars.get(end) == Some(&'も')
             && self
                 .text
-                .holder(self.words, end)
+                .word_at(end)
                 .is_none_or(|w| w.start < end || w.len == 1)
     }
 
@@ -302,7 +292,7 @@ impl PatternStart<'_> {
     /// やらなければ.
     fn negative_stem(&self, e: &GrammarEntry, end: usize) -> bool {
         !e.prefix
-            && self.text.holder(self.words, self.pos).is_some_and(|w| {
+            && self.text.word_at(self.pos).is_some_and(|w| {
                 w.start == self.pos
                     && w.class == Class::Verb
                     && w.reasons.contains(Reason::Negative)
@@ -317,9 +307,9 @@ impl PatternStart<'_> {
     fn cuts_conjugated_word(&self, e: &GrammarEntry, end: usize) -> bool {
         let start = self.pos;
         !e.prefix
-            && self.text.holder(self.words, start).is_some_and(|w| {
+            && self.text.word_at(start).is_some_and(|w| {
                 w.start == start
-                    && end < w.start + w.len
+                    && end < w.end()
                     && !w.reasons.is_empty()
                     && self.rest_unread(w, end)
             })
@@ -328,8 +318,8 @@ impl PatternStart<'_> {
     /// A verb's stem before its own ます is no point (あり of あります).
     fn before_own_masu(&self, end: usize) -> bool {
         self.text.chars.get(end) == Some(&'ま')
-            && self.text.holder(self.words, end).is_some_and(|w| {
-                w.start < end && end < w.start + w.len && w.reasons.contains(Reason::Polite)
+            && self.text.word_at(end).is_some_and(|w| {
+                w.start < end && end < w.end() && w.reasons.contains(Reason::Polite)
             })
     }
 
@@ -339,17 +329,15 @@ impl PatternStart<'_> {
     /// ends only a sentence: Kansai や, で spell the particles of 市民や、,
     /// 穏やかで、 and 合計で2兆.
     fn ends_right(&self, e: &GrammarEntry, end: usize, matched: &str) -> bool {
-        let (chars, words) = (&self.text.chars, self.words);
+        let (text, chars) = (self.text, &self.text.chars);
         let standard = e.variety.is_none();
         let sentence_end = standard
             || chars
                 .get(end)
                 .is_none_or(|&c| japanese_utils::is_japanese(c) || !c.is_alphanumeric());
         (!e.ends
-            || (sentence_end
-                && ends_here(chars, words, end, standard)
-                && e.keys().any(|k| k == matched)))
-            && !(e.continues && ends_here(chars, words, end, false))
+            || (sentence_end && ends_here(text, end, standard) && e.keys().any(|k| k == matched)))
+            && !(e.continues && ends_here(text, end, false))
     }
 
     /// Whether `e`'s に or と ending at `end` is にする's, になる's or
@@ -362,27 +350,28 @@ impl PatternStart<'_> {
                 .chars
                 .get(end - 1)
                 .is_some_and(|c| ['に', 'と'].contains(c))
-            && self.words.iter().any(|w| {
-                (w.start == end && ["する", "為る", "なる", "成る"].contains(&w.base.as_str()))
-                    // Or the particle read with it: として (とする).
-                    || (w.start + 1 == end
-                        && ["にする", "になる", "とする", "となる"].contains(&w.base.as_str()))
-            })
+            && (self
+                .text
+                .word_starting(end)
+                .is_some_and(|w| ["する", "為る", "なる", "成る"].contains(&w.base.as_str()))
+                // Or the particle read with it: として (とする).
+                || self.text.word_starting(end - 1).is_some_and(|w| {
+                    ["にする", "になる", "とする", "となる"].contains(&w.base.as_str())
+                }))
     }
 
     /// A と before a verb of saying or thinking quotes; the と of a quote
     /// is found only there (not 話す: 友達と話す is "with").
     fn quote_mismatch(&self, e: &GrammarEntry, end: usize) -> bool {
-        let (chars, words) = (&self.text.chars, self.words);
-        (e.no_quote && quotes_at(chars, words, end, true))
-            || (e.quote && !quotes_at(chars, words, end, false))
+        (e.no_quote && quotes_at(self.text, end, true))
+            || (e.quote && !quotes_at(self.text, end, false))
     }
 
     /// A clause-ending point before a particle is the noun it spells:
     /// 試験の結果が出た.
     fn before_particle(&self, e: &GrammarEntry, end: usize) -> bool {
         e.no_particle
-            && self.text.holder(self.words, end).is_some_and(|w| {
+            && self.text.word_at(end).is_some_and(|w| {
                 w.start == end
                     && w.class == Class::Particle
                     && ["が", "を", "は", "も", "に", "の", "と", "で", "へ", "まで"]
@@ -407,13 +396,10 @@ impl PatternStart<'_> {
             && !prefix
             && text.word_start(start)
             && !text.word_end(start + 1)
-            && text
-                .holder(self.words, start)
-                .filter(|w| w.start == start)
-                .is_some_and(|w| {
-                    w.entry
-                        .is_none_or(|e| !segment::classes(e).contains(Class::Expression))
-                })
+            && text.word_starting(start).is_some_and(|w| {
+                w.entry
+                    .is_none_or(|e| !segment::classes(e).contains(Class::Expression))
+            })
     }
 }
 

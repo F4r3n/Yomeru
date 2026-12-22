@@ -116,18 +116,18 @@ const WITH: [&str; 12] = [
 /// 言う), maybe past adverbs, a 、 and the subject (としばしば言われる,
 /// と、私はふと思った). `talk` counts 話す,
 /// which may be "with" (友達と話す).
-pub(crate) fn quotes_at(chars: &[char], words: &[Word], end: usize, talk: bool) -> bool {
-    if end == 0 || chars.get(end - 1) != Some(&'と') {
+pub(crate) fn quotes_at(text: &Text<'_>, end: usize, talk: bool) -> bool {
+    if end == 0 || text.chars.get(end - 1) != Some(&'と') {
         return false;
     }
-    let quote = Quote::new(chars, words, end, talk);
+    let quote = Quote::new(text, end, talk);
     quote.reported() || quote.verb_ahead()
 }
 
 /// A と ending at `end`, and what comes before it.
 struct Quote<'a> {
+    text: &'a Text<'a>,
     chars: &'a [char],
-    words: &'a [Word],
     end: usize,
     /// 話す quotes.
     talk: bool,
@@ -138,20 +138,20 @@ struct Quote<'a> {
 }
 
 impl<'a> Quote<'a> {
-    fn new(chars: &'a [char], words: &'a [Word], end: usize, talk: bool) -> Self {
+    fn new(text: &'a Text<'a>, end: usize, talk: bool) -> Self {
+        let chars = &text.chars;
         // After a verb or adjective, と can't be "with": 話す quotes too
         // (悪かったと話し), and so does any する verb or 見る right after it
         // (起こったと報道されている, あると見ていた): a report's verbs are too
         // many to list.
         let after_mono = end >= 3 && chars.get(end - 3..end - 1) == Some(&['も', 'の'][..]);
         let after_predicate = after_mono
-            || words.iter().any(|w| {
-                w.start + w.len + 1 == end
-                    && matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
+            || text.word_ending(end - 1).is_some_and(|w| {
+                matches!(w.class, Class::Verb | Class::Adjective | Class::Auxiliary)
             });
         Self {
+            text,
             chars,
-            words,
             end,
             talk: talk || after_predicate,
             after_predicate,
@@ -197,14 +197,14 @@ impl<'a> Quote<'a> {
         if at == self.end && self.chars.get(at) == Some(&'も') {
             return Some(at + 1);
         }
-        let w = self.words.iter().find(|w| w.start == at && w.len > 0)?;
+        let w = self.text.word_starting(at)?;
         let mut at = at;
-        let mut next = self.words.iter().find(|n| n.start == at + w.len);
+        let mut next = self.text.word_starting(at + w.len);
         // テレビ朝日などは報じた: など between the subject and は.
         if let Some(n) = next
             && n.class == Class::Particle
             && n.base == "など"
-            && let Some(after) = self.words.iter().find(|a| a.start == n.start + n.len)
+            && let Some(after) = self.text.word_starting(n.end())
             && after.class == Class::Particle
             && ["は", "が", "も"].contains(&after.base.as_str())
         {
@@ -234,9 +234,9 @@ impl<'a> Quote<'a> {
 
     /// Whether a verb the と goes with starts at `at`.
     fn verb_at(&self, at: usize) -> bool {
-        self.words
-            .iter()
-            .any(|w| w.start == at && self.quoting(w, at))
+        self.text
+            .word_starting(at)
+            .is_some_and(|w| self.quoting(w, at))
             || self.stem_at(at)
     }
 
@@ -263,10 +263,8 @@ impl<'a> Quote<'a> {
 
     /// A verb's stem ending its clause: と考え、, と思い、.
     fn stem_at(&self, at: usize) -> bool {
-        self.words.iter().any(|w| {
-            w.start == at
-                && (["考え", "思い", "述べ"].contains(&w.base.as_str())
-                    || (self.talk && w.base == "話し"))
+        self.text.word_starting(at).is_some_and(|w| {
+            (["考え", "思い", "述べ"].contains(&w.base.as_str()) || (self.talk && w.base == "話し"))
                 && self.chars.get(at + w.len) == Some(&'、')
         })
     }
@@ -311,8 +309,7 @@ mod tests {
     /// Whether the と ending at `end` in `sentence` quotes.
     fn quotes(sentence: &str, end: usize, talk: bool) -> bool {
         let words = crate::tests::dict_words(sentence);
-        let chars: Vec<char> = sentence.chars().collect();
-        quotes_at(&chars, &words, end, talk)
+        quotes_at(&Text::new(sentence, &words), end, talk)
     }
 
     #[test]

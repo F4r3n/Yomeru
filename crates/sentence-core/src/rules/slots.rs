@@ -5,18 +5,17 @@ use crate::*;
 
 impl Analyzer<'_> {
     /// The slot points of `text`, less the misread ones.
-    pub(crate) fn fitting_slots(&self, text: &Text<'_>, words: &[Word]) -> Vec<GrammarMatch> {
+    pub(crate) fn fitting_slots(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
         let mut slots = self.slot_matches(text);
         slots.retain_mut(|m| {
-            let head = head_before(&text.chars, words, m.start);
+            let head = head_before(text, m.start);
             m.entries
                 .retain(|e| e.after.is_empty() || e.after.iter().any(|&k| head.is(k)));
             !(m.entries.is_empty()
                 || on_double_particle(text, m)
-                || wo_of_another_verb(text, words, m)
-                || joins_clauses(text, words, m)
-                || (m.entries.iter().all(|e| e.id == PointId::ToShiteNai)
-                    && !counts_one(text, words, m)))
+                || wo_of_another_verb(text, m)
+                || joins_clauses(text, m)
+                || (m.entries.iter().all(|e| e.id == PointId::ToShiteNai) && !counts_one(text, m)))
         });
         slots
     }
@@ -40,7 +39,7 @@ impl Analyzer<'_> {
             }) {
                 return false;
             }
-            let clause = clause_from(chars, m.start + m.len);
+            let clause = clause_from(chars, m.end());
             if (clause.contains("ない") || clause.contains("ません"))
                 && let Some(e) = &not_yet
             {
@@ -66,7 +65,7 @@ fn on_double_particle(text: &Text<'_>, m: &GrammarMatch) -> bool {
 /// Whether the first piece's を isn't を〜とする's: a verb (or a する noun
 /// with its する) right after it takes it as its object (モックを推奨する
 /// ロンドン学派とし), or it is をはじめとする "such as".
-fn wo_of_another_verb(text: &Text<'_>, words: &[Word], m: &GrammarMatch) -> bool {
+fn wo_of_another_verb(text: &Text<'_>, m: &GrammarMatch) -> bool {
     let Some(after) = m
         .pieces
         .first()
@@ -75,9 +74,7 @@ fn wo_of_another_verb(text: &Text<'_>, words: &[Word], m: &GrammarMatch) -> bool
     else {
         return false;
     };
-    words
-        .iter()
-        .find(|w| w.start == after)
+    text.word_starting(after)
         .is_some_and(|w| w.class == Class::Verb || w.reasons.contains(Reason::SuruStem))
         || ["はじめ", "始め", "初め"]
             .iter()
@@ -87,7 +84,7 @@ fn wo_of_another_verb(text: &Text<'_>, words: &[Word], m: &GrammarMatch) -> bool
 /// Whether a が after a bare topic は joins two clauses, "but": right after a
 /// verb or adjective (妻はいないとしてきたが、… isn't は〜が; ことは〜が's が is
 /// that "but", 行くことは行くが) or a copula's ending (そうだが, のですが).
-fn joins_clauses(text: &Text<'_>, words: &[Word], m: &GrammarMatch) -> bool {
+fn joins_clauses(text: &Text<'_>, m: &GrammarMatch) -> bool {
     let is = |s: usize, n: usize, c: char| n == 1 && text.chars.get(s) == Some(&c);
     let after_copula = |s: usize| {
         s > 0
@@ -95,21 +92,20 @@ fn joins_clauses(text: &Text<'_>, words: &[Word], m: &GrammarMatch) -> bool {
                 .chars
                 .get(s - 1)
                 .is_some_and(|c| ['だ', 'す'].contains(c))
-            && word_ending_at(words, s).is_some_and(|w| w.len >= 2)
+            && text.word_ending(s).is_some_and(|w| w.len >= 2)
     };
     m.pieces.first().is_some_and(|&(s, n)| is(s, n, 'は'))
         && m.pieces.iter().any(|&(s, n)| {
-            is(s, n, 'が')
-                && (head_before(&text.chars, words, s).is(After::Predicate) || after_copula(s))
+            is(s, n, 'が') && (head_before(text, s).is(After::Predicate) || after_copula(s))
         })
 }
 
 /// Whether として〜ない counts one of something first, "not even one" (一人
 /// として, 誰一人として): not として "as" (証拠が無いとして).
-fn counts_one(text: &Text<'_>, words: &[Word], m: &GrammarMatch) -> bool {
-    words
+fn counts_one(text: &Text<'_>, m: &GrammarMatch) -> bool {
+    text.words
         .iter()
-        .rfind(|w| w.start + w.len <= m.start)
+        .rfind(|w| w.end() <= m.start)
         .is_some_and(|w| text.word(w).contains('一'))
         || text
             .slice(m.start, m.end())
@@ -135,11 +131,7 @@ mod tests {
 
     #[test]
     fn a_wo_with_its_own_verb_is_no_slot() {
-        let other = |s: &str| {
-            with_words(s, |text, words| {
-                wo_of_another_verb(text, words, &slot(&[(1, 1)]))
-            })
-        };
+        let other = |s: &str| with_words(s, |text| wo_of_another_verb(text, &slot(&[(1, 1)])));
         assert!(other("本を食べる"));
         assert!(!other("本を中心とする"));
         assert!(!other("本は食べる"));
@@ -148,9 +140,7 @@ mod tests {
     #[test]
     fn a_ga_after_a_predicate_joins_clauses() {
         let joins = |s: &str, ga: usize| {
-            with_words(s, |text, words| {
-                joins_clauses(text, words, &slot(&[(1, 1), (ga, 1)]))
-            })
+            with_words(s, |text| joins_clauses(text, &slot(&[(1, 1), (ga, 1)])))
         };
         assert!(joins("本は高いが", 4));
         assert!(!joins("本は彼女が", 4));

@@ -114,7 +114,7 @@ impl Around<'_> {
             // because" follows a clause or comes before 、 (静かなだけに, 店だけに、).
             PointId::DakeNi => {
                 self.char_is(end, '、')
-                    || !self.before(start).is_some_and(|w| {
+                    || !self.text.word_ending(start).is_some_and(|w| {
                         w.reasons.is_empty() && matches!(w.class, Class::Noun | Class::Unknown)
                     })
             }
@@ -154,15 +154,15 @@ impl Around<'_> {
             // 君だって "even you": the question only ends a clause.
             PointId::DatteQuestion => self.ends(end) || self.char_is(end, '？'),
             // 堂々とした: a "-ly" word's と, not とする "assume".
-            PointId::ToSuru => !self.before(start).is_some_and(|w| w.class == Class::Adverb),
+            PointId::ToSuru => !self
+                .text
+                .word_ending(start)
+                .is_some_and(|w| w.class == Class::Adverb),
             PointId::KotoDaAdvice => self.advice(spot),
             // 亡くなった, 重なった, 単なる: なる inside another word.
-            PointId::Naru => !self.words.iter().any(|w| {
-                w.start < start
-                    && start < w.start + w.len
-                    && (w.class == Class::Prenominal
-                        || ["亡くなる", "重なる", "連なる", "異なる", "生る"]
-                            .contains(&w.base.as_str()))
+            PointId::Naru => !self.text.word_around(start).is_some_and(|w| {
+                w.class == Class::Prenominal
+                    || ["亡くなる", "重なる", "連なる", "異なる", "生る"].contains(&w.base.as_str())
             }),
             PointId::NumberWa => self.at_least(spot),
             PointId::KuAdverb => self.adverb(spot),
@@ -185,22 +185,22 @@ impl Around<'_> {
                         .text
                         .slice(0, start)
                         .is_some_and(|t| t.contains("だって"))
-                    && self.words.iter().any(|w| {
-                        w.class == Class::Particle
-                            && ["を", "が"].contains(&w.base.as_str())
-                            && w.start < start
+                    && self.text.words_in(0, start).iter().any(|w| {
+                        w.class == Class::Particle && ["を", "が"].contains(&w.base.as_str())
                     }))
             }
             PointId::HodoNai => !self.in_ba_hodo(start, end),
             PointId::Aida | PointId::AidaNi => self.during(spot, particle),
-            PointId::Ageru => !self.word_at(start).is_some_and(|w| {
-                w.start < start && !["あげる", "上げる"].contains(&w.base.as_str())
-            }),
+            PointId::Ageru => !self
+                .text
+                .word_around(start)
+                .is_some_and(|w| !["あげる", "上げる"].contains(&w.base.as_str())),
             PointId::MaeNi => self.before_event(start),
             // 召し上がる: one verb.
             PointId::Agaru => !self
-                .word_at(start)
-                .is_some_and(|w| w.start < start && w.base.starts_with('召')),
+                .text
+                .word_around(start)
+                .is_some_and(|w| w.base.starts_with('召')),
             // といけない, てはいけない: "must not", not "can go".
             PointId::PotentialForm => {
                 !(start >= 2
@@ -208,13 +208,12 @@ impl Around<'_> {
                     && matches!(self.chars.get(start - 2), Some('と' | 'は' | 'ゃ')))
             }
             // 真実: 真 of a word not read ま….
-            PointId::MaPrefix => !self.word_at(start).is_some_and(|w| {
-                w.start == start
-                    && w.entry.is_some_and(|x| {
-                        x.reading_forms
-                            .first()
-                            .is_some_and(|r| !r.text.starts_with('ま'))
-                    })
+            PointId::MaPrefix => !self.text.word_starting(start).is_some_and(|w| {
+                w.entry.is_some_and(|x| {
+                    x.reading_forms
+                        .first()
+                        .is_some_and(|r| !r.text.starts_with('ま'))
+                })
             }),
             PointId::GaSuru => {
                 let keep = SENSES.iter().any(|n| {
@@ -227,9 +226,10 @@ impl Around<'_> {
                 keep
             }
             // Running into the middle of another word (によろ of によろしく).
-            PointId::NiYotte => !self.words.iter().any(|w| {
-                w.entry.is_some() && start < w.start && w.start < end && end < w.start + w.len
-            }),
+            PointId::NiYotte => !self
+                .text
+                .word_around(end)
+                .is_some_and(|w| w.entry.is_some() && start < w.start),
             _ => true,
         }
     }
@@ -237,9 +237,8 @@ impl Around<'_> {
     /// あれ、 opening a sentence is "hey"; それどころか is one word.
     fn kosoado(&self, spot: &Spot<'_>) -> bool {
         !(spot.spelled == "あれ" && spot.start == 0 && self.char_is(spot.end, '、'))
-            && !self.word_at(spot.start).is_some_and(|w| {
-                w.start == spot.start
-                    && w.len > spot.len
+            && !self.text.word_starting(spot.start).is_some_and(|w| {
+                w.len > spot.len
                     && w.entry.is_some()
                     && w.reasons.is_empty()
                     && w.class == Class::Conjunction
@@ -251,7 +250,8 @@ impl Around<'_> {
     fn advice(&self, spot: &Spot<'_>) -> bool {
         !(self.after_char(spot.start, 'な')
             || self
-                .before(spot.start)
+                .text
+                .word_ending(spot.start)
                 .is_some_and(|w| w.reasons.contains(Reason::Past))
             || self.after_char(spot.start, 'た')
             || self.char_is(spot.end, 'と'))
@@ -260,7 +260,10 @@ impl Around<'_> {
     /// 二回は歯をみがく, 100人は出席した: "at least". Not a topic: 300系は、,
     /// 第2課は, 13人は…メンバーだ.
     fn at_least(&self, spot: &Spot<'_>) -> bool {
-        let number = self.before(spot.start).map_or(spot.start, |w| w.start);
+        let number = self
+            .text
+            .word_ending(spot.start)
+            .map_or(spot.start, |w| w.start);
         let clause = clause_from(self.chars, spot.end);
         let ordinal = self
             .chars
@@ -289,7 +292,7 @@ impl Around<'_> {
                 .iter()
                 .any(|k| next.starts_with(k));
         let near_far = ["近く", "遠く"].contains(&spot.spelled)
-            && (self.before(spot.start).is_some_and(|w| {
+            && (self.text.word_ending(spot.start).is_some_and(|w| {
                 matches!(w.class, Class::Noun | Class::Suffix)
                     || (w.start > 0 && self.chars.get(w.start - 1).is_some_and(|c| c.is_numeric()))
             }) || ["へ", "に", "の", "で", "から", "まで", "を"]
@@ -306,7 +309,7 @@ impl Around<'_> {
         } else {
             spot.start
         };
-        let amount_word = self.word_at(spot.start).is_some_and(|w| {
+        let amount_word = self.text.word_at(spot.start).is_some_and(|w| {
             w.start < spot.start && self.chars.get(w.start).is_some_and(|&c| numeral(c))
         });
         let between = self.between(at);
@@ -320,7 +323,7 @@ impl Around<'_> {
     /// front of" for a place or thing (映画館の前に).
     fn before_event(&self, start: usize) -> bool {
         !self.after_char(start, 'の')
-            || self.before(start - 1).is_some_and(|w| {
+            || self.text.word_ending(start - 1).is_some_and(|w| {
                 let t = self.text.word(w);
                 (w.reasons.is_empty() && w.entry.is_some_and(segment::takes_suru))
                     || EVENTS.iter().any(|e| t.ends_with(e))

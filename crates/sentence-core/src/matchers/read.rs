@@ -4,11 +4,11 @@ use crate::*;
 
 impl Analyzer<'_> {
     /// The points read off a word's form ([`reads_form`]).
-    pub(crate) fn read_matches(&self, text: &Text<'_>, words: &[Word]) -> Vec<GrammarMatch> {
+    pub(crate) fn read_matches(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
         let mut out: Vec<GrammarMatch> = Vec::new();
-        for i in 0..words.len() {
+        for w in text.words {
             for (r, e) in &self.reads {
-                let Some((start, len)) = reads_form(text, words, i, *r) else {
+                let Some((start, len)) = reads_form(text, w, *r) else {
                     continue;
                 };
                 match out
@@ -30,27 +30,21 @@ impl Analyzer<'_> {
     }
 }
 
-/// Whether word `i` shows the form `reasons` stand for, and if so the
+/// Whether `w` shows the form `reasons` stand for, and if so the
 /// `(start, len)` in chars it shows on. Besides the reasons the lattice
 /// gave the word, a word the dictionary has whole (速く, 高さ, 便利さ)
 /// counts by its head.
-fn reads_form(
-    text: &Text<'_>,
-    words: &[Word],
-    i: usize,
-    reasons: Reasons,
-) -> Option<(usize, usize)> {
-    let w = words.get(i)?;
+fn reads_form(text: &Text<'_>, w: &Word, reasons: Reasons) -> Option<(usize, usize)> {
     w.entry?;
     match reasons {
-        r if r == Reasons::of(&[Reason::TeForm]) => te_join(text, words, i),
+        r if r == Reasons::of(&[Reason::TeForm]) => te_join(text, w),
         // Not the negative of なくては, なくちゃ (行かなく|ちゃ).
-        r if r == Reasons::of(&[Reason::Adverbial]) => adverb(words, i).filter(|_| {
+        r if r == Reasons::of(&[Reason::Adverbial]) => adverb(text, w).filter(|_| {
             !(w.class == Class::Verb
                 && w.reasons.contains(Reason::Negative)
-                && words.get(i + 1).is_some_and(|n| {
-                    n.start == w.start + w.len && ["ちゃ", "ては"].contains(&n.base.as_str())
-                }))
+                && text
+                    .word_starting(w.end())
+                    .is_some_and(|n| ["ちゃ", "ては"].contains(&n.base.as_str())))
         }),
         r if r == Reasons::of(&[Reason::Nominalization]) => sa_noun(w),
         r if r == Reasons::of(&[Reason::Presumptive]) => karou(w),
@@ -62,16 +56,15 @@ fn reads_form(
 /// the word (わけがなかろう) keeps it.
 fn karou(w: &Word) -> Option<(usize, usize)> {
     const LEN: usize = 3; // かろう
-    (w.reasons.contains(Reason::Presumptive) && w.len >= LEN).then(|| (w.start + w.len - LEN, LEN))
+    (w.reasons.contains(Reason::Presumptive) && w.len >= LEN).then(|| (w.end() - LEN, LEN))
 }
 
 /// The て join, of a verb or a する noun (結婚して), on the て or で alone
 /// (読ん|で): the verb goes on to more of the sentence (past a comma:
 /// 終わって、春が), not a request ending it (待って。, 聞いてよ).
-fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> {
+fn te_join(text: &Text<'_>, w: &Word) -> Option<(usize, usize)> {
     let chars = &text.chars;
-    let w = words.get(i)?;
-    let end = w.start + w.len;
+    let end = w.end();
     // Not a stem whose て ちゃう or とく holds (言っ|ちゃった).
     if !chars
         .get(end.checked_sub(1)?)
@@ -88,16 +81,12 @@ fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> 
         .get(..w.start)
         .and_then(|b| b.iter().rposition(|c| "、。！？「」".contains(*c)))
         .map_or(0, |p| p + 1);
-    let before = words.iter().take(i).filter(|v| v.start >= clause);
     // Its own object is right before it: in トラックを過って横転させ,
     // the を is 横転させる's.
-    let verb_use = i
-        .checked_sub(1)
-        .and_then(|j| words.get(j))
-        .is_some_and(|v| {
-            v.class == Class::Particle && v.base == "を" && v.start + v.len == w.start
-        })
-        || (chars.get(end) == Some(&'、') && before.count() > 0);
+    let verb_use = text
+        .word_ending(w.start)
+        .is_some_and(|v| v.class == Class::Particle && v.base == "を")
+        || (chars.get(end) == Some(&'、') && !text.words_in(clause, w.start).is_empty());
     if w.base != "する" && !verb_use && listed_as_adverb(text.word(w)) {
         return None;
     }
@@ -112,9 +101,8 @@ fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> 
     let te = Reasons::of(&[Reason::TeForm]);
     let suru_te = Reasons::of(&[Reason::TeForm, Reason::SuruStem]);
     ((w.reasons == te || w.reasons == suru_te)
-        && words.get(i + 1).is_some_and(|n| {
-            (end..=next).contains(&n.start)
-                && !["よ", "ね", "な"].contains(&n.base.as_str())
+        && text.words_in(end, next + 1).first().is_some_and(|n| {
+            !["よ", "ね", "な"].contains(&n.base.as_str())
                 && !(n.start == end && te_helper(&n.base))
         }))
     .then_some((end - 1, 1))
@@ -168,19 +156,15 @@ fn listed_as_adverb(spelled: &str) -> bool {
 
 /// The く adverb (速く), on the word, or the な adjective's に adverb
 /// (静か|に), on the word and the に.
-fn adverb(words: &[Word], i: usize) -> Option<(usize, usize)> {
-    let w = words.get(i)?;
-    if becomes(words, i + 1, w.start + w.len) {
+fn adverb(text: &Text<'_>, w: &Word) -> Option<(usize, usize)> {
+    let next = text.word_starting(w.end());
+    if becomes(next) {
         return None;
     }
     // The adverb describes the verb or adjective after it: not before の
     // or から (多くの人, 古くからの), nor before a comma or the end, where
     // く joins clauses (顔は青白く、…).
-    if words.get(i + 1).is_none_or(|n| {
-        n.start != w.start + w.len || ["の", "から", "まで"].contains(&n.base.as_str())
-    }) {
-        return None;
-    }
+    let next = next.filter(|n| !["の", "から", "まで"].contains(&n.base.as_str()))?;
     if w.reasons.contains(Reason::Adverbial) {
         return Some((w.start, w.len));
     }
@@ -200,16 +184,14 @@ fn adverb(words: &[Word], i: usize) -> Option<(usize, usize)> {
     {
         return Some((w.start, w.len));
     }
-    let next = words.get(i + 1)?;
     // そのように, どのように: ように's, not an adverb.
     let na = w.reasons.is_empty()
         && !w.base.ends_with("よう")
         && w.entry.is_some_and(segment::na_adjective_first)
-        && next.start == w.start + w.len
         && next.class == Class::Particle
         && next.base == "に";
     // Not the に of になる, にする: 容易になった is "became easy".
-    (na && !becomes(words, i + 2, next.start + next.len)).then_some((w.start, w.len + next.len))
+    (na && !becomes(text.word_starting(next.end()))).then_some((w.start, w.len + next.len))
 }
 
 /// The さ noun (高さ, 便利さ), on the word.
@@ -221,20 +203,19 @@ fn sa_noun(w: &Word) -> Option<(usize, usize)> {
     adjective_head(head, "さ").then_some((w.start, w.len))
 }
 
-/// Whether word `j` starts at `at` and is なる or する (or their stem):
+/// Whether `next`, the word right after, is なる or する (or their stem):
 /// before them the adverb form goes with the verb, 高くなる, 得なくなる,
 /// 容易になる are "become …", not "…ly".
-fn becomes(words: &[Word], j: usize, at: usize) -> bool {
+fn becomes(next: Option<&Word>) -> bool {
     // 見える too: 元気に見える "looks well" is に見える.
     let verb = |base: &str| ["なる", "成る", "為る", "する", "見える"].contains(&base);
     // なり of 得なくなり is a word of its own, but なる's stem too.
-    words.get(j).is_some_and(|v| {
-        v.start == at
-            && (verb(&v.base)
-                || segment::masu_stem_verbs(&v.base).iter().any(|e| {
-                    e.kanji_forms.iter().any(|k| verb(k.text.as_str()))
-                        || e.reading_forms.iter().any(|r| verb(r.text.as_str()))
-                }))
+    next.is_some_and(|v| {
+        verb(&v.base)
+            || segment::masu_stem_verbs(&v.base).iter().any(|e| {
+                e.kanji_forms.iter().any(|k| verb(k.text.as_str()))
+                    || e.reading_forms.iter().any(|r| verb(r.text.as_str()))
+            })
     })
 }
 
@@ -259,7 +240,7 @@ mod tests {
     fn form(sentence: &str, i: usize, reasons: &[Reason]) -> Option<(usize, usize)> {
         let words = crate::tests::dict_words(sentence);
         let text = Text::new(sentence, &words);
-        reads_form(&text, &words, i, Reasons::of(reasons))
+        reads_form(&text, words.get(i)?, Reasons::of(reasons))
     }
 
     #[test]

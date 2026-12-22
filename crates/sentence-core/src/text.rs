@@ -46,11 +46,6 @@ pub(crate) fn kana_letter(c: char) -> bool {
     ('ぁ'..='ゖ').contains(&c)
 }
 
-/// The word ending at `at`.
-pub(crate) fn word_ending_at(words: &[Word], at: usize) -> Option<&Word> {
-    words.iter().find(|w| w.start + w.len == at && w.len > 0)
-}
-
 /// [`Text::soft`]: where a word of [`MIN_COMPOUND_CHARS`] or more splits
 /// into a dictionary word, as written or conjugated (乗り → 乗る), and text
 /// a dictionary word starts. Only within the word's stem, before its
@@ -68,7 +63,7 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
             && !w
                 .entry
                 .is_some_and(|e| segment::classes(e).contains(Class::Expression));
-        let Some(text) = chars.get(w.start..w.start + w.len) else {
+        let Some(text) = chars.get(w.start..w.end()) else {
             continue;
         };
         for cut in 1..w.stem.min(w.len) {
@@ -146,9 +141,12 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
     soft
 }
 
-/// A sentence with where its words let grammar start and end.
+/// A sentence and its words, with where they let grammar start and end.
 pub(crate) struct Text<'s> {
     pub(crate) sentence: &'s str,
+    /// Its words, in order. They don't overlap, but leave gaps: digits,
+    /// punctuation.
+    pub(crate) words: &'s [Word],
     pub(crate) chars: Vec<char>,
     /// Byte offset of each char, and of the end.
     pub(crate) bytes: Vec<usize>,
@@ -159,24 +157,17 @@ pub(crate) struct Text<'s> {
     /// `starts[p]`: a pattern may start at char `p`: between words, and
     /// within a conjugated word's ending (行か|なければ, 来れ|ば).
     pub(crate) starts: Vec<bool>,
-    /// `word_start[p]`: a word starts at char `p`.
-    pub(crate) word_start: Vec<bool>,
-    /// `word_end[p]`: a word ends at char `p`.
-    pub(crate) word_end: Vec<bool>,
     /// `holder[p]`: the index of the word char `p` belongs to, if any.
-    /// Words don't overlap, so it is at most one.
     holder: Vec<Option<usize>>,
     /// `soft[p]`: char `p` is inside a word that is a compound there,
     /// both sides dictionary words (泳ぎ|方, 科学|的, 乗り|込んだ): a
     /// pattern for a compound's part (方, 的, 込む) may start or end
     /// there.
     pub(crate) soft: Vec<bool>,
-    /// Where each word starts, in order.
-    pub(crate) word_starts: Vec<usize>,
 }
 
 impl<'s> Text<'s> {
-    pub(crate) fn new(sentence: &'s str, words: &[Word]) -> Self {
+    pub(crate) fn new(sentence: &'s str, words: &'s [Word]) -> Self {
         let chars: Vec<char> = sentence.chars().collect();
         let n = chars.len();
         let bytes: Vec<usize> = sentence
@@ -188,7 +179,7 @@ impl<'s> Text<'s> {
         let mut starts = vec![true; n + 1];
         let mut holder = vec![None; n];
         for (i, w) in words.iter().enumerate() {
-            let end = w.start + w.len;
+            let end = w.end();
             for p in w.start..end {
                 if let Some(slot) = holder.get_mut(p) {
                     *slot = Some(i);
@@ -237,7 +228,7 @@ impl<'s> Text<'s> {
         // です or ます (お待ちですか), and their か is a point too.
         // には, では, とは and にも are one word, but their に, で, と, は and も are
         // particles each (では "well then" opens a clause: 交渉では is で|は).
-        for w in words {
+        for (i, w) in words.iter().enumerate() {
             let text = surface(&chars, w);
             let inner = if w.len == 3
                 && (text.starts_with("です") || text.starts_with("ます"))
@@ -250,8 +241,8 @@ impl<'s> Text<'s> {
             } else if ["には", "では", "とは"].contains(&text.as_str())
                 // Not the にも of a な adjective: あさはかにも "foolishly".
                 || (text == "にも"
-                    && !words.iter().any(|v| {
-                        v.start + v.len == w.start
+                    && !i.checked_sub(1).and_then(|j| words.get(j)).is_some_and(|v| {
+                        v.end() == w.start
                             && v.entry.is_some_and(|e| {
                                 let c = segment::classes(e);
                                 c.contains(Class::NaAdjective) && !c.contains(Class::Noun)
@@ -275,30 +266,12 @@ impl<'s> Text<'s> {
         Self {
             soft,
             sentence,
+            words,
             chars,
             bytes,
             edge,
             starts,
-            word_end: {
-                let mut v = vec![false; n + 1];
-                for w in words {
-                    if let Some(slot) = v.get_mut(w.start + w.len) {
-                        *slot = true;
-                    }
-                }
-                v
-            },
-            word_start: {
-                let mut v = vec![false; n + 1];
-                for w in words {
-                    if let Some(slot) = v.get_mut(w.start) {
-                        *slot = true;
-                    }
-                }
-                v
-            },
             holder,
-            word_starts: words.iter().map(|w| w.start).collect(),
         }
     }
 
@@ -314,14 +287,42 @@ impl<'s> Text<'s> {
         self.holder.get(p).is_some_and(Option::is_some)
     }
 
-    /// The word of `words` (the ones this text was read with) that char
-    /// `p` belongs to.
-    pub(crate) fn holder<'w>(&self, words: &'w [Word], p: usize) -> Option<&'w Word> {
+    /// The word char `p` belongs to.
+    pub(crate) fn word_at(&self, p: usize) -> Option<&'s Word> {
         self.holder
             .get(p)
             .copied()
             .flatten()
-            .and_then(|i| words.get(i))
+            .and_then(|i| self.words.get(i))
+    }
+
+    /// The word starting at `p`.
+    pub(crate) fn word_starting(&self, p: usize) -> Option<&'s Word> {
+        self.word_at(p).filter(|w| w.start == p)
+    }
+
+    /// The word ending at `p`: its last char is the one before.
+    pub(crate) fn word_ending(&self, p: usize) -> Option<&'s Word> {
+        self.word_at(p.checked_sub(1)?).filter(|w| w.end() == p)
+    }
+
+    /// The word `p` is inside, past its start.
+    pub(crate) fn word_around(&self, p: usize) -> Option<&'s Word> {
+        self.word_at(p).filter(|w| w.start < p)
+    }
+
+    /// The words starting in `start..end`.
+    pub(crate) fn words_in(&self, start: usize, end: usize) -> &'s [Word] {
+        let from = self.words.partition_point(|w| w.start < start);
+        let to = self.words.partition_point(|w| w.start < end);
+        self.words.get(from..to).unwrap_or_default()
+    }
+
+    /// The words with a char in `start..end`.
+    pub(crate) fn words_over(&self, start: usize, end: usize) -> &'s [Word] {
+        let from = self.words.partition_point(|w| w.end() <= start);
+        let to = self.words.partition_point(|w| w.start < end);
+        self.words.get(from..to).unwrap_or_default()
     }
 
     pub(crate) fn soft(&self, p: usize) -> bool {
@@ -339,12 +340,12 @@ impl<'s> Text<'s> {
 
     /// Whether a word ends at `p`.
     pub(crate) fn word_end(&self, p: usize) -> bool {
-        self.word_end.get(p).copied().unwrap_or(false)
+        self.word_ending(p).is_some()
     }
 
     /// Whether a word starts at `p` (not a conjugated ending inside one).
     pub(crate) fn word_start(&self, p: usize) -> bool {
-        self.word_start.get(p).copied().unwrap_or(false)
+        self.word_starting(p).is_some()
     }
 
     pub(crate) fn can_start(&self, p: usize) -> bool {
@@ -379,7 +380,7 @@ impl<'s> Text<'s> {
 
     /// The text of `w`.
     pub(crate) fn word(&self, w: &Word) -> &'s str {
-        self.slice(w.start, w.start + w.len).unwrap_or_default()
+        self.slice(w.start, w.end()).unwrap_or_default()
     }
 
     /// Ends a sentence or a bracketed part, or a clause (、) unless
@@ -391,14 +392,6 @@ impl<'s> Text<'s> {
             Some(c) => "。！？!?\n()（）「」『』".contains(*c),
             None => false,
         }
-    }
-
-    /// Words starting in `start..end`.
-    pub(crate) fn words_in(&self, start: usize, end: usize) -> usize {
-        self.word_starts
-            .iter()
-            .filter(|&&s| start <= s && s < end)
-            .count()
     }
 
     /// Whether `piece` is written at `p`, ending on an edge; the end.
@@ -458,7 +451,7 @@ impl<'s> Text<'s> {
             let last = i + 1 == rest.len();
             let mut found = None;
             for p in at + 1..self.len() {
-                if self.stop(p - 1, commas) || self.words_in(at, p) > MAX_SLOT_WORDS {
+                if self.stop(p - 1, commas) || self.words_in(at, p).len() > MAX_SLOT_WORDS {
                     break;
                 }
                 if !self.can_start(p) {

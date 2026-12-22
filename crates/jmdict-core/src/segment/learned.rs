@@ -703,7 +703,7 @@ fn particle_bounds(lattice: &Lattice, costs: &Costs) -> Vec<Boundary> {
         return bounds;
     };
     for w in lattice.words(&hand) {
-        let end = w.start + w.len;
+        let end = w.end();
         if w.class == Class::Particle
             && lattice
                 .chars

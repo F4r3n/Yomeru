@@ -24,19 +24,16 @@ impl Analyzer<'_> {
     /// - だって after a noun a が names, with a verb of knowing or hearing
     ///   after it, is だ + って: 私がカナダ人だって分かった (not 子供だって
     ///   分かる "even a child").
-    pub(crate) fn dropped_particles(&self, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
-        for (i, w) in words.iter().enumerate() {
-            let (Some(before), Some(next)) = (
-                i.checked_sub(1).and_then(|p| words.get(p)),
-                words.get(i + 1),
-            ) else {
+    pub(crate) fn dropped_particles(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
+        for w in text.words {
+            let (Some(before), Some(next)) =
+                (text.word_ending(w.start), text.word_starting(w.end()))
+            else {
                 continue;
             };
-            let joined = before.start + before.len == w.start && w.start + w.len == next.start;
-            if !joined
-                || grammar
-                    .iter()
-                    .any(|m| m.start < next.start && w.start < m.end())
+            if grammar
+                .iter()
+                .any(|m| m.start < next.start && w.start < m.end())
             {
                 continue;
             }
@@ -53,7 +50,7 @@ impl Analyzer<'_> {
                 }
                 "だって"
                     if LEARNING.contains(&next.base.as_str())
-                        && words.get(..=i).is_some_and(named_by_ga) =>
+                        && named_by_ga(text.words_in(0, next.start)) =>
                 {
                     show(w.start, 1, PointId::Desu);
                     show(w.start + 1, 2, PointId::Tte);
@@ -69,7 +66,7 @@ impl Analyzer<'_> {
 fn named_by_ga(words: &[Word]) -> bool {
     let mut after: Option<&Word> = None;
     for w in words.iter().rev() {
-        if after.is_some_and(|a| w.start + w.len != a.start) {
+        if after.is_some_and(|a| w.end() != a.start) {
             return false;
         }
         let phrase = match w.class {
@@ -99,7 +96,7 @@ fn predicate(w: &Word) -> bool {
 
 /// Whether `w` is しまった "oh no!", a sentence of its own, not しまう's past.
 pub(crate) fn oh_no(text: &Text<'_>, w: &Word) -> bool {
-    let end = w.start + w.len;
+    let end = w.end();
     let pause = |p: usize| {
         !text
             .chars
@@ -118,7 +115,7 @@ mod tests {
     #[test]
     fn ga_names_only_the_phrase_right_after_it() {
         // Up to the last word, as だって would be.
-        let named = |s: &str| with_words(s, |_, words| named_by_ga(words));
+        let named = |s: &str| with_words(s, |text| named_by_ga(text.words));
         assert!(named("彼女が本は"));
         assert!(named("彼女が東京の本は"));
         assert!(!named("本は"));

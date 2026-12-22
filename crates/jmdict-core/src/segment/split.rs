@@ -49,7 +49,7 @@ pub fn split_phrase(surface: &str, after: &str, reasons: Reasons) -> Option<Vec<
             && match w.class {
                 Class::Particle => true,
                 Class::Expression | Class::Auxiliary => chars
-                    .get(w.start..w.start + w.len)
+                    .get(w.start..w.end())
                     .is_some_and(|c| c.iter().all(|&c| japanese_utils::is_kana(c))),
                 _ => false,
             }
@@ -154,7 +154,7 @@ pub(super) fn split_with(
     let mut words = hand_decode(&chars, &nodes, costs);
     words.retain(|w| w.start < n);
     let whole = words.iter().map(|w| w.len).sum::<usize>() == n
-        && words.last().is_some_and(|w| w.start + w.len == n);
+        && words.last().is_some_and(|w| w.end() == n);
     (whole && words.len() >= 2 && words.iter().all(|w| w.entry.is_some() && !w.phrase))
         .then_some((words, nodes))
 }

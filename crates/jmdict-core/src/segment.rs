@@ -90,6 +90,13 @@ pub struct Word {
     pub phrase: bool,
 }
 
+impl Word {
+    /// The char after its last.
+    pub fn end(&self) -> usize {
+        self.start + self.len
+    }
+}
+
 /// A dictionary entry as the lattice reads it.
 pub type Entry = ArchivedWordEntry;
 

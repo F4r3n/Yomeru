@@ -7,7 +7,6 @@ use crate::*;
 /// them.
 pub(super) struct Around<'a> {
     pub(super) text: &'a Text<'a>,
-    pub(super) words: &'a [Word],
     pub(super) chars: &'a [char],
     dict: &'a GrammarDict,
     /// Where ば〜ほど matches lie: their ほど isn't ほど〜ない's.
@@ -28,12 +27,7 @@ pub(super) struct Spot<'a> {
 }
 
 impl<'a> Around<'a> {
-    pub(super) fn new(
-        text: &'a Text<'a>,
-        words: &'a [Word],
-        dict: &'a GrammarDict,
-        grammar: &[GrammarMatch],
-    ) -> Self {
+    pub(super) fn new(text: &'a Text<'a>, dict: &'a GrammarDict, grammar: &[GrammarMatch]) -> Self {
         let ba_hodo = grammar
             .iter()
             .filter(|m| m.has(PointId::BaHodo))
@@ -46,7 +40,6 @@ impl<'a> Around<'a> {
             .collect();
         Self {
             text,
-            words,
             chars: &text.chars,
             dict,
             ba_hodo,
@@ -61,7 +54,8 @@ impl<'a> Around<'a> {
             end: m.end(),
             spelled: self.text.slice(m.start, m.end()).unwrap_or_default(),
             prev: self
-                .before(m.start)
+                .text
+                .word_ending(m.start)
                 .map(|w| self.text.word(w))
                 .unwrap_or_default(),
         }
@@ -88,28 +82,17 @@ impl<'a> Around<'a> {
         at > 0 && self.char_is(at - 1, c)
     }
 
-    /// The word ending at `at`.
-    pub(super) fn before(&self, at: usize) -> Option<&'a Word> {
-        word_ending_at(self.words, at)
-    }
-
-    /// The word holding `at`.
-    pub(super) fn word_at(&self, at: usize) -> Option<&'a Word> {
-        self.words
-            .iter()
-            .find(|w| w.start <= at && at < w.start + w.len)
-    }
-
     /// Whether `at` is inside a dictionary word that isn't conjugated.
     pub(super) fn inside_word(&self, at: usize) -> bool {
-        self.words.iter().any(|w| {
-            w.reasons.is_empty() && w.entry.is_some() && w.start < at && at < w.start + w.len
-        })
+        self.text
+            .word_around(at)
+            .is_some_and(|w| w.reasons.is_empty() && w.entry.is_some())
     }
 
     /// Whether the word ending at `at` is an amount (５年, 何人).
     pub(super) fn amount(&self, at: usize) -> bool {
-        self.before(at)
+        self.text
+            .word_ending(at)
             .is_some_and(|w| self.text.word(w).chars().next().is_some_and(numeral))
     }
 
@@ -117,7 +100,8 @@ impl<'a> Around<'a> {
     pub(super) fn between(&self, at: usize) -> bool {
         self.after_char(at, 'の')
             && self
-                .before(at - 1)
+                .text
+                .word_ending(at - 1)
                 .is_some_and(|w| self.after_char(w.start, 'と'))
     }
 
@@ -136,23 +120,24 @@ impl<'a> Around<'a> {
     /// 取りたて), so a point may cross their edges.
     pub(super) fn crosses_adverb(&self, m: &GrammarMatch) -> bool {
         let end = m.end();
+        let adverb =
+            |w: &Word| w.entry.is_some() && w.reasons.is_empty() && w.class == Class::Adverb;
         m.kind == MatchKind::Text
             && m.len <= 3
             && !m
                 .entries
                 .iter()
                 .any(|e| e.suffix || e.prefix || !e.inside_glosses.is_empty())
-            && self.words.iter().any(|w| {
-                let w_end = w.start + w.len;
-                w.entry.is_some()
-                    && w.reasons.is_empty()
-                    && w.class == Class::Adverb
-                    && ((m.start < w.start && w.start < end && end < w_end)
-                        || (w.start == m.start
-                            && w.len % 2 == 0
-                            && end == w.start + w.len / 2
-                            && doubled(self.chars, w.start, end, w_end)))
-            })
+            && (self
+                .text
+                .word_around(end)
+                .is_some_and(|w| m.start < w.start && adverb(w))
+                || self.text.word_starting(m.start).is_some_and(|w| {
+                    adverb(w)
+                        && w.len % 2 == 0
+                        && end == w.start + w.len / 2
+                        && doubled(self.chars, w.start, end, w.end())
+                }))
     }
 }
 
@@ -198,7 +183,7 @@ pub(super) fn around_with<T>(
 ) -> T {
     let words = crate::tests::dict_words(s);
     let text = Text::new(s, &words);
-    f(&Around::new(&text, &words, crate::tests::dict(), grammar))
+    f(&Around::new(&text, crate::tests::dict(), grammar))
 }
 
 /// [`around_with`] with no points found.
@@ -236,12 +221,8 @@ mod tests {
     }
 
     #[test]
-    fn the_words_around_a_position() {
+    fn the_char_and_the_word_around_a_position() {
         around("本を食べる", |a| {
-            assert_eq!(a.before(1).map(|w| w.base.as_str()), Some("本"));
-            assert!(a.before(0).is_none());
-            assert_eq!(a.word_at(3).map(|w| w.base.as_str()), Some("食べる"));
-            assert!(a.word_at(5).is_none());
             assert!(a.after_char(1, '本') && !a.after_char(0, '本'));
         });
         // Inside 学校, a word as written; not inside a conjugated one.

@@ -39,8 +39,7 @@ pub(super) fn join_numbers(chars: &[char], words: Vec<Word>) -> Vec<Word> {
         while ahead.len() < MAX_JOINED
             && let Some(last) = ahead.last()
             && let Some(next) = rest.next_if(|n| {
-                n.start == last.start + last.len
-                    && (kanji(chars, n) || never_again(chars, start, n))
+                n.start == last.end() && (kanji(chars, n) || never_again(chars, start, n))
             })
         {
             ahead.push(next);
@@ -53,7 +52,7 @@ pub(super) fn join_numbers(chars: &[char], words: Vec<Word>) -> Vec<Word> {
                 .take(n)
                 .all(|w| w.reasons.is_empty())
                 .then_some(())?;
-            Some((n, number_word(chars, start, last.start + last.len)?))
+            Some((n, number_word(chars, start, last.end())?))
         });
         if let Some((n, word)) = joined {
             out.push(word);
@@ -82,23 +81,20 @@ fn number_before(chars: &[char], end: usize) -> Option<usize> {
 
 fn kanji(chars: &[char], w: &Word) -> bool {
     chars
-        .get(w.start..w.start + w.len)
+        .get(w.start..w.end())
         .is_some_and(|s| s.iter().all(|&c| japanese_utils::is_kanji(c)))
 }
 
 /// Whether `next` is the と of ２度と "never again", a word of its own
 /// meaning.
 fn never_again(chars: &[char], start: usize, next: &Word) -> bool {
-    matches!(
-        chars.get(start..next.start + next.len),
-        Some(['2' | '２', '度', 'と'])
-    )
+    matches!(chars.get(start..next.end()), Some(['2' | '２', '度', 'と']))
 }
 
 /// ３日|間 of 3 and 日間, which reads as にっかん "daytime".
 fn days(chars: &[char], start: usize, w: &Word) -> Option<[Word; 2]> {
     let at = w.start + 1;
-    if chars.get(w.start..w.start + w.len)? != ['日', '間'] {
+    if chars.get(w.start..w.end())? != ['日', '間'] {
         return None;
     }
     let span = crate::lookup("間")
@@ -129,7 +125,7 @@ const COUNTERS: [(&str, &str); 4] = [("人", "にん"), ("名", "めい"), ("分
 fn read_as_counter(chars: &[char], w: &mut Word) {
     let Some((kanji, reading)) = COUNTERS.iter().find(|(k, _)| {
         chars
-            .get(w.start..w.start + w.len)
+            .get(w.start..w.end())
             .is_some_and(|s| s.iter().copied().eq(k.chars()))
     }) else {
         return;
@@ -208,10 +204,7 @@ mod tests {
             .iter()
             .map(|w| {
                 let reading = w.entry.map_or("", |e| e.reading_forms[0].text.as_str());
-                (
-                    chars[w.start..w.start + w.len].iter().collect(),
-                    reading.to_owned(),
-                )
+                (chars[w.start..w.end()].iter().collect(), reading.to_owned())
             })
             .collect()
     }

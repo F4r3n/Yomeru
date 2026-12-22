@@ -114,11 +114,11 @@ fn potential_read_otherwise(base: &str, object: bool) -> Option<bool> {
 }
 
 /// Whether a を before `w`, in its clause, gives it an object.
-fn has_object(chars: &[char], words: &[Word], w: &Word) -> bool {
-    words.iter().any(|o| {
-        o.start < w.start
-            && o.base == "を"
-            && !chars
+fn has_object(text: &Text<'_>, w: &Word) -> bool {
+    text.words_in(0, w.start).iter().any(|o| {
+        o.base == "を"
+            && !text
+                .chars
                 .get(o.start..w.start)
                 .unwrap_or_default()
                 .iter()
@@ -139,15 +139,15 @@ fn ends_command(chars: &[char], end: usize) -> bool {
 
 /// The forms `w` shows: its deinflection's, with a lexical causative's
 /// causative, less the readings the sentence rules out.
-fn shown_reasons(text: &Text<'_>, words: &[Word], w: &Word, lexical: bool) -> Reasons {
+fn shown_reasons(text: &Text<'_>, w: &Word, lexical: bool) -> Reasons {
     let mut reasons = w.reasons;
     if lexical {
         reasons = reasons.union(Reasons::of(&[Reason::Causative]));
     }
     if reasons.contains(Reason::Potential) {
-        reasons = potential_read(text, words, w, reasons);
+        reasons = potential_read(text, w, reasons);
     }
-    if reasons.contains(Reason::Imperative) && !ends_command(&text.chars, w.start + w.len) {
+    if reasons.contains(Reason::Imperative) && !ends_command(&text.chars, w.end()) {
         reasons = reasons.without(Reason::Imperative);
     }
     reasons
@@ -155,10 +155,10 @@ fn shown_reasons(text: &Text<'_>, words: &[Word], w: &Word, lexical: bool) -> Re
 
 /// `reasons` with the potential read as what `w` rather is: the verb
 /// 片づける, the adverb 敢えて, the passive 刺される.
-fn potential_read(text: &Text<'_>, words: &[Word], w: &Word, reasons: Reasons) -> Reasons {
+fn potential_read(text: &Text<'_>, w: &Word, reasons: Reasons) -> Reasons {
     // 片づける read as 片づく's potential is the verb 片づける, when it has
     // an object (状態を片づける; 落ち着けない is "can't").
-    let object = has_object(&text.chars, words, w);
+    let object = has_object(text, w);
     // あえて: the adverb 敢えて, not あう's potential.
     if (object && lexical_potential(&w.base))
         || entries_spelled(text.word(w)).any(|e| segment::classes(e).contains(Class::Adverb))
@@ -183,7 +183,7 @@ fn potential_read(text: &Text<'_>, words: &[Word], w: &Word, reasons: Reasons) -
 /// causative's, after what it shares with its own verb (働か|せた).
 fn ending_start(chars: &[char], w: &Word, lexical: Option<usize>) -> usize {
     let a_row_at = |p: usize| chars.get(p).is_some_and(|&c| a_row(c));
-    let last = w.start + w.len.saturating_sub(1);
+    let last = w.end().saturating_sub(1);
     if let Some(shared) = lexical {
         let after = w.start + shared;
         return (after + usize::from(a_row_at(after))).min(last);
@@ -211,22 +211,14 @@ fn only_inflects(m: &GrammarMatch, of: &[Inflection]) -> bool {
 impl Analyzer<'_> {
     /// Adds the words' conjugation points to `grammar`, the points found in
     /// the text, less those a point spelled as written already holds.
-    pub(crate) fn merge_conjugations(
-        &self,
-        text: &Text<'_>,
-        words: &[Word],
-        grammar: &mut Vec<GrammarMatch>,
-    ) {
+    pub(crate) fn merge_conjugations(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         // A verb form inside a conjugated word is what the word's
         // conjugation says, not what its text spells: 開催された is
         // passive, though れた also spells potential's ending.
         for m in grammar.iter_mut() {
-            let in_conjugated = text.holder(words, m.start).is_some_and(|w| {
-                w.entry.is_some()
-                    && !w.reasons.is_empty()
-                    && w.start <= m.start
-                    && m.end() <= w.start + w.len
-            });
+            let in_conjugated = text
+                .word_at(m.start)
+                .is_some_and(|w| w.entry.is_some() && !w.reasons.is_empty() && m.end() <= w.end());
             if in_conjugated {
                 m.entries
                     .retain(|e| !matches!(e.check, AnswerCheck::Inflection { .. }));
@@ -235,7 +227,7 @@ impl Analyzer<'_> {
         grammar.retain(|m| !m.entries.is_empty());
         // A conjugation the text matching already found (させられた as
         // causative-passive's pattern) isn't shown twice.
-        let mut conjugations = self.conjugation_matches(text, words);
+        let mut conjugations = self.conjugation_matches(text);
         conjugations.retain(|c| {
             !grammar
                 .iter()
@@ -257,7 +249,7 @@ impl Analyzer<'_> {
             !only_inflects(c, &FIXED)
                 || !grammar.iter().any(|m| {
                     m.start <= c.start
-                        && c.start + c.len <= m.start + m.len
+                        && c.end() <= m.end()
                         && (m.start, m.len) != (c.start, c.len)
                         && {
                             let t: String = text.chars.iter().skip(m.start).take(m.len).collect();
@@ -283,7 +275,7 @@ impl Analyzer<'_> {
             !only_inflects(c, &[Inflection::Past, Inflection::Negative])
                 || !grammar
                     .iter()
-                    .any(|m| c.start < m.start + m.len && m.start < c.start + c.len)
+                    .any(|m| c.start < m.end() && m.start < c.end())
         });
         grammar.extend(conjugations);
     }
@@ -291,10 +283,11 @@ impl Analyzer<'_> {
     /// The conjugation points of each conjugated word, on its ending. A
     /// causative-passive word shows that point, not causative and passive
     /// besides.
-    pub(crate) fn conjugation_matches(&self, text: &Text<'_>, words: &[Word]) -> Vec<GrammarMatch> {
+    pub(crate) fn conjugation_matches(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
         let mut deinflector = deinflect::Deinflector::default();
         let mut out = Vec::new();
-        for w in words
+        for w in text
+            .words
             .iter()
             .filter(|w| w.entry.is_some() && !oh_no(text, w))
         {
@@ -303,13 +296,13 @@ impl Analyzer<'_> {
             let lexical = (!w.reasons.contains(Reason::Causative))
                 .then(|| lexical_causative(&mut deinflector, &w.base))
                 .flatten();
-            let reasons = shown_reasons(text, words, w, lexical.is_some());
+            let reasons = shown_reasons(text, w, lexical.is_some());
             let entries = self.inflection_points(w, reasons);
             if entries.is_empty() {
                 continue;
             }
             let start = ending_start(&text.chars, w, lexical);
-            let len = w.start + w.len - start;
+            let len = w.end() - start;
             out.push(GrammarMatch::new(
                 start,
                 len,
@@ -401,7 +394,7 @@ mod tests {
         let has = |s: &str| {
             let words = crate::tests::dict_words(s);
             let eat = words.iter().find(|w| w.base == "食べる").unwrap();
-            has_object(&chars(s), &words, eat)
+            has_object(&Text::new(s, &words), eat)
         };
         assert!(has("本を食べる"));
         assert!(!has("本を、食べる"));

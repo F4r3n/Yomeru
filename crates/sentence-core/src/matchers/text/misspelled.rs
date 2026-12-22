@@ -9,13 +9,12 @@ impl PatternStart<'_> {
     /// "when it's done" (点数がよかったら), not "if you like", "if
     /// possible".
     pub(super) fn misspelled(&self, e: &GrammarEntry, matched: &str) -> bool {
-        let (text, words, start, head) = (self.text, self.words, self.pos, &self.head);
+        let (text, start, head) = (self.text, self.pos, &self.head);
         let chars = &text.chars;
         let after = start + matched.chars().count();
         let word_at = |p: usize, bases: &[&str]| {
-            words
-                .iter()
-                .any(|w| w.start == p && bases.contains(&w.base.as_str()))
+            text.word_starting(p)
+                .is_some_and(|w| bases.contains(&w.base.as_str()))
         };
         match e.id {
             PointId::GaSuru => word_at(start + 1, &DEKIRU),
@@ -95,9 +94,8 @@ impl PatternStart<'_> {
             // and a number, "among" (18チーム中の14位). 中 after a particle
             // stands alone: なか "inside" (業務の中で), not じゅう or ちゅう.
             PointId::ChuuJuu => {
-                words
-                    .iter()
-                    .any(|w| w.start + w.len == start && w.class == Class::Particle)
+                text.word_ending(start)
+                    .is_some_and(|w| w.class == Class::Particle)
                     || matches!(head, Head::Word { word: w, .. } if w.class == Class::Verb)
                     || (chars.get(start + 1) == Some(&'の')
                         && chars.get(start + 2).is_some_and(|&c| is_numeral(c)))
@@ -106,9 +104,8 @@ impl PatternStart<'_> {
             // at" (14位と低迷, 削減と強化した), not "and", "with".
             PointId::ToParticle => {
                 head.is(After::Amount)
-                    && words.iter().any(|w| {
-                        w.start == start + 1
-                            && (w.class == Class::Verb || w.reasons.contains(Reason::SuruStem))
+                    && text.word_starting(start + 1).is_some_and(|w| {
+                        w.class == Class::Verb || w.reasons.contains(Reason::SuruStem)
                     })
             }
             // After an amount 以上の is "N or more" (50人以上の), not "more
@@ -117,23 +114,22 @@ impl PatternStart<'_> {
             // Don't-do-it な goes after a verb one can choose to do: after
             // ある, a state or a potential (必要があるな, 見えるな) it
             // marvels.
-            PointId::NaProhibition => words.iter().any(|w| {
-                w.start + w.len == start
-                    && (w.reasons.contains(Reason::Potential)
-                        || [
-                            "ある",
-                            "有る",
-                            "できる",
-                            "出来る",
-                            "わかる",
-                            "分かる",
-                            "見える",
-                            "聞こえる",
-                            "要る",
-                            "違う",
-                            "似合う",
-                        ]
-                        .contains(&w.base.as_str()))
+            PointId::NaProhibition => text.word_ending(start).is_some_and(|w| {
+                w.reasons.contains(Reason::Potential)
+                    || [
+                        "ある",
+                        "有る",
+                        "できる",
+                        "出来る",
+                        "わかる",
+                        "分かる",
+                        "見える",
+                        "聞こえる",
+                        "要る",
+                        "違う",
+                        "似合う",
+                    ]
+                    .contains(&w.base.as_str())
             }),
             // After a particle, あり is a noun only before the copula or the
             // end (それもありだね "an option too"); going on, it is ある's
@@ -152,15 +148,11 @@ impl PatternStart<'_> {
             }
             // と before なる is the result (「…条約」となった), not a quote.
             PointId::ToQuote => word_at(after, &["なる"]),
-            PointId::Itasu => words
-                .iter()
-                .any(|w| w.start < start && start < w.start + w.len),
+            PointId::Itasu => text.word_around(start).is_some(),
             // み of a word with no kanji (きみ "you") isn't an adjective's.
-            PointId::MiSuffix => words.iter().any(|w| {
-                w.start < start
-                    && start < w.start + w.len
-                    && !text.word(w).chars().any(japanese_utils::is_kanji)
-            }),
+            PointId::MiSuffix => text
+                .word_around(start)
+                .is_some_and(|w| !text.word(w).chars().any(japanese_utils::is_kanji)),
             // てく before れ is てくれ (しないでくれ).
             PointId::TeIku => matched.ends_with('く') && chars.get(after) == Some(&'れ'),
             // The で of ないで isn't a て-form's: しないでくれ is ないで and
@@ -183,7 +175,7 @@ impl PatternStart<'_> {
     /// 集会でも勝ち名乗りを挙げた), as after など (ショップなどでも). After
     /// こと it can be "even" (ちょっとしたことでも理解に苦しむ).
     fn demo_is_de_mo(&self) -> bool {
-        let (text, words, start) = (self.text, self.words, self.pos);
+        let (text, start) = (self.text, self.pos);
         let end = start + 2;
         let clause_end = text
             .chars
@@ -191,7 +183,7 @@ impl PatternStart<'_> {
             .skip(end)
             .position(|c| "、。！？「」".contains(*c))
             .map_or(text.chars.len(), |p| end + p);
-        let in_clause = |w: &&Word| w.start >= end && w.start < clause_end;
+        let ahead = text.words_in(end, clause_end);
         ["など", "等"].iter().any(|w| text.before_is(start, w))
             || (start > 0
                 // Not after て (何としてでも) or an amount (少しでも長く),
@@ -202,10 +194,10 @@ impl PatternStart<'_> {
                 && !["少し", "ちょっと", "一つ", "一人", "一度", "一日", "一瞬"]
                     .iter()
                     .any(|w| text.before_is(start, w))
-                && !words.iter().filter(in_clause).any(|w| {
+                && !ahead.iter().any(|w| {
                     w.reasons.contains(Reason::Potential) || DEKIRU.contains(&w.base.as_str())
                 })
-                && words.iter().filter(in_clause).any(|w| {
+                && ahead.iter().any(|w| {
                     w.class == Class::Particle && ["が", "を"].contains(&w.base.as_str())
                 }))
     }
@@ -223,10 +215,8 @@ impl PatternStart<'_> {
         let demonstrative = ["これ", "それ", "ここ", "そこ"]
             .iter()
             .any(|w| text.before_is(start, w));
-        let verb_next = self
-            .words
-            .iter()
-            .find(|w| w.start == start + 2)
+        let verb_next = text
+            .word_starting(start + 2)
             .is_some_and(|w| w.class == Class::Verb || w.reasons.contains(Reason::SuruStem));
         // A date's より is "from, since" (22日より、ベイルートを).
         let date = head.is(After::Amount)
@@ -245,9 +235,8 @@ impl PatternStart<'_> {
         let (text, start) = (self.text, self.pos);
         // Past ほど, くらい: 3週間ほど前から.
         let around = ["ほど", "程", "くらい", "ぐらい"].iter().find_map(|w| {
-            text.before_is(start, w).then(|| {
-                head_before(&text.chars, self.words, start - w.chars().count()).is(After::Amount)
-            })
+            text.before_is(start, w)
+                .then(|| head_before(text, start - w.chars().count()).is(After::Amount))
         });
         self.head.is(After::Amount)
             || around == Some(true)
@@ -278,10 +267,9 @@ impl PatternStart<'_> {
     /// potential).
     fn form_of_plain_verb(&self, after: usize) -> bool {
         let start = self.pos;
-        self.words.iter().any(|w| {
+        self.text.word_around(start).is_some_and(|w| {
             w.class == Class::Verb
-                && w.start < start
-                && after <= w.start + w.len
+                && after <= w.end()
                 && w.reasons.is_empty()
                 && !deinflect::deinflect_with_reasons(&w.base).iter().any(|d| {
                     d.text != w.base

@@ -124,7 +124,7 @@ const MAX_PHRASE_CONTEXT: usize = 12;
 /// The text of `w` in `chars`.
 pub(crate) fn surface(chars: &[char], w: &Word) -> String {
     chars
-        .get(w.start..w.start + w.len)
+        .get(w.start..w.end())
         .unwrap_or_default()
         .iter()
         .collect()
@@ -149,7 +149,7 @@ fn split_phrases(
         // What follows, to the end of the clause.
         let after: String = chars
             .iter()
-            .skip(w.start + w.len)
+            .skip(w.end())
             .take(MAX_PHRASE_CONTEXT)
             .take_while(|&&c| !matches!(c, '、' | '。' | '，' | '．' | '！' | '？'))
             .collect();
@@ -204,7 +204,7 @@ fn split_phrases(
 /// やって|みろ in やってみろ, but not 話して|いる in 話している (話す is
 /// one word), or a name no entry covers (加野).
 fn hand_words(w: &Word, hand: &[Word]) -> Option<Vec<Word>> {
-    let end = w.start + w.len;
+    let end = w.end();
     let first = hand.iter().position(|h| h.start == w.start)?;
     let mut parts = Vec::new();
     for h in hand.get(first..)? {
@@ -355,7 +355,7 @@ impl<'a> Analyzer<'a> {
             alone
                 .grammar
                 .iter()
-                .any(|m| m.start < p.start && p.start < m.start + m.len)
+                .any(|m| m.start < p.start && p.start < m.end())
         });
         crossed.then_some(parts)
     }
@@ -374,8 +374,8 @@ impl<'a> Analyzer<'a> {
         // lists whole (家を出る) split, so its particle is a point too.
         let (words, phrases) = split_phrases(expressions.then_some(self), &chars, learned, hand);
         let text = Text::new(sentence, &words);
-        let mut grammar = self.text_matches(&text, &words);
-        self.merge_conjugations(&text, &words, &mut grammar);
+        let mut grammar = self.text_matches(&text);
+        self.merge_conjugations(&text, &mut grammar);
         // A point read off a word's form is found that way only: its
         // pattern (く) also matches as a verb's ending (負けた as 負く).
         for m in &mut grammar {
@@ -385,25 +385,25 @@ impl<'a> Analyzer<'a> {
         // A word that is a point of its own (まったく) isn't also read
         // off its form, nor a て a longer point holds (てあげる, くて).
         let reads: Vec<GrammarMatch> = self
-            .read_matches(&text, &words)
+            .read_matches(&text)
             .into_iter()
             .filter(|r| {
                 !grammar.iter().any(|m| {
                     (m.start, m.len) == (r.start, r.len)
-                        || (r.len == 1 && m.start <= r.start && r.start < m.start + m.len)
+                        || (r.len == 1 && m.start <= r.start && r.start < m.end())
                 })
             })
             .collect();
         grammar.extend(reads);
-        drop_misreads(&text, &words, &mut grammar);
-        self.unask_invitations(&text, &words, &mut grammar);
+        drop_misreads(&text, &mut grammar);
+        self.unask_invitations(&text, &mut grammar);
         self.ask_not(&text.chars, &mut grammar);
-        self.try_to(&text, &words, &mut grammar);
-        self.copula(&text, &words, &mut grammar);
-        self.time_words(&text, &words, &mut grammar);
-        self.drop_strays(&text, &words, &mut grammar);
-        self.dropped_particles(&words, &mut grammar);
-        let slots = self.fitting_slots(&text, &words);
+        self.try_to(&text, &mut grammar);
+        self.copula(&text, &mut grammar);
+        self.time_words(&text, &mut grammar);
+        self.drop_strays(&text, &mut grammar);
+        self.dropped_particles(&text, &mut grammar);
+        let slots = self.fitting_slots(&text);
         self.not_yet(&text.chars, &slots, &mut grammar);
         grammar.extend(slots);
         grammar.sort_by_key(|m| (m.start, std::cmp::Reverse(m.len)));

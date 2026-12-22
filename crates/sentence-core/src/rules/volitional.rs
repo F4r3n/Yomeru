@@ -9,7 +9,7 @@ impl Analyzer<'_> {
     /// to" (入ろうと思います). Neither とする "suppose" nor
     /// うと "whether or not" is there. And とする inside a word is that
     /// word's (ちょっとした, 必要とする).
-    pub(crate) fn try_to(&self, text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
+    pub(crate) fn try_to(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         let (try_to, wont, mean_to) = (
             self.dict.by_id(PointId::YouToSuru),
             self.dict.by_id(PointId::YouToShinai),
@@ -32,7 +32,7 @@ impl Analyzer<'_> {
             } else {
                 &try_to
             };
-            if after_volitional(text, words, m.start)
+            if after_volitional(text, m.start)
                 && let Some(e) = read
             {
                 m.entries = vec![e.clone()];
@@ -53,12 +53,12 @@ impl Analyzer<'_> {
 }
 
 /// Whether a volitional ending in う ends at `at` (放そう|と).
-fn after_volitional(text: &Text<'_>, words: &[Word], at: usize) -> bool {
+fn after_volitional(text: &Text<'_>, at: usize) -> bool {
     at > 0
         && text.chars.get(at - 1) == Some(&'う')
-        && words
-            .iter()
-            .any(|w| w.start + w.len == at && w.reasons.contains(Reason::Volitional))
+        && text
+            .word_ending(at)
+            .is_some_and(|w| w.reasons.contains(Reason::Volitional))
 }
 
 #[cfg(test)]
@@ -70,8 +70,8 @@ mod tests {
         let s = "食べようと";
         let words = crate::tests::dict_words(s);
         let text = Text::new(s, &words);
-        assert!(after_volitional(&text, &words, 4));
-        assert!(!after_volitional(&text, &words, 3));
-        assert!(!after_volitional(&text, &words, 0));
+        assert!(after_volitional(&text, 4));
+        assert!(!after_volitional(&text, 3));
+        assert!(!after_volitional(&text, 0));
     }
 }

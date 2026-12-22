@@ -12,7 +12,7 @@ use crate::*;
 /// - と "and"/"with" where the と quotes (ケンと呼ぶ),
 /// - かも, 何も or あれ inside a longer word (あたかも, 何もかも,
 ///   あれば).
-pub(crate) fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<GrammarMatch>) {
+pub(crate) fn drop_misreads(text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
     let adverbs: Vec<(usize, usize)> = grammar
         .iter()
         .filter(|m| m.has(PointId::KuAdverb))
@@ -22,7 +22,7 @@ pub(crate) fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<G
         if m.kind != MatchKind::Text {
             continue;
         }
-        let head = head_before(&text.chars, words, m.start);
+        let head = head_before(text, m.start);
         let end = m.end();
         let matched = text.slice(m.start, end).unwrap_or_default();
         // Where a と quotes, it isn't "and" or "with" too.
@@ -33,14 +33,13 @@ pub(crate) fn drop_misreads(text: &Text<'_>, words: &[Word], grammar: &mut Vec<G
             PointId::NiParticle => !adverbs.iter().any(|&(s, l)| s <= m.start && end <= s + l),
             PointId::YouNiPurpose => !as_or_how(&head),
             PointId::AmariNai => matched.contains("ない") || negative_after(&text.chars, end),
-            PointId::Kamoshirenai | PointId::KaMoQuestionWords => !words.iter().any(|w| {
-                let w_end = w.start + w.len;
-                (w.start < m.start && m.start < w_end) || (w.start < end && end < w_end)
-            }),
+            PointId::Kamoshirenai | PointId::KaMoQuestionWords => {
+                text.word_around(m.start).is_none() && text.word_around(end).is_none()
+            }
             // あれ of あれば, a verb's form; not その of そのよう.
-            PointId::KoSoADo => !words
-                .iter()
-                .any(|w| !w.reasons.is_empty() && w.start <= m.start && end <= w.start + w.len),
+            PointId::KoSoADo => !text
+                .word_at(m.start)
+                .is_some_and(|w| !w.reasons.is_empty() && end <= w.end()),
             _ => true,
         });
     }
@@ -86,7 +85,7 @@ mod tests {
     fn you_ni_after_a_past_verb_is_as() {
         let after = |s: &str| {
             let words = crate::tests::dict_words(s);
-            as_or_how(&head_before(&chars(s), &words, 3))
+            as_or_how(&head_before(&Text::new(s, &words), 3))
         };
         assert!(after("食べたように"));
         assert!(!after("食べるように"));

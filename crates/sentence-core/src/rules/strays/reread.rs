@@ -70,9 +70,11 @@ impl Around<'_> {
     fn verbs_temo(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
         m.has(PointId::Demo)
             && spot.spelled == "でも"
-            && self.words.iter().any(|w| {
-                w.class == Class::Verb && w.start < spot.start && spot.start <= w.start + w.len
-            })
+            && spot
+                .start
+                .checked_sub(1)
+                .and_then(|p| self.text.word_at(p))
+                .is_some_and(|w| w.class == Class::Verb)
             && self.set(m, PointId::Temo)
     }
 
@@ -85,7 +87,7 @@ impl Around<'_> {
     ) -> bool {
         if m.has(PointId::NDesu)
             && spot.spelled.starts_with('の')
-            && self.before(spot.start).is_some_and(|w| {
+            && self.text.word_ending(spot.start).is_some_and(|w| {
                 w.reasons.is_empty()
                     && !matches!(
                         w.class,

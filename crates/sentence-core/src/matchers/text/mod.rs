@@ -13,7 +13,6 @@ const DEKIRU: [&str; 2] = ["できる", "出来る"];
 /// say about the points that may start there.
 struct PatternStart<'a> {
     text: &'a Text<'a>,
-    words: &'a [Word],
     pos: usize,
     /// What a point starting here comes after.
     head: Head<'a>,
@@ -46,29 +45,26 @@ struct PatternStart<'a> {
 /// 泳い|だ): its っ, ん or い opens no point (not って "they say", not
 /// んだ), and its て, で, た or だ alone is the form's ending (not the
 /// copula だ), read only as the て-form point.
-fn sound_change(text: &Text<'_>, words: &[Word], p: usize) -> bool {
+fn sound_change(text: &Text<'_>, p: usize) -> bool {
     let ending = |c: &char| ['て', 'で', 'た', 'だ'].contains(c);
     text.chars
         .get(p)
         .is_some_and(|c| ['っ', 'ん', 'い'].contains(c))
         && text.chars.get(p + 1).is_some_and(ending)
-        && text.holder(words, p).is_some_and(|w| {
+        && text.word_at(p).is_some_and(|w| {
             w.start < p
-                && p + 1 < w.start + w.len
+                && p + 1 < w.end()
                 && ((matches!(w.class, Class::Verb | Class::Auxiliary) && !w.reasons.is_empty())
                     // An expression in its own past (だった).
                     || (w.class == Class::Expression
-                        && text.chars.get(w.start + w.len - 1).is_some_and(ending)))
+                        && text.chars.get(w.end() - 1).is_some_and(ending)))
         })
 }
 
 /// The end of the plain verb whose last kana is at `start` (食べ|る).
-fn verb_tail_end(text: &Text<'_>, words: &[Word], start: usize) -> Option<usize> {
-    let w = text.holder(words, start).filter(|w| {
-        w.start < start
-            && start + 1 == w.start + w.len
-            && w.class == Class::Verb
-            && w.reasons.is_empty()
+fn verb_tail_end(text: &Text<'_>, start: usize) -> Option<usize> {
+    let w = text.word_at(start).filter(|w| {
+        w.start < start && start + 1 == w.end() && w.class == Class::Verb && w.reasons.is_empty()
     })?;
     let u_row = text.chars.get(start).is_some_and(|&c| {
         matches!(
@@ -76,16 +72,16 @@ fn verb_tail_end(text: &Text<'_>, words: &[Word], start: usize) -> Option<usize>
             'う' | 'く' | 'ぐ' | 'す' | 'つ' | 'ぬ' | 'ぶ' | 'む' | 'る'
         )
     });
-    u_row.then_some(w.start + w.len)
+    u_row.then_some(w.end())
 }
 
 impl<'a> PatternStart<'a> {
-    fn new(text: &'a Text<'a>, words: &'a [Word], start: usize) -> Self {
+    fn new(text: &'a Text<'a>, start: usize) -> Self {
         let soft_start = !text.can_start(start);
         let okurigana = soft_start
-            && text.holder(words, start).is_some_and(|w| {
-                w.start < start && start < w.start + w.len && w.class == Class::Adjective
-            })
+            && text
+                .word_around(start)
+                .is_some_and(|w| w.class == Class::Adjective)
             && text.soft_start(start)
             && start > 0
             && text
@@ -98,17 +94,14 @@ impl<'a> PatternStart<'a> {
                 .is_some_and(|&c| japanese_utils::is_kana(c));
         Self {
             text,
-            words,
             pos: start,
-            head: head_before(&text.chars, words, start),
+            head: head_before(text, start),
             soft_start,
             inside: soft_start && !text.soft_start(start),
-            own_ending: start > 0 && sound_change(text, words, start - 1),
+            own_ending: start > 0 && sound_change(text, start - 1),
             okurigana,
-            tail_end: verb_tail_end(text, words, start),
-            word_here: text
-                .holder(words, start)
-                .filter(|w| w.start == start && w.len >= 2),
+            tail_end: verb_tail_end(text, start),
+            word_here: text.word_starting(start).filter(|w| w.len >= 2),
             refused: Cell::new(0),
             unread_rest: RefCell::default(),
         }
@@ -132,10 +125,7 @@ impl<'a> PatternStart<'a> {
     fn prefix_end(&self, len: usize) -> bool {
         self.word_here.is_some_and(|w| {
             len < w.len && {
-                let rest = self
-                    .text
-                    .slice(self.pos + len, w.start + w.len)
-                    .unwrap_or_default();
+                let rest = self.text.slice(self.pos + len, w.end()).unwrap_or_default();
                 !jmdict_core::lookup(rest).is_empty()
                     || jmdict_core::lookup(&format!("{rest}い"))
                         .iter()
@@ -176,7 +166,7 @@ impl<'a> PatternStart<'a> {
         if let Some(&(_, unread)) = self.unread_rest.borrow().iter().find(|(e, _)| *e == end) {
             return unread;
         }
-        let rest = self.text.slice(end, w.start + w.len).unwrap_or_default();
+        let rest = self.text.slice(end, w.end()).unwrap_or_default();
         let n = rest.chars().count();
         let unread = !segment::candidates_at(rest, 0, &segment::Costs::default())
             .iter()
@@ -192,14 +182,14 @@ impl<'a> PatternStart<'a> {
     fn whole_word(&self, entries: &[Arc<GrammarEntry>], len: usize) -> bool {
         let (text, start) = (self.text, self.pos);
         entries.iter().all(|e| e.after.is_empty())
-            && self.words.iter().any(|w| {
+            && text.word_at(start).is_some_and(|w| {
                 (w.start == start
                     && (w.len == len
                         // Or up to a point's edge inside it: the に of には.
                         || (len < w.len && text.edge(start + len))))
                     // Or from one to its end: the か of ですか.
                     || (w.start < start
-                        && start + len == w.start + w.len
+                        && start + len == w.end()
                         && text.can_start(start))
             })
     }
@@ -208,21 +198,21 @@ impl<'a> PatternStart<'a> {
 impl Analyzer<'_> {
     /// The longest text pattern at each point that ends where it may,
     /// less those inside a longer one.
-    pub(crate) fn text_matches(&self, text: &Text<'_>, words: &[Word]) -> Vec<GrammarMatch> {
+    pub(crate) fn text_matches(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
         let mut found = Vec::new();
         for start in 0..text.len() {
-            if sound_change(text, words, start) {
+            if sound_change(text, start) {
                 continue;
             }
             let Some(rest) = text.from(start) else {
                 continue;
             };
-            let pattern_start = PatternStart::new(text, words, start);
+            let pattern_start = PatternStart::new(text, start);
             if let Some(m) = self.text_match_from(&pattern_start, rest) {
                 found.push(m);
             }
         }
-        drop_nested(found, text, words)
+        drop_nested(found, text)
     }
 
     /// The longest text pattern from `start` that ends where it may.
@@ -259,7 +249,7 @@ impl Analyzer<'_> {
 /// shown hides a longer one: みたい inside てみたい doesn't hide the たい.
 /// Any point hides a particle (ずに, itself inside a point, still holds
 /// its に).
-fn drop_nested(found: Vec<GrammarMatch>, text: &Text<'_>, words: &[Word]) -> Vec<GrammarMatch> {
+fn drop_nested(found: Vec<GrammarMatch>, text: &Text<'_>) -> Vec<GrammarMatch> {
     let within = |m: &GrammarMatch, o: &GrammarMatch| {
         (o.start, o.len) != (m.start, m.len) && o.start <= m.start && m.end() <= o.end()
     };
@@ -284,9 +274,9 @@ fn drop_nested(found: Vec<GrammarMatch>, text: &Text<'_>, words: &[Word]) -> Vec
         let end = m.end();
         // ます of a polite word, not of ますます.
         let masu = m.has(PointId::Masu)
-            && words.iter().any(|w| {
-                w.start <= m.start && end <= w.start + w.len && w.reasons.contains(Reason::Polite)
-            });
+            && text
+                .word_at(m.start)
+                .is_some_and(|w| end <= w.end() && w.reasons.contains(Reason::Polite));
         found.iter().zip(&top).any(|(o, &top)| {
             let spelled = !masu
                 && o.entries.iter().any(|e| {
@@ -314,7 +304,7 @@ fn drop_nested(found: Vec<GrammarMatch>, text: &Text<'_>, words: &[Word]) -> Vec
 mod tests {
     use super::*;
 
-    fn text_of<'s>(sentence: &'s str, words: &[Word]) -> Text<'s> {
+    fn text_of<'s>(sentence: &'s str, words: &'s [Word]) -> Text<'s> {
         Text::new(sentence, words)
     }
 
@@ -323,8 +313,8 @@ mod tests {
         let s = "本を泳いだ";
         let words = crate::tests::dict_words(s);
         let text = text_of(s, &words);
-        assert!(sound_change(&text, &words, 3));
-        assert!(!sound_change(&text, &words, 2) && !sound_change(&text, &words, 4));
+        assert!(sound_change(&text, 3));
+        assert!(!sound_change(&text, 2) && !sound_change(&text, 4));
     }
 
     #[test]
@@ -332,9 +322,9 @@ mod tests {
         let s = "食べる時";
         let words = crate::tests::dict_words(s);
         let text = text_of(s, &words);
-        assert_eq!(verb_tail_end(&text, &words, 2), Some(3));
-        assert_eq!(verb_tail_end(&text, &words, 1), None);
-        assert_eq!(verb_tail_end(&text, &words, 3), None);
+        assert_eq!(verb_tail_end(&text, 2), Some(3));
+        assert_eq!(verb_tail_end(&text, 1), None);
+        assert_eq!(verb_tail_end(&text, 3), None);
     }
 
     #[test]
@@ -360,12 +350,12 @@ mod tests {
             m(1, 2, &[PointId::Mou]),
             m(1, 1, &[PointId::MoParticle]),
         ];
-        assert_eq!(spans(drop_nested(found, &text, &words)), [(0, 3)]);
+        assert_eq!(spans(drop_nested(found, &text)), [(0, 3)]);
         // の ending a point its pattern doesn't spell shows.
         let found = vec![m(0, 3, &[PointId::Mou]), m(2, 1, &[PointId::NoParticle])];
-        assert_eq!(spans(drop_nested(found, &text, &words)), [(0, 3), (2, 1)]);
+        assert_eq!(spans(drop_nested(found, &text)), [(0, 3), (2, 1)]);
         // Apart, both stay.
         let found = vec![m(0, 2, &[PointId::Mou]), m(3, 1, &[PointId::MoParticle])];
-        assert_eq!(spans(drop_nested(found, &text, &words)), [(0, 2), (3, 1)]);
+        assert_eq!(spans(drop_nested(found, &text)), [(0, 2), (3, 1)]);
     }
 }

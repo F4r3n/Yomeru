@@ -116,7 +116,7 @@ impl Around<'_> {
                 .chain(added)
                 .any(|m| m.start <= at && at < m.end() && m.entries.iter().any(|e| kin(id, e.id)))
         };
-        for w in self.words {
+        for w in self.text.words {
             // する's passive written apart from its noun (創設|され,
             // 立件は|されなかった): される is the passive.
             if w.base == "される"
@@ -157,7 +157,7 @@ fn ending_in(text: &Text<'_>, w: &Word, form: &Ending) -> Option<(usize, usize, 
         .find_map(|e| spelled.rfind(e).map(|b| (b, *e)))?;
     let start = w.start + spelled.get(..byte)?.chars().count();
     if form.to_end {
-        return Some((start, w.start + w.len - start, id));
+        return Some((start, w.end() - start, id));
     }
     let len = ending.chars().count();
     // てい of たどっていった is ていく's.

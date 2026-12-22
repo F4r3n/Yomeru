@@ -113,21 +113,22 @@ impl<'a> Answer<'a> {
 
     /// Whether a word starts or ends at `p`.
     fn edge(&self, p: usize) -> bool {
-        self.words
-            .iter()
-            .any(|w| w.start == p || w.start + w.len == p)
+        self.word_at(p).is_some_and(|w| w.start == p)
+            || p.checked_sub(1)
+                .and_then(|q| self.word_at(q))
+                .is_some_and(|w| w.end() == p)
     }
 
     /// A one-char word starts at `p` (を of ことを, に of 上に).
     fn lone(&self, p: usize) -> bool {
-        self.words.iter().any(|w| w.start == p && w.len == 1)
+        self.word_at(p).is_some_and(|w| w.start == p && w.len == 1)
     }
 
     /// The word holding `p`.
     fn word_at(&self, p: usize) -> Option<&'a Word> {
-        self.words
-            .iter()
-            .find(|w| w.start <= p && p < w.start + w.len)
+        // In order, so the last one starting by `p`.
+        let i = self.words.partition_point(|w| w.start <= p);
+        self.words.get(i.checked_sub(1)?).filter(|w| p < w.end())
     }
 
     /// Whether `piece` is spelled at `p`.
@@ -239,7 +240,7 @@ impl<'a> Answer<'a> {
             self.breakdown
                 .grammar
                 .iter()
-                .any(|m| m.len >= n && self.spelled_at(m.start + m.len - n, first))
+                .any(|m| m.len >= n && self.spelled_at(m.end() - n, first))
                 || self.holders.iter().any(|h| {
                     matches!(h.holder, Holder::Phrase(_))
                         && ((h.start..=h.end().saturating_sub(n))

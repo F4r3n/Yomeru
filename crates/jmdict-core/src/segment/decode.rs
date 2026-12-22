@@ -319,7 +319,7 @@ mod tests {
                 .collect();
             join_lone_kanji(&text, words)
                 .iter()
-                .map(|w| text[w.start..w.start + w.len].iter().collect::<String>())
+                .map(|w| text[w.start..w.end()].iter().collect::<String>())
                 .collect::<Vec<_>>()
                 .join("|")
         };
