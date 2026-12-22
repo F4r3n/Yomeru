@@ -1,13 +1,12 @@
-//! Words of a production answer that say the same as a word of the sentence
-//! it is compared with, in another tone: 購入した for 買った,
+//! Words of a production answer with the basic meaning of a word of the
+//! sentence it is compared with, in another tone: 購入した for 買った,
 //! 召し上がる for 食べる. Only the words of `data/word-families.tsv`, written
-//! by hand: a wrong synonym would teach a mistake, so any other word is left
-//! without a comment. A help for the eye, never a grade.
+//! by hand. The note describes the words ([`WordPair::note`]) and never says
+//! that one can replace the other: a list can't know that of a sentence.
 
-use std::collections::BTreeSet;
 use std::ops::Range;
 
-use jmdict_types::{PartOfSpeech as P, WordEntry};
+use jmdict_types::{Class, PartOfSpeech as P, WordEntry};
 
 use crate::platform::SentenceWord;
 
@@ -60,20 +59,20 @@ pub enum Respect {
 pub struct WordPair {
     pub answer: PairWord,
     pub reference: PairWord,
-    /// Both are conjugated alike, politeness aside. False when a server
-    /// too old to say sent the words.
-    pub same_form: bool,
 }
 
 impl WordPair {
-    /// Whether the answer's word is as good as the reference's: conjugated
-    /// alike, and only a step more or less formal. Another respect changes
-    /// who is meant, and a rough word how one comes across.
-    pub fn is_close(&self) -> bool {
-        let (a, r) = (self.answer.tone, self.reference.tone);
-        let step = (a.register as u8).abs_diff(r.register as u8) <= 1;
-        let rough = a.register == WordRegister::Rough || r.register == WordRegister::Rough;
-        self.same_form && step && !rough && a.respect == r.respect && a.masculine == r.masculine
+    /// What the tones of the two words are, where they differ: "購入する is
+    /// formal. 買う is the everyday word."
+    pub fn note(&self) -> String {
+        [
+            self.answer.describe(self.reference.tone),
+            self.reference.describe(self.answer.tone),
+        ]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(" ")
     }
 }
 
@@ -84,6 +83,48 @@ pub struct PairWord {
     /// The dictionary form, in kana when the sentence writes it so.
     pub word: String,
     pub tone: Tone,
+    /// A verb, する included: its respect is for who does it.
+    pub verb: bool,
+}
+
+impl PairWord {
+    /// A sentence on what this word has that a word of tone `other` hasn't,
+    /// if anything.
+    fn describe(&self, other: Tone) -> Option<String> {
+        let Tone {
+            register,
+            respect,
+            masculine,
+        } = self.tone;
+        let plain = respect == Respect::Plain && other.respect == Respect::Plain;
+        let register = (register != other.register)
+            .then_some(match register {
+                WordRegister::Rough => Some("can sound rough or blunt"),
+                WordRegister::Casual => Some("is casual"),
+                WordRegister::Neutral => plain.then_some("is the everyday word"),
+                WordRegister::Formal => Some("is formal"),
+            })
+            .flatten();
+        let masculine = (masculine && !other.masculine).then_some("is mostly used by men");
+        let respect = (respect != other.respect)
+            .then_some(match (respect, self.verb) {
+                (Respect::Plain, _) => None,
+                (Respect::Honorific, true) => {
+                    Some("is honorific: for what someone you respect does, never you")
+                }
+                (Respect::Honorific, false) => Some(
+                    "is respectful: usually for other people, their family or things, \
+                     or to address someone",
+                ),
+                (Respect::Humble, _) => Some("is humble: for what you or your side do"),
+            })
+            .flatten();
+        let parts: Vec<&str> = [register, masculine, respect]
+            .into_iter()
+            .flatten()
+            .collect();
+        (!parts.is_empty()).then(|| format!("{} {}.", self.word, parts.join(" and ")))
+    }
 }
 
 /// The words of `answer` that stand for a word of `reference` in another
@@ -174,11 +215,11 @@ fn pair(answer: &str, a: &SentenceWord, reference: &str, r: &SentenceWord) -> Op
         at: w.start..w.start + w.len,
         word: dictionary_form(text, w) + if m.with_suru { "する" } else { "" },
         tone: m.tone,
+        verb: m.with_suru || is_verb(&w.entry),
     };
     Some(WordPair {
         answer: word(answer, a, of_a),
         reference: word(reference, r, of_r),
-        same_form: same_form(a, r),
     })
 }
 
@@ -222,13 +263,13 @@ fn dictionary_form(text: &str, w: &SentenceWord) -> String {
     }
 }
 
-fn same_form(a: &SentenceWord, b: &SentenceWord) -> bool {
-    let form = |w: &SentenceWord| -> Option<BTreeSet<String>> {
-        // 勉強した is a noun with する: that isn't a difference of form.
-        let aside = |r: &&String| !matches!(r.as_str(), "polite" | "suru-stem");
-        Some(w.reasons.as_ref()?.iter().filter(aside).cloned().collect())
-    };
-    matches!((form(a), form(b)), (Some(x), Some(y)) if x == y)
+/// Whether an entry is first a verb.
+fn is_verb(e: &WordEntry) -> bool {
+    e.senses
+        .iter()
+        .take(1)
+        .flat_map(|s| s.pos.iter())
+        .any(|p| p.class() == Some(Class::Verb))
 }
 
 /// Whether an entry is grammar rather than vocabulary: a particle, a copula.
@@ -290,27 +331,17 @@ mod tests {
     }
 
     #[test]
-    fn a_step_of_politeness_is_close() {
+    fn a_word_of_another_tone_is_found() {
         let found = bought(&["past", "polite", "suru-stem"], &[]);
         assert_eq!(found.len(), 1);
         let p = &found[0];
-        assert!(p.is_close());
         assert_eq!(p.answer.tone, tone(WordRegister::Formal, Respect::Plain));
         assert_eq!(
             p.reference.tone,
             tone(WordRegister::Neutral, Respect::Plain)
         );
         assert_eq!((p.answer.at.clone(), p.reference.at.clone()), (2..8, 2..5));
-    }
-
-    #[test]
-    fn another_conjugation_or_an_unknown_one_is_not_close() {
-        assert!(!bought(&["polite", "suru-stem"], &[])[0].is_close());
-        let mut old = book(word(2, 2, (1012980, "遣る", P::VerbGodanRu), &[]));
-        old[2].reasons = None;
-        let reference = book(word(2, 3, (1352320, "上げる", P::VerbIchidan), &[]));
-        let found = word_pairs("本をやる", &old, "本をあげる", &reference, &[]);
-        assert!(!found[0].is_close());
+        assert_eq!(p.note(), "購入する is formal. 買う is the everyday word.");
     }
 
     #[test]
@@ -330,36 +361,57 @@ mod tests {
     }
 
     #[test]
-    fn only_a_step_of_register_is_close() {
+    fn the_note_says_only_what_differs() {
         use Respect::{Honorific, Humble, Plain};
         use WordRegister::{Casual, Formal, Neutral, Rough};
-        let close = |a: Tone, r: Tone| {
-            let word = |tone| PairWord {
+        let note = |a: (&str, Tone, bool), r: (&str, Tone, bool)| {
+            let word = |(word, tone, verb): (&str, Tone, bool)| PairWord {
                 at: 0..1,
-                word: String::new(),
+                word: word.to_owned(),
                 tone,
+                verb,
             };
             WordPair {
                 answer: word(a),
                 reference: word(r),
-                same_form: true,
             }
-            .is_close()
+            .note()
         };
-        assert!(close(tone(Casual, Plain), tone(Neutral, Plain)));
-        assert!(close(tone(Formal, Plain), tone(Neutral, Plain)));
-        // 奥様, 奥さん.
-        assert!(close(tone(Formal, Honorific), tone(Neutral, Honorific)));
-        assert!(!close(tone(Casual, Plain), tone(Formal, Plain)));
-        assert!(!close(tone(Rough, Plain), tone(Casual, Plain)));
-        assert!(!close(tone(Neutral, Honorific), tone(Neutral, Plain)));
-        assert!(!close(tone(Neutral, Honorific), tone(Neutral, Humble)));
-        // 僕, 私.
-        let boku = Tone {
+        let men = |t: Tone| Tone {
             masculine: true,
-            ..tone(Neutral, Plain)
+            ..t
         };
-        assert!(!close(boku, tone(Neutral, Plain)));
+        let taberu = ("食べる", tone(Neutral, Plain), true);
+        let meshiagaru = ("召し上がる", tone(Neutral, Honorific), true);
+        let boku = ("僕", men(tone(Neutral, Plain)), false);
+        let honorific = "召し上がる is honorific: for what someone you respect does, never you.";
+        assert_eq!(note(meshiagaru, taberu), honorific);
+        assert_eq!(note(taberu, meshiagaru), honorific);
+        assert_eq!(
+            note(("いただく", tone(Neutral, Humble), true), meshiagaru),
+            format!("いただく is humble: for what you or your side do. {honorific}")
+        );
+        assert_eq!(
+            note(("食う", men(tone(Rough, Plain)), true), taberu),
+            "食う can sound rough or blunt and is mostly used by men. \
+             食べる is the everyday word."
+        );
+        assert_eq!(
+            note(boku, ("私", tone(Neutral, Plain), false)),
+            "僕 is mostly used by men."
+        );
+        // Both are men's words, both respectful: only the register differs.
+        assert_eq!(
+            note(("俺", men(tone(Casual, Plain)), false), boku),
+            "俺 is casual. 僕 is the everyday word."
+        );
+        assert_eq!(
+            note(
+                ("奥様", tone(Formal, Honorific), false),
+                ("奥さん", tone(Neutral, Honorific), false)
+            ),
+            "奥様 is formal."
+        );
     }
 
     #[test]

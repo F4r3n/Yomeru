@@ -1,7 +1,8 @@
-# Words that say the same thing in another tone, for the back of a grammar
-# production card. Written and checked by hand. A word stays out if it can
-# replace the other in only some of its meanings (帰宅 is "go home", not 国に
-# 帰る), and so does a synonym with a nuance of its own.
+# Words of the same basic meaning in another tone, for the notes on the back of
+# a grammar production card. Written by hand. The note only describes the
+# words: most can't replace each other in every sentence, and the card never
+# says they can. A word stays out when it differs in more than tone (死ぬ,
+# 亡くなる) or mostly means something else (うまい, "skilful").
 #
 # Columns: the meaning; the register (rough, casual, neutral, formal); the
 # respect (honorific: for someone respected, never oneself; humble: for what
@@ -10,8 +11,8 @@
 # する (購入する), and counts only with it: 購入の目的 is no 買う. です and ます
 # aren't here: the conjugation has them.
 #
-# Words of one family with the same tone are never compared: 申し上げる raises
-# the listener and 申す is only courteous, so neither replaces the other.
+# Words of one family with the same tone are never compared: nothing here
+# says how 申し上げる and 申す differ.
 #
 # Verbs
 eat	rough	-	masculine	1592100	食う

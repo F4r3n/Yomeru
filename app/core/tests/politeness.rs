@@ -63,16 +63,47 @@ fn known_pairs() {
         assert_eq!(found.len(), 1, "{answer} / {reference}: {found:?}");
         found.remove(0)
     };
-    for (answer, reference) in [
-        ("本を購入した", "本を買った"),
-        ("本を購入しました", "本を買った"),
-        ("彼は友人です", "彼は友達です"),
-        ("友人に会った", "友達に会った"),
-        ("でかい犬がいる", "大きい犬がいる"),
-        ("ちょっと待って", "少し待って"),
+    for (answer, reference, note) in [
+        (
+            "本を購入した",
+            "本を買った",
+            "購入する is formal. 買う is the everyday word.",
+        ),
+        (
+            "本を購入しました",
+            "本を買った",
+            "購入する is formal. 買う is the everyday word.",
+        ),
+        // Another tense doesn't change what the words are.
+        (
+            "本を購入する",
+            "本を買った",
+            "購入する is formal. 買う is the everyday word.",
+        ),
+        (
+            "友人に会った",
+            "友達に会った",
+            "友人 is formal. 友達 is the everyday word.",
+        ),
+        (
+            "でかい犬がいる",
+            "大きい犬がいる",
+            "でかい is casual. 大きい is the everyday word.",
+        ),
+        ("奥様に会った", "奥さんに会った", "奥様 is formal."),
+        (
+            "先生がご覧になる",
+            "先生が見る",
+            "ご覧になる is honorific: for what someone you respect does, never you.",
+        ),
+        (
+            "先生のお宅",
+            "先生の家",
+            "お宅 is respectful: usually for other people, their family or things, \
+             or to address someone.",
+        ),
     ] {
-        let p = one(answer, reference);
-        assert!(p.is_close(), "{p:?}");
+        assert_eq!(one(answer, reference).note(), note);
     }
     let plain = Tone {
         register: WordRegister::Neutral,
@@ -100,12 +131,7 @@ fn known_pairs() {
     ] {
         let p = one(answer, reference);
         assert_eq!((p.answer.tone, p.reference.tone), (tone, plain), "{p:?}");
-        assert!(!p.is_close(), "{p:?}");
     }
-    // Both honorific.
-    assert!(one("奥様に会った", "奥さんに会った").is_close());
-    // Another tense stays one.
-    assert!(!one("本を購入する", "本を買った").is_close());
     // Alike, but not the same: no comment.
     for (answer, reference) in [
         ("とても嬉しい", "とても楽しい"),
@@ -113,12 +139,12 @@ fn known_pairs() {
         ("お金を貸す", "お金を借りる"),
         ("値段を上げる", "値段が上がる"),
         ("猫がある", "猫がいる"),
-        // Alike in some of their meanings only.
         // Two kinds of humble.
         ("お礼を申し上げる", "お礼を申す"),
         // A noun for a verb.
         ("到着が遅れた", "着くが遅れた"),
         ("購入の予定", "買う予定"),
+        // Not listed.
         ("国に帰宅する", "国に帰る"),
         ("天気がよろしい", "天気がよい"),
     ] {
@@ -162,8 +188,8 @@ fn tanaka() {
             .unwrap();
         by_english.entry(en.trim()).or_default().insert(ja);
     }
-    let mut out = String::from("answer\treference\tclose\tenglish\ta\tb\n");
-    let (mut compared, mut found, mut close) = (0, 0, 0);
+    let mut out = String::from("answer\treference\tnote\tenglish\ta\tb\n");
+    let (mut compared, mut found) = (0, 0);
     for (en, sentences) in by_english.iter().filter(|(_, s)| s.len() > 1) {
         let read: Vec<(&str, Vec<SentenceWord>)> =
             sentences.iter().map(|s| (*s, words(s))).collect();
@@ -172,19 +198,18 @@ fn tanaka() {
                 compared += 1;
                 for p in word_pairs(a, wa, b, wb, &[]) {
                     found += 1;
-                    close += usize::from(p.is_close());
                     let word = |w: &PairWord| {
                         let t = w.tone;
                         let male = if t.masculine { " masculine" } else { "" };
                         format!("{} {:?} {:?}{male}", w.word, t.register, t.respect)
                     };
                     let (x, y) = (word(&p.answer), word(&p.reference));
-                    writeln!(out, "{x}\t{y}\t{}\t{en}\t{a}\t{b}", p.is_close()).unwrap();
+                    writeln!(out, "{x}\t{y}\t{}\t{en}\t{a}\t{b}", p.note()).unwrap();
                 }
             }
         }
     }
-    eprintln!("{compared} sentence pairs: {found} word pairs, {close} close");
+    eprintln!("{compared} sentence pairs: {found} word pairs");
     if let Ok(path) = std::env::var("PAIRS_OUT") {
         std::fs::write(path, out).unwrap();
     }

@@ -16,6 +16,7 @@ use crate::example_words::TappableExample;
 use crate::grammar::{
     AnswerCheck, Diff, Example, GrammarEntry, Jlpt, Register, Span, Verdict, WordHint,
     bare_formation, closest_also, hint_words, plain, register, sentence_diff, topic_is_optional,
+    word_pairs,
 };
 use crate::icons::{Icon, IconName};
 use crate::idb::{
@@ -837,6 +838,38 @@ fn WordHints(words: Vec<WordHint>) -> Element {
     }
 }
 
+/// What to say of the answer's words that are in another tone than those of
+/// the sentence it is `compared` with ([`word_pairs`]): at most two notes.
+/// A topic left out of the comparison gets none, or 僕は would each time.
+fn word_notes(
+    answer: &str,
+    compared: &str,
+    words: &HashMap<String, Vec<SentenceWord>>,
+    diff: &Diff,
+    in_point: &[bool],
+) -> Vec<String> {
+    let (Some(a), Some(b)) = (words.get(answer), words.get(compared)) else {
+        return Vec::new();
+    };
+    let optional = |topic: &Option<std::ops::Range<usize>>, at: usize| {
+        topic.as_ref().is_some_and(|t| t.contains(&at))
+    };
+    let mut notes = Vec::new();
+    for pair in word_pairs(answer, a, compared, b, in_point) {
+        if optional(&diff.a_optional, pair.answer.at.start)
+            || optional(&diff.b_optional, pair.reference.at.start)
+        {
+            continue;
+        }
+        let note = pair.note();
+        if !notes.contains(&note) {
+            notes.push(note);
+        }
+    }
+    notes.truncate(2);
+    notes
+}
+
 /// The back of a production card: the user's answer and the reference,
 /// with what one has and the other lacks marked ([`sentence_diff`]), the
 /// point marked in the reference, and the point. `accepted`: the check
@@ -910,6 +943,16 @@ fn ProductionBack(
             ),
             _ => None,
         }
+    };
+    let word_notes = match &words {
+        Some(w) if typed => word_notes(
+            &answer,
+            compared,
+            w,
+            &d,
+            if also.is_none() { &in_point } else { &[] },
+        ),
+        _ => Vec::new(),
     };
     // A check-accepted answer says so: the marks alone don't show it's right.
     let accepted_note = if typed && accepted {
@@ -995,6 +1038,9 @@ fn ProductionBack(
             }
             if let Some(note) = register_note {
                 div { class: "grammar-verdict register", "{note}" }
+            }
+            for note in word_notes {
+                div { key: "{note}", class: "grammar-verdict register", "{note}" }
             }
             // The point's card, closed: a tap opens its full explanation.
             div { class: "grammar-back-point",
