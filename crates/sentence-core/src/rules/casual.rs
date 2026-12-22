@@ -92,7 +92,9 @@ fn named_by_ga(words: &[Word]) -> bool {
 
 /// A verb or an adjective, not the copula's ではない (のではない).
 fn predicate(w: &Word) -> bool {
-    matches!(w.class, Class::Verb | Class::Adjective) && !w.base.starts_with('で')
+    let copula = ["では", "でも", "でない", "である", "でござる"];
+    matches!(w.class, Class::Verb | Class::Adjective)
+        && !copula.iter().any(|c| w.base.starts_with(c))
 }
 
 /// Whether `w` is しまった "oh no!", a sentence of its own, not しまう's past.

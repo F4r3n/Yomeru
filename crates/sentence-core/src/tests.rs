@@ -106,10 +106,11 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(90, "忘れる", "わすれる", vec![P::VerbIchidan], "to forget"),
             word(91, "", "しまう", vec![P::VerbGodanU], "to put away"),
             word(88, "必要とする", "ひつようとする", vec![P::Expression, P::VerbSuru], "to require"),
+            word(92, "", "でかい", vec![P::Adjective], "huge"),
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 50\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 51\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("tachi", 2, "ら", "彼{ら}。", ""),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
@@ -228,6 +229,7 @@ pub(crate) fn dict() -> &'static GrammarDict {
             ),
             point("te-form-sequence", 47, "て", "食べ{て}走る。", "reads = [\"te-form\"]"),
             point("no-nominalizer", 48, "のは", "食べる{のは}いい。", ""),
+            point("desu", 50, "です", "本{です}。", "forms = [\"でない\", \"だった\"]"),
             point("ta-form", 49, "た", "食べ{た}。", "check = { inflection = [\"past\"] }"),
         );
         GrammarDict::from_bytes(&grammar_core::compile(&toml).unwrap().bytes).unwrap()
@@ -668,11 +670,21 @@ fn a_verbs_past_ending_isnt_the_copula() {
 }
 
 #[test]
+fn deru_not_going_out_isnt_the_copula() {
+    let desu = |s: &str| ids(s).contains(&"desu".to_owned());
+    assert!(desu("本です"));
+    assert!(!desu("学校にでない"));
+}
+
+#[test]
 fn a_dropped_particle_leaves_the_nominalizer() {
     let nominalizes = |s: &str| ids(s).contains(&"no-nominalizer".to_owned());
     assert!(nominalizes("食べるの忘れた"));
     // An adjective's too: "the red one", as in 赤いのを.
     assert!(nominalizes("高いの食べる"));
+    // で opens the word, not a ではない.
+    assert!(nominalizes("でかいの食べる"));
+    assert!(nominalizes("食べるのでる"));
     assert!(!nominalizes("本の時"));
     assert!(!nominalizes("食べるの"));
 }

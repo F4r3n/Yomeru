@@ -69,6 +69,7 @@ impl PatternStart<'_> {
             || self.before_own_masu(end)
             || (self.own_ending && len == 1 && e.pattern != "て")
             || self.copula_on_verb(e, matched)
+            || self.copula_in_deru(e, matched)
             || self.negative_stem(e, end)
             || self.even_if(e, end)
             || !self.affix(e, len)
@@ -264,6 +265,25 @@ impl PatternStart<'_> {
                     .keys()
                     .any(|k| k.trim_start_matches('〜').starts_with('た')))
                 || (matched.starts_with('で') && e.id == PointId::Desu))
+    }
+
+    /// The で of 電話にでない is 出る's: no です, で or でなく starts there. In
+    /// 幸せでなかった the word is でる too, but not 出る; and right after a
+    /// noun (人のためでなく) it's the copula misread, so a particle comes before.
+    fn copula_in_deru(&self, e: &GrammarEntry, matched: &str) -> bool {
+        let particle = |w: &Word| w.class == Class::Particle;
+        [PointId::Desu, PointId::DeParticle, PointId::DeWaNaku].contains(&e.id)
+            && matched.starts_with('で')
+            && self.text.holder(self.words, self.pos).is_some_and(|w| {
+                w.start == self.pos
+                    && w.base == "でる"
+                    && w.entry.is_some_and(|e| crate::entry::spelled(e, "出る"))
+            })
+            && self.pos > 0
+            && self
+                .text
+                .holder(self.words, self.pos - 1)
+                .is_some_and(particle)
     }
 
     /// The て of ても is "even if", not なくて "not …, and" (しなくても) nor
