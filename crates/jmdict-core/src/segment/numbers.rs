@@ -102,16 +102,7 @@ fn days(chars: &[char], start: usize, w: &Word) -> Option<[Word; 2]> {
         .find(|e| e.reading_forms.iter().any(|r| r.text.as_str() == "かん"))?;
     Some([
         number_word(chars, start, at)?,
-        Word {
-            start: at,
-            len: 1,
-            entry: Some(span),
-            base: "間".to_owned(),
-            class: Class::Suffix,
-            stem: 1,
-            attach: 1,
-            ..w.clone()
-        },
+        Word::whole(at, 1, "間".to_owned(), Some(span), Class::Suffix),
     ])
 }
 
@@ -159,18 +150,7 @@ fn number_word(chars: &[char], start: usize, end: usize) -> Option<Word> {
     } else {
         c.iter().next()?
     };
-    let len = end - start;
-    Some(Word {
-        start,
-        len,
-        entry: Some(entry),
-        base,
-        reasons: Reasons::EMPTY,
-        class,
-        stem: len,
-        attach: len,
-        phrase: false,
-    })
+    Some(Word::whole(start, end - start, base, Some(entry), class))
 }
 
 /// Whether `e` is what `base` reads as, of the entries spelled so: １日 is

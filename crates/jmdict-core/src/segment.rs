@@ -91,6 +91,27 @@ pub struct Word {
 }
 
 impl Word {
+    /// An unconjugated word, written as `base`.
+    fn whole(
+        start: usize,
+        len: usize,
+        base: String,
+        entry: Option<&'static Entry>,
+        class: Class,
+    ) -> Self {
+        Self {
+            start,
+            len,
+            entry,
+            base,
+            reasons: Reasons::EMPTY,
+            class,
+            stem: len,
+            attach: len,
+            phrase: false,
+        }
+    }
+
     /// The char after its last.
     pub fn end(&self) -> usize {
         self.start + self.len

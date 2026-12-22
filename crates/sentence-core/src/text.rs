@@ -12,6 +12,15 @@ pub(crate) const CLAUSE_END: &str = "、。，．！？!?";
 /// Ends a sentence, or the quote it closes.
 pub(crate) const SENTENCE_END: &str = "。！？!?」』…";
 
+/// The text of `w` in `chars`.
+pub(crate) fn surface(chars: &[char], w: &Word) -> String {
+    chars
+        .get(w.start..w.end())
+        .unwrap_or_default()
+        .iter()
+        .collect()
+}
+
 /// The text from `from` to the clause's end.
 pub(crate) fn clause_from(chars: &[char], from: usize) -> String {
     chars

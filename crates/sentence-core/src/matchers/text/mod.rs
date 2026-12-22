@@ -9,6 +9,26 @@ use std::cell::RefCell;
 /// できる in kana and kanji.
 const DEKIRU: [&str; 2] = ["できる", "出来る"];
 
+/// The points shown inside a longer point that ends with them (see
+/// [`drop_nested`]): ます, ている, ていた, ていく, てくる, たい, ば, たら, なさい
+/// and the particles の, に, は, か.
+const NESTED_SHOWN: &[PointId] = &[
+    PointId::Masu,
+    PointId::Nasai,
+    PointId::TeIru,
+    PointId::TeIta,
+    PointId::TeIku,
+    PointId::TeKuru,
+    PointId::Tai,
+    PointId::Ba,
+    PointId::Tara,
+    PointId::NoParticle,
+    PointId::NiParticle,
+    PointId::WaParticle,
+    PointId::KaParticle,
+    PointId::QuestionKa,
+];
+
 /// A position text patterns are tried from, and what the words around it
 /// say about the points that may start there.
 struct PatternStart<'a> {

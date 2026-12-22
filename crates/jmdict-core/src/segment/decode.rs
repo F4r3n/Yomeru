@@ -216,18 +216,7 @@ fn name(chars: &[char], start: usize, end: usize) -> Word {
             c.iter().next().unwrap_or(Class::Unknown)
         }
     });
-    let len = end - start;
-    Word {
-        start,
-        len,
-        entry,
-        base,
-        reasons: Reasons::EMPTY,
-        class,
-        stem: len,
-        attach: len,
-        phrase: false,
-    }
+    Word::whole(start, end - start, base, entry, class)
 }
 
 #[cfg(test)]

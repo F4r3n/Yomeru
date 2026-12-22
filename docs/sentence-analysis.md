@@ -27,11 +27,11 @@ sentence ──► segment (jmdict-core)    words: entry, base form, conjugation
 
 | Piece | Where |
 |---|---|
-| Word lattice | `crates/jmdict-core/src/segment.rs` |
-| Learned weights (where words split) | `crates/jmdict-core/src/segment/learned.rs`, `crates/jmdict-core/data/segment-weights.bin` |
+| Word lattice | `crates/jmdict-core/src/segment.rs` (the flow), `segment/` (`candidates.rs`, `costs.rs`, `nodes.rs`, `decode.rs`, `split.rs`, `numbers.rs`…) |
+| Learned weights (where words split) | `crates/jmdict-core/src/segment/learned.rs` (reading with them), `learned/` (`features.rs`, `lattice.rs`, `train.rs`, `weights.rs`), `crates/jmdict-core/data/segment-weights.bin` |
 | Deinflection (conjugated → dictionary form) | `crates/deinflect` |
-| Grammar matching | `crates/sentence-core/src/`: `lib.rs` (`analyze`), `matchers/` (text, slots, conjugations, word forms), `rules/` (the general rules; `rules/strays.rs` for points out of place), `head.rs` (`after` kinds, `inside_glosses`), `text.rs` (word edges) |
-| Answer check | `crates/sentence-core/src/check.rs` |
+| Grammar matching | `crates/sentence-core/src/`: `lib.rs` (`analyze`), `phrases.rs` (phrases split into their words), `matchers/` (text, slots, conjugations, word forms), `rules/` (the general rules; `rules/strays/` for points out of place), `head.rs` (`after` kinds, `inside_glosses`), `text.rs` (the sentence with its words, and where they let a pattern start and end) |
+| Answer check | `crates/sentence-core/src/check/` |
 | Grammar data and its per-point flags | `data/grammar.toml`, `crates/grammar-core/src/types.rs` |
 | Server endpoint | `POST /api/sentence-breakdown` (`server/src/api/lookup.rs`) |
 | Offline (Android) | `app/core/src/native/dict.rs` |
@@ -329,7 +329,7 @@ The general rules in code (each comment in `rules/` and `matchers/` names its ex
 `pieces`: one piece for text, one per piece for slots, which the UI
 highlights.
 
-## 3. The answer check (`check.rs`)
+## 3. The answer check (`check/`)
 
 `Analyzer::check_answer(id, answer, vocab)` tells a production card
 whether the typed sentence uses the card's point. It is a help for the
