@@ -68,7 +68,7 @@ impl PatternStart<'_> {
             || self.cuts_conjugated_word(e, end)
             || self.before_own_masu(end)
             || (self.own_ending && len == 1 && e.pattern != "て")
-            || self.copula_on_past(e, matched)
+            || self.copula_on_verb(e, matched)
             || self.negative_stem(e, end)
             || self.even_if(e, end)
             || !self.affix(e, len)
@@ -255,20 +255,27 @@ impl PatternStart<'_> {
 
     /// The だ of 学んだ is the past's, not the copula: a point starts on it
     /// only as the voiced た it also spells (だら of 飲んだら, たら), not
-    /// だの of 学んだの, nor だから of 学んだから.
-    fn copula_on_past(&self, e: &GrammarEntry, matched: &str) -> bool {
+    /// だの of 学んだの, nor だから of 学んだから. Nor is the で of 読んでない
+    /// です's: it is ている's.
+    fn copula_on_verb(&self, e: &GrammarEntry, matched: &str) -> bool {
         self.own_ending
-            && matched.starts_with('だ')
-            && !e
-                .keys()
-                .any(|k| k.trim_start_matches('〜').starts_with('た'))
+            && ((matched.starts_with('だ')
+                && !e
+                    .keys()
+                    .any(|k| k.trim_start_matches('〜').starts_with('た')))
+                || (matched.starts_with('で') && e.id == PointId::Desu))
     }
 
     /// The て of ても is "even if", not なくて "not …, and" (しなくても) nor
-    /// どうやって "how" (どうやっても "no matter how").
+    /// どうやって "how" (どうやっても "no matter how"); but も may open the
+    /// next word (しなくて|もう).
     fn even_if(&self, e: &GrammarEntry, end: usize) -> bool {
         [PointId::Nakute, PointId::DouYatte].contains(&e.id)
             && self.text.chars.get(end) == Some(&'も')
+            && self
+                .text
+                .holder(self.words, end)
+                .is_none_or(|w| w.start < end || w.len == 1)
     }
 
     /// A godan verb's negative stem before its own ない is no point: やら of

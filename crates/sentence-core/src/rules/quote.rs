@@ -169,6 +169,11 @@ impl<'a> Quote<'a> {
     /// The verb may come past adverbs, a 、 and the subject:
     /// としばしば言われる, と、私はふと思った.
     fn verb_ahead(&self) -> bool {
+        // とは思わない: は between the quote and its verb, which is right
+        // after it. Else とは defines (幸せとは自分が感じるものだ).
+        if self.chars.get(self.end) == Some(&'は') {
+            return self.verb_at(self.end + 1);
+        }
         let mut at = self.end;
         for _ in 0..5 {
             if self.verb_at(at) {
@@ -188,8 +193,8 @@ impl<'a> Quote<'a> {
         if self.chars.get(at) == Some(&'、') {
             return Some(at + 1);
         }
-        // とも報告した, とは思わない: も or は between the quote and its verb.
-        if at == self.end && self.chars.get(at).is_some_and(|c| ['も', 'は'].contains(c)) {
+        // とも報告した: "also" between the quote and its verb.
+        if at == self.end && self.chars.get(at) == Some(&'も') {
             return Some(at + 1);
         }
         let w = self.words.iter().find(|w| w.start == at && w.len > 0)?;
@@ -316,6 +321,9 @@ mod tests {
         assert!(quotes("本と思う", 2, false));
         // Past a 、 and the subject: と、彼女は思う.
         assert!(quotes("本と、彼女は思う", 2, false));
+        // とは思う, right before the verb only.
+        assert!(quotes("本とは思う", 2, false));
+        assert!(!quotes("本とは彼女が思う", 2, false));
         // とも思う: "also".
         assert!(quotes("本とも思う", 2, false));
     }

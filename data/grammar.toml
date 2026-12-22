@@ -15704,7 +15704,6 @@ examples = [
   { source = "yomeru", id = "y2", ja = "安全{という点から考えると}、この車がいい。", en = "From a safety point of view, this car is better." },
   { source = "yomeru", id = "y3", ja = "この部屋の悪い{点}は、駅から遠いことだ。", en = "The bad point about this room is that it's far from the station." },
 ]
-inside_glosses = ["point"]
 
 [[point]]
 id = "nashi"

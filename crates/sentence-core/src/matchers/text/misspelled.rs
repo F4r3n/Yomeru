@@ -63,6 +63,10 @@ impl PatternStart<'_> {
             // あまり after an amount is "over" (1,200人あまりの).
             PointId::AmariNi => head.is(After::Amount),
             PointId::Demo => self.demo_is_de_mo(),
+            // 点 ending 交差点, 弱点: a kind of point, not "in terms of".
+            PointId::Ten => {
+                matched.starts_with('点') && !text.word_start(start) && text.word_end(start + 1)
+            }
             // どうでもいい "who cares" is a phrase of its own.
             PointId::TeMoIi => text.before_is(start, "どう"),
             // ぶ of a verb before よう: 飛ぶような, not 〜ぶる's ぶよう.

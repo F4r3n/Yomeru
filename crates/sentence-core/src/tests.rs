@@ -671,6 +671,8 @@ fn a_verbs_past_ending_isnt_the_copula() {
 fn a_dropped_particle_leaves_the_nominalizer() {
     let nominalizes = |s: &str| ids(s).contains(&"no-nominalizer".to_owned());
     assert!(nominalizes("食べるの忘れた"));
+    // An adjective's too: "the red one", as in 赤いのを.
+    assert!(nominalizes("高いの食べる"));
     assert!(!nominalizes("本の時"));
     assert!(!nominalizes("食べるの"));
 }

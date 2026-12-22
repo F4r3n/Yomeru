@@ -890,6 +890,7 @@
 で@2 de-particle
 た ta-form
 となる to-naru
+で de-particle
 
 # 1920310
 「証拠開示に対する意識の低さは、厳しく非難されなければならない」とした。

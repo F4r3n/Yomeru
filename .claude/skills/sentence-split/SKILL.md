@@ -238,9 +238,9 @@ Casual text (`data/grammar-casual.txt`, 100 Tatoeba sentences outside the
 Tanaka corpus, `draw_casual.py` seed 2212): on first contact (2026-12-22)
 found 94.9%, right 95.6%, 22 missed, 19 noise. Once fixed on, it is tuned:
 draw a new seed for an honest number. Fixed the same day (5 missed, 2 noise
-left; all gold sets 424 → 401 noise, 234 → 213 missed; corpus unchanged):
+left; all gold sets 424 → 399 noise, 234 → 210 missed; corpus unchanged):
 - これって, 走れって (the deinflector undoes no potential or volitional before
-  っ), 学んだの (`copula_on_past`), 行かなきゃ (なきゃ → ない), ちまう.
+  っ), 学んだの (`copula_on_verb`), 行かなきゃ (なきゃ → ない), ちまう.
 - `keep.rs`: やら of やらなければ (`negative_stem`), しなくても and
   どうやっても (`even_if`), けっ|こう (`is_word`). たら shows inside てみたら.
 - `rules/casual.rs`: 買うの忘れた, 私がカナダ人だって分かった, しまった！

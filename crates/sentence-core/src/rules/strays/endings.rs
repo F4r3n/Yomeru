@@ -6,17 +6,28 @@
 use super::around::Around;
 use crate::*;
 
-/// Each form, its point and its endings as written, longest first.
-const ENDINGS: [(Reason, PointId, &[&str]); 8] = [
-    (
-        Reason::Polite,
-        PointId::Masu,
-        &["ませんでした", "ません", "ました", "ます"],
-    ),
-    (
-        Reason::Progressive,
-        PointId::TeIru,
-        &[
+/// A form a conjugated word holds, and the point it shows.
+struct Ending {
+    reason: Reason,
+    point: PointId,
+    /// How it is written, the first found winning.
+    spelled: &'static [&'static str],
+    /// `spelled` are the helper verb's stems, and the match goes on to the
+    /// word's end: てみ is the てみたい of 食べさせてみたい.
+    to_end: bool,
+}
+
+const ENDINGS: [Ending; 8] = [
+    Ending {
+        reason: Reason::Polite,
+        point: PointId::Masu,
+        spelled: &["ませんでした", "ません", "ました", "ます"],
+        to_end: false,
+    },
+    Ending {
+        reason: Reason::Progressive,
+        point: PointId::TeIru,
+        spelled: &[
             "ていた",
             "でいた",
             "ている",
@@ -31,100 +42,68 @@ const ENDINGS: [(Reason, PointId, &[&str]); 8] = [
             "でる",
             "てい",
             "でい",
+            "てなかった",
+            "でなかった",
+            "てない",
+            "でない",
         ],
-    ),
-    (
-        Reason::Desiderative,
-        PointId::Tai,
-        &["たかった", "たくない", "たくて", "たい", "たく"],
-    ),
-    (
-        Reason::TeIku,
-        PointId::TeIku,
-        &[
+        to_end: false,
+    },
+    Ending {
+        reason: Reason::Desiderative,
+        point: PointId::Tai,
+        spelled: &["たかった", "たくない", "たくて", "たい", "たく"],
+        to_end: false,
+    },
+    Ending {
+        reason: Reason::TeIku,
+        point: PointId::TeIku,
+        spelled: &[
             "ていっ",
-            "て行っ",
             "ていき",
-            "て行き",
             "ていく",
-            "て行く",
             "ていか",
             "ていけ",
+            "ていこ",
+            "て行",
             "でいっ",
-            "で行っ",
             "でいき",
-            "で行き",
             "でいく",
-            "で行く",
             "でいか",
             "でいけ",
+            "でいこ",
+            "で行",
         ],
-    ),
-    (
-        Reason::TeKuru,
-        PointId::TeKuru,
-        &[
-            "てきた",
-            "て来た",
-            "てくる",
-            "て来る",
-            "てきて",
-            "て来て",
-            "てきま",
-            "て来ま",
-            "てこな",
-            "て来な",
-            "できた",
-            "で来た",
-            "でくる",
-            "で来る",
-            "できて",
-            "で来て",
-            "できま",
-            "で来ま",
-            "でこな",
-            "で来な",
+        to_end: true,
+    },
+    Ending {
+        reason: Reason::TeKuru,
+        point: PointId::TeKuru,
+        spelled: &[
+            "てき", "てく", "てこ", "て来", "でき", "でく", "でこ", "で来",
         ],
-    ),
-    (
-        Reason::Completion,
-        PointId::TeShimau,
-        &[
-            "てしまった",
-            "でしまった",
-            "てしまう",
-            "でしまう",
-            "てしまい",
-            "でしまい",
-            "てしまっ",
-            "でしまっ",
-            "ちゃった",
-            "じゃった",
-            "ちゃう",
-            "じゃう",
-            "ちゃっ",
-            "じゃっ",
+        to_end: true,
+    },
+    Ending {
+        reason: Reason::Completion,
+        point: PointId::TeShimau,
+        spelled: &["てしま", "でしま", "ちゃ", "じゃ", "ちま", "じま"],
+        to_end: true,
+    },
+    Ending {
+        reason: Reason::TryDoing,
+        point: PointId::TeMiru,
+        spelled: &["てみ", "でみ"],
+        to_end: true,
+    },
+    Ending {
+        reason: Reason::TeOku,
+        point: PointId::TeOku,
+        spelled: &[
+            "てお", "でお", "とい", "とく", "とか", "とこ", "どい", "どく",
         ],
-    ),
-    (
-        Reason::TryDoing,
-        PointId::TeMiru,
-        &["てみた", "でみた", "てみる", "でみる", "てみて", "でみて"],
-    ),
-    (
-        Reason::TeOku,
-        PointId::TeOku,
-        &[
-            "ておいた",
-            "でおいた",
-            "ておく",
-            "でおく",
-            "ておき",
-            "でおき",
-            "ておい",
-            "でおい",
-        ],
-    ),
+        to_end: true,
+    },
 ];
 
 impl Around<'_> {
@@ -147,8 +126,8 @@ impl Around<'_> {
             {
                 added.push(GrammarMatch::new(w.start, 2, vec![e], MatchKind::Text));
             }
-            for &(reason, id, endings) in &ENDINGS {
-                let Some((start, len, id)) = ending_in(self.text, w, reason, id, endings) else {
+            for form in &ENDINGS {
+                let Some((start, len, id)) = ending_in(self.text, w, form) else {
                     continue;
                 };
                 if !shown(added, start, id)
@@ -161,15 +140,10 @@ impl Around<'_> {
     }
 }
 
-/// Where the ending of the form `reason` lies in `w`, as `(start, len)`,
+/// Where the ending of `form` lies in `w`, as `(start, len)`,
 /// and the point it shows: ていた is ていた's own point.
-fn ending_in(
-    text: &Text<'_>,
-    w: &Word,
-    reason: Reason,
-    id: PointId,
-    endings: &[&str],
-) -> Option<(usize, usize, PointId)> {
+fn ending_in(text: &Text<'_>, w: &Word, form: &Ending) -> Option<(usize, usize, PointId)> {
+    let (reason, id) = (form.reason, form.point);
     // ていった is ていく's: no ている in it.
     if !w.reasons.contains(reason)
         || (reason == Reason::Progressive && w.reasons.contains(Reason::TeIku))
@@ -177,10 +151,14 @@ fn ending_in(
         return None;
     }
     let spelled = text.word(w);
-    let (byte, ending) = endings
+    let (byte, ending) = form
+        .spelled
         .iter()
         .find_map(|e| spelled.rfind(e).map(|b| (b, *e)))?;
     let start = w.start + spelled.get(..byte)?.chars().count();
+    if form.to_end {
+        return Some((start, w.start + w.len - start, id));
+    }
     let len = ending.chars().count();
     // てい of たどっていった is ていく's.
     if reason == Reason::Progressive
@@ -230,15 +208,14 @@ mod tests {
 
     fn ending(sentence: &str, w: &Word, form: usize) -> Option<(usize, usize, PointId)> {
         let text = Text::new(sentence, &[]);
-        let (reason, id, endings) = ENDINGS[form];
-        ending_in(&text, w, reason, id, endings)
+        ending_in(&text, w, &ENDINGS[form])
     }
 
     #[test]
     fn a_passives_te_shimau_is_an_ending() {
         let form = ENDINGS
             .iter()
-            .position(|(r, ..)| *r == Reason::Completion)
+            .position(|e| e.reason == Reason::Completion)
             .unwrap();
         let w = word(0, 7, &[Reason::Passive, Reason::Completion]);
         assert_eq!(
@@ -247,6 +224,22 @@ mod tests {
         );
         let w = word(0, 4, &[Reason::Passive]);
         assert_eq!(ending("殴られる", &w, form), None);
+    }
+
+    #[test]
+    fn a_helper_goes_on_to_the_words_end() {
+        let form = |r: Reason| ENDINGS.iter().position(|e| e.reason == r).unwrap();
+        // てみたい, not てみた.
+        let w = word(0, 8, &[Reason::Causative, Reason::TryDoing]);
+        assert_eq!(
+            ending("食べさせてみたい", &w, form(Reason::TryDoing)),
+            Some((4, 4, PointId::TeMiru))
+        );
+        let w = word(0, 5, &[Reason::Progressive, Reason::Negative]);
+        assert_eq!(
+            ending("読んでない", &w, form(Reason::Progressive)),
+            Some((2, 3, PointId::TeIru))
+        );
     }
 
     #[test]
