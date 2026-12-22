@@ -10,6 +10,9 @@
 # JMdict entry id; the word. A noun JMdict lists that is a verb here has its
 # する (購入する), and counts only with it: 購入の目的 is no 買う. です and ます
 # aren't here: the conjugation has them.
+# A word in kana counts only as its entry's first reading, since the others can
+# have another tone (わたくしたち, おとっさん); one that hasn't is written after
+# a space (皆 みんな).
 #
 # Words of one family with the same tone are never compared: nothing here
 # says how 申し上げる and 申す differ.
@@ -96,7 +99,7 @@ why	formal	-	-	1577120	何故
 but	casual	-	-	1007370	だけど
 but	casual	-	-	1008460	でも
 but	formal	-	-	1505990	然し
-well then	casual	-	-	1005900	じゃあ
+well then	casual	-	-	1005900	じゃあ じゃ
 well then	neutral	-	-	1008450	では
 yes	casual	-	-	1001090	うん
 yes	neutral	-	-	1010080	はい
@@ -121,7 +124,7 @@ you	rough	-	masculine	1002290	お前
 you	rough	-	-	1979920	あんた
 person	neutral	-	-	1580640	人
 person	neutral	honorific	-	1516925	方
-everyone	neutral	-	-	1202150	皆
+everyone	neutral	-	-	1202150	皆 みんな
 everyone	neutral	honorific	-	1202170	皆さん
 everyone	formal	honorific	-	1202260	皆様
 man	rough	-	-	1419990	男

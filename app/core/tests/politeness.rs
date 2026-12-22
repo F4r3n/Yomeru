@@ -92,6 +92,21 @@ fn known_pairs() {
         ),
         ("奥様に会った", "奥さんに会った", "奥様 is formal."),
         (
+            "みんなが来た",
+            "皆様が来た",
+            "皆様 is formal and is respectful: usually for other people, their family or things, or to address someone.",
+        ),
+        (
+            "友だちに会った",
+            "友人に会った",
+            "友だち is the everyday word. 友人 is formal.",
+        ),
+        (
+            "これをした",
+            "これをなさった",
+            "なさる is honorific: for what someone you respect does, never you.",
+        ),
+        (
             "先生がご覧になる",
             "先生が見る",
             "ご覧になる is honorific: for what someone you respect does, never you.",
@@ -139,6 +154,9 @@ fn known_pairs() {
         ("お金を貸す", "お金を借りる"),
         ("値段を上げる", "値段が上がる"),
         ("猫がある", "猫がいる"),
+        // Another tone than its entry's first reading.
+        ("わたくしたちは学生です", "我々は学生です"),
+        ("おとっさんに会った", "父に会った"),
         // Two kinds of humble.
         ("お礼を申し上げる", "お礼を申す"),
         // A noun for a verb.
@@ -162,13 +180,18 @@ fn the_families_name_their_entries() {
         // 購入する is the entry 購入.
         let line = line.strip_suffix("する").unwrap_or(line);
         let c: Vec<&str> = line.split('\t').collect();
+        let (word, also) = c[5].split_once(' ').unwrap_or((c[5], ""));
         let e = jmdict_core::dictionary::lookup_by_sequence(c[4].parse().unwrap())
             .unwrap_or_else(|| panic!("no entry: {line}"));
         assert!(
-            e.kanji_forms.iter().any(|k| k.text == c[5])
-                || e.reading_forms.iter().any(|r| r.text == c[5]),
+            e.kanji_forms.iter().any(|k| k.text == word)
+                || e.reading_forms.iter().any(|r| r.text == word),
             "{line}: {}",
             e.headword()
+        );
+        assert!(
+            also.is_empty() || e.reading_forms.iter().any(|r| r.text == also),
+            "{line}"
         );
     }
 }

@@ -215,11 +215,12 @@ fn word_families(path: &Path) -> String {
         if words.iter().any(|(s, f, _)| (*s, *f) == (seq, family)) {
             fail("the word is in the family twice");
         }
+        let (word, also) = word.split_once(' ').unwrap_or((word, ""));
         words.push((
             seq,
             family,
             format!(
-                "with_suru: {}, tone: Tone {{ register: WordRegister::{register}, \
+                "also: {also:?}, with_suru: {}, tone: Tone {{ register: WordRegister::{register}, \
                  respect: Respect::{respect}, masculine: {masculine} }}",
                 word.ends_with("する")
             ),

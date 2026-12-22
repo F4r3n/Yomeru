@@ -8,6 +8,7 @@ use std::ops::Range;
 
 use jmdict_types::{Class, PartOfSpeech as P, WordEntry};
 
+use super::compare::Diff;
 use crate::platform::SentenceWord;
 
 /// A word of a family. An entry can be in several: いただく is the humble
@@ -15,6 +16,8 @@ use crate::platform::SentenceWord;
 struct Member {
     entry: u32,
     family: u8,
+    /// Another reading of the entry with the same tone, or "": みんな of 皆.
+    also: &'static str,
     /// The entry is a noun, and the word is it with する: 購入する, not the
     /// 購入 of 購入の目的.
     with_suru: bool,
@@ -127,6 +130,44 @@ impl PairWord {
     }
 }
 
+/// The most notes on one answer.
+const MAX_NOTES: usize = 2;
+
+/// What to say of the words of `answer` in another tone than those of the
+/// `reference` it is compared with ([`word_pairs`]), `diff` being their
+/// [`super::sentence_diff`]. A topic left out of that comparison is left out
+/// here too: 僕は would get a note each time.
+pub fn word_notes(
+    answer: &str,
+    answer_words: &[SentenceWord],
+    reference: &str,
+    reference_words: &[SentenceWord],
+    in_point: &[bool],
+    diff: &Diff,
+) -> Vec<String> {
+    let mut notes = Vec::new();
+    for pair in word_pairs(
+        answer,
+        after_topic(answer_words, diff.a_optional.as_ref()),
+        reference,
+        after_topic(reference_words, diff.b_optional.as_ref()),
+        in_point,
+    ) {
+        let note = pair.note();
+        if !notes.contains(&note) {
+            notes.push(note);
+        }
+    }
+    notes.truncate(MAX_NOTES);
+    notes
+}
+
+/// The words after a sentence's leading `topic`.
+fn after_topic<'a>(words: &'a [SentenceWord], topic: Option<&Range<usize>>) -> &'a [SentenceWord] {
+    let from = topic.map_or(0, |t| words.partition_point(|w| w.start < t.end));
+    words.get(from..).unwrap_or_default()
+}
+
 /// The words of `answer` that stand for a word of `reference` in another
 /// tone, in order. `in_point` flags the reference's chars that are the
 /// grammar point: a word that starts there is the point's, not vocabulary.
@@ -211,15 +252,17 @@ fn gaps<'a>(
 
 fn pair(answer: &str, a: &SentenceWord, reference: &str, r: &SentenceWord) -> Option<WordPair> {
     let (of_a, of_r) = members(a, r)?;
-    let word = |text: &str, w: &SentenceWord, m: &Member| PairWord {
-        at: w.start..w.start + w.len,
-        word: dictionary_form(text, w) + if m.with_suru { "する" } else { "" },
-        tone: m.tone,
-        verb: m.with_suru || is_verb(&w.entry),
+    let word = |text: &str, w: &SentenceWord, m: &Member| {
+        Some(PairWord {
+            at: w.start..w.start + w.len,
+            word: listed_form(text, w, m)?.to_owned() + if m.with_suru { "する" } else { "" },
+            tone: m.tone,
+            verb: m.with_suru || is_verb(&w.entry),
+        })
     };
     Some(WordPair {
-        answer: word(answer, a, of_a),
-        reference: word(reference, r, of_r),
+        answer: word(answer, a, of_a)?,
+        reference: word(reference, r, of_r)?,
     })
 }
 
@@ -249,18 +292,61 @@ fn has_suru(w: &SentenceWord) -> bool {
         .is_some_and(|r| r.iter().any(|r| r == "suru-stem"))
 }
 
-/// The entry's word, as [`super::hint_words`] writes it: kana for kana.
-fn dictionary_form(text: &str, w: &SentenceWord) -> String {
-    let kanji = text
-        .chars()
-        .skip(w.start)
-        .take(w.len)
-        .any(japanese_utils::is_kanji);
-    if kanji {
-        w.entry.headword().to_owned()
-    } else {
-        w.entry.primary_reading().to_owned()
+/// The dictionary form of `w` as `text` writes it, if it's one the list
+/// speaks of. An entry can hold words of several tones: わたくしたち is in
+/// 私たち's, おとっさん in お父さん's. So kana must be the entry's first reading
+/// or the list's `also`, and the kana a form opens with must too (わたくし達).
+fn listed_form<'a>(text: &str, w: &'a SentenceWord, m: &Member) -> Option<&'a str> {
+    let written: String = text.chars().skip(w.start).take(w.len).collect();
+    let first = w.entry.primary_reading();
+    let forms = w.entry.kanji_forms.iter().map(|k| k.text.as_str());
+    if written.chars().any(japanese_utils::is_kanji) {
+        return forms
+            .filter_map(|form| Some((written_as(&written, form)?, form)))
+            // The longest, and the entry's first of those.
+            .rev()
+            .max_by_key(|&(len, _)| len)
+            .map(|(_, form)| form)
+            .filter(|form| {
+                let opening: String = form
+                    .chars()
+                    .take_while(|&c| japanese_utils::is_kana(c))
+                    .collect();
+                hiragana(first).starts_with(&hiragana(&opening))
+            });
     }
+    let written = hiragana(&written);
+    let is = |reading: &str| written_as(&written, &hiragana(reading)).is_some();
+    // した, きた: no stem to compare.
+    if is(first) || matches!(first, "する" | "くる") {
+        return Some(first);
+    }
+    let also = |r: &&str| *r == m.also && is(r);
+    w.entry
+        .reading_forms
+        .iter()
+        .map(|r| r.text.as_str())
+        .find(also)
+}
+
+/// How many chars of the dictionary form `form` the word `written` opens
+/// with, when it is that form or a conjugation of it: all, or all but the last.
+fn written_as(written: &str, form: &str) -> Option<usize> {
+    let len = form.chars().count();
+    if written.starts_with(form) {
+        return Some(len);
+    }
+    let (last, _) = form.char_indices().next_back()?;
+    (last > 0 && written.starts_with(form.get(..last)?)).then_some(len - 1)
+}
+
+fn hiragana(text: &str) -> String {
+    text.chars()
+        .map(|c| match c {
+            'ァ'..='ヶ' => char::from_u32(u32::from(c) - 0x60).unwrap_or(c),
+            _ => c,
+        })
+        .collect()
 }
 
 /// Whether an entry is first a verb.
@@ -426,6 +512,59 @@ mod tests {
         assert_eq!(tones(&itadaku, &morau), humble);
         assert_eq!(tones(&taberu, &morau), None);
         assert_eq!(tones(&taberu, &taberu), None);
+    }
+
+    /// 私たち's entry, with the reading of another tone.
+    fn we(start: usize, len: usize) -> SentenceWord {
+        let mut w = word(start, len, (1311300, "私たち", P::Pronoun), &[]);
+        w.entry
+            .kanji_forms
+            .push(KanjiElement::from_text("わたくし達"));
+        w.entry.reading_forms = ["わたしたち", "わたくしたち"]
+            .map(ReadingElement::from_reading)
+            .into();
+        w
+    }
+
+    #[test]
+    fn a_form_of_another_tone_gets_no_note() {
+        let ours = [word(0, 2, (1607050, "我々", P::Pronoun), &[])];
+        let named = |text: &str| {
+            let len = text.chars().count();
+            word_pairs(text, &[we(0, len)], "我々", &ours, &[])
+                .pop()
+                .map(|p| p.answer.word)
+        };
+        assert_eq!(named("私たち").as_deref(), Some("私たち"));
+        assert_eq!(named("わたしたち").as_deref(), Some("わたしたち"));
+        assert_eq!(named("ワタシタチ").as_deref(), Some("わたしたち"));
+        assert_eq!(named("わたくしたち"), None);
+        assert_eq!(named("わたくし達"), None);
+    }
+
+    #[test]
+    fn a_topic_that_can_go_hides_no_note() {
+        let topic = [
+            word(0, 1, (1521400, "僕", P::Pronoun), &[]),
+            word(1, 1, (2028920, "は", P::Particle), &[]),
+        ];
+        let mut answer = topic.to_vec();
+        answer.extend(
+            book(word(2, 6, PURCHASE, &["past", "suru-stem"])).map(|mut w| {
+                w.start += 2;
+                w
+            }),
+        );
+        let reference = book(word(2, 3, BUY, &["past"]));
+        let (a, r) = ("僕は本を購入しました", "本を買った");
+        let notes = |optional| {
+            let d = super::super::sentence_diff(a, None, r, None, optional);
+            word_notes(a, &answer, r, &reference, &[], &d)
+        };
+        assert_eq!(
+            notes(true),
+            ["購入する is formal. 買う is the everyday word."]
+        );
     }
 
     #[test]
