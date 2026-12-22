@@ -803,6 +803,8 @@ fn a_point_inside_a_word_only_where_its_gloss_says_it() {
     assert_ne!(check("kakeru", "本に出かけた"), Verdict::Accepted);
     assert!(crate::gloss_has("to start eating", "start *ing"));
     assert!(!crate::gloss_has("to start; to set out", "start *ing"));
+    assert!(crate::gloss_has("us", "=us"));
+    assert!(!crate::gloss_has("focus", "=us"));
 }
 
 #[test]

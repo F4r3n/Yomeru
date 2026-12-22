@@ -239,9 +239,9 @@ Answer check (`Analyzer::check_answer`, `answer_vs_breakdown.rs`):
   もした (number-mo; both missed by the plain search too), and the
   segmentation issues above (noka, question-ka, nao, shi,
   causative-passive).
-- The extension still uses the plain search (`GrammarDict::check_answer`
-  in grammar-wasm): bringing the breakdown there means sentence-core in
-  a WASM module with JMdict and grammar.bin.
+- The extension runs the same check since 2026-12-22: `grammar-wasm` links
+  sentence-core and JMdict (its misses on the own examples are the native
+  ones).
 - `ANSWER_SENTENCES` on 200 corpus sentences: the plain search accepts
   ~1300 points the breakdown doesn't find (nearly all wrong); the first
   hybrid 148, about half right; the hybrid trusting the plain search
@@ -313,10 +313,20 @@ Still to do:
    かける "half-done", ぐるりと / と言われた as と "and", は私が as
    は〜が across a relative clause. These go through the normal workflow
    above (score.sh, compare.sh).
-6. **たち/ら inside 彼ら, 私達** (lost vs the plain search): a `suffix`
-   flag on tachi would accept ら inside any word: needs a narrower rule
-   (the word's entry ends in the key and starts with a pronoun?) or
-   leave it.
+6. **Done (2026-12-22).** たち/ら inside 彼ら, 私達: `inside_glosses` on
+   tachi ("=we", "=them": a leading `=` is the whole gloss), which the check
+   now reads for whole words; これら, 友達 stay out. The breakdown is
+   unchanged (it needs `suffix`). With it, in the check: an affix only at its
+   word's edge (げ not in 曲げない; before に, する or a kanji noun too), and
+   ていた no longer undone to ていく.
+   Own examples 5911 of 5931, as before; accepts the breakdown doesn't find:
+   200 tuning sentences 248 → 230 (5 right ones added), fresh 30 34 → 33
+   (3 added).
 
-Then re-judge 30 more fresh sentences (new seed) to confirm, re-run the
-200-sentence report, restart the server, and report.
+30 new sentences (seed 20261222, `fresh30b*.txt` in answer-judge), judged by
+Claude: ~83% of accepts right before these fixes, ~86% after (they were
+used for the fixes, so draw new ones next time); the breakdown's own ~97%, the
+fallback ~14 of 33. Left in the fallback: と / って out of と違って,
+にとって; こそあど on そう and はるか; する of 頑として.
+The 200-sentence report takes ~10 CPU-minutes: split the file and run the
+parts at once.

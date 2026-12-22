@@ -17,7 +17,7 @@ pub(super) enum Holder<'w> {
     /// A longer point the breakdown found; `on_edges` for a text point,
     /// which lies on word edges.
     Point { on_edges: bool },
-    /// Any word, for a suffix or prefix point.
+    /// A word, for an affix or a point with `inside_glosses`.
     Word,
 }
 
@@ -44,7 +44,7 @@ pub(super) struct Answer<'a> {
     breakdown: &'a Breakdown,
     /// Phrases and the points found but slots.
     holders: Vec<Holding<'a>>,
-    /// Words of two chars or more, for affixes.
+    /// Words of two chars or more, for the points found inside words.
     affix_holders: Vec<Holding<'a>>,
 }
 
@@ -137,10 +137,19 @@ impl<'a> Answer<'a> {
 
     /// Where the plain search is trusted for any point: a key of `e`
     /// without a slot inside a phrase, a longer point, or for a suffix or
-    /// prefix point any word (型 of 大型車); see [`Answer::trusts`].
+    /// prefix point or one with `inside_glosses` a word (型 of 新型, ら of
+    /// 彼ら); see [`Answer::trusts`].
     fn held(&self, e: &GrammarEntry) -> bool {
         let affix = e.suffix || e.prefix;
-        let affix_holders = self.affix_holders.iter().filter(|_| affix);
+        // Without a flag only in a noun: きる "completely" isn't the end of
+        // 起きる "to get up".
+        let affix_holders = self.affix_holders.iter().filter(|h| {
+            affix
+                || (!e.inside_glosses.is_empty()
+                    && self
+                        .word_at(h.start)
+                        .is_some_and(|w| w.class == Class::Noun))
+        });
         e.keys().filter(|k| !k.contains('〜')).any(|k| {
             let key: Vec<char> = k.chars().collect();
             let n = key.len();
@@ -164,7 +173,8 @@ impl<'a> Answer<'a> {
     ///   more; one char only as a kana word of its own (を of ことを, に of
     ///   上に; 中 of 中を is a noun) and for a point with no `after`
     ///   (number-wa's は of ことは, a piece);
-    /// - in any word, for an affix.
+    /// - at a word's edge ([`Answer::at_affix_edge`]: げ of 悲しげ, not of
+    ///   曲げない), where the word's glosses allow it.
     pub(super) fn trusts(&self, h: Holding<'_>, p: usize, e: &GrammarEntry, key: &str) -> bool {
         let n = key.chars().count();
         match h.holder {
@@ -174,8 +184,41 @@ impl<'a> Answer<'a> {
             Holder::Point { .. } => {
                 self.lone(p) && e.after.is_empty() && key.chars().all(kana_letter)
             }
-            Holder::Word => true,
+            Holder::Word => self.at_affix_edge(h, p, e, n) && self.word_says(h, e),
         }
+    }
+
+    /// Whether the word `h` is one `e` may be read inside ([`said_inside`]):
+    /// as the breakdown reads it, or as another word spelled so (薄め
+    /// "rather light", read as the stem of 薄める "to dilute").
+    fn word_says(&self, h: Holding<'_>, e: &GrammarEntry) -> bool {
+        self.word_at(h.start)
+            .and_then(|w| w.entry)
+            .is_none_or(|entry| said_inside(e, entry))
+            || self.chars.get(h.start..h.end()).is_some_and(|t| {
+                jmdict_core::lookup(&t.iter().collect::<String>())
+                    .iter()
+                    .any(|entry| said_inside(e, entry))
+            })
+    }
+
+    /// Whether the `n` chars at `p` stand where `e` does in the word `h`: a
+    /// prefix opening it, else ending it (ら of 彼ら, 目 of 三回目). A suffix
+    /// may also come before に (早めに), する (現実離れした) or, both in
+    /// kanji, a further noun (大型車).
+    fn at_affix_edge(&self, h: Holding<'_>, p: usize, e: &GrammarEntry, n: usize) -> bool {
+        if e.prefix {
+            return p == h.start;
+        }
+        let kanji = |c: &char| japanese_utils::is_kanji(*c);
+        p > h.start
+            && match self.chars.get(p + n..h.end()) {
+                None | Some([]) => true,
+                Some(_) if !e.suffix => false,
+                Some(['に', ..]) => true,
+                Some(['し' | 'す' | 'さ', ..]) => n >= 2,
+                Some([next, ..]) => kanji(next) && self.chars.get(p + n - 1).is_some_and(kanji),
+            }
     }
 
     /// A slot pattern (に〜ない) is trusted only when its first piece
@@ -318,7 +361,26 @@ mod tests {
             assert!(!a.trusts(text, 3, &wo, "べる"));
             let form = holding(0, 5, Holder::Point { on_edges: false });
             assert!(a.trusts(form, 3, &wo, "べる"));
-            assert!(a.trusts(holding(0, 5, Holder::Word), 3, &wo, "べ"));
+            // In a word, only ending it.
+            let word = holding(2, 3, Holder::Word);
+            assert!(a.trusts(word, 3, &wo, "べる"));
+            assert!(!a.trusts(word, 3, &wo, "べ"));
+        });
+    }
+
+    #[test]
+    fn an_affix_stands_at_its_words_edge() {
+        answer("本を食べる", |a| {
+            let word = holding(2, 3, Holder::Word);
+            let (mut suffix, mut prefix) = (entry(PointId::WoParticle), entry(PointId::WoParticle));
+            std::sync::Arc::make_mut(&mut suffix).suffix = true;
+            std::sync::Arc::make_mut(&mut prefix).prefix = true;
+            // る ends the word, べ is inside it, 食 opens it.
+            assert!(a.at_affix_edge(word, 4, &suffix, 1));
+            assert!(!a.at_affix_edge(word, 3, &suffix, 1));
+            assert!(!a.at_affix_edge(word, 2, &suffix, 1));
+            assert!(a.at_affix_edge(word, 2, &prefix, 1));
+            assert!(!a.at_affix_edge(word, 4, &prefix, 1));
         });
     }
 

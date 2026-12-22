@@ -354,7 +354,7 @@ fn piece_at(piece: &str, chars: &[char], start: usize) -> Option<usize> {
             deinflector
                 .run_with_reasons(t)
                 .skip(1)
-                .filter(|(_, r)| !r.is_empty())
+                .filter(|(f, r)| !r.is_empty() && !misread_iku(f, t))
                 .map(|(f, r)| (f.to_owned(), r)),
         );
     }
@@ -375,7 +375,7 @@ fn piece_at(piece: &str, chars: &[char], start: usize) -> Option<usize> {
             continue;
         }
         let same = deinflector.run_with_reasons(&sub).skip(1).any(|(f, r)| {
-            targets.contains(&f)
+            (targets.contains(&f) && !misread_iku(f, &sub))
                 || own
                     .iter()
                     .any(|(of, or)| of == f && (r == *or || r == or.union(polite)))
@@ -385,6 +385,18 @@ fn piece_at(piece: &str, chars: &[char], start: usize) -> Option<usize> {
         }
     }
     longest
+}
+
+/// Whether `form` can't be `base`'s, though the suffix rules undo it so: they
+/// don't know 行く or いる. ていた and ていて are ている's, not the casual
+/// てく's (its past is てった); ていった is ていく's, not ている's.
+fn misread_iku(base: &str, form: &str) -> bool {
+    let mut after = form.chars().skip(1);
+    match base {
+        "てく" | "でく" => after.next() == Some('い'),
+        "ている" | "でいる" => after.next() == Some('い') && after.next() == Some('っ'),
+        _ => false,
+    }
 }
 
 /// Whether a verb of `answer` is in the form `wanted`: some stretch of it
@@ -409,4 +421,21 @@ fn has_inflection(answer: &str, wanted: Inflection, vocab: &impl Vocabulary) -> 
         }
     }
     false
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn te_iru_is_not_te_iku() {
+        let at = |piece: &str, text: &str| piece_at(piece, &text.chars().collect::<Vec<_>>(), 0);
+        // ていた is ている's past, of neither てく nor ていった.
+        assert_eq!(at("てく", "ていた"), None);
+        assert_eq!(at("ていった", "ていた"), None);
+        assert_eq!(at("でく", "でいて"), None);
+        assert_eq!(at("ている", "ていった"), None);
+        assert_eq!(at("ている", "ていた"), Some(3));
+        assert_eq!(at("ていく", "ていった"), Some(4));
+    }
 }

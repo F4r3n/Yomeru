@@ -135,8 +135,12 @@ pub(crate) fn said_inside(e: &GrammarEntry, entry: &segment::Entry) -> bool {
 }
 
 /// Whether `gloss` holds `want`, where a `*` in `want` stands for one
-/// word: `start *ing` holds in "to start eating", not in "to start".
+/// word: `start *ing` holds in "to start eating", not in "to start". A
+/// leading `=` asks for the whole gloss: `=us` isn't in "focus".
 pub(crate) fn gloss_has(gloss: &str, want: &str) -> bool {
+    if let Some(whole) = want.strip_prefix('=') {
+        return gloss == whole;
+    }
     let Some((head, tail)) = want.split_once('*') else {
         return gloss.contains(want);
     };
