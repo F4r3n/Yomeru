@@ -215,7 +215,7 @@ impl<'s> Text<'s> {
         }
         // ですか, ますよ… are words of their own, but a point ends on their
         // です or ます (お待ちですか), and their か is a point too.
-        // には, では and にも are one word, but their に, で, は and も are
+        // には, では, とは and にも are one word, but their に, で, と, は and も are
         // particles each (では "well then" opens a clause: 交渉では is で|は).
         for w in words {
             let text = surface(&chars, w);
@@ -227,7 +227,7 @@ impl<'s> Text<'s> {
             } else if text == "いいね" {
                 // JMdict's interjection "nice!": いい and the ね.
                 Some((w.start + 2, true))
-            } else if ["には", "では"].contains(&text.as_str())
+            } else if ["には", "では", "とは"].contains(&text.as_str())
                 // Not the にも of a な adjective: あさはかにも "foolishly".
                 || (text == "にも"
                     && !words.iter().any(|v| {

@@ -7,7 +7,7 @@ use super::around::Around;
 use crate::*;
 
 /// Each form, its point and its endings as written, longest first.
-const ENDINGS: [(Reason, PointId, &[&str]); 5] = [
+const ENDINGS: [(Reason, PointId, &[&str]); 8] = [
     (
         Reason::Polite,
         PointId::Masu,
@@ -84,6 +84,45 @@ const ENDINGS: [(Reason, PointId, &[&str]); 5] = [
             "で来ま",
             "でこな",
             "で来な",
+        ],
+    ),
+    (
+        Reason::Completion,
+        PointId::TeShimau,
+        &[
+            "てしまった",
+            "でしまった",
+            "てしまう",
+            "でしまう",
+            "てしまい",
+            "でしまい",
+            "てしまっ",
+            "でしまっ",
+            "ちゃった",
+            "じゃった",
+            "ちゃう",
+            "じゃう",
+            "ちゃっ",
+            "じゃっ",
+        ],
+    ),
+    (
+        Reason::TryDoing,
+        PointId::TeMiru,
+        &["てみた", "でみた", "てみる", "でみる", "てみて", "でみて"],
+    ),
+    (
+        Reason::TeOku,
+        PointId::TeOku,
+        &[
+            "ておいた",
+            "でおいた",
+            "ておく",
+            "でおく",
+            "ておき",
+            "でおき",
+            "ておい",
+            "でおい",
         ],
     ),
 ];
@@ -193,6 +232,21 @@ mod tests {
         let text = Text::new(sentence, &[]);
         let (reason, id, endings) = ENDINGS[form];
         ending_in(&text, w, reason, id, endings)
+    }
+
+    #[test]
+    fn a_passives_te_shimau_is_an_ending() {
+        let form = ENDINGS
+            .iter()
+            .position(|(r, ..)| *r == Reason::Completion)
+            .unwrap();
+        let w = word(0, 7, &[Reason::Passive, Reason::Completion]);
+        assert_eq!(
+            ending("殴られてしまう", &w, form),
+            Some((3, 4, PointId::TeShimau))
+        );
+        let w = word(0, 4, &[Reason::Passive]);
+        assert_eq!(ending("殴られる", &w, form), None);
     }
 
     #[test]

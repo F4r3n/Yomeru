@@ -188,8 +188,8 @@ impl<'a> Quote<'a> {
         if self.chars.get(at) == Some(&'、') {
             return Some(at + 1);
         }
-        // とも報告した: "also" between the quote and its verb.
-        if at == self.end && self.chars.get(at) == Some(&'も') {
+        // とも報告した, とは思わない: も or は between the quote and its verb.
+        if at == self.end && self.chars.get(at).is_some_and(|c| ['も', 'は'].contains(c)) {
             return Some(at + 1);
         }
         let w = self.words.iter().find(|w| w.start == at && w.len > 0)?;

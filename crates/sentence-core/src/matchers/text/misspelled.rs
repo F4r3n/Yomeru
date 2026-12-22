@@ -63,6 +63,15 @@ impl PatternStart<'_> {
             // あまり after an amount is "over" (1,200人あまりの).
             PointId::AmariNi => head.is(After::Amount),
             PointId::Demo => self.demo_is_de_mo(),
+            // どうでもいい "who cares" is a phrase of its own.
+            PointId::TeMoIi => text.before_is(start, "どう"),
+            // ぶ of a verb before よう: 飛ぶような, not 〜ぶる's ぶよう.
+            PointId::Buru => matched.starts_with("ぶよ"),
+            // いら of いらいらさせる isn't 以来 conjugated.
+            PointId::TeIrai => matched.starts_with("いら") && !matched.starts_with("いらい"),
+            // 揃っていないか asks about a state; an invitation asks to do
+            // something (行かないか).
+            PointId::NaiKa => text.before_is(start, "てい") || text.before_is(start, "でい"),
             // もう before one or a little is "another, more" (もう1人,
             // もう一つ, もう少し), not "already"; not もう2日連続で "already
             // two days".

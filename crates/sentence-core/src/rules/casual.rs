@@ -6,7 +6,17 @@ use crate::*;
 const LEARNING: [&str; 5] = ["分かる", "わかる", "知る", "聞く", "言う"];
 
 /// The な adjectives that say it of doing something: 歌うの好き.
-const LIKING: [&str; 7] = ["好き", "大好き", "嫌い", "大嫌い", "上手", "下手", "苦手"];
+const LIKING: [&str; 9] = [
+    "好き",
+    "大好き",
+    "嫌い",
+    "大嫌い",
+    "嫌",
+    "いや",
+    "上手",
+    "下手",
+    "苦手",
+];
 
 impl Analyzer<'_> {
     /// - の between a verb or adjective and another, its を or が dropped,

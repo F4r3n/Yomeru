@@ -122,6 +122,8 @@
 て te-form-sequence
 ている te-iru
 ない nai-form
+と to-quote
+は@2 wa-particle
 
 # 32388
 マユコはまっすぐ帰宅した。

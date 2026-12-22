@@ -248,6 +248,15 @@ left; all gold sets 424 → 401 noise, 234 → 213 missed; corpus unchanged):
   明るい); でない is a form of です.
 - 分かった was 分かつ "to divide": equal ways now take the `ichi1` verb first
   (`everyday_first`), among the same conjugation only.
+
+Second draw (`data/grammar-casual2.txt`, seed 2312), first contact after
+those fixes: found 97.6%, right 98.0%, 11 missed, 9 noise (the honest
+number; the marks were judged from the analyzer's own output). Fixed on it
+since: てしまう, ておく, てみる inside a passive or causative (殴られてしまう,
+`endings.rs`), と of とは思わない, どうでもいい, 飛ぶような, いらいらさせる,
+揃っていないか. Left there: こと "thing" shown as koto-nominalizer, 他のを,
+ことってあった, 妙に before a noun, よって云った.
+
 Still open: 行っちまえ is one word, its てしまう not found; だって needs a が
 before it (日本人だって知ってた shows nothing); じゃ of ノンアルじゃ、; でも
 of 日本でも、; 連絡するようにね; 見てろってのか.
