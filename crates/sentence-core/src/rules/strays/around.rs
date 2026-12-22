@@ -8,7 +8,7 @@ use crate::*;
 pub(super) struct Around<'a> {
     pub(super) text: &'a Text<'a>,
     pub(super) chars: &'a [char],
-    dict: &'a GrammarDict,
+    pub(super) dict: &'a GrammarDict,
     /// Where ば〜ほど matches lie: their ほど isn't ほど〜ない's.
     ba_hodo: Vec<(usize, usize)>,
     /// Where a さ noun ends (美しさ): its さ isn't the particle さ.

@@ -3,8 +3,32 @@
 use crate::*;
 
 impl Analyzer<'_> {
+    /// Adds the points read off the words' forms to `grammar`, the points
+    /// found in the text and the conjugations.
+    pub(crate) fn merge_reads(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
+        // A point read off a word's form is found that way only: its
+        // pattern (く) also matches as a verb's ending (負けた as 負く).
+        for m in grammar.iter_mut() {
+            m.entries.retain(|e| e.reads.is_empty());
+        }
+        grammar.retain(|m| !m.entries.is_empty());
+        // A word that is a point of its own (まったく) isn't also read
+        // off its form, nor a て a longer point holds (てあげる, くて).
+        let reads: Vec<GrammarMatch> = self
+            .read_matches(text)
+            .into_iter()
+            .filter(|r| {
+                !grammar.iter().any(|m| {
+                    (m.start, m.len) == (r.start, r.len)
+                        || (r.len == 1 && m.start <= r.start && r.start < m.end())
+                })
+            })
+            .collect();
+        grammar.extend(reads);
+    }
+
     /// The points read off a word's form ([`reads_form`]).
-    pub(crate) fn read_matches(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
+    fn read_matches(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
         let mut out: Vec<GrammarMatch> = Vec::new();
         for w in text.words {
             for (r, e) in &self.reads {

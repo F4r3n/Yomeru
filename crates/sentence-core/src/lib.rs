@@ -94,6 +94,28 @@ impl GrammarMatch {
         self.entries.iter().any(|e| e.id == id)
     }
 
+    /// Whether point `id` is the only one the match spells.
+    pub(crate) fn is_only(&self, id: PointId) -> bool {
+        matches!(self.entries.as_slice(), [e] if e.id == id)
+    }
+
+    /// Reads the match as point `id` alone, if `dict` has it; whether it
+    /// does.
+    pub(crate) fn read_as(&mut self, dict: &GrammarDict, id: PointId) -> bool {
+        let Some(e) = dict.by_id(id) else {
+            return false;
+        };
+        self.entries = vec![e];
+        true
+    }
+
+    /// Moves the match to `len` chars from `start`, in one piece.
+    pub(crate) fn move_to(&mut self, start: usize, len: usize) {
+        self.start = start;
+        self.len = len;
+        self.pieces = vec![(start, len)];
+    }
+
     /// Whether both matches spell one of the same points.
     pub fn shares_point(&self, other: &GrammarMatch) -> bool {
         self.entries.iter().any(|e| other.has(e.id))
@@ -212,36 +234,8 @@ impl<'a> Analyzer<'a> {
         let text = Text::new(sentence, &words);
         let mut grammar = self.text_matches(&text);
         self.merge_conjugations(&text, &mut grammar);
-        // A point read off a word's form is found that way only: its
-        // pattern (く) also matches as a verb's ending (負けた as 負く).
-        for m in &mut grammar {
-            m.entries.retain(|e| e.reads.is_empty());
-        }
-        grammar.retain(|m| !m.entries.is_empty());
-        // A word that is a point of its own (まったく) isn't also read
-        // off its form, nor a て a longer point holds (てあげる, くて).
-        let reads: Vec<GrammarMatch> = self
-            .read_matches(&text)
-            .into_iter()
-            .filter(|r| {
-                !grammar.iter().any(|m| {
-                    (m.start, m.len) == (r.start, r.len)
-                        || (r.len == 1 && m.start <= r.start && r.start < m.end())
-                })
-            })
-            .collect();
-        grammar.extend(reads);
-        drop_misreads(&text, &mut grammar);
-        self.unask_invitations(&text, &mut grammar);
-        self.ask_not(&text.chars, &mut grammar);
-        self.try_to(&text, &mut grammar);
-        self.copula(&text, &mut grammar);
-        self.time_words(&text, &mut grammar);
-        self.drop_strays(&text, &mut grammar);
-        self.dropped_particles(&text, &mut grammar);
-        let slots = self.fitting_slots(&text);
-        self.not_yet(&text.chars, &slots, &mut grammar);
-        grammar.extend(slots);
+        self.merge_reads(&text, &mut grammar);
+        self.apply_rules(&text, &mut grammar);
         grammar.sort_by_key(|m| (m.start, std::cmp::Reverse(m.len)));
         Breakdown {
             words,

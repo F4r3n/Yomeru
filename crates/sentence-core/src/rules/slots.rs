@@ -4,8 +4,16 @@
 use crate::*;
 
 impl Analyzer<'_> {
+    /// Adds the slot points of `text`, less the misread ones, and gives まだ
+    /// its negative ([`Self::not_yet`]).
+    pub(crate) fn add_slots(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
+        let slots = self.fitting_slots(text);
+        self.not_yet(&text.chars, &slots, grammar);
+        grammar.extend(slots);
+    }
+
     /// The slot points of `text`, less the misread ones.
-    pub(crate) fn fitting_slots(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
+    fn fitting_slots(&self, text: &Text<'_>) -> Vec<GrammarMatch> {
         let mut slots = self.slot_matches(text);
         slots.retain_mut(|m| {
             let head = head_before(text, m.start);
@@ -15,35 +23,28 @@ impl Analyzer<'_> {
                 || on_double_particle(text, m)
                 || wo_of_another_verb(text, m)
                 || joins_clauses(text, m)
-                || (m.entries.iter().all(|e| e.id == PointId::ToShiteNai) && !counts_one(text, m)))
+                || (m.is_only(PointId::ToShiteNai) && !counts_one(text, m)))
         });
         slots
     }
 
     /// まだ as "not yet" where a negative follows it.
-    pub(crate) fn not_yet(
-        &self,
-        chars: &[char],
-        slots: &[GrammarMatch],
-        grammar: &mut Vec<GrammarMatch>,
-    ) {
+    fn not_yet(&self, chars: &[char], slots: &[GrammarMatch], grammar: &mut Vec<GrammarMatch>) {
         // まだ inside まだ〜ていない is that point's; with another negative
         // later in its clause it is "not yet" too (まだ…したことがない).
-        let not_yet = self.dict.by_id(PointId::MadaTeInai);
         grammar.retain_mut(|m| {
-            if !m.entries.iter().all(|e| e.id == PointId::Mada) {
+            if !m.is_only(PointId::Mada) {
                 return true;
             }
-            if slots.iter().any(|s| {
-                s.start == m.start && s.entries.iter().any(|e| e.id == PointId::MadaTeInai)
-            }) {
+            if slots
+                .iter()
+                .any(|s| s.start == m.start && s.has(PointId::MadaTeInai))
+            {
                 return false;
             }
             let clause = clause_from(chars, m.end());
-            if (clause.contains("ない") || clause.contains("ません"))
-                && let Some(e) = &not_yet
-            {
-                m.entries = vec![e.clone()];
+            if clause.contains("ない") || clause.contains("ません") {
+                m.read_as(self.dict, PointId::MadaTeInai);
             }
             true
         });

@@ -74,7 +74,7 @@ fn split_demo(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, PointId)
             && !after_question
             && !grammar
                 .iter()
-                .any(|m| !m.entries.is_empty() && m.start <= w.start && w.start < m.end())
+                .any(|m| m.start <= w.start && w.start < m.end())
         {
             particle.push((w.start, PointId::DeParticle));
             particle.push((w.start + 1, PointId::MoParticle));

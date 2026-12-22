@@ -63,7 +63,7 @@ impl Around<'_> {
         } else {
             return false;
         };
-        self.set(m, id)
+        m.read_as(self.dict, id)
     }
 
     /// 悩んでも, 選んでも, 言わないでも: a verb's ても (voiced after ん).
@@ -75,7 +75,7 @@ impl Around<'_> {
                 .checked_sub(1)
                 .and_then(|p| self.text.word_at(p))
                 .is_some_and(|w| w.class == Class::Verb)
-            && self.set(m, PointId::Temo)
+            && m.read_as(self.dict, PointId::Temo)
     }
 
     /// 茶魔のです: a noun's の and です (んです needs な after a noun).
@@ -103,8 +103,7 @@ impl Around<'_> {
                 vec![desu],
                 MatchKind::Text,
             ));
-            m.len = 1;
-            m.pieces = vec![(m.start, 1)];
+            m.move_to(m.start, 1);
             m.entries = vec![no];
             return true;
         }
@@ -125,7 +124,7 @@ impl Around<'_> {
                 self.text.slice(spot.end, spot.end + 3),
                 Some("しまい" | "すまい")
             )
-            && self.set(m, PointId::YouToSuru)
+            && m.read_as(self.dict, PointId::YouToSuru)
     }
 
     /// にして that isn't "only at" (40にして人生は…), "in an instant" or
@@ -140,7 +139,7 @@ impl Around<'_> {
             && !self.char_is(spot.end, '、')
             && !only_at
             && !["一瞬", "瞬時", "一夜", "一日"].contains(&spot.prev)
-            && self.set(m, PointId::NiSuru)
+            && m.read_as(self.dict, PointId::NiSuru)
     }
 
     /// てよ of a request (聞いてよ) is the て-form and よ, not a command
@@ -179,15 +178,6 @@ impl Around<'_> {
             added.push(GrammarMatch::new(spot.start, 1, vec![e], MatchKind::Text));
         }
         m.entries.clear();
-        true
-    }
-
-    /// Gives `m` the point `id` alone; whether the dictionary has it.
-    fn set(&self, m: &mut GrammarMatch, id: PointId) -> bool {
-        let Some(e) = self.entry(id) else {
-            return false;
-        };
-        m.entries = vec![e];
         true
     }
 }
@@ -245,18 +235,6 @@ mod tests {
             let spot = a.spot(&m);
             assert!(!a.reread(&mut m, &spot, &mut Vec::new()));
             assert_eq!(ids(&m), [PointId::ToConditional, PointId::ToQuote]);
-        });
-    }
-
-    #[test]
-    fn setting_a_point_the_dictionary_lacks_changes_nothing() {
-        around("本", |a| {
-            let mut m = GrammarMatch::new(0, 1, vec![entry(PointId::Mou)], MatchKind::Text);
-            // The fixture has no ても.
-            assert!(!a.set(&mut m, PointId::Temo));
-            assert_eq!(ids(&m), [PointId::Mou]);
-            assert!(a.set(&mut m, PointId::MoParticle));
-            assert_eq!(ids(&m), [PointId::MoParticle]);
         });
     }
 }

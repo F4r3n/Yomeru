@@ -51,20 +51,17 @@ impl Analyzer<'_> {
                 MatchKind::Text,
             ));
         }
-        grammar.retain(|m| !m.entries.is_empty());
-        grammar.extend(added.into_iter().filter(|m| !m.entries.is_empty()));
+        grammar.extend(added);
     }
 
     /// ないで ending a sentence, or before ね, よ, くれ, is a request
     /// with ください left out (忘れないでね, 干渉しないでくれ), not
     /// "without doing".
-    pub(crate) fn ask_not(&self, chars: &[char], grammar: &mut [GrammarMatch]) {
-        let Some(ask) = self.dict.by_id(PointId::NaideKudasai) else {
-            return;
-        };
+    #[expect(clippy::ptr_arg, reason = "a `Rule` takes the Vec")]
+    pub(crate) fn ask_not(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         for m in grammar.iter_mut() {
-            if m.has(PointId::Naide) && m.len == 3 && request_ends(chars, m.end()) {
-                m.entries = vec![ask.clone()];
+            if m.has(PointId::Naide) && m.len == 3 && request_ends(&text.chars, m.end()) {
+                m.read_as(self.dict, PointId::NaideKudasai);
             }
         }
     }

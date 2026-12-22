@@ -1003,6 +1003,16 @@ pub(crate) fn with_words<T>(s: &str, f: impl FnOnce(&crate::text::Text<'_>) -> T
 }
 
 #[test]
+fn reading_a_match_as_a_point_the_dictionary_lacks_changes_nothing() {
+    let mut m = crate::GrammarMatch::new(0, 1, vec![entry(PointId::Mou)], MatchKind::Text);
+    // The fixture has no ても.
+    assert!(!m.read_as(dict(), PointId::Temo) && m.is_only(PointId::Mou));
+    assert!(m.read_as(dict(), PointId::MoParticle) && m.is_only(PointId::MoParticle));
+    m.move_to(2, 3);
+    assert_eq!((m.start, m.end(), m.pieces), (2, 5, vec![(2, 3)]));
+}
+
+#[test]
 fn an_amount_ends_at_a_numeral_word_its_counter_or_digits() {
     use crate::head::amount_before;
     let amount = |s: &str, at: usize| with_words(s, |text| amount_before(text, at));

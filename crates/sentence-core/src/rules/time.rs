@@ -17,11 +17,7 @@ impl Analyzer<'_> {
     /// - 後 after an amount or an event noun is 〜後 "after" (三日後に,
     ///   到着後, 数日後), not あと "X more", which goes before a number.
     pub(crate) fn time_words(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
-        let go_after = self.dict.by_id(PointId::GoAfter);
         for m in grammar.iter_mut() {
-            // Borrows the match's points: a branch that changes them is the
-            // last thing done to the match.
-            let only = |id: PointId| matches!(m.entries.as_slice(), [e] if e.id == id);
             let spelled = text.slice(m.start, m.end()).unwrap_or_default();
             if m.has(PointId::Goro) && m.has(PointId::Koro) {
                 let keep = if time(text, m.start) {
@@ -30,27 +26,21 @@ impl Analyzer<'_> {
                     PointId::Koro
                 };
                 m.entries.retain(|e| e.id == keep);
-            } else if only(PointId::Aida) && amount_before(text, m.start) {
+            } else if m.is_only(PointId::Aida) && amount_before(text, m.start) {
                 m.entries.clear();
             } else if m.has(PointId::GoAfter) && m.has(PointId::AtoQuantity) {
                 m.entries.retain(|e| e.id == PointId::GoAfter);
-            } else if only(PointId::TaAtoDe)
+            } else if m.is_only(PointId::TaAtoDe)
                 && spelled.starts_with('後')
                 && after_noun_or_amount(text, m.start)
-                && let Some(e) = &go_after
+                && m.read_as(self.dict, PointId::GoAfter)
             {
-                m.entries = vec![e.clone()];
-                m.len = 1;
-                m.pieces = vec![(m.start, 1)];
-            } else if only(PointId::AtoQuantity)
-                && amount_before(text, m.start)
-                && let Some(e) = &go_after
-            {
+                m.move_to(m.start, 1);
+            } else if m.is_only(PointId::AtoQuantity) && amount_before(text, m.start) {
                 // 数日後: only あと's spelling fit, but after an amount.
-                m.entries = vec![e.clone()];
+                m.read_as(self.dict, PointId::GoAfter);
             }
         }
-        grammar.retain(|m| !m.entries.is_empty());
         // 頃 ending a word the dictionary has whole (子供の頃).
         if let Some(koro) = self.dict.by_id(PointId::Koro) {
             for w in text.words.iter().filter(|w| w.len > 1) {

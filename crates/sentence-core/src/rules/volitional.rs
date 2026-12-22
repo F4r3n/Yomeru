@@ -10,11 +10,6 @@ impl Analyzer<'_> {
     /// うと "whether or not" is there. And とする inside a word is that
     /// word's (ちょっとした, 必要とする).
     pub(crate) fn try_to(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
-        let (try_to, wont, mean_to) = (
-            self.dict.by_id(PointId::YouToSuru),
-            self.dict.by_id(PointId::YouToShinai),
-            self.dict.by_id(PointId::YouToOmou),
-        );
         let mut taken = Vec::new();
         for m in grammar.iter_mut() {
             let think = m.has(PointId::ToOmou);
@@ -26,28 +21,22 @@ impl Analyzer<'_> {
                 .slice(m.start, m.end())
                 .is_some_and(|t| t.starts_with("としな"));
             let read = if think {
-                &mean_to
+                PointId::YouToOmou
             } else if negative {
-                &wont
+                PointId::YouToShinai
             } else {
-                &try_to
+                PointId::YouToSuru
             };
-            if after_volitional(text, m.start)
-                && let Some(e) = read
-            {
-                m.entries = vec![e.clone()];
-                m.start -= 1;
-                m.len += 1;
-                m.pieces = vec![(m.start, m.len)];
+            if after_volitional(text, m.start) && m.read_as(self.dict, read) {
+                m.move_to(m.start - 1, m.len + 1);
                 taken.push((m.start, m.len));
             } else if !think && !text.word_start(m.start) {
                 m.entries.retain(|e| e.id != PointId::ToSuru);
             }
         }
         grammar.retain(|m| {
-            !m.entries.is_empty()
-                && !(m.entries.iter().all(|e| e.id == PointId::YouGa)
-                    && taken.iter().any(|&(s, l)| s <= m.start && m.end() <= s + l))
+            !(m.is_only(PointId::YouGa)
+                && taken.iter().any(|&(s, l)| s <= m.start && m.end() <= s + l))
         });
     }
 }

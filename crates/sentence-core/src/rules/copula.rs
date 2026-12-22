@@ -12,35 +12,26 @@ impl Analyzer<'_> {
     ///   死亡したのは男性で、): no other particle on the way;
     /// - じゃない ending a sentence after an adjective or verb, or before
     ///   ？, is じゃないか "isn't it?" (格好いいじゃない), not "is not".
-    pub(crate) fn copula(&self, text: &Text<'_>, grammar: &mut [GrammarMatch]) {
-        let (desu, join, isnt) = (
-            self.dict.by_id(PointId::Desu),
-            self.dict.by_id(PointId::TeFormSequence),
-            self.dict.by_id(PointId::JaNaiKa),
-        );
+    #[expect(clippy::ptr_arg, reason = "a `Rule` takes the Vec")]
+    pub(crate) fn copula(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         for m in grammar.iter_mut() {
-            let only = |id: PointId| m.entries.iter().all(|e| e.id == id);
-            if only(PointId::SouDaHearsay)
-                && matches!(head_before(text, m.start), Head::Nothing)
-                && text.slice(m.start, m.end()) == Some("そうです")
-                && let Some(e) = &desu
-            {
-                m.entries = vec![e.clone()];
-                m.start += 2;
-                m.len = 2;
-                m.pieces = vec![(m.start, m.len)];
-            } else if only(PointId::Desu)
-                && text.slice(m.start, m.end()) == Some("じゃない")
-                && isnt_it(text, m.start, m.end())
-                && let Some(e) = &isnt
-            {
-                m.entries = vec![e.clone()];
-            } else if only(PointId::DeParticle)
+            let spelled = text.slice(m.start, m.end());
+            if m.is_only(PointId::SouDaHearsay) {
+                if spelled == Some("そうです")
+                    && matches!(head_before(text, m.start), Head::Nothing)
+                    && m.read_as(self.dict, PointId::Desu)
+                {
+                    m.move_to(m.start + 2, 2);
+                }
+            } else if m.is_only(PointId::Desu) {
+                if spelled == Some("じゃない") && isnt_it(text, m.start, m.end()) {
+                    m.read_as(self.dict, PointId::JaNaiKa);
+                }
+            } else if m.is_only(PointId::DeParticle)
                 && m.len == 1
                 && joins(text, m.start)
-                && let Some(e) = &join
+                && m.read_as(self.dict, PointId::TeFormSequence)
             {
-                m.entries = vec![e.clone()];
                 m.kind = MatchKind::Conjugation;
             }
         }

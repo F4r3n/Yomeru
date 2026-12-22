@@ -30,7 +30,7 @@ sentence ──► segment (jmdict-core)    words: entry, base form, conjugation
 | Word lattice | `crates/jmdict-core/src/segment.rs` (the flow), `segment/` (`candidates.rs`, `costs.rs`, `nodes.rs`, `lattice.rs` with the decoder, `split.rs`, `names.rs`, `numbers.rs`…) |
 | Learned weights (where words split) | `crates/jmdict-core/src/segment/learned.rs` (reading with them), `learned/` (`train.rs`, `weights.rs`), `segment/features.rs`, `crates/jmdict-core/data/segment-weights.bin` |
 | Deinflection (conjugated → dictionary form) | `crates/deinflect` |
-| Grammar matching | `crates/sentence-core/src/`: `lib.rs` (`analyze`), `phrases.rs` (phrases split into their words), `matchers/` (text, slots, conjugations, word forms), `rules/` (the general rules; `rules/strays/` for points out of place), `head.rs` (`after` kinds, `inside_glosses`), `text.rs` (the sentence with its words, and where they let a pattern start and end) |
+| Grammar matching | `crates/sentence-core/src/`: `lib.rs` (`analyze`), `phrases.rs` (phrases split into their words), `matchers/` (text, slots, conjugations, word forms), `rules/` (the general rules, listed in the order they run in `rules/mod.rs`; `rules/strays/` for points out of place), `head.rs` (`after` kinds, `inside_glosses`), `text.rs` (the sentence with its words, and where they let a pattern start and end) |
 | Answer check | `crates/sentence-core/src/check/` |
 | Grammar data and its per-point flags | `data/grammar.toml`, `crates/grammar-core/src/types.rs` |
 | Server endpoint | `POST /api/sentence-breakdown` (`server/src/api/lookup.rs`) |
