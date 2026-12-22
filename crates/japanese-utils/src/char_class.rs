@@ -33,6 +33,17 @@ pub fn is_japanese(c: char) -> bool {
         )
 }
 
+/// A digit, half or full width: 3, ３.
+pub fn is_digit(c: char) -> bool {
+    matches!(c, '0'..='9' | '０'..='９')
+}
+
+/// A digit or a kanji numeral: 3, ３, 三, 十, 万. Not 数, 何 or 半, which
+/// only go with one.
+pub fn is_numeral(c: char) -> bool {
+    is_digit(c) || "〇一二三四五六七八九十百千万億兆".contains(c)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

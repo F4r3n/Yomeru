@@ -2,6 +2,7 @@
 //! first sense holds (`inside_glosses`).
 
 use crate::*;
+use japanese_utils::is_numeral;
 
 /// What comes before a match: the word before it, with its text, or, for a
 /// match starting inside a word (釣り|に行く of 釣りに行く), the text of
@@ -10,14 +11,14 @@ pub(crate) enum Head<'w> {
     Word {
         word: &'w Word,
         /// Its text as written.
-        text: String,
+        text: &'w str,
         /// A numeral comes right before it: the counter of 二|リットル,
         /// ５００００|円.
         numeral_before: bool,
         /// It follows a verb or adjective: る of 走って|る.
         after_verb: bool,
     },
-    Text(String),
+    Text(&'w str),
     /// Digits, which the lattice leaves between words (１００は).
     Digits,
     /// A word in Latin letters (Claude Codeでは, AIによって): a noun.
@@ -49,7 +50,7 @@ pub(crate) fn head_before<'w>(text: &Text<'w>, at: usize) -> Head<'w> {
             Head::Nothing
         };
     };
-    let spelled = |end: usize| chars.get(w.start..end).unwrap_or_default().iter().collect();
+    let spelled = |end: usize| text.slice(w.start, end).unwrap_or_default();
     match (w.end()).cmp(&at) {
         std::cmp::Ordering::Equal => {
             let numeral_before = w
@@ -155,6 +156,11 @@ pub(crate) fn gloss_has(gloss: &str, want: &str) -> bool {
     })
 }
 
+/// Whether an amount ends at `at`: 三日, 二|リットル, １５, 数ヶ月.
+pub(crate) fn amount_before(text: &Text<'_>, at: usize) -> bool {
+    head_before(text, at).is(After::Amount)
+}
+
 /// Whether `t` starts with a numeral, or with 数, 何, 幾 before more
 /// (数日, 何回, 幾つ: "some", "how many").
 fn starts_amount(t: &str) -> bool {
@@ -164,17 +170,6 @@ fn starts_amount(t: &str) -> bool {
         Some(f) => "数何幾".contains(f) && c.next().is_some(),
         None => false,
     }
-}
-
-/// A digit or a kanji numeral: 3, ３, 三, 十, 万.
-pub(crate) fn is_numeral(c: char) -> bool {
-    matches!(
-        c,
-        '0'..='9'
-            | '０'..='９'
-            | '〇' | '一' | '二' | '三' | '四' | '五' | '六' | '七' | '八' | '九'
-            | '十' | '百' | '千' | '万' | '億' | '兆'
-    )
 }
 
 impl Head<'_> {
@@ -238,7 +233,7 @@ impl Head<'_> {
                 .iter()
                 .any(|e| spelled(e, t) && segment::classes(e).contains(Class::Noun)),
             (Head::Text(t), After::NounOrDemonstrative) => {
-                ["こ", "そ", "あ", "ど"].contains(&t.as_str())
+                ["こ", "そ", "あ", "ど"].contains(t)
                     || jmdict_core::lookup(t)
                         .iter()
                         .any(|e| spelled(e, t) && segment::classes(e).contains(Class::Noun))
@@ -286,9 +281,9 @@ impl Head<'_> {
             // Or text read otherwise that is a verb's stem too: 取れ, 取る's
             // command, is 取れる's stem (取れかける).
             // 来, 来る's stem, which is irregular (来そうだ).
-            (Head::Word { text: t, .. } | Head::Text(t), After::MasuStem) if t == "来" => true,
+            (Head::Word { text: t, .. } | Head::Text(t), After::MasuStem) if *t == "来" => true,
             // The み of てみたい, split off as a word of its own.
-            (Head::Word { text: t, .. } | Head::Text(t), After::MasuStem) if t == "み" => true,
+            (Head::Word { text: t, .. } | Head::Text(t), After::MasuStem) if *t == "み" => true,
             (
                 Head::Word {
                     word: w, text: t, ..
@@ -311,7 +306,7 @@ impl Head<'_> {
             // A する noun's し too (休憩し|たい), or する's own.
             (Head::Text(t), After::MasuStem) => {
                 !segment::masu_stem_verbs(t).is_empty()
-                    || t == "し"
+                    || *t == "し"
                     || t.strip_suffix('し').is_some_and(|n| {
                         jmdict_core::lookup(n)
                             .iter()
@@ -369,7 +364,7 @@ pub(crate) fn fits_after(e: &GrammarEntry, head: &Head<'_>, matched: &str) -> bo
             matches!(k, After::MasuStem | After::VerbPlain)
                 && own_heads(matched, e).any(|lead| {
                     let next = matched[lead.len()..].chars().next();
-                    Head::Text(lead.clone()).is(k)
+                    Head::Text(&lead).is(k)
                         && e.keys().any(|key| {
                             key.strip_prefix(lead.as_str())
                                 .is_some_and(|rest| rest.chars().next() == next)

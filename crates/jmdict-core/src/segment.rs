@@ -131,7 +131,7 @@ fn state(c: Class) -> usize {
 /// The state a char no word holds leaves: past digits, a counter may
 /// follow as after a noun.
 fn gap_state(c: char) -> usize {
-    if c.is_ascii_digit() || ('０'..='９').contains(&c) {
+    if japanese_utils::is_digit(c) {
         AFTER_NUMBER
     } else {
         START

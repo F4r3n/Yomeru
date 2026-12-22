@@ -270,7 +270,7 @@ impl Around<'_> {
             .iter()
             .take(number)
             .rev()
-            .find(|c| !c.is_numeric())
+            .find(|&&c| !japanese_utils::is_digit(c))
             .is_some_and(|c| *c == '第');
         let copula_ends = ["だ", "である", "です", "だという", "だった"]
             .iter()
@@ -294,7 +294,7 @@ impl Around<'_> {
         let near_far = ["近く", "遠く"].contains(&spot.spelled)
             && (self.text.word_ending(spot.start).is_some_and(|w| {
                 matches!(w.class, Class::Noun | Class::Suffix)
-                    || (w.start > 0 && self.chars.get(w.start - 1).is_some_and(|c| c.is_numeric()))
+                    || amount_before(self.text, spot.start)
             }) || ["へ", "に", "の", "で", "から", "まで", "を"]
                 .iter()
                 .any(|k| next.starts_with(k)));
@@ -309,14 +309,13 @@ impl Around<'_> {
         } else {
             spot.start
         };
-        let amount_word = self.text.word_at(spot.start).is_some_and(|w| {
-            w.start < spot.start && self.chars.get(w.start).is_some_and(|&c| numeral(c))
-        });
+        // 一分|間, not 三日|の間に "within three days".
+        let length = at == spot.start && amount_before(self.text, at);
         let between = self.between(at);
         if between && spot.spelled.starts_with('の') {
             particle.push((spot.start, PointId::NoParticle));
         }
-        !between && !amount_word
+        !between && !length
     }
 
     /// Xの前に is "before" for an event (食事の前に, 授業の前に) and "in

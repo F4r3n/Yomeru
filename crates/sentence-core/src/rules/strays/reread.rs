@@ -128,13 +128,17 @@ impl Around<'_> {
             && self.set(m, PointId::YouToSuru)
     }
 
-    /// にして that isn't "only at", "in an instant" or "both" (before 、)
-    /// is にする's (席にしてください).
+    /// にして that isn't "only at" (40にして人生は…), "in an instant" or
+    /// "both" (before 、) is にする's (席にしてください).
     fn ni_suru(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        // Not inside a word (一緒|に), nor ending the sentence (１にして。).
+        let only_at = self.text.word_around(spot.start).is_none()
+            && amount_before(self.text, spot.start)
+            && !self.ends(spot.end);
         m.has(PointId::NiShite)
             && spot.spelled == "にして"
             && !self.char_is(spot.end, '、')
-            && !self.amount(spot.start)
+            && !only_at
             && !["一瞬", "瞬時", "一夜", "一日"].contains(&spot.prev)
             && self.set(m, PointId::NiSuru)
     }

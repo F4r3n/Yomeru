@@ -35,18 +35,13 @@ pub(crate) fn ends_sentence(chars: &[char], at: usize) -> bool {
     chars.get(at).is_none_or(|c| SENTENCE_END.contains(*c))
 }
 
-/// A digit or a numeral kanji: what an amount starts with (三日, 数ヶ月).
-pub(crate) fn numeral(c: char) -> bool {
-    c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c)
-}
-
 /// How many digits `w` starts with: 2 of １０円.
 pub(crate) fn leading_digits(chars: &[char], w: &Word) -> usize {
     chars
         .iter()
         .skip(w.start)
         .take(w.len)
-        .take_while(|c| matches!(c, '0'..='9' | '０'..='９'))
+        .take_while(|&&c| japanese_utils::is_digit(c))
         .count()
 }
 

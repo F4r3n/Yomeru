@@ -30,7 +30,7 @@ impl Analyzer<'_> {
                     PointId::Koro
                 };
                 m.entries.retain(|e| e.id == keep);
-            } else if only(PointId::Aida) && counted(text, m.start) {
+            } else if only(PointId::Aida) && amount_before(text, m.start) {
                 m.entries.clear();
             } else if m.has(PointId::GoAfter) && m.has(PointId::AtoQuantity) {
                 m.entries.retain(|e| e.id == PointId::GoAfter);
@@ -43,7 +43,7 @@ impl Analyzer<'_> {
                 m.len = 1;
                 m.pieces = vec![(m.start, 1)];
             } else if only(PointId::AtoQuantity)
-                && amount(text, m.start)
+                && amount_before(text, m.start)
                 && let Some(e) = &go_after
             {
                 // 数日後: only あと's spelling fit, but after an amount.
@@ -71,34 +71,19 @@ impl Analyzer<'_> {
     }
 }
 
-/// Whether an amount ends at `at` (三日, 数ヶ月, 15).
-fn amount(text: &Text<'_>, at: usize) -> bool {
-    text.word_ending(at)
-        .is_some_and(|w| text.word(w).chars().next().is_some_and(numeral))
-        || (at > 0 && text.chars.get(at - 1).is_some_and(|c| c.is_numeric()))
-}
-
 /// Whether a time or an amount ends at `at` (三時, 来週).
 fn time(text: &Text<'_>, at: usize) -> bool {
-    amount(text, at)
+    amount_before(text, at)
         || text.word_ending(at).is_some_and(|w| {
             let t = text.word(w);
             TIMES.contains(&t) || t.ends_with(['時', '日', '月', '年', '週', '分'])
         })
 }
 
-/// 15日間: whether 間 at `at` follows a counted time, the length.
-fn counted(text: &Text<'_>, at: usize) -> bool {
-    amount(text, at)
-        || text.word_ending(at).is_some_and(|w| {
-            w.start > 0 && text.chars.get(w.start - 1).is_some_and(|c| numeral(*c))
-        })
-}
-
 /// Whether 後 at `at` is 〜後 "after": after an amount or right after a
 /// noun (卒業後に), not after の (授業の後で) or a particle (さもないと後で).
 fn after_noun_or_amount(text: &Text<'_>, at: usize) -> bool {
-    amount(text, at)
+    amount_before(text, at)
         || (at > 0
             && text
                 .chars
@@ -110,14 +95,6 @@ fn after_noun_or_amount(text: &Text<'_>, at: usize) -> bool {
 mod tests {
     use super::*;
     use crate::tests::with_words;
-
-    #[test]
-    fn an_amount_is_a_numeral_word_or_digits() {
-        with_words("何頃", |text| assert!(amount(text, 1)));
-        with_words("15頃", |text| assert!(amount(text, 2)));
-        with_words("本頃", |text| assert!(!amount(text, 1)));
-        assert!(numeral('三') && numeral('５') && !numeral('本'));
-    }
 
     #[test]
     fn a_time_is_an_amount_or_a_time_word() {
@@ -137,11 +114,5 @@ mod tests {
         with_words("後", |text| {
             assert!(!after_noun_or_amount(text, 0));
         });
-    }
-
-    #[test]
-    fn aida_after_a_counted_time_is_its_length() {
-        with_words("15分間", |text| assert!(counted(text, 3)));
-        with_words("本の間", |text| assert!(!counted(text, 2)));
     }
 }

@@ -1,14 +1,12 @@
 //! Numbers written in digits, joined to the counter after them where JMdict
 //! lists the two as a word: 2|人 → 2人 (ふたり), ３|日 → ３日 (みっか).
 
+use japanese_utils::is_digit;
+
 use super::*;
 
 /// The most words joined to a number: １|日|中, ２|次|世界|大戦.
 const MAX_JOINED: usize = 3;
-
-fn digit(c: char) -> bool {
-    c.is_ascii_digit() || ('０'..='９').contains(&c)
-}
 
 /// `c` as JMdict writes digits: full width.
 fn full_width(c: char) -> char {
@@ -22,7 +20,7 @@ fn full_width(c: char) -> char {
 /// word after it (or the few after it) when the dictionary lists the whole:
 /// the longest it lists. A number it doesn't list stays out: 100|人.
 pub(super) fn join_numbers(chars: &[char], words: Vec<Word>) -> Vec<Word> {
-    if !chars.iter().any(|&c| digit(c)) {
+    if !chars.iter().any(|&c| is_digit(c)) {
         return words;
     }
     let mut out: Vec<Word> = Vec::with_capacity(words.len());
@@ -72,10 +70,10 @@ pub(super) fn join_numbers(chars: &[char], words: Vec<Word>) -> Vec<Word> {
 /// one: 1,000円 isn't 000円, and 2、3日 is two or three days, not みっか.
 fn number_before(chars: &[char], end: usize) -> Option<usize> {
     let before = chars.get(..end)?;
-    let len = before.iter().rev().take_while(|&&c| digit(c)).count();
+    let len = before.iter().rev().take_while(|&&c| is_digit(c)).count();
     let start = end - len;
     let part = matches!(before.get(..start)?, [.., d, sep]
-        if digit(*d) && ".,．，、・:：/／〜～-−".contains(*sep));
+        if is_digit(*d) && ".,．，、・:：/／〜～-−".contains(*sep));
     (len > 0 && !part).then_some(start)
 }
 

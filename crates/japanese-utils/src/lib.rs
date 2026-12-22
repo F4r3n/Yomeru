@@ -54,6 +54,13 @@ mod tests {
     }
 
     #[test]
+    fn numerals_are_digits_and_kanji_numbers() {
+        assert!(is_digit('3') && is_digit('３') && !is_digit('三'));
+        assert!("3３〇三十億".chars().all(is_numeral));
+        assert!(!"数何本".chars().any(is_numeral));
+    }
+
+    #[test]
     fn all_japanese_string() {
         assert_eq!(extract_japanese_run("飲み込む", 0), "飲み込む");
     }

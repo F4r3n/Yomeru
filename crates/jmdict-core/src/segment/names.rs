@@ -9,8 +9,7 @@ use super::*;
 pub(super) fn join_lone_kanji(chars: &[char], words: Vec<Word>) -> Vec<Word> {
     const NEVER: &str = "彼私僕俺我皆今時朝夜昼間後頃達者等毎約第各計全同両当他";
     const TAIL: &str = "駅氏君家様市県町村区島湖港線署寺前元現相産派用卒製系側流式型性化的内外発着";
-    let numeral =
-        |c: char| c.is_numeric() || "〇一二三四五六七八九十百千万億兆数何幾半".contains(c);
+    let numeral = |c: char| japanese_utils::is_numeral(c) || "数何幾半".contains(c);
     let at = |i: usize| chars.get(i).copied().unwrap_or(' ');
     let lone = |w: &Word| {
         let c = at(w.start);

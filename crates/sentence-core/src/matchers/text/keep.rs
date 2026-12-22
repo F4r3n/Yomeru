@@ -104,7 +104,9 @@ impl PatternStart<'_> {
             && chars
                 .get(start)
                 .is_some_and(|&c| japanese_utils::is_kanji(c))
-            && chars.get(start - 1).is_some_and(|&c| is_numeral(c))
+            && chars
+                .get(start - 1)
+                .is_some_and(|&c| japanese_utils::is_numeral(c))
             && !e.after.contains(&After::Amount)
             && !e.formation.iter().any(|f| f.starts_with("Number"))
     }

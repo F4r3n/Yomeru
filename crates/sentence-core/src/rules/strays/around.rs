@@ -89,13 +89,6 @@ impl<'a> Around<'a> {
             .is_some_and(|w| w.reasons.is_empty() && w.entry.is_some())
     }
 
-    /// Whether the word ending at `at` is an amount (５年, 何人).
-    pub(super) fn amount(&self, at: usize) -> bool {
-        self.text
-            .word_ending(at)
-            .is_some_and(|w| self.text.word(w).chars().next().is_some_and(numeral))
-    }
-
     /// XとYの間: whether `at` is the 間 of "between".
     pub(super) fn between(&self, at: usize) -> bool {
         self.after_char(at, 'の')
@@ -228,12 +221,6 @@ mod tests {
         // Inside 学校, a word as written; not inside a conjugated one.
         around("学校", |a| assert!(a.inside_word(1) && !a.inside_word(0)));
         around("食べた", |a| assert!(!a.inside_word(1)));
-    }
-
-    #[test]
-    fn an_amount_starts_with_a_numeral() {
-        around("何か", |a| assert!(a.amount(1)));
-        around("本か", |a| assert!(!a.amount(1)));
     }
 
     #[test]

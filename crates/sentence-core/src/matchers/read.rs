@@ -96,7 +96,7 @@ fn te_join(text: &Text<'_>, w: &Word) -> Option<(usize, usize)> {
         + chars
             .iter()
             .skip(end)
-            .take_while(|c| **c == '、' || c.is_numeric())
+            .take_while(|c| **c == '、' || japanese_utils::is_digit(**c))
             .count();
     let te = Reasons::of(&[Reason::TeForm]);
     let suru_te = Reasons::of(&[Reason::TeForm, Reason::SuruStem]);

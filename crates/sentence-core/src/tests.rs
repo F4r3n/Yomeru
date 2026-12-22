@@ -1003,10 +1003,12 @@ pub(crate) fn with_words<T>(s: &str, f: impl FnOnce(&crate::text::Text<'_>) -> T
 }
 
 #[test]
-fn an_amount_starts_with_a_digit_or_a_numeral_kanji() {
-    use crate::text::numeral;
-    assert!(numeral('3') && numeral('３') && numeral('百') && numeral('数'));
-    assert!(!numeral('本') && !numeral('つ'));
+fn an_amount_ends_at_a_numeral_word_its_counter_or_digits() {
+    use crate::head::amount_before;
+    let amount = |s: &str, at: usize| with_words(s, |text| amount_before(text, at));
+    assert!(amount("15頃", 2) && amount("百に", 1) && amount("数年に", 2));
+    // The lone 何 is "what".
+    assert!(!amount("本に", 1) && !amount("何か", 1) && !amount("本", 0));
 }
 
 #[test]

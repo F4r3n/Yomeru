@@ -87,9 +87,9 @@ fn topic_names(text: &Text<'_>, at: usize) -> bool {
     let chars = &text.chars;
     // 約60mで: digits and Latin letters the lattice leaves out.
     let bare = at > 0
-        && chars
-            .get(at - 1)
-            .is_some_and(|c| c.is_numeric() || c.is_ascii_alphabetic() || "％%".contains(*c));
+        && chars.get(at - 1).is_some_and(|c| {
+            japanese_utils::is_digit(*c) || c.is_ascii_alphabetic() || "％%".contains(*c)
+        });
     match text.word_ending(at) {
         Some(last) if !matches!(last.class, Class::Noun | Class::Suffix | Class::Unknown) => {
             return false;

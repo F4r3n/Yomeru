@@ -98,7 +98,9 @@ impl PatternStart<'_> {
                     .is_some_and(|w| w.class == Class::Particle)
                     || matches!(head, Head::Word { word: w, .. } if w.class == Class::Verb)
                     || (chars.get(start + 1) == Some(&'の')
-                        && chars.get(start + 2).is_some_and(|&c| is_numeral(c)))
+                        && chars
+                            .get(start + 2)
+                            .is_some_and(|&c| japanese_utils::is_numeral(c)))
             }
             // と after an amount, right before a verb, is the result "as,
             // at" (14位と低迷, 削減と強化した), not "and", "with".
@@ -255,7 +257,10 @@ impl PatternStart<'_> {
         let that = ["その", "この", "あの"]
             .iter()
             .any(|w| text.before_is(self.pos, w));
-        let more = text.chars.get(after).is_some_and(|&c| is_numeral(c))
+        let more = text
+            .chars
+            .get(after)
+            .is_some_and(|&c| japanese_utils::is_numeral(c))
             || ["少し", "ちょっと", "わずか", "一", "数", "何", "もう"]
                 .iter()
                 .any(|w| text.starts_at(after, w));
