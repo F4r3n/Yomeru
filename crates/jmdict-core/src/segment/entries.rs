@@ -88,8 +88,12 @@ pub(super) fn godan_row(p: &P) -> Option<&'static str> {
     })
 }
 
-/// Whether `e` is usually written in kana (`uk` on a sense). Not for a
-/// field's term (the Noh シテ of 仕手): the word isn't kana in everyday
+/// Words as often in kana that JMdict doesn't mark so, unlike their kin
+/// (大した is `uk`): たいして would tie with 鯛 "sea bream" + して.
+const KANA_UNMARKED: [&str; 1] = ["大して"];
+
+/// Whether `e` is usually written in kana (`uk` on a sense, or
+/// [`KANA_UNMARKED`]). Not for a field's term (the Noh シテ of 仕手): the word isn't kana in everyday
 /// writing for it.
 pub(super) fn usually_kana(e: &ArchivedWordEntry) -> bool {
     e.senses.iter().any(|s| {
@@ -97,7 +101,7 @@ pub(super) fn usually_kana(e: &ArchivedWordEntry) -> bool {
             && s.misc
                 .iter()
                 .any(|m| matches!(m, ArchivedMisc::UsuallyKana))
-    })
+    }) || KANA_UNMARKED.iter().any(|k| kanji_form(e, k))
 }
 
 /// Whether `form` is one of `e`'s kanji spellings.
@@ -152,5 +156,6 @@ mod tests {
         assert!(classes(test_entry("本")).contains(Class::Noun));
         // The fixture tags no sense `uk`.
         assert!(!usually_kana(test_entry("本")));
+        assert!(usually_kana(test_entry("大して")));
     }
 }

@@ -173,6 +173,13 @@ pub(super) fn conjugates(
     {
         return false;
     }
+    // Nor does an い adjective: たいした is 大した, not たい "want to" + した.
+    if matches!(class, Class::Adjective | Class::Auxiliary)
+        && base.ends_with('い')
+        && reasons.contains(Reason::SuruStem)
+    {
+        return false;
+    }
     match class {
         // A copula that is no kind of verb (です) has only a past and a て
         // form (でした, でして): でそう isn't its volitional.
@@ -332,6 +339,14 @@ mod tests {
             suru,
             "本",
             "本して"
+        ));
+        // Nor does an い adjective take する (たい + した of たいした).
+        assert!(!conjugates(
+            Class::Adjective,
+            test_entry("美しい"),
+            suru,
+            "美しい",
+            "美しいした"
         ));
         // A verb of state has no potential.
         let can = Reasons::of(&[Reason::Potential]);

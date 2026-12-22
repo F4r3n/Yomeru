@@ -315,6 +315,13 @@ fn build_test_binary() -> Vec<u8> {
         make_entry(64, "５月", "ごがつ", vec![PartOfSpeech::Noun], "May"),
         make_entry(65, "月", "つき", vec![PartOfSpeech::Noun], "month"),
         make_entry(66, "日", "ひ", vec![PartOfSpeech::Noun], "day"),
+        make_entry(
+            67,
+            "大して",
+            "たいして",
+            vec![PartOfSpeech::Adverb],
+            "(not) very",
+        ),
     ];
     build_binary(&entries)
 }

@@ -289,10 +289,15 @@ fn after_te(costs: &Costs, nodes: &mut [Node]) {
     }
 }
 
-/// Reads `nodes`, which start right after a と or に, as なる after them:
-/// its stem costs a plain word (秋晴れと|なり, not 形 "shape").
-fn after_to_ni(costs: &Costs, nodes: &mut [Node]) {
+/// Reads `nodes`, which start right after `before`, a と or に, as what
+/// goes with it: なる's stem costs a plain word (秋晴れと|なり, not 形
+/// "shape"), and after に, たいして is にたいして's, so 大して "not very"
+/// pays for its kana again (not after と: 昔と|たいして変わらない).
+fn after_to_ni(costs: &Costs, before: char, nodes: &mut [Node]) {
     for n in nodes {
+        if before == 'に' && n.base == "たいして" && n.class == Class::Adverb {
+            n.cost += costs.kana_for_kanji;
+        }
         if ["なる", "成る"].contains(&n.base.as_str())
             && n.class == Class::Verb
             && n.reasons == Reasons::of(&[Reason::MasuStem])
@@ -336,8 +341,8 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'て' | 'で')) {
             after_te(costs, &mut here);
         }
-        if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'と' | 'に')) {
-            after_to_ni(costs, &mut here);
+        if let Some(&before @ ('と' | 'に')) = at.checked_sub(1).and_then(|i| chars.get(i)) {
+            after_to_ni(costs, before, &mut here);
         }
         // After a verb's stem (み|たい, 食べ|ない): an i- or e-row kana.
         if at > 0
@@ -397,6 +402,24 @@ mod tests {
         };
         let alone = lattice_nodes(&['た', 'い'], &costs);
         assert_eq!(fish(&nodes, 4) - fish(&alone, 0), costs.kana_noun);
+    }
+
+    #[test]
+    fn taishite_is_the_adverb_but_after_ni() {
+        crate::tests::ensure_test_dict();
+        let costs = Costs::default();
+        let cost = |text: &str| {
+            let chars: Vec<char> = text.chars().collect();
+            let at = chars.len() - 4;
+            let nodes = lattice_nodes(&chars, &costs);
+            nodes[at]
+                .iter()
+                .find(|n| n.len == 4 && n.class == Class::Adverb)
+                .unwrap()
+                .cost
+        };
+        assert_eq!(cost("たいして"), cost("とたいして"));
+        assert_eq!(cost("にたいして"), cost("たいして") + costs.kana_for_kanji);
     }
 
     #[test]
