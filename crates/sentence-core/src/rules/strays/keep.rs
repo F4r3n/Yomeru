@@ -279,9 +279,8 @@ impl Around<'_> {
         !(self.char_is(spot.end, '、') || ordinal || copula_ends)
     }
 
-    /// The く adverb, but not after an amount, nor an adjective's negative
-    /// (楽しくありません, 少なくない), nor the nouns 近く, 遠く (駅近く,
-    /// ５年近く, 遠くへ).
+    /// The く adverb, but not an adjective's negative (楽しくありません,
+    /// 少なくない), nor the nouns 近く, 遠く (駅近く, ５年近く, 遠くへ).
     fn adverb(&self, spot: &Spot<'_>) -> bool {
         // The rest of the text: a 3-char window misses 高くない ending it.
         let next = self.text.from(spot.end).unwrap_or_default();
@@ -296,7 +295,7 @@ impl Around<'_> {
             }) || ["へ", "に", "の", "で", "から", "まで", "を"]
                 .iter()
                 .any(|k| next.starts_with(k)));
-        !self.amount(spot.start) && !negative && !near_far
+        !negative && !near_far
     }
 
     /// 間 "while", but not of "between" (XとYの間: its の shows alone) or a

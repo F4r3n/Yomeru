@@ -101,7 +101,8 @@ fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> 
     if w.base != "する" && !verb_use && listed_as_adverb(text.word(w)) {
         return None;
     }
-    // Past a comma or digits the lattice leaves out (歩いて１時間).
+    // Past a comma or digits the lattice leaves out (歩いて１００分);
+    // a number may be in the next word too (歩いて|１時間).
     let next = end
         + chars
             .iter()
@@ -112,7 +113,7 @@ fn te_join(text: &Text<'_>, words: &[Word], i: usize) -> Option<(usize, usize)> 
     let suru_te = Reasons::of(&[Reason::TeForm, Reason::SuruStem]);
     ((w.reasons == te || w.reasons == suru_te)
         && words.get(i + 1).is_some_and(|n| {
-            n.start == next
+            (end..=next).contains(&n.start)
                 && !["よ", "ね", "な"].contains(&n.base.as_str())
                 && !(n.start == end && te_helper(&n.base))
         }))

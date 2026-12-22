@@ -107,6 +107,7 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(91, "", "しまう", vec![P::VerbGodanU], "to put away"),
             word(88, "必要とする", "ひつようとする", vec![P::Expression, P::VerbSuru], "to require"),
             word(92, "", "でかい", vec![P::Adjective], "huge"),
+            word(93, "３０分", "さんじゅっぷん", vec![P::Noun], "thirty minutes"),
         ]))
         .unwrap();
         let toml = format!(
@@ -819,6 +820,15 @@ fn one_kanji_after_a_number_is_its_counter() {
     // ８時 is "eight o'clock": no toki "when" on its 時.
     assert!(!ids("８時に食べる").contains(&"toki".to_owned()));
     assert!(ids("本の時に食べる").contains(&"toki".to_owned()));
+}
+
+#[test]
+fn a_number_word_reads_as_an_amount_and_joins_a_te() {
+    // ３０分 is a word (its counter alone is one in ４０分).
+    for amount in ["３０分", "４０分"] {
+        assert!(ids(&format!("{amount}は")).contains(&"number-wa".to_owned()));
+        assert!(ids(&format!("食べて{amount}走る")).contains(&"te-form-sequence".to_owned()));
+    }
 }
 
 #[test]

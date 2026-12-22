@@ -19,6 +19,7 @@ mod decode;
 mod entries;
 pub mod learned;
 mod nodes;
+mod numbers;
 mod split;
 mod verbs;
 
@@ -31,6 +32,7 @@ use candidates::*;
 use decode::*;
 use entries::*;
 use nodes::*;
+use numbers::*;
 use split::*;
 use verbs::*;
 
@@ -119,8 +121,8 @@ fn wordy(c: char) -> bool {
 }
 
 /// The words of `sentence`, in order. Text outside words (punctuation,
-/// digits, Latin letters) isn't listed; Japanese text no dictionary word
-/// covers is, with no entry.
+/// Latin letters, a number no word takes in: 2人 is one, 100 of 100人 isn't)
+/// isn't listed; Japanese text no dictionary word covers is, with no entry.
 ///
 /// Where words split is the learned model's ([`learned`]); what each word
 /// is, the hand costs' ([`segment_with`]).

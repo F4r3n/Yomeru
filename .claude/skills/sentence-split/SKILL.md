@@ -192,8 +192,13 @@ Segmentation:
 - 置いたらいいか as 置いた|ら|いい|か (still, 2026-12-09); やっつけておいで
   as おい|で; 行くってば as 行|くって. (上手だし and 今なお read right now.)
 - 乗り違えた: JMdict has no 乗り違える, so it is 乗り|違えた.
-- Digits and Latin letters are gaps, never words (2026-12-20): ２人とも is
-  人|とも, ２度と 度|と, ＣＤ is left out. Needs counter words (2人 ふたり).
+- Digits (2026-12-22): `segment/numbers.rs` joins a number to the word
+  after it once the model has split, where JMdict lists the whole (２人,
+  １日中, ２度と); no retrain needed. One it doesn't list stays a gap
+  (１００|人, ６|年), its 人, 名, 分, 度 given the counter's entry
+  (`COUNTERS`). Still open: Latin letters are gaps (ＣＤ is left out);
+  ２、３日 shows 日 as "Sunday"; １,０００ is a gap.
+- 2つの赤字の1つ shows tsu-tsu (つ〜つ is for verb stems only).
 - そうですね after an adjective's stem (おいし|そうですね) is the
   Expression, so sou-da-appearance isn't found; 聞いたりします is one word.
 - 持ってって (持っていって) reads as ている; してったら as ている + たら.

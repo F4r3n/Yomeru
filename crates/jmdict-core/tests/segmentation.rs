@@ -446,8 +446,8 @@ fn segmentation_against_the_corpus() {
             perfect += 1;
         }
 
-        // The same, conventions aside: the gold's leading digits (１日 is
-        // 日 to us), and the boundaries `convention` forgives.
+        // The same, conventions aside: leading digits (the corpus's １００人
+        // is 人 to us), and the boundaries `convention` forgives.
         let gold_trim: BTreeSet<(usize, usize)> = gold_spans
             .iter()
             .map(|&(s, l)| {
@@ -461,6 +461,24 @@ fn segmentation_against_the_corpus() {
             .collect();
         let gold_list: Vec<(usize, usize)> = gold_trim.iter().copied().collect();
         let gb2 = edges(&gold_trim);
+        // Ours too: ２人 is a word on both sides.
+        let words: Vec<Word> = words
+            .iter()
+            .map(|w| {
+                let d = chars[w.start..w.start + w.len]
+                    .iter()
+                    .take_while(|&&c| digit(c))
+                    .count()
+                    .min(w.len - 1);
+                Word {
+                    start: w.start + d,
+                    len: w.len - d,
+                    ..w.clone()
+                }
+            })
+            .collect();
+        let pred_spans: BTreeSet<(usize, usize)> = words.iter().map(|w| (w.start, w.len)).collect();
+        let pb = edges(&pred_spans);
         let forgiven: BTreeSet<usize> = gb2
             .symmetric_difference(&pb)
             .copied()

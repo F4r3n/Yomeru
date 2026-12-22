@@ -291,6 +291,30 @@ fn build_test_binary() -> Vec<u8> {
             vec![PartOfSpeech::AdjectiveNa],
             "pitiful",
         ),
+        // Numbers, which JMdict spells in full-width digits.
+        make_entry(56, "２人", "ふたり", vec![PartOfSpeech::Noun], "two people"),
+        make_entry(
+            57,
+            "１日",
+            "ついたち",
+            vec![PartOfSpeech::Noun],
+            "first day of the month",
+        ),
+        make_entry(58, "１日", "いちにち", vec![PartOfSpeech::Noun], "one day"),
+        make_entry(59, "人", "じん", vec![PartOfSpeech::Suffix], "-ian"),
+        make_entry(
+            60,
+            "人",
+            "にん",
+            vec![PartOfSpeech::Counter],
+            "counter for people",
+        ),
+        make_entry(61, "３日", "みっか", vec![PartOfSpeech::Noun], "three days"),
+        make_entry(62, "日間", "にっかん", vec![PartOfSpeech::Noun], "daytime"),
+        make_entry(63, "間", "かん", vec![PartOfSpeech::Suffix], "interval"),
+        make_entry(64, "５月", "ごがつ", vec![PartOfSpeech::Noun], "May"),
+        make_entry(65, "月", "つき", vec![PartOfSpeech::Noun], "month"),
+        make_entry(66, "日", "ひ", vec![PartOfSpeech::Noun], "day"),
     ];
     build_binary(&entries)
 }

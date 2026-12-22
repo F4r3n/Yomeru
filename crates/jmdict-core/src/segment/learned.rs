@@ -30,7 +30,7 @@ use deinflect::Reason;
 
 use super::{
     AFTER_NUMBER, CLASSES, Class, Costs, Node, START, Word, gap_state, hand_decode,
-    join_lone_kanji, lattice_nodes, state, word_of, wordy,
+    join_lone_kanji, join_numbers, lattice_nodes, state, word_of, wordy,
 };
 
 /// Hashes a `u64` feature key as itself: [`key`] already mixes its bits,
@@ -766,7 +766,8 @@ impl Model {
         let path = lattice
             .decode(&Self::default(), costs, Some(&bounds))
             .unwrap_or(path);
-        join_lone_kanji(&lattice.chars, lattice.words(&path))
+        let words = join_lone_kanji(&lattice.chars, lattice.words(&path));
+        join_numbers(&lattice.chars, words)
     }
 
     /// The weights, one `key\tweight\tname` line each, largest first.

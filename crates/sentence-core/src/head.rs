@@ -73,6 +73,8 @@ pub(crate) fn head_before<'w>(chars: &[char], words: &'w [Word], at: usize) -> H
         std::cmp::Ordering::Less if gap_digits(w.start + w.len) => Head::Digits,
         std::cmp::Ordering::Less if latin(w.start + w.len) => Head::Latin,
         std::cmp::Ordering::Less => Head::Nothing,
+        // The counter inside a number word: 代 of ２０代.
+        std::cmp::Ordering::Greater if at == w.start + leading_digits(chars, w) => Head::Digits,
         std::cmp::Ordering::Greater => Head::Text(text(at)),
     }
 }

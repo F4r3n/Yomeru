@@ -31,6 +31,16 @@ pub(crate) fn numeral(c: char) -> bool {
     c.is_numeric() || "一二三四五六七八九十百千万数何".contains(c)
 }
 
+/// How many digits `w` starts with: 2 of １０円.
+pub(crate) fn leading_digits(chars: &[char], w: &Word) -> usize {
+    chars
+        .iter()
+        .skip(w.start)
+        .take(w.len)
+        .take_while(|c| matches!(c, '0'..='9' | '０'..='９'))
+        .count()
+}
+
 /// A hiragana letter (ぁ to ゖ), not an iteration or voicing mark.
 pub(crate) fn kana_letter(c: char) -> bool {
     ('ぁ'..='ゖ').contains(&c)
@@ -188,6 +198,16 @@ impl<'s> Text<'s> {
                         if let Some(slot) = v.get_mut(p) {
                             *slot = false;
                         }
+                    }
+                }
+            }
+            // A number's counter is where a point may start: 円もする of
+            // 1000円もする, 代 of ２０代.
+            let digits = leading_digits(&chars, w);
+            if (1..w.len).contains(&digits) {
+                for v in [&mut edge, &mut starts] {
+                    if let Some(slot) = v.get_mut(w.start + digits) {
+                        *slot = true;
                     }
                 }
             }
