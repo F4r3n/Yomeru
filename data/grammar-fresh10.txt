@@ -179,6 +179,7 @@
 # 289380
 彼はうれし泣きした。
 は wa-particle
+した ta-form
 
 # 44911
 その店では砂糖を売っている。
@@ -319,12 +320,14 @@
 は wa-particle
 そこで sokode
 と to-particle
+した ta-form
 
 # 285393
 彼のバイクはガードレールに衝突した。
 の no-particle
 は wa-particle
 に ni-particle
+した ta-form
 
 # 311046
 彼女はせいぜい18歳だ。
@@ -337,6 +340,7 @@
 は wa-particle
 のです n-desu
 か ka-particle/question-ka
+した ta-form
 
 # 44932
 その泥棒は盗品から足がついた。
@@ -570,6 +574,7 @@
 を wo-particle
 と to-conditional
 も mo-particle
+した ta-form
 
 # 1476366
 土曜日は週の最後の日です。

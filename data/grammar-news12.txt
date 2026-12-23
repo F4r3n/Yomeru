@@ -42,6 +42,7 @@
 の no-particle
 に@2 ni-particle
 が ga-particle
+した ta-form
 
 # 524802
 時事通信によると、グライスは昨シーズンの世界選手権では2位だった。
@@ -150,6 +151,7 @@
 は wa-particle
 に ni-particle
 に@2 ni-particle
+した ta-form
 
 # 682205
 しかし、1991年にミュージシャンの長谷部徹氏と結婚し芸能界から引退。
@@ -199,6 +201,7 @@
 の no-particle
 が ga-particle
 として to-shite
+した ta-form
 
 # 830206
 ペリオディコ紙によれば、キューバでも夏時間が終了した。
@@ -206,6 +209,7 @@
 で de-particle
 も mo-particle
 が ga-particle
+した ta-form
 
 # 1629609
 同鉄道では、「全乗務員に基本動作励行を徹底し、再発防止に努めたい」としている。
@@ -258,6 +262,7 @@
 を wo-particle
 という to-iu-hearsay
 った ta-form
+した ta-form
 
 # 4020203
 乗っていた40代の教官と20代の訓練生はどちらも打撲ほどの軽いけがだという。
@@ -389,6 +394,7 @@
 の@3 no-particle
 が ga-particle
 が@2 ga-particle
+した ta-form
 
 # 2094004
 毎日新聞によると、300系は、1992年に初代『のぞみ』として、東海道新幹線に投入された。
@@ -441,6 +447,7 @@
 の no-particle
 が@2 ga-particle
 れた passive
+した ta-form
 
 # 342707
 天然ガスのパイプラインの一部の損壊も伝えられている。
@@ -506,6 +513,7 @@
 の no-particle
 で de-particle
 を wo-particle
+した ta-form
 
 # 1704108
 歌謡曲のほか、「みなしごハッチ」「ハクション大魔王の歌」などのアニメ主題歌も手がけた。
@@ -534,6 +542,7 @@
 を wo-particle
 ていた te-ita
 を@2 wo-particle
+した ta-form
 
 # 4163903
 なお、この発言は5日に撤回された。
@@ -593,6 +602,7 @@
 と to-quote
 ため tame-ni
 である de-aru
+した ta-form
 
 # 1020405
 この爆発は天然ガスの充満による引火が原因とみて警視庁が調べを進めている。
@@ -617,6 +627,7 @@
 に@2 ni-particle
 ことを koto-nominalizer
 した ta-form
+した@2 ta-form
 
 # 789904
 多治見工業高等学校から1954年に阪急に入り、その年の開幕戦投手となった。
@@ -648,6 +659,7 @@
 が ga-particle
 ずに zu-ni
 で@2 de-particle
+した ta-form
 
 # 2762706
 しかし、ケーブル本体の損傷は小さかったため、停電は起きなかった。
@@ -690,6 +702,7 @@
 は wa-particle
 を@2 wo-particle
 れた passive
+した ta-form
 
 # 896802
 問題となったダンサーの女性らが身に着けていたボディースーツで、女性の裸をデザインしたもの。
@@ -702,6 +715,7 @@
 の@2 no-particle
 を wo-particle
 となった to-naru
+した ta-form
 
 # 940603
 時天空は、土俵際から横綱の後ろにつき、送り倒した。
@@ -802,6 +816,7 @@
 で de-particle
 も mo-particle
 った ta-form
+した ta-form
 
 # 210902
 周辺住民は流弾の可能性などがあるとして、7月23日早朝から抗議集会を開いた。
@@ -849,6 +864,7 @@
 と to-quote
 についても ni-tsuite
 ている te-iru
+した ta-form
 
 # 671104
 この牛は少なくとも15才で1997年の飼料規制以前に生まれたとしている。
@@ -895,6 +911,7 @@
 から kara-from
 から午後3時まで kara-made
 までに made-ni
+した ta-form
 
 # 247605
 これにより首相が農水相を罷免し、首相が農水相を兼務して署名を行った。

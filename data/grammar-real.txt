@@ -15,6 +15,7 @@
 たち tachi
 を wo-particle
 に ni-particle
+した ta-form
 
 # 283846
 彼が出かける主要な理由はパティに会うことだった。
@@ -113,6 +114,7 @@
 二度と nidoto
 二度と遅刻しない nidoto
 った ta-form
+しない nai-form
 
 # 66828
 あんまりご無沙汰してしまって、どうも敷居が高くなってしまいました。
@@ -311,6 +313,7 @@
 に ni-particle
 の@2 no-particle
 が ga-particle
+した ta-form
 
 # 251033
 私の時計は週に３分遅れる。
@@ -407,6 +410,7 @@
 の no-particle
 の@2 no-particle
 に ni-particle
+した ta-form
 
 # 302169
 彼は二度と故郷に帰れない運命にあった。
@@ -506,6 +510,7 @@
 の no-particle
 を wo-particle
 て te-form-sequence
+した ta-form
 
 # 51695
 全ての動物が野生であるとは限らない。
@@ -732,6 +737,7 @@
 早く出発するようにと提案した。
 早く ku-adverb
 ように you-ni-iu
+した ta-form
 
 # 286344
 彼の最後の言葉は全員を失望させた。
@@ -906,6 +912,7 @@
 と to-particle
 は wa-particle
 に ni-particle
+した ta-form
 
 # 25272
 何かおもしろい読み物を貸してください。
@@ -957,6 +964,7 @@
 は wa-particle
 に ni-particle
 いた ta-form
+した ta-form
 
 # 269374
 新聞・テレビ・ラジオは、マス・メディアと呼ばれる。
@@ -1023,6 +1031,7 @@
 誰か ka-mo-question-words
 が ga-particle
 みたい mitai
+した ta-form
 
 # 268312
 上司に口答えしないではいられませんでした。
@@ -1207,6 +1216,7 @@
 に ni-particle
 を wo-particle
 ている te-iru
+した ta-form
 
 # 33827
 ベン・ジョンソンが言ったように、「君がどんな人間か分かるように話してくれ」
@@ -1242,6 +1252,7 @@
 で de-particle
 何度も nan-mo
 を wo-particle
+した ta-form
 
 # 26798
 雨で外出ができなかった。
@@ -1563,6 +1574,7 @@
 は wa-particle
 たち tachi
 の no-particle
+した ta-form
 
 # 32262
 みどりはその時北海道でスキーをしていましたか。
@@ -1714,6 +1726,7 @@
 ことを koto-nominalizer
 は wa-particle
 ている te-iru
+した ta-form
 
 # 319760
 風邪をひかないようにセーターを持って行きなさい。
@@ -1770,6 +1783,7 @@
 めずに potential-form
 ずに zu-ni
 んだ ta-form
+した ta-form
 
 # 316203
 彼女は彼からの手紙を何度も何度も読んだ。

@@ -13,6 +13,7 @@
 に ni-particle
 ため tame-ni
 で de-particle
+した ta-form
 
 # 9891007
 日刊スポーツによると生涯成績は投手として237勝139敗。
@@ -28,6 +29,7 @@
 は wa-particle
 も@2 mo-particle
 ている te-iru
+した ta-form
 
 # 3323004
 特に、リストラについては、全従業員の10%に相当する1,200人を削減するとしている。
@@ -101,6 +103,7 @@
 である de-aru
 と to-quote
 た@3 ta-form
+した ta-form
 
 # 14895006
 少年は、市川市欠真間の通信制高校に通っていたらしい。
@@ -232,6 +235,7 @@
 毎日新聞によれば、先制したのはサントリー。
 によれば ni-yoru-to
 のは no-nominalizer
+した ta-form
 
 # 9252006
 朝日新聞によれば、最優秀選手には侍バツベイ選手が選ばれた。
@@ -339,6 +343,7 @@
 で@2 de-particle
 の@2 no-particle
 を wo-particle
+した ta-form
 
 # 6449008
 朝日新聞や読売新聞は総務省がこの方式での運用を了承していると伝えている。
@@ -405,6 +410,7 @@
 中心的な俳優として活躍した。
 的な teki
 として to-shite
+した ta-form
 
 # 10041005
 7月の参院選で公認漏れとなり、それを不満として離党を決意したとみられる。
@@ -417,6 +423,7 @@
 と@3 to-quote
 られる passive/potential-form
 となり to-naru
+した ta-form
 
 # 14961005
 しかし、2009年に入ってからは競輪祭などを欠場していた。
@@ -574,6 +581,7 @@
 れた passive
 に関しては ni-kanshite
 が ga-particle
+した ta-form
 
 # 10214023
 午後6時の時点では、見合わせ区間は宮内-犀潟間となっている。
@@ -631,6 +639,7 @@
 のために tame-ni
 に@3 ni-particle
 は wa-particle
+した ta-form
 
 # 5186006
 また、対象物件はすべて姉歯秀次・元一級建築士が構造計算していた。
@@ -657,6 +666,7 @@
 である de-aru
 が ga-particle
 に ni-particle
+した ta-form
 
 # 38817003
 エリザベス2世は、昨年10月以降、体調が悪化していることが報じられていた。
@@ -797,6 +807,7 @@
 て te-form-sequence
 を@2 wo-particle
 った ta-form
+した ta-form
 
 # 15879006
 その後兄弟5人で「ジャクソン5」を結成し、リードボーカルとして活躍。
@@ -872,6 +883,8 @@
 も mo-particle
 こと koto-nominalizer
 に@3 ni-particle
+した ta-form
+した@2 ta-form
 
 # 3371006
 ファツィオ総裁の去就は8月から焦点となっていたが、総裁はいまだ現職に留まっている。
@@ -890,6 +903,7 @@
 および oyobi
 は wa-particle
 の no-particle
+した ta-form
 
 # 24590006
 ファンからは花束が贈られ両者の記録達成を祝った。

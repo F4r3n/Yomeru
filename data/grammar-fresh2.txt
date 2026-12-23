@@ -141,6 +141,7 @@
 その ko-so-a-do
 は wa-particle
 を wo-particle
+した ta-form
 
 # 252497
 私は１年以上もダイエットしています。
@@ -205,6 +206,7 @@
 の@2 no-particle
 達 tachi
 は wa-particle
+した ta-form
 
 # 56081
 これで間に合いますか。
@@ -229,6 +231,7 @@
 # 24499
 何千もの観客は大いに興奮した。
 は wa-particle
+した ta-form
 
 # 310241
 彼女はあがるとどもる。

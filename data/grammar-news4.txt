@@ -210,6 +210,8 @@
 で@2 de-particle
 まで@2 kara-made
 った ta-form
+した ta-form
+した@2 ta-form
 
 # 1023605
 また試合日程についても以下の日程に変更した。
@@ -218,6 +220,7 @@
 以下 ika
 の no-particle
 に@2 ni-particle
+した ta-form
 
 # 1373014
 その後少年は技術棟の北東角あたりでしゃがみこんでいた。
@@ -308,6 +311,7 @@
 は wa-particle
 である de-aru
 た@2 ta-form
+した ta-form
 
 # 591604
 改めて阪急との経営統合を目指す姿勢を貫く方針であることを強調した。
@@ -316,6 +320,7 @@
 を@2 wo-particle
 である de-aru
 ことを koto-nominalizer
+した ta-form
 
 # 4383205
 また、10年前に東京都調布市で発生した小型機の墜落事故と似た部分があることも指摘した。
@@ -329,6 +334,8 @@
 も mo-particle
 に ni-particle
 た@3 ta-form
+した ta-form
+した@2 ta-form
 
 # 4014702
 大統領経験者としては史上初である。
@@ -476,6 +483,7 @@
 のは no-nominalizer
 の@2 no-particle
 の@3 no-particle
+した ta-form
 
 # 878404
 ブタなど、より大きな動物を使って腎臓の初期段階まで成長させる計画もあるという。
@@ -527,6 +535,7 @@
 の no-particle
 に@2 ni-particle
 に@3 ni-particle
+した ta-form
 
 # 898207
 「チキンラーメン」として発売し、たちまち日清食品を代表するヒット商品に成長させた。
@@ -606,6 +615,7 @@
 ている te-iru
 の no-particle
 を wo-particle
+した ta-form
 
 # 759904
 リーグ戦の試合数がセ・パ揃って統一されるのは2003年以来のことである。
@@ -720,6 +730,7 @@
 られる passive/potential-form
 と@2 to-quote
 た ta-form
+した ta-form
 
 # 606001
 共同通信によれば、インドネシアのムラピ山で15日、火砕流が発生した。
@@ -727,6 +738,7 @@
 の no-particle
 で de-particle
 が ga-particle
+した ta-form
 
 # 607603
 田村氏の遺志により田村氏の遺族が近親者のみで行った密葬後に明らかにした。
@@ -926,6 +938,7 @@
 を wo-particle
 をもって wo-motte
 ことを koto-nominalizer
+した ta-form
 
 # 1739805
 お昼には60人もの行列ができて50分待ちの状態となったという。

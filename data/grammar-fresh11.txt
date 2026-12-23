@@ -45,6 +45,7 @@
 その ko-so-a-do
 は wa-particle
 ことはなかった ta-koto-ga-aru
+した ta-form
 
 # 250076
 私に関する限り、その案に異論はありません。
@@ -368,6 +369,7 @@
 を wo-particle
 の no-particle
 を@2 wo-particle
+した ta-form
 
 # 263671
 事故がなければ日没までに家に帰れるよう。
@@ -498,6 +500,7 @@
 により ni-yotte
 の@2 no-particle
 は wa-particle
+しなかった ta-form
 
 # 32437
 まもなく鉄道網が全国に広がった。
@@ -517,6 +520,7 @@
 彼は「タイタニック号」の残骸を確認した。
 は wa-particle
 を wo-particle
+した ta-form
 
 # 267548
 小さな子どもでもその名前を知っている。
@@ -651,6 +655,7 @@
 は wa-particle
 て te-form-sequence
 後 go-after
+した ta-form
 
 # 237914
 契約者と話すまでは最終的な予算を計算することはできません。

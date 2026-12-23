@@ -321,6 +321,7 @@
 は wa-particle
 て te-form-sequence
 を wo-particle
+した ta-form
 
 # 1508698
 夜中に一人で歩いて帰るべきじゃなかった。
@@ -442,6 +443,8 @@
 が ga-particle
 の no-particle
 かな kana
+しない nai-form
+な@3 naa
 
 # 3697632
 そのことをトムに聞くつもりだったんだけど、機会がなかったんだ。
@@ -483,6 +486,7 @@
 は wa-particle
 を wo-particle
 に渡って ni-wattate
+した ta-form
 
 # 9846172
 それはそのリスクを負う価値がないね。
@@ -560,6 +564,7 @@
 けど kedo
 の no-particle
 も mo-particle
+しない nai-form
 
 # 2113028
 私のかわいい小猫ちゃんは、もう数週間も前に姿を消したままなの。

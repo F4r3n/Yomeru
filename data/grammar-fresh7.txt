@@ -188,6 +188,7 @@
 で@2 de-particle
 こと koto-nominalizer
 に ni-particle
+した ta-form
 
 # 305356
 彼らは、橋本を総理大臣に選んだ。
@@ -578,6 +579,7 @@
 は wa-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 260639
 私は彼の失敗を聞いて驚いた。
@@ -702,6 +704,7 @@
 に対して ni-taishite
 に@2 ni-particle
 た ta-form
+した ta-form
 
 # 257878
 私は山の中を歩くのが好きなんです。

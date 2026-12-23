@@ -82,6 +82,7 @@
 を@2 wo-particle
 て@2 te-form-sequence
 を@3 wo-particle
+した ta-form
 
 # 18039
 君がここにいる限り、僕はのこる。
@@ -128,6 +129,7 @@
 # 32388
 マユコはまっすぐ帰宅した。
 は wa-particle
+した ta-form
 
 # 37964
 どこの会社にお勤めですか。
@@ -212,6 +214,7 @@
 ている te-iru
 と to-quote
 の no-particle
+した ta-form
 
 # 249848
 私にはトムとトムの弟との区別がつかない。
@@ -235,6 +238,7 @@
 の no-particle
 を wo-particle
 と to-quote
+した ta-form
 
 # 17199
 言ってることの筋が通らないぞ。
@@ -381,6 +385,7 @@
 その問題が再燃した。
 その ko-so-a-do
 が ga-particle
+した ta-form
 
 # 290290
 彼はずっとあとをつけて来た。
@@ -472,6 +477,7 @@
 酸が金属を腐食した。
 が ga-particle
 を wo-particle
+した ta-form
 
 # 278323
 痛む傷口をおさえながら・・・。
@@ -495,6 +501,7 @@
 を wo-particle
 が ga-particle
 た@2 ta-form
+した ta-form
 
 # 245360
 仕事の半分はかたづいた。

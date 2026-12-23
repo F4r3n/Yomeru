@@ -27,6 +27,7 @@
 際に sai-ni
 を wo-particle
 た@2 ta-form
+した ta-form
 
 # 1617502
 毎日新聞によると、セメンヤさんは18歳。
@@ -189,6 +190,7 @@
 これ ko-so-a-do
 まで kara-made
 ない nai-form
+した ta-form
 
 # 1003603
 その後女子生徒と男児はすぐ病院に運ばれたが、男児は死亡していた。
@@ -280,6 +282,7 @@
 のは no-nominalizer
 の@2 no-particle
 の@3 no-particle
+した ta-form
 
 # 3567405
 読売新聞によると、これは東京都独自のものである。
@@ -308,6 +311,7 @@
 を wo-particle
 を@2 wo-particle
 た@2 ta-form
+した ta-form
 
 # 1590102
 大阪府警によると、この男は山口県警・岩国警察署に「大阪のパチンコ店の事で来た」と出頭。
@@ -608,6 +612,7 @@
 は wa-particle
 を wo-particle
 始めた hajimeru
+した ta-form
 
 # 1628107
 神奈川新聞と読売によると、選管は「二度とないように全力を挙げる」と話している。
@@ -626,6 +631,7 @@
 の@2 no-particle
 の@3 no-particle
 が ga-particle
+した ta-form
 
 # 1690407
 降格決定後、選手はいっせいにうなだれ、主将の高松大樹選手らの目には涙が浮かんだ。
@@ -659,6 +665,7 @@
 が ga-particle
 の@2 no-particle
 を wo-particle
+した ta-form
 
 # 353315
 連邦最高裁人事をめぐる次の焦点は、サンドラ・オコナー前判事の後任指名である。
@@ -791,6 +798,7 @@
 の no-particle
 こちら ko-so-a-do
 としても to-shite-mo
+した ta-form
 
 # 2340104
 東映の特撮ヒーロー作品に多く携わったことで知られる。
@@ -848,6 +856,7 @@
 とともに to-tomo-ni
 に@2 ni-particle
 として to-shite
+した ta-form
 
 # 2565403
 石戸谷さんは胸などにけがを負った。
@@ -949,3 +958,4 @@
 の@2 no-particle
 として to-shite
 った ta-form
+した ta-form

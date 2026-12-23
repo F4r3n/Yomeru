@@ -202,6 +202,7 @@
 やがて yagate
 ようになり you-ni-naru
 合う au
+した ta-form
 
 # 21753
 各自運転するときは気をつけなければいけない。
@@ -326,6 +327,7 @@
 と to-particle
 の no-particle
 は wa-particle
+しない nai-form
 
 # 32959
 マイクにはフロリダに数人の友達がいる。
@@ -517,6 +519,7 @@
 彼女はソナタを演奏した。
 は wa-particle
 を wo-particle
+した ta-form
 
 # 44586
 その日は実にすばらしい日だった。
@@ -638,6 +641,7 @@
 を wo-particle
 ている te-iru
 のを no-nominalizer
+した ta-form
 
 # 258780
 僕は心臓が激しく打っているのを感じた。
@@ -748,3 +752,4 @@
 # 269695
 神託は実現した。
 は wa-particle
+した ta-form

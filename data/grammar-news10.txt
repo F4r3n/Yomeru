@@ -13,6 +13,7 @@
 に@2 ni-particle
 も mo-particle
 を wo-particle
+した ta-form
 
 # 303211
 また任期短縮は現在の総裁には適用されない。
@@ -71,6 +72,7 @@
 の@3 no-particle
 以来 te-irai
 の@4 no-particle
+した ta-form
 
 # 1410410
 尾辻秀久・参議院議員会長と山崎正昭・参議院幹事長については留任。
@@ -162,6 +164,7 @@
 が@2 ga-particle
 により ni-yotte
 れた passive
+した ta-form
 
 # 1753514
 1996年以降、顔面神経が麻痺する病気にかかり表舞台から姿を消したが、後に克服して復帰。
@@ -218,6 +221,8 @@
 と@2 to-quote
 られる passive/potential-form
 と@3 to-quote
+した ta-form
+した@2 ta-form
 
 # 1858505
 ドメネク監督が割って入る事態にまでなった。
@@ -251,6 +256,7 @@
 を中心に wo-chuushin-ni
 を@2 wo-particle
 した@2 ta-form
+した ta-form
 
 # 1563608
 時事通信によると、同乗者49人については5月9日に空港構内の宿泊施設に待機。
@@ -317,6 +323,7 @@
 は wa-particle
 れる passive
 ことになる koto-ni-naru
+した ta-form
 
 # 470705
 また、例年11月を過ぎると再び死亡数が増加するため、予測は1万人の自然減となった。
@@ -436,6 +443,7 @@
 が ga-particle
 の@2 no-particle
 が@2 ga-particle
+した ta-form
 
 # 275809
 また複数の報道機関が、21日に発表があった後の反対デモについて伝えている。
@@ -523,6 +531,7 @@
 られ passive/potential-form
 に ni-particle
 を wo-particle
+した ta-form
 
 # 1233902
 この事実は、日本音楽著作権協会が自らのサイトで明らかにした。
@@ -573,6 +582,7 @@
 を wo-particle
 せる causative
 も mo-particle
+した ta-form
 
 # 1006802
 倒産時は近畿放送）の更正手続きが10月をめどに終わる可能性が出てきた。
@@ -630,6 +640,7 @@
 の@3 no-particle
 に@2 ni-particle
 ている te-iru
+した ta-form
 
 # 405502
 途中コールドの試合で勝敗が決まるのは50年のシリーズ開始以来初めて。
@@ -770,6 +781,7 @@
 を@2 wo-particle
 せた causative
 った ta-form
+した ta-form
 
 # 4510203
 いずれも以前まで個人で活動していた。
@@ -827,6 +839,7 @@
 が ga-particle
 が@2 ga-particle
 ている te-iru
+した ta-form
 
 # 1563502
 同新聞によると、この日本人はアメリカ・シカゴ在住の6歳の日本人男児。
@@ -899,6 +912,7 @@
 で de-particle
 の@3 no-particle
 が ga-particle
+した ta-form
 
 # 1747805
 高卒後アメリカ留学をし、帰国後は日劇ミュージックホールでボードビリアンとしてデビュー。
@@ -916,3 +930,4 @@
 と@2 to-particle
 で de-particle
 を wo-particle
+した ta-form

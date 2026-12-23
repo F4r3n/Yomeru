@@ -200,6 +200,14 @@ fn ending_start(chars: &[char], w: &Word, lexical: Option<usize>) -> usize {
     (w.start + offset).min(last)
 }
 
+/// Whether `t`, read as a word + する, is a kana word that only goes before
+/// a noun, no form of する: ちょっとした "slight", そうした "such".
+fn set_word(t: &str, w: &Word) -> bool {
+    w.reasons.contains(Reason::SuruStem)
+        && t.chars().all(kana_letter)
+        && entries_spelled(t).any(|e| segment::classes(e).contains(Class::Prenominal))
+}
+
 /// Whether `m` shows only points of the forms `of`.
 fn only_inflects(m: &GrammarMatch, of: &[Inflection]) -> bool {
     m.entries.iter().all(|e| {
@@ -298,7 +306,7 @@ impl Analyzer<'_> {
                 .flatten();
             let reasons = shown_reasons(text, w, lexical.is_some());
             let entries = self.inflection_points(w, reasons);
-            if entries.is_empty() {
+            if entries.is_empty() || set_word(text.word(w), w) {
                 continue;
             }
             let start = ending_start(&text.chars, w, lexical);
@@ -319,14 +327,15 @@ impl Analyzer<'_> {
         if reasons.is_empty() {
             return Vec::new();
         }
-        // The plain past and negative are a plain verb's: not an
+        // The plain past and negative are a plain verb's, a noun's with
+        // する too (結婚した, class noun): not an
         // adjective's (楽しかった) or the copula's (だった), whose points
         // are their own, nor a polite one's (ました, ません: ます), nor
         // inside another form (見られた, 食べていた, 食べたかった).
-        let plain = w.class == Class::Verb
+        let plain = (w.class == Class::Verb || reasons.contains(Reason::SuruStem))
             && reasons
                 .iter()
-                .all(|r| matches!(r, Reason::Past | Reason::Negative));
+                .all(|r| matches!(r, Reason::Past | Reason::Negative | Reason::SuruStem));
         let fits = |f: Inflection| match f {
             Inflection::Past | Inflection::Negative if !plain => false,
             // The negative past is the past's: なかった is one of its forms.

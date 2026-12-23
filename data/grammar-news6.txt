@@ -15,6 +15,7 @@
 の no-particle
 を wo-particle
 ている te-iru
+した ta-form
 
 # 1815005
 その後1952年に肩を痛めたため野手に移る。
@@ -34,6 +35,7 @@
 だった desu
 か ka-particle/question-ka
 については ni-tsuite
+しなかった ta-form
 
 # 391016
 報道は、地震後も武装勢力によるヒンズー教徒への襲撃が行われていると伝えている。
@@ -125,6 +127,7 @@
 のは no-nominalizer
 の@2 no-particle
 以来 te-irai
+した ta-form
 
 # 448516
 ハビマナ報道官もまた、ブルンジ軍が一般人を攻撃したと非難している。
@@ -133,6 +136,7 @@
 を wo-particle
 と to-quote
 ている te-iru
+した ta-form
 
 # 856203
 運転士も怪我を負ったものの無事だった。
@@ -223,6 +227,7 @@
 の@2 no-particle
 で de-particle
 という to-iu-hearsay
+した ta-form
 
 # 743702
 これは同庁職員全体の約1割にあたる。
@@ -415,6 +420,7 @@
 られている passive/potential-form
 ている te-iru
 ており te-oru
+した ta-form
 
 # 611212
 なお、ファセオリンもレクチンの一種である[2]。
@@ -487,6 +493,7 @@
 に ni-particle
 を wo-particle
 に@2 ni-particle
+した ta-form
 
 # 1961306
 生徒は救急車で病院に搬送された。
@@ -532,6 +539,7 @@
 で de-particle
 が ga-particle
 た後に ta-ato-de
+した ta-form
 
 # 414804
 一方で、懸念された選挙での不正については、意見が分かれている。
@@ -572,6 +580,7 @@
 と to-quote
 られている passive/potential-form
 ている te-iru
+した ta-form
 
 # 1531302
 読売新聞によれば、宇治警察署は自殺の可能性が高いと見ている。
@@ -617,6 +626,7 @@
 の no-particle
 が ga-particle
 のために tame-ni
+した ta-form
 
 # 4503202
 20年に渡り、平日の午後に放送されてきた。
@@ -644,6 +654,7 @@
 は wa-particle
 ほとんど hotondo
 が ga-particle
+した ta-form
 
 # 1872506
 なお、「キン肉マン」の出演者では、ロビンマスク役の郷里大輔氏が今年1月に死去している。
@@ -694,6 +705,8 @@
 で de-particle
 と@2 to-quote
 が@2 ga-particle
+した ta-form
+した@2 ta-form
 
 # 456406
 3年連続の2桁勝利を挙げている。
@@ -709,6 +722,7 @@
 は wa-particle
 後 go-after
 を wo-particle
+した ta-form
 
 # 1818103
 最後に「腹を切って死ぬべきである!!」と締めくくっている。
@@ -728,6 +742,8 @@
 は wa-particle
 に ni-particle
 を wo-particle
+した ta-form
+した@2 ta-form
 
 # 391403
 すでに八丈島など伊豆諸島南部を強風圏に巻き込んでいる。
@@ -789,6 +805,7 @@
 を wo-particle
 に ni-particle
 て te-form-sequence
+した@2 ta-form
 
 # 1880107
 1985年、史上最年少となる56歳でイタリア大統領に選出され、1992年まで務めた。
@@ -867,6 +884,7 @@
 てしまった te-shimau
 という to-iu-hearsay
 と to-quote
+した@2 ta-form
 
 # 2381804
 その後もケロイドが残ったため13回にわたり手術を受け、入退院を繰り返した。

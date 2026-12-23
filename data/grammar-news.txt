@@ -33,6 +33,7 @@
 の@2 no-particle
 を wo-particle
 も mo-particle
+した ta-form
 
 # 388403
 これによって、千葉ロッテは前身の毎日・大毎を含めて5回目、31年ぶりのリーグ優勝を決めた。
@@ -144,6 +145,7 @@
 は wa-particle
 として to-shite
 を wo-particle
+した ta-form
 
 # 1693207
 スポーツニッポンの別の記事によると、はるなさんは今回、日本テレビの番組の企画で参加。
@@ -175,6 +177,7 @@
 を wo-particle
 で te-form-sequence
 った ta-form
+した ta-form
 
 # 2427107
 創業者の辻信太郎氏の後継者として注目されていた。
@@ -200,6 +203,7 @@
 によって ni-yotte
 いずれも izure-mo
 いた ta-form
+した ta-form
 
 # 206705
 スーツケースは調査され、爆発物は入っていなかったことが判明した。
@@ -208,6 +212,7 @@
 ていなかった te-iru
 ことが koto-nominalizer
 され passive
+した ta-form
 
 # 1321905
 同17日に抽選会がある。
@@ -234,6 +239,7 @@
 が ga-particle
 ている te-iru
 と to-quote
+した ta-form
 
 # 4017805
 販売元である香塾は13日までに公式サイトにて謝罪を行った。
@@ -278,6 +284,7 @@
 を wo-particle
 で te-form-sequence
 となった to-naru
+した ta-form
 
 # 575609
 日本経済新聞によると、レパードは2006年末から07年はじめにかけて発売される予定という。
@@ -343,6 +350,7 @@
 は wa-particle
 と@2 to-quote
 った ta-form
+した ta-form
 
 # 1637302
 このヘリコプターに搭乗していた乗組員3人が死亡した。
@@ -350,6 +358,7 @@
 に ni-particle
 ていた te-ita
 が ga-particle
+した ta-form
 
 # 1113206
 なお上位3チームによるクライマックスシリーズの日程は後日発表される。
@@ -364,6 +373,7 @@
 の no-particle
 によると ni-yoru-to
 が ga-particle
+した ta-form
 
 # 340717
 9月22日現在で各国合わせ64人の死者が報告されていた。
@@ -431,6 +441,7 @@
 れた passive/potential-form
 である de-aru
 という to-iu-hearsay
+した ta-form
 
 # 1615405
 この男性の死因は肺炎を併発したことによる敗血症だった。
@@ -441,6 +452,7 @@
 を wo-particle
 による ni-yotte
 だった desu
+した ta-form
 
 # 822804
 また朝日新聞によると、パソコンのシステム構成によって事故の起こる確率が異なるとも報告した。
@@ -452,6 +464,7 @@
 が ga-particle
 と@2 to-quote
 も mo-particle
+した ta-form
 
 # 1595511
 興南にリベンジの夏がやってきた。
@@ -481,6 +494,7 @@
 的な teki
 が@3 ga-particle
 った ta-form
+した ta-form
 
 # 445909
 また現場周辺からは有希ちゃんの所持品は見つかっていない。
@@ -517,6 +531,7 @@
 に@2 ni-particle
 て te-form-sequence
 を wo-particle
+した ta-form
 
 # 539311
 経済産業省は「電気製品の火災や事故を防止する目的」と説明している。
@@ -578,6 +593,7 @@
 の no-particle
 など nado
 を wo-particle
+した ta-form
 
 # 1882507
 このため、同館は、職員の常勤する資料館での展示などを検討することにしている。
@@ -607,6 +623,7 @@
 に ni-particle
 により ni-yotte
 れた passive
+した ta-form
 
 # 2535206
 病院には両親である三笠宮親王夫妻が駆けつけ、最期を看取った。
@@ -675,6 +692,7 @@
 で@2 de-particle
 のは no-nominalizer
 が ga-particle
+した ta-form
 
 # 1389302
 産経新聞はインタファクス通信などによるとしてこれを伝えた。
@@ -690,6 +708,7 @@
 のは no-nominalizer
 である de-aru
 という to-iu-hearsay
+した ta-form
 
 # 1448402
 真木さんは11月11日の大安吉日にこの男性と東京都内の区役所に婚姻届を提出した。
@@ -701,6 +720,7 @@
 の@3 no-particle
 に@2 ni-particle
 を wo-particle
+した ta-form
 
 # 1815816
 いずれも当該の不祥事に関する記載は無し。
@@ -828,6 +848,7 @@
 に ni-particle
 で de-particle
 となり to-naru
+した ta-form
 
 # 822802
 これで、同社製のリチウムイオン電池で計画されている世界での回収総数は960万個に達した。

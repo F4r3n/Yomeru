@@ -17,6 +17,7 @@
 その ko-so-a-do
 を wo-particle
 であろう de-aru
+しない nai-form
 
 # 314899
 彼女は酒をやめると誓った。
@@ -308,6 +309,7 @@
 を wo-particle
 ために tame-ni
 そうだ sou-da-hearsay
+した ta-form
 
 # 247590
 私たちの声のこだまが谷の反対側から聞こえた。
@@ -502,6 +504,7 @@
 で de-particle
 ように you-ni-purpose
 を@2 wo-particle
+した ta-form
 
 # 45520
 その大きなはこには古新聞しか入ってないのを、少年は発見した。
@@ -512,6 +515,7 @@
 てない te-iru
 のを no-nominalizer
 は@3 wa-particle
+した ta-form
 
 # 296932
 彼は昨年北海道にいましたか。
@@ -639,6 +643,7 @@
 彼の言っていることに注目した。
 の no-particle
 ている te-iru
+した ta-form
 
 # 54805
 今度は誰の番ですか。

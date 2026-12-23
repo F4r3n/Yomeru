@@ -63,6 +63,7 @@
 のは no-nominalizer
 と to-particle
 の@2 no-particle
+した ta-form
 
 # 819604
 読売新聞によると、同国の人口は1915年に1億人、1967年に2億人にそれぞれ達している。
@@ -205,6 +206,7 @@
 によれば ni-yoru-to
 は wa-particle
 を wo-particle
+した ta-form
 
 # 219704
 中国産は今年、養殖量を2倍に増やしたが、市場の全体量は去年を下回っている。
@@ -224,6 +226,7 @@
 から kara-from
 で de-particle
 が ga-particle
+した ta-form
 
 # 343517
 表はポーランド語版ウィキニュースで作成したものを部分翻訳しています。
@@ -232,6 +235,7 @@
 を wo-particle
 ています te-iru
 ます masu
+した ta-form
 
 # 2329604
 以上の各項目を満たすことを求めている。
@@ -268,6 +272,7 @@
 を wo-particle
 ていた te-ita
 も mo-particle
+した ta-form
 
 # 989002
 これは、4月下旬以後この日までに学生ら30人から、はしか感染の連絡があったため。
@@ -310,6 +315,7 @@
 を wo-particle
 という to-iu-hearsay
 ない nai-form
+しない nai-form
 
 # 1219905
 横浜市交通局によると、車両は小断面のリニアモーター式である。
@@ -354,6 +360,7 @@
 たばかり ta-bakari
 の@3 no-particle
 を@2 wo-particle
+した@2 ta-form
 
 # 2557910
 また、同市には日本人は約1300人が在留しており、日系企業170社も進出している。
@@ -449,6 +456,7 @@
 を wo-particle
 の no-particle
 を@2 wo-particle
+した ta-form
 
 # 3986103
 しかし、船頭の内1名の死亡が確認されており、もう1人は行方不明となっていた。
@@ -502,6 +510,7 @@
 に ni-particle
 ことは koto-nominalizer
 とした to-suru
+した ta-form
 
 # 2089306
 なお、この試合のスコア及び両投手の記録は、日刊スポーツによると次のとおり。
@@ -551,6 +560,7 @@
 と to-particle
 も mo-particle
 を wo-particle
+した ta-form
 
 # 2540512
 2014年5月には、結いの党との合流を巡って両代表が対立、分党する方針を決めていた。
@@ -665,6 +675,7 @@
 は wa-particle
 まで kara-made
 った ta-form
+した ta-form
 
 # 772602
 14日午後にも、台湾海峡から先島諸島の間の海域に達する可能性がある。

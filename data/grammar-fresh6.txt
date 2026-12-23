@@ -168,6 +168,7 @@
 その ko-so-a-do
 は wa-particle
 に ni-particle
+した ta-form
 
 # 268989
 心機一転して英語の勉強を一生懸命するぞ。
@@ -561,6 +562,7 @@
 彼は殺人を目撃した。
 は wa-particle
 を wo-particle
+した ta-form
 
 # 68603
 あのラブレターは彼女のところに着いているはずだ。
@@ -576,6 +578,7 @@
 頃 koro
 の no-particle
 を wo-particle
+した ta-form
 
 # 72686
 ３週間して彼女はトムに返事を書いた。
@@ -695,6 +698,7 @@
 私は、かろうじて試験に合格した。
 は wa-particle
 に ni-particle
+した ta-form
 
 # 252624
 私は７時に朝食を摂る。

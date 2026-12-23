@@ -76,6 +76,7 @@
 が ga-particle
 に@2 ni-particle
 た@2 ta-form
+した ta-form
 
 # 387017
 現在南部にはほぼ3万人近い規模の治安部隊が展開している。
@@ -131,6 +132,7 @@
 という to-iu-hearsay
 で de-particle
 も mo-particle
+した ta-form
 
 # 169003
 少年の出演する予定だった番組は以下の通り。
@@ -179,6 +181,7 @@
 が@2 ga-particle
 に@2 ni-particle
 は@2 wa-particle
+した ta-form
 
 # 407918
 午後になると、トラックに載せられ、拘留先の陸軍の基地に出発した。
@@ -187,6 +190,7 @@
 の no-particle
 の@2 no-particle
 に@3 ni-particle
+した ta-form
 
 # 1643005
 日刊スポーツによると、臼井さんは1958年静岡市生まれ。
@@ -257,6 +261,7 @@
 を@2 wo-particle
 たい tai
 と to-quote
+した ta-form
 
 # 1341202
 親族による密葬は終わっている。
@@ -372,6 +377,7 @@
 から kara-from
 ぶりに buri
 は wa-particle
+した ta-form
 
 # 1587307
 また、時事通信によると、売り上げがコダック静止画フィルム全体の1％程度だとしている。
@@ -479,6 +485,7 @@
 を経て wo-hete
 に ni-particle
 に@2 ni-particle
+した ta-form
 
 # 729001
 日刊スポーツによると声優・鈴置洋孝さんが、8月6日に肺がんのため56歳で亡くなった。
@@ -538,6 +545,7 @@
 を wo-particle
 て te-form-sequence
 を@2 wo-particle
+した ta-form
 
 # 1863605
 トヨタはこの異常音で約200件の苦情を受け付けたが事故報告は無いという。
@@ -576,6 +584,7 @@
 によると ni-yoru-to
 の no-particle
 が ga-particle
+した ta-form
 
 # 786002
 これは、気象台が18日に行った現地調査から判断したもの。
@@ -585,6 +594,7 @@
 に ni-particle
 から kara-from
 った ta-form
+した ta-form
 
 # 2141805
 この男は負傷しており、一旦病院に運ばれた。
@@ -615,6 +625,7 @@
 は wa-particle
 の@2 no-particle
 で@2 de-particle
+した ta-form
 
 # 1681102
 対象世帯は宮古・八重山合わせて7つの中継局で4万2960世帯。
@@ -744,6 +755,7 @@
 から kara-from
 のは no-nominalizer
 となる to-naru
+した ta-form
 
 # 460303
 東京の都心でも最低気温が摂氏0度を下回り、今冬初めての冬日となった。
@@ -778,6 +790,7 @@
 に@2 ni-particle
 れた passive
 が ga-particle
+した ta-form
 
 # 605305
 ただ、首長竜の研究例が少なく分類研究に時間がかかっていた。
@@ -813,6 +826,7 @@
 は wa-particle
 に対して ni-taishite
 を wo-particle
+した ta-form
 
 # 4245403
 このイベントは、ロシアで毎年8月15日に祝われる「考古学者の日」に合わせて開催された。

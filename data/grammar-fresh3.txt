@@ -17,6 +17,7 @@
 首相は国会を解散した。
 は wa-particle
 を wo-particle
+した ta-form
 
 # 316792
 彼女は普通８時間眠ります。
@@ -104,6 +105,7 @@
 は wa-particle
 を wo-particle
 ようと you-to-suru
+した ta-form
 
 # 292777
 彼はほぼ６フィート上背だ。
@@ -413,6 +415,7 @@
 は wa-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 20023
 議会が最初に生まれたのはいつだか知っていますか。
@@ -611,6 +614,7 @@
 ことを koto-nominalizer
 と@3 to-conditional
 れなかった potential-form
+した ta-form
 
 # 36211
 ナンシーが音楽が好きな事を知っています。

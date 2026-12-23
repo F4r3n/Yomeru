@@ -80,6 +80,7 @@
 で de-particle
 が ga-particle
 を wo-particle
+した ta-form
 
 # 2801003
 市瀬被告は、飲酒運転だったことも認めたが、証拠が無いとして立件はされなかった。
@@ -344,6 +345,7 @@
 が ga-particle
 に関する ni-kanshite
 った ta-form
+した ta-form
 
 # 2557203
 関係者の皆様並びに読者の皆様に深くお詫び申し上げ、ここに訂正いたします。
@@ -385,6 +387,7 @@
 の no-particle
 を@2 wo-particle
 を@3 wo-particle
+した ta-form
 
 # 4169202
 これにより、同地震の犠牲者はあわせて260人となった。
@@ -424,6 +427,7 @@
 の@2 no-particle
 を wo-particle
 した@2 ta-form
+した ta-form
 
 # 531005
 発見されたのは、インドの西部、マハラシュトラ州。
@@ -586,6 +590,7 @@
 だとした to-suru
 たうえで ta-ue-de
 ではない desu
+した@2 ta-form
 
 # 2794405
 エスキベル氏も同様に、数百万ドルにも上る賄賂を受け取った疑いが持たれている。
@@ -661,6 +666,7 @@
 だ@2 desu
 わけではない wake-de-wa-nai
 と to-quote
+した ta-form
 
 # 496905
 その影響で2005-06年シーズンの公式試合への出場は4試合のみに留まっていた。
@@ -715,6 +721,7 @@
 を wo-particle
 ものの mono-no
 で de-particle
+した ta-form
 
 # 1683308
 「現役をやめて2軍チームのコーチから始めたのも仰木さんの影響が大きかった」とも語っている。
@@ -777,6 +784,7 @@
 も mo-particle
 にしている ni-suru
 ている te-iru
+した ta-form
 
 # 1150306
 2位は兵庫県、3位は岡山県だった。
@@ -834,6 +842,7 @@
 は wa-particle
 など nado
 を wo-particle
+した ta-form
 
 # 2422107
 凱旋門賞は1920年に創設され、今回で92回目の開催となる。

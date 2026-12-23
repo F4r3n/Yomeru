@@ -50,6 +50,7 @@
 に ni-particle
 の no-particle
 を wo-particle
+した ta-form
 
 # 308410
 彼女が体が弱い事を考慮に入れなければならない。
@@ -421,6 +422,7 @@
 を wo-particle
 ので node
 ねばならなかった neba-naranai
+した ta-form
 
 # 314463
 彼女は私を無責任だと非難した。
@@ -428,6 +430,7 @@
 を wo-particle
 だ desu
 と to-quote
+した ta-form
 
 # 48264
 その犬は家族にスポットと呼ばれている。
@@ -563,6 +566,7 @@
 は@2 wa-particle
 だ desu
 と to-quote
+した ta-form
 
 # 325419
 率直に言って、彼が嫌いだ。

@@ -47,6 +47,7 @@
 の@2 no-particle
 の@3 no-particle
 が ga-particle
+した ta-form
 
 # 1614602
 車掌が確認したところ、先頭車両である8号車の後部右側のドアが全開の状態になっていた。
@@ -97,6 +98,7 @@
 を@2 wo-particle
 とする to-suru
 ことを koto-nominalizer
+した ta-form
 
 # 736111
 19日に行われる準決勝第2試合で、今日の2試合の勝者である早実と鹿児島工が対戦する。
@@ -188,6 +190,7 @@
 に ni-particle
 れた passive
 が ga-particle
+した ta-form
 
 # 1474107
 11月1日から12月5日にかけて日本全国で公募し、11万1208通の応募があった。
@@ -226,6 +229,7 @@
 は@2 wa-particle
 だった desu
 った ta-form
+した ta-form
 
 # 847207
 高山さんは「昔から友達のように接していただけに一層辛い」と思いを述べた。
@@ -337,6 +341,7 @@
 型 gata
 の@2 no-particle
 を wo-particle
+した ta-form
 
 # 1594905
 最終営業日となった20日は、開店前から約1400人が並び、終日混雑した。
@@ -345,6 +350,7 @@
 から kara-from
 が ga-particle
 となった to-naru
+した ta-form
 
 # 641703
 読売新聞によれば存命の国王の中では最長の在位期間である。
@@ -560,6 +566,7 @@
 も mo-particle
 である de-aru
 いずれも izure-mo
+した ta-form
 
 # 2847007
 今後の動きは、この2月25日の朝に、今回の件についての裁定が下ることになっている。
@@ -663,6 +670,7 @@
 の no-particle
 について ni-tsuite
 を wo-particle
+した ta-form
 
 # 1820702
 スポーツニッポンによると、このモーニングレースが行われる期間は7月9日～10月19日まで。
@@ -755,6 +763,7 @@
 のだろう no-darou-ka
 は wa-particle
 と to-quote
+した ta-form
 
 # 337602
 トレモンティ副首相は2004年7月まで同職にあった。
@@ -804,6 +813,7 @@
 られる passive/potential-form
 とする to-suru
 と@2 to-quote
+した ta-form
 
 # 417506
 負債総額は約4億円と見込まれている。

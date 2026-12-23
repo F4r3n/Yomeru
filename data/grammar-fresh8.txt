@@ -9,6 +9,7 @@
 と to-quote
 それなのに sore-nanoni
 てこなかった te-kuru
+した ta-form
 
 # 325346
 理想的な形は涙のひとしずくであった。
@@ -23,6 +24,7 @@
 その ko-so-a-do
 で de-particle
 で@2 de-particle
+した ta-form
 
 # 324678
 夕方会社にお立ち寄りください。
@@ -93,6 +95,7 @@
 私はきょうの午後しばらくの間勉強した。
 は wa-particle
 の no-particle
+した ta-form
 
 # 72382
 ７月１０日付のお手紙いただきました。
@@ -278,6 +281,7 @@
 は wa-particle
 その ko-so-a-do
 に@2 ni-particle
+した ta-form
 
 # 27078
 右に曲がれば大きな建物が見えますよ。
@@ -360,6 +364,7 @@
 という to-iu
 を wo-particle
 った ta-form
+した ta-form
 
 # 58132
 この川は泳ぐのにとても危険だ。
@@ -502,6 +507,7 @@
 は wa-particle
 の no-particle
 に ni-particle
+しなかった ta-form
 
 # 44597
 その日はだめなんだ。
@@ -614,6 +620,7 @@
 それ ko-so-a-do
 は@2 wa-particle
 だった desu
+した ta-form
 
 # 58347
 この新聞は最も人気のある筆者をはずしてから、読者数を減らし始めた。
@@ -715,6 +722,7 @@
 の no-particle
 に ni-particle
 は wa-particle
+した ta-form
 
 # 294690
 彼は海底で新しい生活を楽しんだ。

@@ -31,6 +31,7 @@
 を wo-particle
 ている te-iru
 も mo-particle
+した ta-form
 
 # 955806
 加護さんは1月から芸能界復帰へ向けての取り組みとして事務所で事務手伝いなどをしていた。
@@ -79,6 +80,7 @@
 は@2 wa-particle
 と to-quote
 た ta-form
+した ta-form
 
 # 1370404
 シン氏の282票に26票差となった。
@@ -171,6 +173,7 @@
 を wo-particle
 の@2 no-particle
 とともに to-tomo-ni
+した ta-form
 
 # 1386608
 石ノ森章太郎、藤子不二雄Ⓐの各氏らと「トキワ荘」で共同生活をしていた。
@@ -235,6 +238,7 @@
 に ni-particle
 ながら nagara
 を@2 wo-particle
+した ta-form
 
 # 298103
 技術者がトラックを降りたときに、爆弾が爆発した。
@@ -244,6 +248,7 @@
 に ni-particle
 が@2 ga-particle
 た ta-form
+した ta-form
 
 # 4247402
 大雨による冠水などで、帰宅時間帯に交通が麻痺したため、人々の帰宅に影響を及ぼした。
@@ -257,6 +262,7 @@
 に@3 ni-particle
 を wo-particle
 した@2 ta-form
+した ta-form
 
 # 572619
 このクラッシュでホームストレート上にパーツが散乱したため、3回目のセーフティカーが入った。
@@ -268,6 +274,7 @@
 が@2 ga-particle
 に ni-particle
 った ta-form
+した ta-form
 
 # 2915008
 前述の男性からは容疑者に対して、自ら生産した馬に手を掛けてしまった事実を嘆く声が挙がった。
@@ -281,11 +288,13 @@
 を@2 wo-particle
 が ga-particle
 った@2 ta-form
+した ta-form
 
 # 815405
 朝日新聞によれば、午後5時までに復旧した。
 によれば ni-yoru-to
 までに made-ni
+した ta-form
 
 # 353506
 また他に、繰り上げ運航も行われるなど、交通に影響が出ていた。
@@ -414,6 +423,7 @@
 が ga-particle
 は@2 wa-particle
 の@3 no-particle
+した ta-form
 
 # 1364610
 また沖縄本島で震度4以上の地震を観測したのは1968年以来40年ぶりであったと伝えた。
@@ -428,6 +438,7 @@
 であった de-aru
 と to-quote
 た@4 ta-form
+した ta-form
 
 # 2136908
 住之江署では詳しい状況を調査している。
@@ -496,6 +507,7 @@
 が ga-particle
 ていない te-iru
 と to-quote
+した ta-form
 
 # 1865504
 これに気づかずに11人が投票用紙を間違えたままで投票したため、11人は無効票となった。
@@ -508,6 +520,7 @@
 ため tame-ni
 は wa-particle/number-wa
 となった to-naru
+した ta-form
 
 # 2007613
 児童が次々にはね飛ばされ、クレーン車はさらに国道沿いの建物に突っ込んだという。
@@ -536,6 +549,7 @@
 を wo-particle
 である de-aru
 を@2 wo-particle
+した ta-form
 
 # 1960510
 警視庁は29日の夜になって、外部からの指摘で初めて流出に気付いたとされる。
@@ -645,6 +659,7 @@
 によると ni-yoru-to
 で de-particle
 が ga-particle
+した ta-form
 
 # 1081805
 今後北海道警察と札幌地方検察庁は詐欺容疑の立件も予定している。
@@ -721,6 +736,7 @@
 に ni-particle
 を wo-particle
 て te-form-sequence
+した ta-form
 
 # 275205
 また買付け目標を下回った責任を、日本技術開発が行った株式分割による高騰の影響とした。
@@ -740,6 +756,7 @@
 に@2 ni-particle
 に@3 ni-particle
 へ e-particle
+した ta-form
 
 # 1142102
 産経新聞によると、レコード大賞を男性デュオが獲得するのは初めて。
@@ -825,6 +842,7 @@
 の@2 no-particle
 が ga-particle
 である de-aru
+した ta-form
 
 # 1146209
 この声明においてもアカウント数の増加について過去最高のペースであると伝えている。

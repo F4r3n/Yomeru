@@ -46,6 +46,7 @@
 がある ga-aru
 ていた te-ita
 と to-quote
+した ta-form
 
 # 1002803
 これより大分県別府市を中心とする地域で群発的な地震が相次いだ。
@@ -139,6 +140,7 @@
 は wa-particle
 ごろ goro
 に@2 ni-particle
+した ta-form
 
 # 1956406
 読売新聞によると、手術を受けた5人はいずれも重症。
@@ -179,6 +181,7 @@
 の no-particle
 を wo-particle
 と@2 to-quote
+した ta-form
 
 # 1178902
 漁船は船体が真っ二つに割れて、これに乗っていた乗組員の漁師2名が行方不明となっている。
@@ -307,6 +310,7 @@
 の no-particle
 を wo-particle
 と to-quote
+した ta-form
 
 # 358007
 朝日新聞などによれば、公開されている村上ファンドの投資額としてはこれまで最高額を投資した。
@@ -319,6 +323,7 @@
 これ ko-so-a-do
 まで kara-made
 を wo-particle
+した ta-form
 
 # 1966105
 朝日新聞によると、この列車は博多駅を起点として、由布院、宮崎、鹿児島などを巡る。
@@ -398,6 +403,7 @@
 ことが koto-nominalizer
 れた passive
 た ta-form
+した ta-form
 
 # 798804
 最初の経由地ブラジリアまでの飛行中、小型機と接触したと見られる。
@@ -408,6 +414,7 @@
 と to-particle
 られる passive/potential-form
 と@2 to-quote
+した ta-form
 
 # 491002
 北日本と南西諸島でも20年ぶりの低い気温となった。
@@ -491,6 +498,7 @@
 年代 dai-age
 に ni-particle
 れた passive
+した ta-form
 
 # 489904
 ただし、共同などによると、パキスタンとスリランカは発足前日までに批准をしていない。
@@ -659,6 +667,7 @@
 が@2 ga-particle
 だった desu
 ことが koto-nominalizer
+した ta-form
 
 # 2251102
 共同通信の報道では、乗客14人がやけどなどの軽傷を負っているという。
@@ -861,6 +870,7 @@
 が@2 ga-particle
 が@3 ga-particle
 った@2 ta-form
+した ta-form
 
 # 272107
 赤十字は、これが和平につながると期待していると語った。
@@ -882,6 +892,7 @@
 は wa-particle
 ことを koto-nominalizer
 にした ni-suru
+しない nai-form
 
 # 1520205
 なお、当該記事につきましては、すでに修正を加えております。
@@ -935,6 +946,7 @@
 が ga-particle
 に当たる ni-ataru
 を wo-particle
+した ta-form
 
 # 2092108
 産経新聞が関係者の話として伝えたところによると、同社は1986年創業。
@@ -958,6 +970,7 @@
 が ga-particle
 を wo-particle
 で de-particle
+した ta-form
 
 # 3571002
 時事通信などによると、本日の12時頃においては、東京都と埼玉県で要請を行う予定であった。

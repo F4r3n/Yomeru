@@ -44,6 +44,10 @@ fn marvels_after(text: &Text<'_>, at: usize) -> bool {
         let t = text.word(w);
         match w.class {
             Class::Adjective => t.ends_with(['い', 'た']),
+            // A noun with する (勉強したな, 参加しないな).
+            _ if w.reasons.contains(Reason::SuruStem) => {
+                t.ends_with(['た', 'い']) || w.reasons.contains(Reason::Polite)
+            }
             Class::Verb | Class::Auxiliary | Class::Suffix | Class::Expression => {
                 ENDINGS.iter().any(|e| t.ends_with(e))
                     || ["です", "ます"].contains(&t)

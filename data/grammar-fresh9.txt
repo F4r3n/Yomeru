@@ -176,6 +176,7 @@
 に ni-particle
 とう volitional
 うと you-to-suru
+した ta-form
 
 # 32106
 みんな幸せです。
@@ -505,6 +506,7 @@
 返そう kaesu
 そう volitional
 うとした you-to-suru
+した ta-form
 
 # 46810
 彼はその車をとめなかった。
@@ -536,6 +538,7 @@
 彼は海外留学しただけのことはあった。
 は wa-particle
 だけのことはあった dake-atte
+した ta-form
 
 # 321935
 僕は彼女が真実を知っていると思う。
@@ -588,6 +591,7 @@
 の no-particle
 が ga-particle
 で de-particle
+した ta-form
 
 # 308790
 彼女には知人はたくさんいたが、友人といえる人は一人もいなかった。
@@ -697,6 +701,7 @@
 彼は女優と結婚した。
 は wa-particle
 と to-particle
+した ta-form
 
 # 44525
 その農民は２００エーカーの農園を耕した。

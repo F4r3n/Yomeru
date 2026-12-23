@@ -443,6 +443,18 @@ fn a_point_is_found_only_after_what_it_names() {
 }
 
 #[test]
+fn a_noun_with_suru_shows_its_past_and_negative() {
+    let ta = |sentence: &str| {
+        grammar(sentence)
+            .iter()
+            .any(|(t, ids, _)| t == "した" && ids.contains(&"ta-form".to_owned()))
+    };
+    assert!(ta("散歩した"));
+    assert!(ta("交換した"));
+    assert!(!ta("散歩する"));
+}
+
+#[test]
 fn a_short_na_marvels_or_forbids_by_what_it_follows() {
     let points = |sentence: &str| -> Vec<String> {
         grammar(sentence)
@@ -451,7 +463,13 @@ fn a_short_na_marvels_or_forbids_by_what_it_follows() {
             .filter(|id| id == "naa" || id == "na-prohibition")
             .collect()
     };
-    for s in ["高いな", "食べたな。", "食べたいな", "高いなと思う"] {
+    for s in [
+        "高いな",
+        "食べたな。",
+        "食べたいな",
+        "高いなと思う",
+        "散歩したな",
+    ] {
         assert_eq!(points(s), ["naa"], "{s}");
     }
     // 冷ます ends like the polite ます.
