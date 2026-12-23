@@ -1824,6 +1824,7 @@
 ている te-iru
 かのように ka-no-you-da
 を wo-particle
+でも demo
 
 # 49256
 その歌手はファンの群がる中を苦心して進んだ。

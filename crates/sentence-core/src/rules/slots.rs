@@ -9,6 +9,15 @@ impl Analyzer<'_> {
     pub(crate) fn add_slots(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         let slots = self.fitting_slots(text);
         self.not_yet(&text.chars, &slots, grammar);
+        // The ほど of 読めば読むほど, 泣くほど痛くない is the slot point's.
+        grammar.retain(|m| {
+            !(m.has(PointId::HodoExtent)
+                && slots.iter().any(|s| {
+                    (s.has(PointId::BaHodo) || s.has(PointId::HodoNai))
+                        && s.start < m.end()
+                        && m.start < s.end()
+                }))
+        });
         grammar.extend(slots);
     }
 

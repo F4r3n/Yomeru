@@ -70,6 +70,7 @@
 になって naru
 てくれる te-kureru
 よ yo
+でも demo
 
 # 281258
 日本で一番人気のあるスポーツは何だと思いますか。
@@ -170,6 +171,7 @@
 で de-particle
 できない potential-form
 である de-aru
+ほど hodo-extent
 
 # 293832
 彼は綱をつかんで助かった。

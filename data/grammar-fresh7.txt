@@ -575,6 +575,7 @@
 を wo-particle
 てもよい te-mo-ii
 な na-adjective
+でも demo
 
 # 298864
 彼は自分の目的を全て達成した。

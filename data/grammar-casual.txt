@@ -3,7 +3,7 @@
 # marker and no です / ます, none in the Tanaka corpus (examples.utf) the
 # split was trained on, at most 5 per contributor, drawn 2026-12-22
 # (draw_casual.py, seed 2212). Marked as grammar-real.txt is, by judging the
-# analyzer's matches and adding what it missed. Not marked, as there: よね,
+# analyzer's matches and adding what it missed. Not marked, as there:
 # the な of 欲しいな, ら of 僕ら, a bare て request. Same rules of use as
 # grammar-fresh.txt. score.sh reports it as "casual".
 
@@ -64,6 +64,7 @@
 いつか ka-mo-question-words
 て行く te-iku
 んだ n-desu
+よね yo-ne
 
 # 8928599
 アイスが欲しいな。

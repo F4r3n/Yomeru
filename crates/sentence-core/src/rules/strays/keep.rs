@@ -1,6 +1,6 @@
 //! Points of a match the words around it rule out, one rule per point.
 
-use super::around::{Around, Spot, question};
+use super::around::{Around, Spot, nothing_after, question};
 use crate::*;
 
 /// Nouns of a sense: がする after them is "there is a smell, a sound…".
@@ -109,7 +109,10 @@ impl Around<'_> {
                 .chars
                 .get(end)
                 .is_some_and(|c| ['て', 'た'].contains(c)),
-            PointId::Demo => !question(prev),
+            // 何でもない "it's nothing" (何でもあります is "has everything").
+            PointId::Demo => {
+                !question(prev) && !(self.after_char(start, '何') && nothing_after(self.text, end))
+            }
             // 言ったように: "as".
             PointId::YouNiPurpose
                 if self
@@ -207,17 +210,6 @@ impl Around<'_> {
             }),
             PointId::NumberWa => self.at_least(spot),
             PointId::KuAdverb => self.adverb(spot),
-            // 帰れるよう, いただけますよう, 遅れないよう: "so that"; the
-            // volitional よう only follows a stem (食べよう).
-            PointId::Volitional => {
-                !(spelled == "よう"
-                    && start > 0
-                    && (self
-                        .chars
-                        .get(start - 1)
-                        .is_some_and(|c| ['る', 'す'].contains(c))
-                        || self.text.slice(start.saturating_sub(2), start) == Some("ない")))
-            }
             // 計画していたもの。: news prose's "it is a case of", not
             // the casual "because" (だって寒いもの).
             PointId::MonoReason => {

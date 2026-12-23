@@ -6,7 +6,7 @@ mod keep;
 mod reread;
 
 use crate::*;
-use around::{Around, question};
+use around::{Around, nothing_after, question};
 
 impl Analyzer<'_> {
     /// Matches the words around them rule out, each seen in real text:
@@ -57,6 +57,12 @@ impl Analyzer<'_> {
         grammar.retain(|m| !m.entries.is_empty());
         around.hidden_endings(grammar, &mut added);
         particle.extend(split_demo(text, grammar));
+        if let Some(e) = around.entry(PointId::Demo) {
+            added.extend(
+                any_demo(text, grammar)
+                    .map(|at| GrammarMatch::new(at, 2, vec![e.clone()], MatchKind::Text)),
+            );
+        }
         for (start, id) in particle {
             if !grammar.iter().any(|m| m.start == start && m.len == 1)
                 && let Some(e) = around.entry(id)
@@ -66,6 +72,33 @@ impl Analyzer<'_> {
         }
         grammar.extend(added);
     }
+}
+
+/// Where a question word's でも is "any" (誰でも, いつでも, 誰とでも), even
+/// inside a word the dictionary lists whole, and no point holds it. Not
+/// 何でもない "it's nothing".
+fn any_demo<'a>(
+    text: &'a Text<'_>,
+    grammar: &'a [GrammarMatch],
+) -> impl Iterator<Item = usize> + 'a {
+    (1..text.len()).filter(move |&at| {
+        let after = |end: usize| {
+            [1, 2, 3].into_iter().find_map(|n| {
+                let from = end.checked_sub(n)?;
+                let word = text.slice(from, end)?;
+                (text.word_start(from) && question(word)).then_some(word)
+            })
+        };
+        let held = |m: &GrammarMatch| m.start < at + 2 && at < m.end();
+        text.starts_at(at, "でも")
+            && match (after(at), text.slice(at - 1, at)) {
+                (Some("何" | "なん"), _) => !nothing_after(text, at + 2),
+                (Some(_), _) => true,
+                (None, Some("に" | "と" | "へ")) => after(at - 1).is_some(),
+                _ => false,
+            }
+            && !grammar.iter().any(held)
+    })
 }
 
 /// でも the breakdown reads as で + も (地域でも被害が, see the text

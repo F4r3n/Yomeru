@@ -153,11 +153,20 @@ impl<'a> Around<'a> {
     }
 }
 
+/// Whether ない comes right at `at`: 何でも|ない "it's nothing".
+pub(super) fn nothing_after(text: &Text<'_>, at: usize) -> bool {
+    ["ない", "なかっ", "なく", "ありません"]
+        .iter()
+        .any(|n| text.starts_at(at, n))
+}
+
 /// Whether `t` is a question word (何, 誰, どこ…).
 pub(super) fn question(t: &str) -> bool {
     [
         "何",
         "誰",
+        "だれ",
+        "なん",
         "どこ",
         "何処",
         "いつ",

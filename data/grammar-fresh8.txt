@@ -206,6 +206,7 @@
 は@2 wa-particle
 どこ ko-so-a-do
 ていく te-iku
+でも demo
 
 # 46848
 その車はあそこで右に曲がった。
@@ -752,3 +753,4 @@
 でも demo
 は@2 wa-particle
 だ desu
+よね yo-ne

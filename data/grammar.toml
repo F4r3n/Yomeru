@@ -131,7 +131,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 1001
+next_seq = 1003
 
 [[point]]
 id = "te-mo-ii"
@@ -1397,7 +1397,7 @@ notes = [
   "Too many ね's sound childish or pushy.",
   "A long ねえ adds feeling:\nすごいねえ — That's amazing!",
 ]
-related = ["yo"]
+related = ["yo", "yo-ne"]
 examples = [
   { tatoeba = "66690_229331", ja = "いい天気です{ね}。", en = "It is a nice day, isn't it?" },
   { tatoeba = "60050_222720", ja = "この花は美しいです{ね}。", en = "This flower is beautiful, isn't it?" },
@@ -1427,7 +1427,7 @@ notes = [
   "A light, rising よ is friendly; a heavy, falling one can sound like a reproach.",
   "In polite speech: ですよ, ますよ. Use it sparingly with superiors: そうですよ can sound like correcting them.",
 ]
-related = ["ne"]
+related = ["ne", "yo-ne"]
 examples = [
   { source = "yomeru", id = "y1", ja = "明日はテストがある{よ}。", en = "There's a test tomorrow, you know." },
   { tatoeba = "17400_178548", ja = "君のかばんはここにある{よ}。", en = "Here is your bag." },
@@ -1436,6 +1436,47 @@ examples = [
   { source = "yomeru", id = "y3", ja = "バスはもう行きました{よ}。", en = "The bus has already left, you know." },
   { source = "yomeru", id = "y4", ja = "そこは危ない{よ}！", en = "Watch out, it's dangerous there!" },
 ]
+
+[[point]]
+id = "yo-ne"
+seq = 1001
+pattern = "よね"
+forms = ["よねえ", "よな", "よなあ"]
+jlpt = "N5"
+rank = 15
+meaning = "right?, isn't it? (checking what you believe)"
+formation = [
+  "Verb / ［い］Adjective + よね   (行くよね, 寒いですよね)",
+  "［な］Adjective / Noun + だ + よね   (休みだよね)",
+]
+explanation = """
+You believe something, and want the listener to confirm it or agree \
+with it. It can also present your own situation softly, often as \
+んだよね; no real answer is expected then.
+
+Checking:
+明日は休みだよね — Tomorrow's a day off, right?
+
+Looking for agreement:
+この店、おいしいよね — This place is good, isn't it?
+
+Telling softly:
+最近、眠れないんだよね — I haven't been sleeping lately, you see."""
+notes = [
+  "ね alone fits what you both can see or feel (寒いね); よね fits when you're fairly sure but want to check.",
+  "The order is fixed:\n×おいしいねよ",
+  "よな is the rougher, casual version.",
+  "After a て request, it presses the listener:\n忘れないでよね — Don't forget, okay?",
+]
+related = ["ne", "yo", "deshou"]
+examples = [
+  { tatoeba = "69390_232022", ja = "昨日家にいました{よね}？", en = "You were at home yesterday, weren't you?" },
+  { tatoeba = "54097_216791", ja = "さっき電話が鳴ってた{よね}？", en = "The telephone was just ringing, wasn't it?" },
+  { tatoeba = "265491_149067", ja = "車のことで困ってるんだ{よね}。", en = "I have a problem with my car." },
+  { source = "yomeru", id = "y1", ja = "この漢字、「やま」って読む{よね}？", en = "This kanji is read \"yama\", right?" },
+  { source = "yomeru", id = "y2", ja = "あの店、高い{よな}。", en = "That place is pricey, isn't it?" },
+]
+final = true
 
 [[point]]
 id = "wo-particle"
@@ -2785,6 +2826,7 @@ Before a noun or a verb:
 楽しそうに話す — Talk happily"""
 notes = [
   "Not used when the quality is plain to see, and never after a noun:\nきれいな人 — A beautiful person\n×きれいそうな人\n×学生そうだ",
+  "Casual speech often ends on そう alone:\n負けそう — It looks like we'll lose.",
   "かわいそう is its own word, \"poor thing\".",
   "そうだ is a first impression; ようだ a judgement from evidence.",
   "The hearsay そうだ follows the plain form:\n降るそうだ — I hear it will rain.",
@@ -3426,6 +3468,7 @@ notes = [
   "The \"or something\" use keeps invitations light.",
   "As \"but\", it starts a new sentence; inside one sentence use けど or が.",
   "何でも is \"anything (at all)\", while 何も + negative is \"nothing\".",
+  "After a question word, が and を drop, but と, から or まで stays before でも:\n誰でもできる — Anyone can do it.\n誰とでも話せる — I can talk with anyone.",
 ]
 related = ["kedo", "ka-mo-question-words"]
 examples = [
@@ -5834,6 +5877,7 @@ to".
 notes = [
   "ように takes a result you can't just do (potentials, ない forms, わかる, 見える) or someone else's action (子供が使うように); ために takes your own act on purpose: 見るために, but 見えるように.",
   "Ending a sentence, it reminds or advises:\n忘れないように — Don't forget.",
+  "に can drop, mostly in writing:\n間に合うよう急いだ — I hurried so as to be in time.",
   "ように after a noun + の means \"like, as\" (いつものように), a different use.",
 ]
 related = ["tame-ni", "you-ni-suru", "you-ni-inoru"]
@@ -6139,7 +6183,7 @@ suffix = true
 id = "you-da"
 seq = 166
 pattern = "ようだ"
-forms = ["ようです", "ようでした"]
+forms = ["ようです", "ようだった", "ようでした"]
 jlpt = "N4"
 rank = 178
 meaning = "seems, appears (my judgement); is like"
@@ -13458,7 +13502,7 @@ notes = [
   "The \"about, around\" use after amounts (十分ぐらい) is the earlier くらい entry.",
   "くらい and ぐらい are interchangeable.",
 ]
-related = ["kurai", "hodo-nai"]
+related = ["kurai", "hodo-extent", "hodo-nai"]
 homographs = ["kurai"]
 examples = [
   { source = "yomeru", id = "y1", ja = "泣きたい{くらい}うれしかった。", en = "I was so happy I could cry." },
@@ -23544,7 +23588,8 @@ notes = [
   "Not for a point in time: \"around three o'clock\" is 三時ごろ.\n×三時ほど",
   "After a verb or adjective, ほど is \"to the extent that\" (泣きたいほど), and in ほど〜ない it compares (\"not as … as\").",
 ]
-related = ["kurai", "goro", "hodo-nai", "ba-hodo"]
+related = ["kurai", "goro", "hodo-extent", "hodo-nai", "ba-hodo"]
+homographs = ["hodo-extent"]
 examples = [
   { tatoeba = "280862_123138", ja = "二週間{ほど}借りられるかい。", en = "Can I borrow one for about two weeks?" },
   { tatoeba = "298135_105553", ja = "彼は私を三十分{ほど}待たせました。", en = "He made me wait for about half an hour." },
@@ -23554,6 +23599,43 @@ examples = [
   { source = "yomeru", id = "y2", ja = "あと一時間{ほど}かかります。", en = "It'll take about another hour." },
 ]
 after = ["amount"]
+
+[[point]]
+id = "hodo-extent"
+seq = 1002
+pattern = "ほど"
+forms = []
+jlpt = "N3"
+rank = 345
+meaning = "so … that, to the point that, enough to"
+formation = [
+  "Verb / ［い］Adjective + ほど   (死ぬほど, 泣きたいほど)",
+  "［な］Adjective + な + ほど   (意外なほど)",
+  "Verb / ［い］Adjective + ほどの + Noun   (泣くほどのこと)",
+  "Verb / ［い］Adjective + ほどだ   (泣きたいほどだ)",
+  "Noun + ほど, in a few set phrases   (山ほど)",
+]
+explanation = """
+Shows how strong something is by saying what it leads to, or could \
+lead to. It is often an exaggeration.
+
+泣きたいほど痛い — It hurts so much I could cry.
+腐るほどある — There's more than anyone could use."""
+notes = [
+  "くらい works the same way and is more casual, but not for an extreme degree: 死ぬほど, not ×死ぬくらい.",
+  "With a negative ending, the point isn't reached:\n泣くほど痛くない — It doesn't hurt enough to cry.",
+  "After an amount, ほど means \"about\" (十分ほど).",
+]
+related = ["kurai-extent", "hodo-about", "hodo-nai", "ba-hodo"]
+homographs = ["hodo-about"]
+examples = [
+  { tatoeba = "64030_226687", ja = "お腹がよじれる{ほど}笑ったよ。", en = "I doubled over with laughter." },
+  { tatoeba = "58478_221156", ja = "この小説は子供でも読める{ほど}やさしい。", en = "This novel is so easy that even a child can read it." },
+  { source = "yomeru", id = "y1", ja = "昨日の会議は死ぬ{ほど}退屈だった。", en = "Yesterday's meeting was deadly boring." },
+  { source = "yomeru", id = "y2", ja = "この店は信じられない{ほど}安い。", en = "This shop is unbelievably cheap." },
+  { source = "yomeru", id = "y3", ja = "足が痛くなる{ほど}歩いた。", en = "I walked so much my feet hurt." },
+]
+after = ["predicate"]
 
 [[point]]
 id = "o-itadaku"

@@ -4,6 +4,28 @@
 use super::around::{Around, Spot, question};
 use crate::*;
 
+/// Verbs of asking or telling, whose よう(に) is what is asked.
+const ASKING: [&str; 18] = [
+    "言う",
+    "いう",
+    "頼む",
+    "たのむ",
+    "伝える",
+    "求める",
+    "促す",
+    "命じる",
+    "命ずる",
+    "勧める",
+    "注意",
+    "注意する",
+    "指示",
+    "指示する",
+    "要請",
+    "要請する",
+    "要求",
+    "要求する",
+];
+
 impl Around<'_> {
     /// と right after a closing quote mark, with no point there yet.
     pub(super) fn quote_marks(&self, grammar: &[GrammarMatch]) -> Vec<GrammarMatch> {
@@ -34,6 +56,8 @@ impl Around<'_> {
             || self.nouns_no_desu(m, spot, added)
             || self.trying(m, spot)
             || self.ni_suru(m, spot)
+            || self.looks_like(m, spot)
+            || self.so_that(m, spot)
             || self.te_yo(m, spot, added)
             || self.ni_verb(m, spot, added)
     }
@@ -125,6 +149,85 @@ impl Around<'_> {
                 Some("しまい" | "すまい")
             )
             && m.read_as(self.dict, PointId::YouToSuru)
+    }
+
+    /// 負けそう, おいしそう: "looks like", on a stem with no だ; not そう "so".
+    fn looks_like(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        m.has(PointId::KoSoADo)
+            && spot.spelled == "そう"
+            && self.on_a_stem(spot.start)
+            && m.read_as(self.dict, PointId::SouDaAppearance)
+    }
+
+    /// Whether what ends at `at` is a verb's or adjective's stem. Of the
+    /// words that are one only by their spelling, not から (辛い), nor the
+    /// な-adjectives also said before "so" (絶対そう, 本当そう).
+    fn on_a_stem(&self, at: usize) -> bool {
+        const BEFORE_SO: [&str; 10] = [
+            "そう",
+            "絶対",
+            "本当",
+            "ほんとう",
+            "ほんと",
+            "多分",
+            "たぶん",
+            "案外",
+            "結構",
+            "確か",
+        ];
+        let head = head_before(self.text, at);
+        let Head::Word {
+            word: w, text: t, ..
+        } = &head
+        else {
+            return head.is(After::MasuStem) || head.is(After::AdjectiveStem);
+        };
+        !matches!(
+            w.class,
+            Class::Particle | Class::Conjunction | Class::Prenominal
+        ) && !BEFORE_SO.contains(t)
+            && (w.reasons.contains(Reason::MasuStem)
+                || head.is(After::MasuStem)
+                || head.is(After::AdjectiveStem))
+    }
+
+    /// 間に合うよう急いだ: ように "so that" without its に, after a verb's
+    /// plain or ます form (the volitional よう follows a stem). Before a verb
+    /// of asking it is what is asked (来るよう言った), with に or not.
+    fn so_that(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        let bare = m.has(PointId::Volitional)
+            && spot.spelled == "よう"
+            && self.text.word_ending(spot.start).is_some_and(|w| {
+                let t = self.text.word(w);
+                (matches!(w.class, Class::Verb | Class::Auxiliary | Class::Expression)
+                    || w.reasons.contains(Reason::SuruStem))
+                    && !w.reasons.contains(Reason::Past)
+                    && (t.ends_with("ない")
+                        || t.ends_with("ます")
+                        || t.ends_with(['う', 'く', 'ぐ', 'す', 'つ', 'ぬ', 'ぶ', 'む', 'る']))
+            });
+        let with_ni = m.has(PointId::YouNiPurpose) && spot.spelled == "ように";
+        if !(bare || with_ni) {
+            return false;
+        }
+        // 知らないようで, 来るようね: ようだ's.
+        if bare
+            && self
+                .text
+                .word_starting(spot.end)
+                .is_some_and(|w| ["で", "ね", "さ", "よ"].contains(&self.text.word(w)))
+        {
+            return m.read_as(self.dict, PointId::YouDa);
+        }
+        let asks = self
+            .text
+            .word_starting(spot.end)
+            .is_some_and(|w| ASKING.contains(&w.base.as_str()));
+        if asks {
+            m.read_as(self.dict, PointId::YouNiIu)
+        } else {
+            bare && m.read_as(self.dict, PointId::YouNiPurpose)
+        }
     }
 
     /// にして that isn't "only at" (40にして人生は…), "in an instant" or

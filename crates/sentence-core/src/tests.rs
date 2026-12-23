@@ -109,11 +109,23 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(92, "", "でかい", vec![P::Adjective], "huge"),
             word(93, "３０分", "さんじゅっぷん", vec![P::Noun], "thirty minutes"),
             word(94, "冷ます", "さます", vec![P::VerbGodanSu], "to cool"),
+            word(95, "誰", "だれ", vec![P::Pronoun], "who"),
+            word(96, "", "いつでも", vec![P::Adverb], "any time"),
+            word(97, "", "でも", vec![P::Particle], "even"),
+            word(98, "", "そう", vec![P::Adverb], "so"),
+            word(99, "", "から", vec![P::Particle], "from"),
+            word(100, "絶対", "ぜったい", vec![P::Adverb, P::AdjectiveNa], "absolutely"),
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 53\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 59\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
+            point("demo", 53, "でも", "誰{でも}。", ""),
+            point("ko-so-a-do", 54, "そう", "{そう}。", ""),
+            point("sou-da-appearance", 55, "そうだ", "食べ{そうだ}。", ""),
+            point("volitional", 56, "よう", "食べ{よう}。", ""),
+            point("you-ni-purpose", 57, "ように", "食べる{ように}。", ""),
+            point("you-ni-iu", 58, "ように言う", "食べる{ように言う}。", ""),
             point("tachi", 2, "ら", "彼{ら}。", ""),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
             // A pattern no text holds: only the word's deinflection finds
@@ -269,6 +281,7 @@ fn reading_of(pattern: &str) -> &'static str {
         "得る" => "うる",
         "時" => "とき",
         "結果" => "けっか",
+        "ように言う" => "ようにいう",
         "通り" => "とおり",
         "抜く" => "ぬく",
         "必要がある" => "ひつようがある",
@@ -471,6 +484,43 @@ fn a_bare_nari_is_narus_stem() {
     assert!(has("学校になり、", "になり"));
     assert!(has("高くなり、", "くなり"));
     assert!(!has("学校なり、", "校なり"));
+}
+
+#[test]
+fn a_question_words_demo_is_any() {
+    let demo = |s: &str| {
+        grammar(s)
+            .iter()
+            .any(|(t, ids, _)| t == "でも" && ids.contains(&"demo".to_owned()))
+    };
+    for s in [
+        "誰でも食べる。",
+        "いつでも食べる。",
+        "誰とでも食べる。",
+        "何でも食べる。",
+    ] {
+        assert!(demo(s), "{s}");
+    }
+    for s in ["何でもない。", "何でもありません。"] {
+        assert!(!demo(s), "{s}");
+    }
+}
+
+#[test]
+fn a_bare_sou_or_you_is_read_by_what_it_follows() {
+    let has = |s: &str, t: &str, id: &str| {
+        grammar(s)
+            .iter()
+            .any(|(x, ids, _)| x == t && ids.contains(&id.to_owned()))
+    };
+    assert!(has("泣きそう。", "そう", "sou-da-appearance"));
+    assert!(has("高そう。", "そう", "sou-da-appearance"));
+    for s in ["絶対そう。", "家からそう。", "そう。"] {
+        assert!(has(s, "そう", "ko-so-a-do"), "{s}");
+    }
+    assert!(has("来るよう言った。", "よう", "you-ni-iu"));
+    assert!(has("泳ぐよう走った。", "よう", "you-ni-purpose"));
+    assert!(!has("食べよう。", "よう", "you-ni-purpose"));
 }
 
 #[test]

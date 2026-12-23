@@ -2,7 +2,7 @@
 # (CC BY 2.0 FR, https://tatoeba.org; the number after # is the sentence's
 # id), drawn as grammar-casual.txt's were (draw_casual.py, seed 2312), after
 # the analyzer was fixed on those. Marked the same way, by judging the
-# analyzer's matches and adding what it missed. Not marked, as there: よね,
+# analyzer's matches and adding what it missed. Not marked, as there:
 # よく, the past and negative of a する noun, こと "thing".
 # score.sh reports it as "casual2".
 
@@ -17,6 +17,7 @@
 走るの嫌なんだよな。
 なんだ n-desu
 の no-nominalizer
+よな yo-ne
 
 # 9181019
 トムはね、不法滞在者なんだ。
@@ -187,12 +188,14 @@
 って tte
 てる te-iru
 わ wa-final
+よね yo-ne
 
 # 13481439
 わかってもらえるはずだよね。
 てもらえる te-morau
 える potential-form
 はずだ hazu
+よね yo-ne
 
 # 10631435
 僕らと一緒に、ここにいていいよ。
@@ -706,6 +709,7 @@
 てくれて te-kureru
 ていい te-mo-ii
 よ yo
+でも demo
 
 # 11028055
 オンラインストレージよりも、買ってきたハードディスクに保存してる。

@@ -509,6 +509,7 @@
 に ni-particle
 ていい te-mo-ii
 よ yo
+でも demo
 
 # 300441
 彼は生まれつき親切だ。
@@ -723,6 +724,7 @@
 は wa-particle
 が ga-particle
 なんだ n-desu
+よね yo-ne
 
 # 242237
 今朝ブラウンさんという人がきました。
