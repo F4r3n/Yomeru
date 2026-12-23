@@ -194,6 +194,25 @@ impl PatternStart<'_> {
                         || text.starts_at(after, "と")
                         || text.starts_at(after, "って")))
             }
+            // A な adjective's な goes before a noun, or a word used like one
+            // (静かな部屋, 簡単なはず, 必要なだけ): not before の, ん, よ, と…
+            // (静かなのは, きれいなんだ), nor at the end.
+            PointId::NaAdjective => {
+                // Nor after 今 (今い is slang), or よう (どのような).
+                let adjective = text.word_ending(start).is_some_and(|w| {
+                    let t = text.word(w);
+                    !t.ends_with("よう")
+                        && !t.ends_with('様')
+                        && entries_spelled(t)
+                            .any(|e| segment::classes(e).contains(Class::NaAdjective))
+                });
+                !adjective
+                    || ends_here(text, after, true)
+                    || text.word_starting(after).is_none_or(|w| {
+                        let t = text.word(w);
+                        t.starts_with(['の', 'ん']) || ["よ", "ね", "と", "って", "か"].contains(&t)
+                    })
+            }
             // After a particle, あり is a noun only before the copula or the
             // end (それもありだね "an option too"); going on, it is ある's
             // stem joining clauses (通報があり、, 情報もあり、).

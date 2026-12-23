@@ -545,6 +545,7 @@
 のは no-nominalizer
 のはもっともなことだ no-wa-da
 もっとも mottomo
+な na-adjective
 
 # 45229
 その知らせにはがっかりだ。
@@ -604,6 +605,7 @@
 この ko-so-a-do
 は wa-particle
 がする ga-suru
+な na-adjective
 
 # 279260
 電話が鳴った時、私達は外出するところだった。
@@ -712,6 +714,7 @@
 か@2 ka-particle/question-ka
 は wa-particle
 である de-aru
+な na-adjective
 
 # 301619
 彼は長いこと私を待たせておいた。

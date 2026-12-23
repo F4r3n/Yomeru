@@ -449,6 +449,7 @@
 を wo-particle
 には ru-ni-wa
 が必要だ hitsuyou-ga-aru
+な na-adjective
 
 # 53967
 サラは母親の死後数週間元気がなかった。
@@ -573,6 +574,7 @@
 どちら ko-so-a-do
 を wo-particle
 てもよい te-mo-ii
+な na-adjective
 
 # 298864
 彼は自分の目的を全て達成した。

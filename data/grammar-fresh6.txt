@@ -557,6 +557,7 @@
 ませんか masen-ka
 と to-quote
 だ desu
+な na-adjective
 
 # 296961
 彼は殺人を目撃した。
@@ -728,6 +729,7 @@
 は wa-particle
 ほとんど hotondo
 ない nai-form
+な@2 na-adjective
 
 # 51316
 ぜひ明日遊びにきてください。

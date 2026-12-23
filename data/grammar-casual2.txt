@@ -142,6 +142,7 @@
 しかできない shika-nai
 ない nai-form
 んだろう no-darou-ka
+な@2 na-adjective
 
 # 2458726
 彼は背中のマッサージを頼んだ。
@@ -501,6 +502,7 @@
 やんちゃな子供が堪えられない。
 が ga-particle
 られない passive/potential-form
+な na-adjective
 
 # 11045512
 吹けば飛ぶようなボロい店構えだが、いつも常連客でにぎわってる。

@@ -344,6 +344,7 @@
 の@2 no-particle
 を wo-particle
 した ta-form
+な na-adjective
 
 # 6449008
 朝日新聞や読売新聞は総務省がこの方式での運用を了承していると伝えている。
@@ -394,6 +395,7 @@
 が ga-particle
 れている passive
 ている te-iru
+な na-adjective
 
 # 23302006
 舞台俳優業の一方で、洋画の吹き替えやアニメなどで声優・ナレーターとしても活動。

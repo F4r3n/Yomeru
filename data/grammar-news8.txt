@@ -130,6 +130,7 @@
 は wa-particle
 にわたり ni-wattate
 となった to-naru
+な na-adjective
 
 # 336506
 賛成票は289票だった。

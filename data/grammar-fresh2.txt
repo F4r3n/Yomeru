@@ -189,6 +189,7 @@
 なんて nado/nante
 ことは koto-nominalizer
 なさい nasai
+な@2 na-adjective
 
 # 1514526
 ジョンとメアリーがデートしているのを目撃してトムは驚いた。
@@ -603,6 +604,7 @@
 は wa-particle
 でもあった de-aru
 で te-form-sequence
+な na-adjective
 
 # 255918
 私はリズム＆ブルースが好きです。
@@ -683,6 +685,7 @@
 を wo-particle
 もっとも mottomo
 がある ga-aru
+な na-adjective
 
 # 23791
 火星には生物の形跡はない。

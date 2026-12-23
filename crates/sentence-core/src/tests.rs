@@ -112,7 +112,7 @@ pub(crate) fn dict() -> &'static GrammarDict {
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 52\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 53\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("tachi", 2, "ら", "彼{ら}。", ""),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
@@ -147,14 +147,21 @@ pub(crate) fn dict() -> &'static GrammarDict {
                 8,
                 "な",
                 "走る{な}。",
-                "after = [\"verb-plain\"]\nhomographs = [\"naa\"]"
+                "after = [\"verb-plain\"]\nhomographs = [\"naa\", \"na-adjective\"]"
+            ),
+            point(
+                "na-adjective",
+                52,
+                "な",
+                "静か{な}本。",
+                "homographs = [\"naa\", \"na-prohibition\"]\nafter = [\"adjective-stem\"]"
             ),
             point(
                 "naa",
                 51,
                 "なあ",
                 "高い{なあ}。",
-                "forms = [\"な\"]\nhomographs = [\"na-prohibition\"]"
+                "forms = [\"な\"]\nhomographs = [\"na-prohibition\", \"na-adjective\"]"
             ),
             point("number-wa", 9, "は", "三十分{は}。", "after = [\"amount\"]"),
             point("naru", 10, "なる", "大きく{なる}。", ""),
@@ -460,7 +467,7 @@ fn a_short_na_marvels_or_forbids_by_what_it_follows() {
         grammar(sentence)
             .into_iter()
             .flat_map(|(_, ids, _)| ids)
-            .filter(|id| id == "naa" || id == "na-prohibition")
+            .filter(|id| ["naa", "na-prohibition", "na-adjective"].contains(&id.as_str()))
             .collect()
     };
     for s in [
@@ -476,10 +483,11 @@ fn a_short_na_marvels_or_forbids_by_what_it_follows() {
     for s in ["走るな", "冷ますな"] {
         assert_eq!(points(s), ["na-prohibition"], "{s}");
     }
-    // A な adjective's な, and な joined to more.
-    for s in ["きれいな本", "きれいなので"] {
-        assert!(points(s).is_empty(), "{s}");
+    // A な adjective's な before its noun, and な joined to more.
+    for s in ["きれいな本", "静かな学校に行く"] {
+        assert_eq!(points(s), ["na-adjective"], "{s}");
     }
+    assert!(points("きれいなので").is_empty());
 }
 
 #[test]

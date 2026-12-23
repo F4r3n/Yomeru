@@ -262,6 +262,7 @@
 たい tai
 と to-quote
 した ta-form
+な na-adjective
 
 # 1341202
 親族による密葬は終わっている。

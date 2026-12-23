@@ -223,6 +223,7 @@
 誰か ka-mo-question-words
 を wo-particle
 てください te-kudasai
+な na-adjective
 
 # 247651
 私たちの町は、スモッグで覆われていた。
@@ -609,6 +610,7 @@
 さえすれば sae-ba
 ばよいのに ba-noni
 のに noni-purpose/noni
+な@2 na-adjective
 
 # 57815
 この珍しい本をどうやって手に入れたの？
@@ -713,6 +715,7 @@
 まあ手ごろな値段だな。
 だ desu
 な@2 naa
+な na-adjective
 
 # 904273
 辰雄は航空機の着陸装置を見るのが好きです。

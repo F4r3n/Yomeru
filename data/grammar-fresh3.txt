@@ -99,6 +99,7 @@
 は wa-particle
 ですか desu
 か ka-particle/question-ka
+な na-adjective
 
 # 257919
 私は仕事を終えようと努力した。
@@ -266,6 +267,7 @@
 に ni-particle
 を wo-particle
 てください te-kudasai
+な na-adjective
 
 # 30151
 ゆうべは雷がなって稲光がした。
@@ -356,6 +358,7 @@
 である de-aru
 と to-quote
 がある ga-aru
+な na-adjective
 
 # 285174
 彼に付いて行くのも容易なことではない。
@@ -363,6 +366,7 @@
 て行く te-iku
 も mo-particle
 ではない desu
+な na-adjective
 
 # 35442
 パジャマ姿のブライアンが、午前中家で読書している。
@@ -623,6 +627,7 @@
 を wo-particle
 ています te-iru
 ます masu
+な na-adjective
 
 # 31701
 もう２日連続で電車が遅れて、今週は最悪だったよ。

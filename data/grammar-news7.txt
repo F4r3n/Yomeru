@@ -352,6 +352,7 @@
 を wo-particle
 がある ga-aru
 と to-quote
+な na-adjective
 
 # 729604
 朝日新聞によると、帰省のピークは12日だったと見られている。
@@ -404,6 +405,7 @@
 が ga-particle
 に@2 ni-particle
 れる passive
+な na-adjective
 
 # 449812
 日本国外からの出身力士が横綱を除く三役に3人在位するのは史上初となった。

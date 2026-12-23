@@ -141,10 +141,10 @@ impl<'a> Answer<'a> {
     /// prefix point or one with `inside_glosses` a word (型 of 新型, ら of
     /// 彼ら); see [`Answer::trusts`].
     ///
-    /// Never なあ, whose short な is a piece of many (なので, みたいな): the
-    /// breakdown finds the real one.
+    /// Never なあ or the な adjective's な, a piece of many points (なので,
+    /// みたいな): the breakdown finds the real ones.
     fn held(&self, e: &GrammarEntry) -> bool {
-        if e.id == PointId::Naa {
+        if [PointId::Naa, PointId::NaAdjective].contains(&e.id) {
             return false;
         }
         let affix = e.suffix || e.prefix;

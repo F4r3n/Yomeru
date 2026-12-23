@@ -295,6 +295,7 @@
 は wa-particle
 を wo-particle
 ている te-iru
+な na-adjective
 
 # 13756224
 毎日あなたのことを思っている。

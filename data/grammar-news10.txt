@@ -58,6 +58,7 @@
 において ni-oite
 せない potential-form
 と to-quote
+な@2 na-adjective
 
 # 2843521
 指定日時は、2月22日3時34分だった。
@@ -511,6 +512,7 @@
 も mo-particle
 れている passive
 ている te-iru
+な na-adjective
 
 # 294906
 この場合、難民の資格が得られる一方、活動は大きく制限される。
@@ -614,6 +616,7 @@
 ておらず te-oru
 に@2 ni-particle
 ている te-iru
+な na-adjective
 
 # 1690708
 産経新聞によると、ドロップシッピングを巡る集団提訴は日本全国初という。
@@ -832,6 +835,7 @@
 ている te-iru
 で de-particle
 も mo-particle
+な na-adjective
 
 # 454409
 男性は入院したが意識不明の重体が続いている。
@@ -903,6 +907,7 @@
 は wa-particle
 としている to-suru
 ている te-iru
+な na-adjective
 
 # 1685106
 東京電力千葉支店によると、この事故の影響で現場周辺の約1000世帯が一時停電した。

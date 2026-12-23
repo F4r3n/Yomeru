@@ -195,6 +195,7 @@
 のは我々にとって意外なことでした no-wa-da
 にとって ni-totte
 でした desu
+な na-adjective
 
 # 306142
 彼らは愛し合うようになり、やがて結婚した。
@@ -727,6 +728,7 @@
 で de-particle
 が ga-particle
 だろう deshou
+な na-adjective
 
 # 263475
 試験は教育の本当の目的を妨げる。

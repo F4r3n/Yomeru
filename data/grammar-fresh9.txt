@@ -47,6 +47,7 @@
 そんな ko-so-a-do
 で de-particle
 な@3 na-prohibition
+な@2 na-adjective
 
 # 49399
 その家の経費は５０ポンドと算出された。
@@ -344,6 +345,7 @@
 にしたら ni-shitara
 を wo-particle
 ている te-iru
+な na-adjective
 
 # 301658
 彼は鳥をめがけて撃ったが、はずしてしまった。
@@ -394,6 +396,7 @@
 は wa-particle
 を wo-particle
 した ta-form
+な na-adjective
 
 # 57054
 この本は８版を重ねました。
@@ -435,6 +438,7 @@
 この ko-so-a-do
 は wa-particle
 に ni-particle
+な na-adjective
 
 # 259979
 私は彼がダンスをしているのを見て笑わざるをえません。
@@ -674,6 +678,7 @@
 は wa-particle
 を wo-particle
 ました masu
+な na-adjective
 
 # 46173
 その条約が踏みにじられて戦争が起こった。

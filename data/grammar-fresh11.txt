@@ -90,6 +90,7 @@
 は wa-particle
 で de-particle
 に ni-particle
+な na-adjective
 
 # 270592
 人生は冒険に満ちている。
@@ -464,6 +465,7 @@
 という to-iu
 点 ten
 に ni-particle
+な na-adjective
 
 # 63700
 ガチョウは水鳥である。
@@ -560,6 +562,7 @@
 を wo-particle
 でしょう deshou
 った ta-form
+な@2 na-adjective
 
 # 309667
 彼女の美しさはたとえようもない。
@@ -604,6 +607,7 @@
 は wa-particle
 を wo-particle
 ていた te-ita
+な na-adjective
 
 # 31832
 メキシコではスペイン語を話す。

@@ -78,6 +78,7 @@
 ても temo
 だ@2 desu
 よ yo
+な na-adjective
 
 # 72361
 ７時にモーニングコールをお願いできますか。
@@ -337,6 +338,7 @@
 を wo-particle
 のか noka
 った ta-form
+な na-adjective
 
 # 317900
 被災者に衣食を供給しなければならない。
@@ -352,6 +354,7 @@
 が ga-particle
 に ni-particle
 は@2 wa-particle
+な na-adjective
 
 # 18485
 金融引き締め政策が実施されている。
@@ -664,6 +667,7 @@
 教育は重要な要素である。
 は wa-particle
 である de-aru
+な na-adjective
 
 # 327681
 酒もいいが大概にしておきなさい。

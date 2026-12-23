@@ -24,6 +24,7 @@
 に ni-particle
 こと koto-nominalizer
 だった desu
+な na-adjective
 
 # 316721
 彼女は不格好な動物にうんざりしたのでした。
@@ -31,6 +32,7 @@
 に ni-particle
 のでした n-desu
 した ta-form
+な na-adjective
 
 # 274973
 多分、君は冗談だと思うだろうけど、若い頃、僕はパンクロッカーだったんだ。
@@ -396,6 +398,7 @@
 を wo-particle
 で de-particle
 は wa-particle
+な na-adjective
 
 # 292891
 彼はまちがって毒を飲んだ。
@@ -511,6 +514,8 @@
 を wo-particle
 て te-form-sequence
 した ta-form
+な na-adjective
+な@2 na-adjective
 
 # 51695
 全ての動物が野生であるとは限らない。
@@ -717,6 +722,7 @@
 と言われている to-iwarete-iru
 れている passive
 ている te-iru
+な na-adjective
 
 # 25981
 駅まで歩いて１時間かかります。
@@ -857,6 +863,7 @@
 を wo-particle
 ことは koto-nominalizer
 であろう de-aru
+な na-adjective
 
 # 288884
 彼はあらゆる点であなたより劣っている。
@@ -1531,6 +1538,7 @@
 は wa-particle
 の@2 no-particle
 に ni-particle
+な na-adjective
 
 # 69315
 あなたは私の仕事の難しさがわかっていますか。
@@ -1831,6 +1839,7 @@
 で de-particle
 こう volitional
 ないでおこう zu-ni-iru/te-oku
+な na-adjective
 
 # 23322
 我々は、その事業にかなりの金をつぎ込んでいる。
@@ -1901,6 +1910,7 @@
 なんて nado/nante
 まったく mattaku
 だった desu
+な@2 na-adjective
 
 # 239263
 肩が凝ってるんです。
@@ -2144,6 +2154,7 @@
 は wa-particle
 は@2 wa-particle
 ない nai-form
+な na-adjective
 
 # 57378
 この部屋クーラーききすぎじゃない？

@@ -156,6 +156,7 @@
 へ e-particle
 で de-particle
 った ta-form
+な na-adjective
 
 # 2158779
 彼女は話せる人だ。
@@ -176,6 +177,7 @@
 は wa-particle
 に ni-particle
 した ta-form
+な na-adjective
 
 # 23008
 我々は古代文明の遺跡を発見した。
@@ -359,6 +361,7 @@
 がする ga-suru
 ている te-iru
 でしょう deshou
+な na-adjective
 
 # 60400
 このようにして、彼はその大学に入学した。
@@ -571,6 +574,7 @@
 の@2 no-particle
 は wa-particle
 なければならなかった nakereba-naranai
+な na-adjective
 
 # 238838
 月は優しい光を投げかけた。
@@ -625,6 +629,7 @@
 十分な食料があるか。
 がある ga-aru
 か ka-particle/question-ka
+な na-adjective
 
 # 324188
 約束をしたら守るべきだ。
@@ -644,6 +649,7 @@
 に ni-particle
 を@2 wo-particle
 べきだ beki-da
+な na-adjective
 
 # 46899
 その実験は君に任せよう。

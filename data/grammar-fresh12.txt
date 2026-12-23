@@ -39,6 +39,7 @@
 の no-particle
 が ga-particle
 になった naru
+な na-adjective
 
 # 51724
 人は平等にできている。
@@ -320,6 +321,7 @@
 に ni-particle
 てありました te-aru
 ました masu
+な na-adjective
 
 # 247537
 私たちの市の動物園は大きくて新しい。
@@ -336,6 +338,7 @@
 は wa-particle
 を@2 wo-particle
 た ta-form
+な na-adjective
 
 # 46384
 その少年はポケットに手を入れた。
@@ -702,6 +705,8 @@
 は wa-particle
 を wo-particle
 なければならない nakereba-naranai
+な na-adjective
+な@2 na-adjective
 
 # 316821
 彼女は父親似だ。
@@ -719,6 +724,7 @@
 の@4 no-particle
 に@2 ni-particle
 れている passive
+な na-adjective
 
 # 63168
 キャロルはスペイン語を勉強している。

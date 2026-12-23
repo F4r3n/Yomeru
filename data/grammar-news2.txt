@@ -388,6 +388,8 @@
 を@2 wo-particle
 を@3 wo-particle
 した ta-form
+な na-adjective
+な@2 na-adjective
 
 # 4169202
 これにより、同地震の犠牲者はあわせて260人となった。

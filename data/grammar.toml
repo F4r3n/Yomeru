@@ -131,7 +131,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 1000
+next_seq = 1001
 
 [[point]]
 id = "te-mo-ii"
@@ -1975,6 +1975,38 @@ examples = [
 ]
 
 [[point]]
+id = "na-adjective"
+seq = 1000
+pattern = "な"
+forms = []
+jlpt = "N5"
+rank = 42
+meaning = "(links a な-adjective to its noun)"
+formation = ["［な］Adjective + な + Noun   (静かな部屋)"]
+explanation = """
+A な-adjective needs な before the noun it describes.
+
+有名な人 — A famous person
+静かな部屋 — A quiet room"""
+notes = [
+  "An い-adjective takes nothing before a noun:\n高い山 — A high mountain\n×高いな山",
+  "At the end of a sentence it takes だ or です instead:\n部屋は静かだ — The room is quiet.",
+  "きれい and 嫌い end in い but are な-adjectives:\nきれいな花 — A pretty flower",
+  "同じ, \"same\", takes no な before a noun:\n同じ人 — The same person",
+  "な also comes before の, ので and のに:\n静かなので、よく眠れる — It's quiet, so I sleep well.",
+]
+related = ["i-adjective-forms", "desu", "node"]
+homographs = ["na-prohibition", "naa"]
+examples = [
+  { tatoeba = "304450_99249", ja = "彼は有名{な}画家です。", en = "He is a famous artist." },
+  { tatoeba = "271018_143553", ja = "数学は私の好き{な}学科です。", en = "Mathematics is my favorite subject." },
+  { source = "yomeru", id = "y1", ja = "静か{な}部屋で勉強したいです。", en = "I want to study in a quiet room." },
+  { source = "yomeru", id = "y2", ja = "母にきれい{な}花をあげた。", en = "I gave my mother some pretty flowers." },
+  { source = "yomeru", id = "y3", ja = "もっと簡単{な}本はありますか。", en = "Do you have an easier book?" },
+]
+after = ["adjective-stem"]
+
+[[point]]
 id = "wa-particle"
 seq = 55
 pattern = "は"
@@ -2576,7 +2608,7 @@ notes = [
   "A sentence-final な after other forms is a soft exclamation:\nいいな — How nice.",
 ]
 related = ["naide-kudasai", "command-form", "nasai"]
-homographs = ["naa"]
+homographs = ["naa", "na-adjective"]
 examples = [
   { tatoeba = "61929_224594", ja = "ここでは走る{な}。", en = "Don't run here." },
   { tatoeba = "23860_186724", ja = "火を消すのを忘れる{な}。", en = "Don't forget to put out the fire." },
@@ -14691,7 +14723,7 @@ notes = [
   "Right after a verb's dictionary form, な is usually the prohibition instead:\n行くな — Don't go.",
 ]
 related = ["ne", "tai", "na-prohibition"]
-homographs = ["na-prohibition"]
+homographs = ["na-prohibition", "na-adjective"]
 examples = [
   { tatoeba = "66692_229334", ja = "いい天気だ{なあ}。", en = "Isn't it a lovely day!" },
   { tatoeba = "27370_190212", ja = "一杯やりたい{なあ}。", en = "I feel like a drink." },
