@@ -112,12 +112,38 @@ struct Label {
     head: String,
     /// Empty when `head` is already kana.
     reading: String,
+    /// A point's other spellings, which the filter finds it by too.
+    forms: Vec<String>,
+}
+
+impl Label {
+    fn matches(&self, query: &PreparedQuery<'_>) -> bool {
+        // A kana label has no reading of its own.
+        let reading = if self.reading.is_empty() {
+            &self.head
+        } else {
+            &self.reading
+        };
+        query.matches(&self.head, reading)
+    }
+
+    /// The other spelling `query` finds, when the label itself doesn't match.
+    fn matched_form(&self, query: &PreparedQuery<'_>) -> Option<&str> {
+        if self.matches(query) {
+            return None;
+        }
+        query.find_form(&self.forms)
+    }
 }
 
 /// The labels of the items of `cards`, all of one `kind`.
 async fn labels_of(kind: CardKind, cards: &[SrsCard]) -> Result<HashMap<CardItem, Label>, String> {
     if kind != CardKind::Grammar {
-        let label = |head, reading| Label { head, reading };
+        let label = |head, reading| Label {
+            head,
+            reading,
+            forms: Vec::new(),
+        };
         return Ok(studied_words(cards)
             .await?
             .into_iter()
@@ -135,6 +161,7 @@ async fn labels_of(kind: CardKind, cards: &[SrsCard]) -> Result<HashMap<CardItem
             let label = Label {
                 head: p.pattern,
                 reading: p.reading,
+                forms: p.forms,
             };
             (CardItem::Grammar(p.seq), label)
         })
@@ -214,15 +241,9 @@ pub fn DeckListTab(kind: CardKind) -> Element {
             .filter(|(_, (_, cs))| cs.iter().any(|c| state_f.matches(c, now)))
             .filter(|(_, (item, _))| {
                 query.is_empty()
-                    || labels.get(item).is_some_and(|l| {
-                        // A kana label has no reading of its own.
-                        let reading = if l.reading.is_empty() {
-                            &l.head
-                        } else {
-                            &l.reading
-                        };
-                        query.matches(&l.head, reading)
-                    })
+                    || labels
+                        .get(item)
+                        .is_some_and(|l| l.matches(&query) || l.matched_form(&query).is_some())
             })
             .map(|(i, _)| i)
             .collect();
@@ -427,6 +448,10 @@ pub fn DeckListTab(kind: CardKind) -> Element {
                                 .map(|l| (l.head.clone(), l.reading.clone()))
                                 .unwrap_or_else(|| (format!("({})", item.key()), String::new()));
                             let show_reading = !reading.is_empty() && reading != label;
+                            let also = labels_r
+                                .get(&item)
+                                .and_then(|l| l.matched_form(&PreparedQuery::new(&filter_s)))
+                                .map(str::to_owned);
                             let row_class = if open_item == Some(item) { "word-item open" } else { "word-item" };
                             rsx! {
                                 div { key: "{item.key()}", class: "{row_class}",
@@ -438,6 +463,9 @@ pub fn DeckListTab(kind: CardKind) -> Element {
                                         span { class: "wi-head", "{label}" }
                                         if show_reading {
                                             span { class: "wi-reading", "{reading}" }
+                                        }
+                                        if let Some(form) = also {
+                                            span { class: "wi-reading", "also " span { lang: "ja", "{form}" } }
                                         }
                                     }
                                     div { class: "wi-dirs",

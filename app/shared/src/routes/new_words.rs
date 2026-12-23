@@ -175,7 +175,7 @@ pub fn StagedTab(kind: CardKind) -> Element {
                     } else {
                         &p.reading
                     };
-                    query.matches(&p.pattern, reading)
+                    query.matches(&p.pattern, reading) || query.find_form(&p.forms).is_some()
                 })
         })
         .collect();
@@ -238,6 +238,12 @@ pub fn StagedTab(kind: CardKind) -> Element {
                                 .or_else(|| point.as_ref().map(|p| p.reading.clone()))
                                 .unwrap_or_default();
                             let show_reading = !reading.is_empty() && reading != label;
+                            // Found by another spelling only: say which.
+                            let also = point
+                                .as_ref()
+                                .filter(|p| !query.matches(&p.pattern, if p.reading.is_empty() { &p.pattern } else { &p.reading }))
+                                .and_then(|p| query.find_form(&p.forms))
+                                .map(str::to_owned);
                             let freq = word
                                 .and_then(WordLabel::frequency_label)
                                 .map(str::to_string)
@@ -255,6 +261,9 @@ pub fn StagedTab(kind: CardKind) -> Element {
                                         div { class: "headword", "{label}" }
                                         if show_reading {
                                             div { class: "reading", "{reading}" }
+                                        }
+                                        if let Some(form) = also {
+                                            div { class: "reading", "also " span { lang: "ja", "{form}" } }
                                         }
                                         if let Some(f) = freq {
                                             span { class: "freq-badge", "{f}" }

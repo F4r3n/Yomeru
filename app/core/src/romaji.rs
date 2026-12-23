@@ -65,6 +65,27 @@ impl<'a> PreparedQuery<'a> {
             None => false,
         }
     }
+
+    /// The one of a grammar point's other spellings the query finds: the one
+    /// it spells whole, else the first holding it ("baii" finds ばいい before
+    /// ばいいですか). `None` for an empty query.
+    pub fn find_form<'f>(&self, forms: &'f [String]) -> Option<&'f str> {
+        if self.query.is_empty() {
+            return None;
+        }
+        let whole = |f: &&String| {
+            f.as_str() == self.query
+                || self
+                    .kana
+                    .as_ref()
+                    .is_some_and(|(hira, kata)| *f == hira || *f == kata)
+        };
+        forms
+            .iter()
+            .find(whole)
+            .or_else(|| forms.iter().find(|f| self.matches(f, f)))
+            .map(String::as_str)
+    }
 }
 
 /// Hiragana → katakana, with `-` as the long-vowel mark ー, so romaji can
@@ -301,6 +322,17 @@ fn lookup_romaji(c: &str) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_query_finds_the_form_it_spells() {
+        let forms = ["ばいいですか", "ばいい", "たらいいのに"].map(String::from);
+        let find = |q: &str| PreparedQuery::new(q).find_form(&forms);
+        assert_eq!(find("baii"), Some("ばいい"));
+        assert_eq!(find("ばいい"), Some("ばいい"));
+        assert_eq!(find("noni"), Some("たらいいのに"));
+        assert_eq!(find("nakya"), None);
+        assert_eq!(find(""), None);
+    }
 
     #[test]
     fn empty_input_returns_empty() {

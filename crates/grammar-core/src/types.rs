@@ -76,6 +76,10 @@ pub struct GrammarSummary {
     pub pattern: String,
     /// The pattern in kana; empty when it has no kanji.
     pub reading: String,
+    /// The other spellings, for the list's search box (ばいい finds
+    /// たらいい). Defaulted: an older server doesn't send them.
+    #[serde(default)]
+    pub forms: Vec<String>,
     pub meaning: String,
     /// The place in the level's study order ([`GrammarEntry::rank`]).
     pub rank: u32,
@@ -98,6 +102,7 @@ impl From<&GrammarEntry> for GrammarSummary {
             seq: e.seq,
             pattern: e.pattern.clone(),
             reading: e.reading.clone(),
+            forms: e.forms.clone(),
             meaning: e.meaning.clone(),
             rank: e.rank,
             jlpt: e.jlpt,

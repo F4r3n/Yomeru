@@ -110,11 +110,21 @@ fn matches(p: &GrammarSummary, q: &PreparedQuery<'_>) -> bool {
     q.is_empty() || q.matches(&p.pattern, reading) || q.matches(&p.meaning.to_lowercase(), "")
 }
 
+/// The other spelling of `p` that `q` finds, when it finds nothing else of it.
+fn matched_form(p: &GrammarSummary, q: &PreparedQuery<'_>) -> Option<String> {
+    if matches(p, q) {
+        return None;
+    }
+    q.find_form(&p.forms).map(str::to_owned)
+}
+
 /// A row of the list.
 struct Row {
     /// The point's place in its tab's study order, from 1.
     n: usize,
     point: GrammarSummary,
+    /// The other spelling the filter found it by.
+    also: Option<String>,
     status: Option<CardStatus>,
 }
 
@@ -266,11 +276,14 @@ pub fn GrammarCoverage() -> Element {
                 .enumerate()
                 .map(|(i, p)| (i + 1, p))
         })
-        .filter(|(_, p)| matches(p, &query))
-        .map(|(n, p)| Row {
-            n,
-            point: p.clone(),
-            status: d.status.get(&p.seq).copied(),
+        .filter_map(|(n, p)| {
+            let also = matched_form(p, &query);
+            (also.is_some() || matches(p, &query)).then(|| Row {
+                n,
+                point: p.clone(),
+                also,
+                status: d.status.get(&p.seq).copied(),
+            })
         })
         .filter(|r| !(hide && r.status.is_some()))
         .collect();
@@ -344,7 +357,7 @@ pub fn GrammarCoverage() -> Element {
                 }
             } else {
                 div { class: "grammar-list",
-                    for Row { n, point: p, status } in shown {
+                    for Row { n, point: p, also, status } in shown {
                         div { key: "{p.seq}", class: "grammar-list-item",
                             div {
                                 class: "word-row grammar-list-row clickable",
@@ -356,6 +369,9 @@ pub fn GrammarCoverage() -> Element {
                                 span { class: "w", lang: "ja", "{p.pattern}" }
                                 if !p.reading.is_empty() {
                                     span { class: "r", lang: "ja", "{p.reading}" }
+                                }
+                                if let Some(form) = also {
+                                    span { class: "r", "also " span { lang: "ja", "{form}" } }
                                 }
                                 span { class: "g", "{p.meaning}" }
                                 match status {
