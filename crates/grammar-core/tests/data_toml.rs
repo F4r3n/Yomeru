@@ -3,7 +3,7 @@
 
 #![allow(clippy::unwrap_used, clippy::print_stderr)]
 
-use grammar_core::{GrammarDict, Jlpt, PointId, compile};
+use grammar_core::{GrammarDict, Jlpt, PointId, compile, types::form_runs};
 
 #[test]
 fn the_checked_in_dictionary_compiles_and_answers() {
@@ -64,4 +64,31 @@ fn each_level_lists_its_points_in_study_order() {
     let n5 = dict.level(Jlpt::N5);
     assert_eq!(n5[0].pattern, "です");
     assert!(n5.iter().position(|p| p.id == PointId::WaParticle) < Some(5));
+}
+
+/// Every verb form the formation lines name has its rule to show, but for
+/// those with nothing to make.
+#[test]
+fn every_verb_form_has_its_rule() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/grammar.toml");
+    let compiled = compile(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let dict = GrammarDict::from_bytes(&compiled.bytes).unwrap();
+    let mut rules = 0;
+    for e in dict.entries() {
+        for (run, rule) in e.formation.iter().flat_map(|l| form_runs(l)) {
+            if rule.is_some() {
+                rules += 1;
+                continue;
+            }
+            for form in run.split("Verb［").skip(1) {
+                let form = form.split('］').next().unwrap();
+                assert!(
+                    ["る", "る\u{0336}", "plain", "る / た"].contains(&form),
+                    "{}: no rule for Verb［{form}］",
+                    e.id
+                );
+            }
+        }
+    }
+    assert!(rules > 300, "{rules} rules");
 }

@@ -9,7 +9,7 @@ use dioxus::prelude::*;
 
 use crate::audio::example_audio_url;
 use crate::example_words::TappableExample;
-use crate::grammar::{Example, GrammarEntry, Span, struck_runs};
+use crate::grammar::{Example, GrammarEntry, Span, form_runs, struck_runs};
 use crate::icons::{Icon, IconName};
 use crate::types::CardItem;
 
@@ -115,7 +115,7 @@ pub fn GrammarEntryCard(
                     div { class: "grammar-section-title", "Formation" }
                     ul { class: "grammar-patterns", lang: "ja",
                         for (i, line) in entry.formation.iter().enumerate() {
-                            li { key: "{i}", Struck { text: line.clone() } }
+                            FormationLine { key: "{i}", line: line.clone() }
                         }
                     }
                 }
@@ -202,10 +202,11 @@ mod tests {
     }
 }
 
-/// Everything an open entry holds, for the back of a review card: forms,
+/// Everything an open entry holds, for the back of a review card and an
+/// opened staged point: forms,
 /// every construction, the explanation, the notes, all the examples and the
 /// points worth comparing. The comparisons are plain text there, so reading
-/// them never leaves the session.
+/// them never leaves the page.
 #[component]
 pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
     let forms = entry.forms.join("、");
@@ -224,7 +225,7 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
                 div { class: "grammar-section-title", "Formation" }
                 ul { class: "grammar-patterns", lang: "ja",
                     for (i, line) in entry.formation.iter().enumerate() {
-                        li { key: "{i}", Struck { text: line.clone() } }
+                        FormationLine { key: "{i}", line: line.clone() }
                     }
                 }
             }
@@ -263,6 +264,42 @@ fn ExplanationText(text: String) -> Element {
                     Lines { text: rest.to_owned() }
                 } else {
                     Lines { text: para.to_owned() }
+                }
+            }
+        }
+    }
+}
+
+/// A formation line, as a list item. A tap on a form it names (Verb［て］)
+/// unfolds how to make it under the line; another tap folds it.
+#[component]
+fn FormationLine(line: String) -> Element {
+    // Which run's rule is showing.
+    let mut open = use_signal(|| None::<usize>);
+    let runs = form_runs(&line);
+    let shown = *open.read();
+    let rule = shown.and_then(|i| runs.get(i)?.1);
+    rsx! {
+        li {
+            for (i, (run, rule)) in runs.iter().enumerate() {
+                if rule.is_some() {
+                    button {
+                        key: "{i}",
+                        class: "grammar-form",
+                        title: "How to make this form",
+                        "aria-expanded": if shown == Some(i) { "true" } else { "false" },
+                        onclick: move |_| open.set(if shown == Some(i) { None } else { Some(i) }),
+                        Struck { text: run.to_string() }
+                    }
+                } else {
+                    Struck { key: "{i}", text: run.to_string() }
+                }
+            }
+            if let Some(rule) = rule {
+                div { class: "grammar-form-rule",
+                    for (i, step) in rule.iter().copied().flatten().enumerate() {
+                        div { key: "{i}", "{step}" }
+                    }
                 }
             }
         }

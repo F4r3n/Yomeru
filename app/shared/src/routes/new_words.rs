@@ -279,11 +279,12 @@ pub fn StagedTab(kind: CardKind) -> Element {
                                         EntryDetail { seq: s }
                                     }
                                     if is_open && let Some(p) = point {
+                                        // Its forms and words are tappable:
+                                        // a tap inside must not close the row.
                                         div { class: "entry-detail",
+                                            onclick: move |e| e.stop_propagation(),
                                             div { class: "gloss", "{p.meaning}" }
-                                            for (i, line) in p.formation.iter().enumerate() {
-                                                div { key: "{i}", class: "pos", lang: "ja", super::lookup_grammar::Struck { text: line.clone() } }
-                                            }
+                                            super::lookup_grammar::GrammarExplanation { entry: p.clone() }
                                         }
                                     }
                                 }

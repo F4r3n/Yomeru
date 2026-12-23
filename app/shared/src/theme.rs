@@ -580,7 +580,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
 }
 .si-head { grid-area: head; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; min-width: 0; }
 .si-actions { grid-area: actions; display: flex; gap: 8px; }
-.staged-item .entry-detail { grid-area: detail; }
+.staged-item .entry-detail { grid-area: detail; min-width: 0; cursor: auto; }
 
 /* Small screens: Accept/Reject only on the tapped word, under its meaning. */
 @media (max-width: 700px) {
@@ -1765,6 +1765,16 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .grammar-patterns { list-style: none; font-size: 13px; line-height: 1.7; }
 .grammar-patterns li { padding-left: 12px; position: relative; }
 .grammar-patterns li::before { content: "·"; position: absolute; left: 2px; color: var(--subtext); }
+/* A form in a formation line, and how to make it, unfolded under the line. */
+.grammar-form {
+    display: inline; padding: 0; border: 0; background: none; font: inherit; color: var(--accent); cursor: pointer;
+    text-decoration: underline dotted; text-underline-offset: 4px;
+}
+.grammar-form[aria-expanded="true"] { text-decoration-style: solid; }
+.grammar-form-rule {
+    margin: 4px 0 8px; padding: 6px 10px; border-radius: 6px; line-height: 1.7; overflow-wrap: anywhere;
+    background: color-mix(in srgb, var(--border) 35%, transparent);
+}
 .grammar-more-link { display: inline-block; margin-top: 14px; font-size: 12px; color: var(--accent); }
 .grammar-p { font-size: 14px; line-height: 1.65; margin: 10px 0 6px; overflow-wrap: anywhere; }
 /* A use's label above its examples: muted, so the eye lands on the Japanese. */
