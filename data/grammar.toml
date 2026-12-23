@@ -1264,7 +1264,10 @@ forms = ["ません", "ました", "ませんでした"]
 jlpt = "N5"
 rank = 19
 meaning = "polite verb ending (present, habit, future)"
-formation = ["Verb［stem］ + ます   (食べます, 行きます)"]
+formation = ["Verb［stem］ + ます   (食べます, 行きます)",
+  "る-verb stem: Verb［る̶］   (食べる → 食べ)",
+  "う-verb stem: last sound u → i   (行く → 行き, 話す → 話し)",
+  "する → し, 来る → 来 (き)"]
 explanation = """
 The polite form of verbs, for people you don't know well, at work and \
 in shops. ます covers habits, the present and the future. Its other \
@@ -1273,6 +1276,8 @@ forms: ません (negative), ました (past), ませんでした (past negative
 毎朝コーヒーを飲みます — I drink coffee every morning.
 明日行きます — I'll go tomorrow."""
 notes = [
+  "Verb［stem］ is what comes before ます. Many patterns attach to it, such as たい, ながら and すぎる. For an う-verb, change the last sound from u to i:\n買う → 買い\n書く → 書き\n話す → 話し\n待つ → 待ち\n遊ぶ → 遊び\n飲む → 飲み\n帰る → 帰り",
+  "A る-verb ends in -iru or -eru (見る, 食べる); every other verb is an う-verb, except する and 来る. A few common う-verbs look like る-verbs: 帰る, 入る, 走る, 知る, 切る, 要る.",
   "Politeness goes at the end of the sentence; inside it (before とき, 前に, or a noun) the plain form is normal even in polite speech:\n行く前に電話します — I'll call before I go.",
   "Before が, けど or ので, ます can stay: 行きますが….",
   "With friends and family, use the plain form (飲む, 飲まない).",
@@ -1296,7 +1301,10 @@ forms = []
 jlpt = "N5"
 rank = 61
 meaning = "and (then); by (doing); because (linking with the て-form)"
-formation = ["Verb［て］ + (next phrase)"]
+formation = ["Verb［て］ + (next phrase)",
+  "る-verb: Verb［る̶］ + て   (食べる → 食べて)",
+  "う-verb: う, つ, る → って; む, ぶ, ぬ → んで; く → いて; ぐ → いで; す → して",
+  "する → して, 来る → 来て (きて), 行く → 行って"]
 explanation = """
 The て-form links clauses. Only the last verb shows tense and \
 politeness.
@@ -1310,6 +1318,8 @@ How an action is done:
 A cause:
 遅れてすみません — Sorry for being late."""
 notes = [
+  "To make Verb［て］ from an う-verb, look at its last sound:\n買う → 買って\n待つ → 待って\n帰る → 帰って\n飲む → 飲んで\n遊ぶ → 遊んで\n死ぬ → 死んで\n書く → 書いて\n泳ぐ → 泳いで\n話す → 話して",
+  "A る-verb ends in -iru or -eru (見る, 食べる); every other verb is an う-verb, except する and 来る. A few common う-verbs look like る-verbs: 帰る, 入る, 走る, 知る, 切る, 要る.",
   "The order of the actions matters: swapping them changes the meaning.",
   "To stress that A must come first, use 〜てから; to list examples in no set order, 〜たり〜たりする.",
   "As a cause, the second half is a feeling or a result, not a request or plan (use から for those):\n雨が降って困った — The rain caused me trouble.",
@@ -2670,7 +2680,7 @@ notes = [
   "For a change towards not doing or not being able, Verb［な̶い̶］ + なくなる (泳げなくなった) is more common; ないようになる is heard mostly for new rules.",
   "When the change is your own deliberate effort, use ようにする.",
 ]
-related = ["you-ni-suru", "naku-naru"]
+related = ["you-ni-suru", "naku-naru", "potential-form"]
 examples = [
   { tatoeba = "293937_109752", ja = "彼は泳げる{ようになった}。", en = "He learned to swim." },
   { tatoeba = "301794_101899", ja = "彼は田舎の生活を楽しむ{ようになった}。", en = "He has begun to enjoy country life." },
@@ -3195,6 +3205,7 @@ before ない, and う becomes わ; る-verbs drop る. The polite version is �
 買う → 買わない — Buy → don't buy
 見る → 見ない — See → don't see"""
 notes = [
+  "A る-verb ends in -iru or -eru (見る, 食べる); every other verb is an う-verb, except する and 来る. A few common う-verbs look like る-verbs: 帰る, 入る, 走る, 知る, 切る, 要る.",
   "ある has no あらない: its negative is just ない:\nお金がない — I have no money.",
   "The ない form ends in い and changes like an い-adjective: なかった (past), なくて, なければ.",
   "ないです is a softer polite option than ません.",
@@ -3236,6 +3247,7 @@ polite version is ました; the negative past is なかった.
 読んで → 読んだ — Read → read (past)
 行かなかった — I didn't go."""
 notes = [
+  "A る-verb ends in -iru or -eru (見る, 食べる); every other verb is an う-verb, except する and 来る. A few common う-verbs look like る-verbs: 帰る, 入る, 走る, 知る, 切る, 要る.",
   "Even in polite speech the plain past goes before a noun or more grammar: 行ったことがあります.\n昨日見た映画 — The film I saw yesterday",
   "行く is the one う-verb with an irregular past: 行った, not 行いた.",
   "た can also mark something you just noticed:\nあ、あった！ — Oh, there it is!",
@@ -4379,7 +4391,7 @@ jlpt = "N4"
 rank = 182
 meaning = "if (a general or hypothetical condition)"
 formation = [
-  "Verb［ば］   (行けば, 食べれば, すれば, 来れば)",
+  "Verb［る］, last sound u → e, + ば   (行く → 行けば, 食べる → 食べれば)",
   "Verb［な̶い̶］ + なければ   (行かなければ)",
   "［い］Adjective［い̶］ + ければ   (高ければ; いい → よければ)",
   "［な］Adjective / Noun + であれば   (学生であれば)",
@@ -4391,6 +4403,7 @@ condition itself: what it takes for B to happen.
 
 この道を行けば駅に出ます — Take this road and you'll come out at the station."""
 notes = [
+  "To make Verb［ば］, change the last sound of the dictionary form from u to e and add ば. It works for every verb, even する and 来る (くる → くれば):\n書く → 書けば\n飲む → 飲めば\n買う → 買えば\n待つ → 待てば\n話す → 話せば\n帰る → 帰れば\n見る → 見れば\nする → すれば\n来る → 来れば",
   "When A is an action and the main clause a request, order or wish, use たら; with a state it's fine:\n時間があれば来てください — Please come if you have time.\n×駅に着けば電話して",
   "After nouns and な-adjectives, なら is more common in speech than であれば.",
   "〜ばいい asks or advises what to do; 〜ばよかった is regret.",
@@ -5212,9 +5225,10 @@ jlpt = "N3"
 rank = 318
 meaning = "what should I…?, you can just…, I wish (たら／ば + いい)"
 formation = [
-  "Verb［た］ + らいい / Verb［ば］ + いい   (行ったらいい, 行けばいい)",
-  "［い］Adjective［い̶］ + かったらいい / ければいい",
-  "［な］Adjective / Noun + だったらいい / ならいい",
+  "Verb［た］ + らいい   (行った → 行ったらいい)",
+  "Verb［ば］ + いい   (行く → 行けば → 行けばいい)",
+  "［い］Adjective［い̶］ + かったらいい / ければいい   (安かったらいい, 安ければいい)",
+  "［な］Adjective / Noun + だったらいい / ならいい   (静かだったらいい, 静かならいい)",
 ]
 explanation = """
 Two endings for one point, "if you do X, it's good": 〜たらいい and \
@@ -5229,6 +5243,7 @@ Giving advice:
 Making a wish, often with のに or なあ:
 晴れたらいいのに — I wish it would clear up."""
 notes = [
+  "How to make Verb［ば］ is explained under ば.",
   "〜たらいい is a little more casual. 〜ばいい stresses that this one thing is enough (\"just do X\"), so as a reply to someone's worry it can sound dismissive.",
   "To advise against something, use 〜なければいい; 〜なかったらいい sounds odd:\n食べなければいい — You just shouldn't eat it.\n×食べなかったらいい",
   "〜といい also hopes and advises, but never asks what to do:\nどうしたらいいですか — What should I do?\n×どうするといいですか",
@@ -9121,7 +9136,7 @@ notes = [
   "Not usually with a negative wish: for \"please don't tell anyone\", say 絶対に言わないでください.",
   "ぜひとも is stronger and more formal.",
 ]
-related = ["kitto", "kanarazu", "tai"]
+related = ["kitto", "kanarazu", "tai", "volitional"]
 examples = [
   { tatoeba = "51317_214027", ja = "{ぜひ}、遊びにおいでください。", en = "Do come and visit us." },
   { tatoeba = "38522_214022", ja = "{ぜひ}お願いします。", en = "By all means." },
@@ -13012,7 +13027,7 @@ notes = [
   "Said of a person, it can simply be the result of that change:\n今は泳げるようになっている — I can swim now.",
   "ようにしている is a habit you keep up on purpose.",
 ]
-related = ["you-ni-naru", "you-ni-suru", "te-aru"]
+related = ["you-ni-naru", "you-ni-suru", "te-aru", "potential-form"]
 examples = [
   { tatoeba = "18996_180136", ja = "橋でその島へ渡れる{ようになっている}。", en = "A bridge gives access to the island." },
   { tatoeba = "50208_212923", ja = "そのドアは手前へ折りたためる{ようになっている}。", en = "The doors fold back." },
@@ -17877,7 +17892,7 @@ notes = [
   "Used about things you dislike, not for praise.",
   "まだしも alone also means \"rather, at least (better)\": この方がまだしもいい.",
 ]
-related = ["wa-tomokaku", "wa-betsu-to-shite", "sae"]
+related = ["wa-tomokaku", "wa-betsu-to-shite", "sae", "ba"]
 examples = [
   { source = "yomeru", id = "y1", ja = "一回{ならまだしも}、毎日遅れるのは困る。", en = "Once would be one thing, but being late every day is a problem." },
   { source = "yomeru", id = "y2", ja = "大人{はまだしも}、子供にこの映画は怖すぎる。", en = "Adults might be fine, but this film is too scary for children." },
@@ -18424,7 +18439,7 @@ notes = [
   "というものではない alone is \"it's not (necessarily) the case that\".",
   "たらいい / ばいい, \"you should, it'd be good to\", is the plain advice it argues with.",
 ]
-related = ["to-iu-mono-de-wa-nai", "tara-ii", "wake-de-wa-nai"]
+related = ["to-iu-mono-de-wa-nai", "tara-ii", "wake-de-wa-nai", "ba"]
 examples = [
   { source = "yomeru", id = "y1", ja = "料理は高い材料を使え{ばいいというものではない}。", en = "Cooking isn't just about using expensive ingredients." },
   { source = "yomeru", id = "y2", ja = "謝れ{ばいいってもんじゃない}よ。", en = "Saying sorry isn't enough, you know." },
@@ -18525,7 +18540,7 @@ notes = [
   "ずにすむ is the partner: \"get away without having to\".",
   "ばいい also says \"all you need to do\", but as advice; ばすむ looks at how little it costs.",
 ]
-related = ["zu-ni-sumu", "tara-ii", "ba-ii-to-iu-mono-de-wa-nai"]
+related = ["zu-ni-sumu", "tara-ii", "ba-ii-to-iu-mono-de-wa-nai", "ba", "tara"]
 examples = [
   { source = "yomeru", id = "y1", ja = "メール一通送れ{ばすむ}ことだ。", en = "All it takes is sending one email." },
   { source = "yomeru", id = "y2", ja = "謝れ{ば済む}問題じゃない。", en = "This isn't something an apology will fix." },
@@ -19639,7 +19654,7 @@ notes = [
   "Mostly with potential verbs and わかる.",
   "Search-only, because たものではない is also a plain \"it is not a thing that was…\":\nローマは一日で造られたものではない — Rome wasn't built in a day.",
 ]
-related = ["mono-da", "kko-nai"]
+related = ["mono-da", "kko-nai", "potential-form"]
 examples = [
   { tatoeba = "264168_150386", ja = "次に何が起こるかわかっ{たものではない}。", en = "There is no telling what will happen next." },
   { source = "yomeru", id = "y1", ja = "この料理は辛すぎて、食べられ{たもんじゃない}。", say = "この料理はからすぎて、食べられたもんじゃない。", en = "This dish is too spicy to eat at all." },
@@ -21558,7 +21573,7 @@ notes = [
   "With の before a noun it means \"enough to\":\n車を買えるだけのお金 — Enough money to buy a car",
   "Search-only, as れるだけ hides in 入れるだけ.",
 ]
-related = ["dekiru-dake", "dake-wa", "dake"]
+related = ["dekiru-dake", "dake-wa", "dake", "potential-form"]
 examples = [
   { source = "yomeru", id = "y1", ja = "食べ{られるだけ}食べた。", en = "I ate as much as I could." },
   { source = "yomeru", id = "y2", ja = "走{れるだけ}走った。", en = "I ran as far as I could." },
@@ -23352,7 +23367,7 @@ notes = [
   "ばいいと思う / ばいいな say the same wish more directly.",
   "With another person's action, くだされば or もらえれば: 来ていただければと思います.",
 ]
-related = ["ba", "tara-ii", "to-omou"]
+related = ["ba", "tara-ii", "to-omou", "tara"]
 examples = [
   { tatoeba = "25265_188126", ja = "何かお役に立て{ればと思います}。", en = "I hope I can be of some help to you." },
   { tatoeba = "54774_217465", ja = "こんなすばらしい天気が続け{ばと思う}。", en = "I hope this fine weather holds." },
@@ -24567,7 +24582,7 @@ notes = [
   "For \"whether or not\", the pair is ようが〜まいが.",
   "Search-only: ようと and うと sit inside ordinary sentences (行こうと思う).",
 ]
-related = ["you-ga-mai-ga", "temo", "tatoe-temo", "de-are"]
+related = ["you-ga-mai-ga", "temo", "tatoe-temo", "de-are", "volitional"]
 examples = [
   { tatoeba = "25127_187988", ja = "何が{起ころうと}、私は覚悟しています。", en = "Come what may, I am prepared for it." },
   { tatoeba = "283415_120594", ja = "彼が何と{言おうと}、私は心変わりしません。", en = "Whatever he may say, I won't change my mind." },
@@ -24600,7 +24615,7 @@ notes = [
   "More forceful than ても〜なくても.",
   "For a single \"no matter what\", use ようが alone.",
 ]
-related = ["you-ga", "mai", "temo-nakutemo"]
+related = ["you-ga", "mai", "temo-nakutemo", "volitional"]
 examples = [
   { tatoeba = "283682_120327", ja = "彼が{賛成しようとしまいが}関係ない。", en = "It makes no difference whether he agrees or not." },
   { source = "yomeru", id = "y1", ja = "雨が{降ろうが降るまいが}、試合は行われる。", en = "Rain or no rain, the match will go ahead." },
@@ -25622,7 +25637,7 @@ notes = [
   "Most often bad timing or unwelcome news.",
   "ところに is the neutral \"just as\"; 矢先 is more written and stresses the bad luck.",
 ]
-related = ["tokoro-ni", "ta-tokoro"]
+related = ["tokoro-ni", "ta-tokoro", "volitional"]
 examples = [
   { tatoeba = "318859_84855", ja = "父が出かけようとした{矢先に}電話が鳴った。", en = "My father was about to leave when the telephone rang." },
   { source = "yomeru", id = "y1", ja = "退院した{矢先に}、また風邪をひいてしまった。", en = "Right after getting out of hospital, I caught a cold again." },
@@ -28887,7 +28902,7 @@ notes = [
   "The second verb is often the same one (帰ろうにも帰れない), sometimes a set negative (どうしようもない, 手が出ない).",
   "Search-only: ようにも also hides inside you-ni + も (聞こえるようにも).",
 ]
-related = ["you-to-suru", "volitional", "you-ga-nai"]
+related = ["you-to-suru", "volitional", "you-ga-nai", "potential-form"]
 examples = [
   { source = "yomeru", id = "y1", ja = "雨がひどくて、出かけ{ようにも}出かけられない。", en = "It's raining so hard that I can't go out even if I want to." },
   { source = "yomeru", id = "y2", ja = "道が雪で埋まって、帰ろ{うにも}帰れない。", en = "The road is buried in snow, so we can't go home even if we want to." },
@@ -29522,7 +29537,7 @@ notes = [
   "Also 〜と言われればそれまでだ: \"if you put it that way, there's nothing more to say\" (conceding an argument).",
   "Not までだ (\"I'll just\").",
 ]
-related = ["made-da", "ga-saigo"]
+related = ["made-da", "ga-saigo", "ba", "tara"]
 examples = [
   { source = "yomeru", id = "y1", ja = "どんなに練習しても、けがをすれ{ばそれまでだ}。", en = "However much you practise, once you get injured it's all over." },
   { source = "yomeru", id = "y2", ja = "そう言われれ{ばそれまでだ}けど…", en = "If you put it that way, there's nothing more to say, but…" },
@@ -29779,7 +29794,7 @@ rank = 759
 meaning = "probably, must be (old-fashioned だろう after adjectives)"
 formation = [
   "［い］Adjective［い̶］ + かろう   (寒い → 寒かろう)",
-  "Verb［ない̶］ / ［い］Adjective［く］ + なかろう   (悪くなかろう)",
+  "Verb［な̶い̶］ / ［い］Adjective［く］ + なかろう   (悪くなかろう)",
   "［な］Adjective / Noun + ではなかろう",
 ]
 explanation = """
@@ -30007,7 +30022,7 @@ rank = 759
 meaning = "whether to (do) or not (torn between)"
 formation = [
   "Verb［volitional］ + か + Verb［る］ + まいか   (行こうか行くまいか)",
-  "る-verbs: also Verb［ない̶］ + まいか   (食べようか食べまいか)",
+  "る-verbs: also Verb［な̶い̶］ + まいか   (食べようか食べまいか)",
 ]
 explanation = """
 Sets a verb against its negative to show someone torn over a choice, \
@@ -31033,7 +31048,7 @@ notes = [
   "Not きり (N3, \"only, since\"): here 切り is \"a cut-off point\".",
   "Also きりがいい, \"a good place to stop\":\nきりがいいところで休もう — Let's take a break at a good stopping point.",
 ]
-related = ["kiri", "tara"]
+related = ["kiri", "tara", "ba"]
 examples = [
   { tatoeba = "285306_118357", ja = "彼のぐちには{きりがない}。", en = "There is no end to his complaining." },
   { tatoeba = "327995_75723", ja = "文句を言えば{切りがない}。", en = "Once the complaining starts, it never ends." },
@@ -31988,7 +32003,7 @@ notes = [
   "Mostly set pairs: 泣くに泣けない, 笑うに笑えない, 言うに言えない.",
   "Close to ようにも〜ない (N1, u-ni-mo), which uses the volitional form and is more about trying.",
 ]
-related = ["u-ni-mo"]
+related = ["u-ni-mo", "potential-form"]
 examples = [
   { source = "yomeru", id = "y1", ja = "{笑うに笑えない}話だ。", en = "It's a story you can't bring yourself to laugh at." },
   { source = "yomeru", id = "y2", ja = "ここまで来たら、{引くに引けない}。", en = "Now that we've come this far, we can't back out." },
@@ -32563,7 +32578,7 @@ variety = "kansai"
 rank = 20
 meaning = "not (Kansai ない)"
 formation = [
-  "Verb［ない̶］ + へん   (行かへん, 知らへん)",
+  "Verb［な̶い̶］ + へん   (行かへん, 知らへん)",
   "Verb［stem］ + へん   (食べへん)",
   "する → せえへん; 来る → けえへん, こおへん",
 ]
@@ -32664,7 +32679,7 @@ jlpt = "N5"
 variety = "kansai"
 rank = 115
 meaning = "have to, must (Kansai ないといけない)"
-formation = ["Verb［ない̶］ + なあかん   (行かなあかん)", "する → せなあかん"]
+formation = ["Verb［な̶い̶］ + なあかん   (行かなあかん)", "する → せなあかん"]
 explanation = """
 Kansai's "must": the negative's な plus あかん, "no good", so "not doing \
 it is no good".
@@ -32693,7 +32708,7 @@ jlpt = "N5"
 variety = "kansai"
 rank = 113
 meaning = "please don't (Kansai ないで)"
-formation = ["Verb［ない̶］ + んといて   (言わんといて)", "する → せんといて"]
+formation = ["Verb［な̶い̶］ + んといて   (言わんといて)", "する → せんといて"]
 explanation = """
 Kansai's ないで: asks someone not to do something. ん stands for ない and \
 といて for ておいて.
