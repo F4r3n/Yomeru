@@ -1,4 +1,4 @@
-//! The grammar of a JLPT level, in study order (Bunpro's), or of Kansai
+//! Grammar → Coverage: the grammar of a JLPT level, in study order (Bunpro's), or of Kansai
 //! dialect or slang, to pick from: a row per point with its place in the
 //! deck, the point's full card on a tap, and "Add next 3" for the first
 //! points not in the deck yet.
@@ -119,7 +119,7 @@ struct Row {
 }
 
 #[component]
-pub fn GrammarListPage() -> Element {
+pub fn GrammarCoverage() -> Element {
     let tab = *LEVEL.read();
     // Every point, level by level in study order, loaded once: a search
     // looks in all of them.
@@ -136,7 +136,7 @@ pub fn GrammarListPage() -> Element {
     let reload_deck = move || async move {
         match deck_states().await {
             Ok(d) => deck.set(d),
-            Err(e) => warn!("grammar list: reading the deck failed: {e}"),
+            Err(e) => warn!("grammar coverage: reading the deck failed: {e}"),
         }
     };
     use_reload_on_sync(move || {
@@ -168,7 +168,7 @@ pub fn GrammarListPage() -> Element {
                         }
                     }
                 }
-                Err(e) => warn!("grammar list: reloading the open points failed: {e}"),
+                Err(e) => warn!("grammar coverage: reloading the open points failed: {e}"),
             }
             loading.set(false);
         });
@@ -191,7 +191,7 @@ pub fn GrammarListPage() -> Element {
                         full.write().insert(seq, e);
                     }
                 }
-                Err(e) => warn!("grammar list: loading point {seq} failed: {e}"),
+                Err(e) => warn!("grammar coverage: loading point {seq} failed: {e}"),
             }
         });
     };
@@ -222,7 +222,7 @@ pub fn GrammarListPage() -> Element {
                     .collect();
                 match put_cards(&cards).await {
                     Ok(()) => schedule_sync(),
-                    Err(e) => warn!("grammar list: adding the next points failed: {e}"),
+                    Err(e) => warn!("grammar coverage: adding the next points failed: {e}"),
                 }
                 reload_deck().await;
                 adding.set(false);
@@ -233,7 +233,7 @@ pub fn GrammarListPage() -> Element {
     let nav = use_navigator();
     let on_search = EventHandler::new(move |term: String| {
         search_on_open(term);
-        back_on_lookup(Route::GrammarList {}, "Grammar");
+        back_on_lookup(Route::GrammarCoverage {}, "Grammar coverage");
         nav.push(Route::Lookup {});
     });
     let on_deck_change = EventHandler::new(move |()| {

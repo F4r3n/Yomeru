@@ -23,7 +23,7 @@ An optional account (email + one-time code) syncs your deck between all three.
 - Select Japanese text → exact dictionary lookup
 - Lookup screen with romaji input, homophones and search history
 - Grammar lookup: each point with its meaning, how it attaches, explanation, notes, examples and related points
-- Grammar page: each JLPT level's points in study order (Bunpro's), with their place in your deck and "Add next 3"
+- Grammar: a New staging list and a deck list like the words', and a Coverage page with each JLPT level's points in study order (Bunpro's), with their place in your deck and "Add next 3"
 - Sentence breakdown: paste a sentence to see its words (dictionary form and conjugation) and the grammar points it uses, folded under a Grammar header
 - Kanji finder: pick the parts you see to find a kanji you can't type
 

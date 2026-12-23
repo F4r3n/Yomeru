@@ -484,13 +484,13 @@ pub(crate) fn GrammarReview() -> Element {
                     div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
                     div { class: "headline", "No grammar yet" }
                     div { class: "helper",
-                        "Pick points from the Grammar page, N5 being the easiest, then accept them in New Words."
+                        "Pick points from Grammar → Coverage, N5 being the easiest, then accept them in Grammar → New."
                     }
                     button { class: "primary",
                         onclick: move |_| {
-                            *crate::routes::grammar_list::LEVEL.write() =
-                                crate::routes::grammar_list::Tab::Level(Jlpt::N5);
-                            navigator().push(crate::app::Route::GrammarList {});
+                            *crate::routes::grammar_coverage::LEVEL.write() =
+                                crate::routes::grammar_coverage::Tab::Level(Jlpt::N5);
+                            navigator().push(crate::app::Route::GrammarCoverage {});
                         },
                         "Start with N5 grammar"
                     }

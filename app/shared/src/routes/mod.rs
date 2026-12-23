@@ -1,5 +1,5 @@
 pub mod about;
-pub mod grammar_list;
+pub mod grammar_coverage;
 pub mod kanji_coverage;
 pub(crate) mod kanji_data;
 pub mod kanji_finder;

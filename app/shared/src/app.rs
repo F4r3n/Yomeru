@@ -3,11 +3,12 @@ use dioxus::prelude::*;
 use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
-    grammar_list, kanji_coverage, kanji_finder, kanji_list, lookup, new_kanji, new_words, privacy,
-    review, sentence, settings, stats, word_coverage, word_list,
+    grammar_coverage, kanji_coverage, kanji_finder, kanji_list, lookup, new_kanji, new_words,
+    privacy, review, sentence, settings, stats, word_coverage, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, ThemeChoice, global_css};
+use crate::types::CardKind;
 
 const THEME_KEY: &str = "yomeru.theme";
 const PALETTE_KEY: &str = "yomeru.palette";
@@ -102,8 +103,12 @@ mod route {
             KanjiFinder {},
             #[route("/sentence")]
             Sentence {},
+            #[route("/new-grammar")]
+            NewGrammar {},
             #[route("/grammar")]
             GrammarList {},
+            #[route("/grammar-coverage")]
+            GrammarCoverage {},
             #[route("/settings")]
             Settings {},
             #[route("/privacy")]
@@ -397,7 +402,7 @@ fn Shell() -> Element {
                 div { class: "nav-section", "Study" }
                 NavTab { to: Route::New {},         glyph: "語", label: "Words" }
                 NavTab { to: Route::NewKanji {},    glyph: "字", label: "Kanji" }
-                NavTab { to: Route::GrammarList {}, glyph: "文", label: "Grammar" }
+                NavTab { to: Route::NewGrammar {},  glyph: "文", label: "Grammar" }
                 div { class: "nav-section" }
                 NavTab { to: Route::Settings {},    icon: IconName::Settings, label: "Settings" }
             }
@@ -568,13 +573,17 @@ fn nav_active(to: &Route, current: &Route) -> bool {
     if std::mem::discriminant(to) == std::mem::discriminant(current) {
         return true;
     }
-    // Words and Kanji cover all of their tabs.
+    // Words, Kanji and Grammar cover all of their tabs.
     if matches!(
         (to, current),
         (Route::New {}, Route::Words {} | Route::WordCoverage {})
             | (
                 Route::NewKanji {},
                 Route::KanjiList {} | Route::KanjiCoverage {}
+            )
+            | (
+                Route::NewGrammar {},
+                Route::GrammarList {} | Route::GrammarCoverage {}
             )
     ) {
         return true;
@@ -629,18 +638,28 @@ fn KanjiTabs(current: Route) -> Element {
     ];
     rsx! { SectionTabs { tabs, current } }
 }
+/// The tabs of the Grammar entry, laid out like [`WordsTabs`].
+#[component]
+fn GrammarTabs(current: Route) -> Element {
+    let tabs = [
+        (Route::NewGrammar {}, "New"),
+        (Route::GrammarList {}, "List"),
+        (Route::GrammarCoverage {}, "Coverage"),
+    ];
+    rsx! { SectionTabs { tabs, current } }
+}
 #[component]
 fn New() -> Element {
     rsx! {
         WordsTabs { current: Route::New {} }
-        new_words::NewWordsTab {}
+        new_words::StagedTab { kind: CardKind::Word }
     }
 }
 #[component]
 fn Words() -> Element {
     rsx! {
         WordsTabs { current: Route::Words {} }
-        word_list::WordListTab {}
+        word_list::DeckListTab { kind: CardKind::Word }
     }
 }
 #[component]
@@ -696,8 +715,25 @@ fn Sentence() -> Element {
     rsx! { sentence::SentenceBreakdownPage {} }
 }
 #[component]
+fn NewGrammar() -> Element {
+    rsx! {
+        GrammarTabs { current: Route::NewGrammar {} }
+        new_words::StagedTab { kind: CardKind::Grammar }
+    }
+}
+#[component]
 fn GrammarList() -> Element {
-    rsx! { grammar_list::GrammarListPage {} }
+    rsx! {
+        GrammarTabs { current: Route::GrammarList {} }
+        word_list::DeckListTab { kind: CardKind::Grammar }
+    }
+}
+#[component]
+fn GrammarCoverage() -> Element {
+    rsx! {
+        GrammarTabs { current: Route::GrammarCoverage {} }
+        grammar_coverage::GrammarCoverage {}
+    }
 }
 #[component]
 fn Settings() -> Element {

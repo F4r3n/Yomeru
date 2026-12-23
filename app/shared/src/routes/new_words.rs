@@ -1,3 +1,6 @@
+//! Words → New and Grammar → New: the staged words or grammar points,
+//! highest priority first, to accept into review or reject.
+
 use std::collections::{HashMap, HashSet};
 
 use crate::components::{PAGE, ShowMore, pos_list};
@@ -7,11 +10,14 @@ use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, ensure_grammar_production_cards, get_staging_cards, promote_card};
 use crate::romaji::PreparedQuery;
 use crate::sync::{schedule_sync, use_reload_on_sync};
-use crate::types::{CardItem, SrsCard};
+use crate::types::{CardItem, CardKind, SrsCard};
 use dioxus::prelude::*;
 
+/// The staged cards of `kind`, words or grammar; staged kanji have their own
+/// list ([`super::new_kanji`]).
 #[component]
-pub fn NewWordsTab() -> Element {
+pub fn StagedTab(kind: CardKind) -> Element {
+    let grammar_tab = kind == CardKind::Grammar;
     let mut cards = use_signal(Vec::<SrsCard>::new);
     // What each staged word's row shows; the full entry is only fetched
     // when the row is opened (see `EntryDetail`).
@@ -37,16 +43,15 @@ pub fn NewWordsTab() -> Element {
         load_gen.set(my_gen);
         spawn(async move {
             // Grammar points from before production cards stage theirs here.
-            if let Err(e) = ensure_grammar_production_cards().await {
+            if grammar_tab && let Err(e) = ensure_grammar_production_cards().await {
                 warn!("ensure_grammar_production_cards failed: {e}");
             }
             let result = get_staging_cards().await;
             let result = match result {
                 Ok(c) => {
-                    // Staged kanji have their own list, Kanji → Staged.
                     let deduped: Vec<SrsCard> = unique_by_item(c)
                         .into_iter()
-                        .filter(|c| !c.is_kanji())
+                        .filter(|c| c.kind() == kind)
                         .collect();
                     let seqs: Vec<u32> = deduped.iter().filter_map(SrsCard::word_seq).collect();
                     let grammar_seqs: Vec<u32> =
@@ -159,9 +164,15 @@ pub fn NewWordsTab() -> Element {
                 || labels_r
                     .get(&c.item)
                     .is_some_and(|l| query.matches(&l.headword, &l.reading))
-                || points_r
-                    .get(&c.item)
-                    .is_some_and(|p| query.matches(&p.pattern, &p.pattern))
+                || points_r.get(&c.item).is_some_and(|p| {
+                    // A kana pattern has no reading of its own.
+                    let reading = if p.reading.is_empty() {
+                        &p.pattern
+                    } else {
+                        &p.reading
+                    };
+                    query.matches(&p.pattern, reading)
+                })
         })
         .collect();
 
@@ -179,7 +190,7 @@ pub fn NewWordsTab() -> Element {
                 div { class: "toolbar",
                     input {
                         r#type: "search",
-                        placeholder: "Filter by word, reading, or romaji…",
+                        placeholder: if grammar_tab { "Filter by pattern, reading, or romaji…" } else { "Filter by word, reading, or romaji…" },
                         // No `value`: echoing it back breaks Japanese IME composition on
                         // Android (see the lookup search box). The filter starts empty.
                         oninput: move |e| {
@@ -197,8 +208,16 @@ pub fn NewWordsTab() -> Element {
             } else if cards_r.is_empty() {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
-                    div { class: "headline", "No staged words" }
-                    div { class: "helper", "Add words from the Lookup tab to queue them here." }
+                    div { class: "headline",
+                        if grammar_tab { "No staged grammar" } else { "No staged words" }
+                    }
+                    div { class: "helper",
+                        if grammar_tab {
+                            "Add grammar points from Coverage or the Lookup tab to queue them here."
+                        } else {
+                            "Add words from the Lookup tab or Coverage to queue them here."
+                        }
+                    }
                 }
             } else if filtered.is_empty() {
                 div { class: "empty-state",
@@ -226,7 +245,7 @@ pub fn NewWordsTab() -> Element {
                             let freq = word
                                 .and_then(WordLabel::frequency_label)
                                 .map(str::to_string)
-                                .or_else(|| point.as_ref().map(|p| format!("Grammar · {}", p.jlpt)));
+                                .or_else(|| point.as_ref().map(|p| p.badge().to_string()));
                             let is_open = expanded.read().contains(&seq);
                             let item_class = if is_open { "card staged-item open" } else { "card staged-item" };
                             rsx! {
