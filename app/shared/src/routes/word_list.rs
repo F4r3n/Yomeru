@@ -147,11 +147,6 @@ async fn labels_of(kind: CardKind, cards: &[SrsCard]) -> Result<HashMap<CardItem
 pub fn DeckListTab(kind: CardKind) -> Element {
     let grammar_tab = kind == CardKind::Grammar;
     let noun = if grammar_tab { "grammar point" } else { "word" };
-    let new_tab = if grammar_tab {
-        "New Grammar"
-    } else {
-        "New Words"
-    };
     // Each item with its direction cards, sorted by label at load.
     let mut items = use_signal(Vec::<(CardItem, Vec<SrsCard>)>::new);
     // Looked up at load time so filtering and rendering don't need an async
@@ -179,7 +174,7 @@ pub fn DeckListTab(kind: CardKind) -> Element {
             let map = match labels_of(kind, &active).await {
                 Ok(map) => {
                     // A grammar point that left the dictionary stays out of
-                    // sight, its card kept, as in Grammar → New.
+                    // sight, its card kept, as in Grammar → Staged.
                     active.retain(|c| !c.is_grammar() || map.contains_key(&c.item));
                     map
                 }
@@ -312,7 +307,7 @@ pub fn DeckListTab(kind: CardKind) -> Element {
     let on_demote = move |item: CardItem| {
         spawn(async move {
             let confirmed = crate::rt::confirm(&format!(
-                "Move this {noun} back to {new_tab}? Its SRS progress is reset."
+                "Move this {noun} back to Staged? Its SRS progress is reset."
             ))
             .await;
             if !confirmed {
@@ -411,7 +406,7 @@ pub fn DeckListTab(kind: CardKind) -> Element {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::List, size: 44 } }
                     div { class: "headline", "No active cards yet" }
-                    div { class: "helper", "Accept staged {noun}s from New to start reviewing." }
+                    div { class: "helper", "Accept {noun}s from Staged to start reviewing." }
                 }
             } else if visible == 0 {
                 div { class: "empty-state",
@@ -472,9 +467,8 @@ pub fn DeckListTab(kind: CardKind) -> Element {
                                     }
                                     div { class: "wi-actions",
                                         button { class: "outline",
-                                            title: "Back to {new_tab}",
                                             onclick: move |e| { e.stop_propagation(); on_demote(item) },
-                                            "To {new_tab}"
+                                            "Back to Staged"
                                         }
                                         button { class: "outline",
                                             onclick: move |e| { e.stop_propagation(); on_reset(item) },

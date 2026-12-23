@@ -10,7 +10,7 @@ app/
 └── android/  # Android entry point (yomeru-android)
 ```
 
-Tabs ported from the extension: Review (FSRS), New Words, Word List,
+Tabs ported from the extension: Review (FSRS), Staged, Word List,
 Lookup, Settings (with About inside). The hover-on-page detector and SRS highlighter
 are intentionally omitted — there's no host page on a website.
 

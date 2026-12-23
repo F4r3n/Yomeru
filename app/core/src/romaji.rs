@@ -1,5 +1,5 @@
 //! Romaji → hiragana conversion, shared by anywhere the app lets a user type
-//! Japanese input in ASCII (Lookup, and the search bars in New Words / Word
+//! Japanese input in ASCII (Lookup, and the search bars in Staged / Word
 //! List). Mirrors `extension/src/options/romaji.ts`.
 
 pub fn is_romaji(s: &str) -> bool {

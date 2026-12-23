@@ -3,6 +3,8 @@
 //! [`crate::idb`] on both targets (IndexedDB on wasm32, SQLite natively), so
 //! callers keep writing `crate::idb::promote_card` either way.
 
+use std::collections::{HashMap, HashSet};
+
 use serde::{Deserialize, Serialize};
 
 use crate::idb::{delete_ids_with_tombstones, get_all_cards, get_cards_of, put_all};
@@ -216,6 +218,24 @@ fn grammar_due_counts(due: Vec<SrsCard>, now_ms: f64) -> [usize; 3] {
     )
 }
 
+/// The order of [`count_due`]'s numbers.
+pub const DUE_KINDS: [CardKind; 3] = [CardKind::Word, CardKind::Kanji, CardKind::Grammar];
+
+/// How many items of each kind are due now, in [`DUE_KINDS`] order, from one
+/// read of the store. As in a mixed session, an item counts once whichever of
+/// its cards are due.
+pub async fn count_due(now_ms: f64) -> Result<[usize; 3], String> {
+    Ok(kind_due_counts(get_all_cards().await?, now_ms))
+}
+
+fn kind_due_counts(cards: Vec<SrsCard>, now_ms: f64) -> [usize; 3] {
+    due_counts(
+        cards,
+        now_ms,
+        DUE_KINDS.map(|k| move |c: &SrsCard| c.kind() == k),
+    )
+}
+
 /// How many of `cards` each mode's session would take now: due, one per item.
 fn due_counts<const N: usize>(
     mut cards: Vec<SrsCard>,
@@ -293,6 +313,27 @@ pub async fn get_staging_cards() -> Result<Vec<SrsCard>, String> {
         })
     });
     Ok(all)
+}
+
+/// How many items of each kind wait in staging, as the Staged tabs list them.
+pub async fn count_staged() -> Result<HashMap<CardKind, usize>, String> {
+    Ok(staged_counts(&get_all_cards().await?))
+}
+
+fn staged_counts(all: &[SrsCard]) -> HashMap<CardKind, usize> {
+    let items: HashSet<CardItem> = all
+        .iter()
+        .filter(|c| matches!(c.status, CardStatus::Staging))
+        // A kanji is listed by its meaning card; its writing card can be
+        // staged while the kanji is already in review.
+        .filter(|c| !c.is_kanji() || c.direction == CardDirection::Meaning)
+        .map(|c| c.item)
+        .collect();
+    let mut counts = HashMap::new();
+    for item in items {
+        *counts.entry(item.kind()).or_insert(0) += 1;
+    }
+    counts
 }
 
 /// Bumps the priority score of every staging sibling of `item` by 1, up
@@ -415,7 +456,9 @@ mod tests {
             },
         ];
         // Mix, recognition, production.
-        assert_eq!(grammar_due_counts(cards, 1_000.0), [2, 1, 2]);
+        assert_eq!(grammar_due_counts(cards.clone(), 1_000.0), [2, 1, 2]);
+        // Words, kanji, grammar: each point once.
+        assert_eq!(kind_due_counts(cards, 1_000.0), [1, 0, 2]);
         for m in GrammarMode::ALL {
             assert_eq!(GrammarMode::parse(m.as_str()), Some(m));
         }
@@ -448,6 +491,32 @@ mod tests {
         for m in KanjiMode::ALL {
             assert_eq!(KanjiMode::parse(m.as_str()), Some(m));
         }
+    }
+
+    #[test]
+    fn staged_items_count_once_whatever_their_cards() {
+        let mut all = SrsCard::new_cards(CardItem::Word(1), 0.0);
+        all.extend(SrsCard::new_cards(CardItem::Grammar(1), 0.0));
+        all.extend(SrsCard::new_cards(CardItem::Grammar(2), 0.0));
+        all.extend(SrsCard::new_cards(CardItem::Kanji('猫'), 0.0));
+        // In review, but for a writing card still staged.
+        let mut reviewed = SrsCard::new_cards(CardItem::Kanji('犬'), 0.0);
+        for c in &mut reviewed {
+            if c.direction == CardDirection::Meaning {
+                c.status = CardStatus::Active;
+            }
+        }
+        all.extend(reviewed);
+        let mut known = SrsCard::new_cards(CardItem::Word(2), 0.0);
+        for c in &mut known {
+            c.status = CardStatus::Known;
+        }
+        all.extend(known);
+
+        let counts = staged_counts(&all);
+        assert_eq!(counts.get(&CardKind::Word), Some(&1));
+        assert_eq!(counts.get(&CardKind::Grammar), Some(&2));
+        assert_eq!(counts.get(&CardKind::Kanji), Some(&1));
     }
 
     #[test]

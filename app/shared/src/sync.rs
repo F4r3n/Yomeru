@@ -156,10 +156,27 @@ pub fn clear_sync_health() {
     }
 }
 
-/// Arms a debounced auto-sync. No-op if the user hasn't configured a
-/// server token. Safe to call after every IDB mutation — the debounce
-/// coalesces bursts.
+/// Bumped by [`deck_changed`] on every local change to the cards.
+static DECK_GEN: GlobalSignal<u32> = Signal::global(|| 0);
+
+/// Tells [`deck_generation`]'s readers that cards were written here.
+/// [`schedule_sync`] calls it; only writes that don't sync need to.
+pub fn deck_changed() {
+    *DECK_GEN.write() += 1;
+}
+
+/// Subscribes the current reactive scope to the cards: it re-runs after each
+/// local change and each sync.
+pub fn deck_generation() {
+    let _ = sync_generation();
+    let _ = DECK_GEN.read();
+}
+
+/// Call after every change to the cards: tells the screens showing counts,
+/// and arms a debounced auto-sync. The sync is a no-op if the user
+/// hasn't configured a server token; the debounce coalesces bursts.
 pub fn schedule_sync() {
+    deck_changed();
     consume_context::<Platform>().settings.schedule_sync();
 }
 

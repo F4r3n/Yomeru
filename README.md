@@ -23,7 +23,7 @@ An optional account (email + one-time code) syncs your deck between all three.
 - Select Japanese text → exact dictionary lookup
 - Lookup screen with romaji input, homophones and search history
 - Grammar lookup: each point with its meaning, how it attaches, explanation, notes, examples and related points
-- Grammar: a New staging list and a deck list like the words', and a Coverage page with each JLPT level's points in study order (Bunpro's), with their place in your deck and "Add next 3"
+- Grammar: a Staged list and a deck list like the words', and a Coverage page with each JLPT level's points in study order (Bunpro's), with their place in your deck and "Add next 3"
 - Sentence breakdown: paste a sentence to see its words (dictionary form and conjugation) and the grammar points it uses, folded under a Grammar header
 - Kanji finder: pick the parts you see to find a kanji you can't type
 
@@ -34,7 +34,7 @@ An optional account (email + one-time code) syncs your deck between all three.
 - Session recaps, a stats page with an upcoming-reviews forecast and a year-long review heatmap with streaks, keyboard shortcuts for answering
 
 **Study**
-- Words: New Words staging with priorities, and a searchable word list
+- Words: a Staged list with priorities, and a searchable word list
 - Word coverage: the JLPT vocabulary in bands of the most used words, or by JLPT level, marked mature, young, learning or not started, with "Add next 10" and "I know it" to leave out words you already know (not reviewed, not underlined)"
 - Kanji List: every kanji card with filters and sorting, the words using it, and a reset
 - Kanji coverage: the 2,500 most frequent kanji, or kanji by school grade, marked mature, young, learning or not started

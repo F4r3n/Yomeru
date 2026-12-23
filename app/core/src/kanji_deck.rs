@@ -5,7 +5,7 @@
 //! any kanji the active/graduated words use that doesn't have one yet.
 //! Reconciling on load (rather than hooking every word mutation) picks up
 //! promotions made on other devices and imports too. Staged kanji wait in
-//! Kanji → New until accepted; a rejected one is marked known so it isn't
+//! Kanji → Staged until accepted; a rejected one is marked known so it isn't
 //! staged again. Kanji cards outlive the words that introduced them, so
 //! removing a word never throws away kanji progress.
 //!

@@ -453,6 +453,17 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .sidebar .nav-tab.active .nav-icon { opacity: 1; }
 .sidebar .nav-tab .nav-icon { width: 18px; display: inline-flex; justify-content: center; opacity: 0.85; }
 .sidebar .nav-glyph { font-size: 15px; line-height: 1; font-weight: 400; }
+.sidebar .nav-count {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+.sidebar .nav-tab.active .nav-count { background: var(--on-accent); color: var(--accent); }
 .sidebar .nav-section {
     margin: 14px 12px 4px;
     font-size: 11px;
@@ -558,7 +569,7 @@ button, a, input, select, textarea { touch-action: manipulation; }
     .toolbar .count { width: 100%; }
 }
 
-/* ── New Words: staged word cards ─────────────────────────────────── */
+/* ── Staged tabs: staged cards ────────────────────────────────────── */
 .staged-item {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -1844,7 +1855,7 @@ tbody tr td:first-child { font-weight: 500; }
     margin-bottom: 0;
 }
 
-/* Detail revealed inside a staged "New Words" card (panel nested under the
+/* Detail revealed inside a staged card (panel nested under the
    word, not a sibling — so it needs a real top gap + divider, not the
    negative margin the sibling .expansion-panel uses). */
 .entry-detail {

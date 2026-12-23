@@ -1,4 +1,4 @@
-//! Words → New and Grammar → New: the staged words or grammar points,
+//! Words → Staged and Grammar → Staged: the staged words or grammar points,
 //! highest priority first, to accept into review or reject.
 
 use std::collections::{HashMap, HashSet};
@@ -9,7 +9,7 @@ use crate::grammar::GrammarEntry;
 use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, ensure_grammar_production_cards, get_staging_cards, promote_card};
 use crate::romaji::PreparedQuery;
-use crate::sync::{schedule_sync, use_reload_on_sync};
+use crate::sync::{deck_changed, schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardKind, SrsCard};
 use dioxus::prelude::*;
 
@@ -43,8 +43,12 @@ pub fn StagedTab(kind: CardKind) -> Element {
         load_gen.set(my_gen);
         spawn(async move {
             // Grammar points from before production cards stage theirs here.
-            if grammar_tab && let Err(e) = ensure_grammar_production_cards().await {
-                warn!("ensure_grammar_production_cards failed: {e}");
+            if grammar_tab {
+                match ensure_grammar_production_cards().await {
+                    Ok(0) => {}
+                    Ok(_) => deck_changed(),
+                    Err(e) => warn!("ensure_grammar_production_cards failed: {e}"),
+                }
             }
             let result = get_staging_cards().await;
             let result = match result {
@@ -178,14 +182,6 @@ pub fn StagedTab(kind: CardKind) -> Element {
 
     rsx! {
         div {
-            if count > 0 {
-                div { class: "page-header",
-                    div { class: "actions",
-                        span { class: "pill", "{count} staged" }
-                    }
-                }
-            }
-
             if count > 0 {
                 div { class: "toolbar",
                     input {

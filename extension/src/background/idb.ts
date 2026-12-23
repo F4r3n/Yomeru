@@ -323,7 +323,7 @@ export async function promoteCard(key: CardKey): Promise<void> {
 
 /**
  * Raises the priority of an entry's staged cards by one, up to
- * `MAX_PRIORITY`, pushing it up the New Words queue. Mirrors `bump_priority`
+ * `MAX_PRIORITY`, pushing it up the Staged queue. Mirrors `bump_priority`
  * in `app/shared/src/idb.rs`.
  */
 export async function bumpPriority(key: CardKey): Promise<void> {

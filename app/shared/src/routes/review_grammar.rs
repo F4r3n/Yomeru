@@ -484,7 +484,7 @@ pub(crate) fn GrammarReview() -> Element {
                     div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
                     div { class: "headline", "No grammar yet" }
                     div { class: "helper",
-                        "Pick points from Grammar → Coverage, N5 being the easiest, then accept them in Grammar → New."
+                        "Pick points from Grammar → Coverage, N5 being the easiest, then accept them in Grammar → Staged."
                     }
                     button { class: "primary",
                         onclick: move |_| {

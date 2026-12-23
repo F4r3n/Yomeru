@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use dioxus::prelude::*;
 
 use crate::icons::{Icon, IconName};
@@ -355,6 +357,9 @@ fn Shell() -> Element {
         });
     });
 
+    use_due_counts();
+    let due = DUE.read().iter().sum::<usize>();
+
     let toggle_theme = move |_| {
         choice.set(match mode() {
             Mode::Light => ThemeChoice::Dark,
@@ -396,7 +401,7 @@ fn Shell() -> Element {
                 }
             }
             nav { class: "sidebar",
-                NavTab { to: Route::Review {},      icon: IconName::Play, label: "Review" }
+                NavTab { to: Route::Review {},      icon: IconName::Play, label: "Review", due }
                 NavTab { to: Route::Stats {},       icon: IconName::Chart, label: "Stats" }
                 NavTab { to: Route::Lookup {},      icon: IconName::Search, label: "Lookup" }
                 div { class: "nav-section", "Study" }
@@ -553,6 +558,9 @@ fn NavTab(
     icon: Option<IconName>,
     glyph: Option<&'static str>,
     label: &'static str,
+    /// Reviews waiting, shown after the label unless 0.
+    #[props(default)]
+    due: usize,
 ) -> Element {
     let current = use_route::<Route>();
     let active = nav_active(&to, &current);
@@ -565,6 +573,9 @@ fn NavTab(
                 span { class: "nav-icon nav-glyph", "{g}" }
             }
             span { "{label}" }
+            if due > 0 {
+                span { class: "nav-count", title: "{due} due", "{due}" }
+            }
         }
     }
 }
@@ -603,9 +614,65 @@ fn nav_active(to: &Route, current: &Route) -> bool {
 fn Review() -> Element {
     rsx! { review::ReviewTab {} }
 }
-/// A section's tabs: New, List and Coverage.
+/// Items due now, in [`crate::idb::DUE_KINDS`] order: on the sidebar's Review
+/// entry and the Review tabs. Kept by [`use_due_counts`].
+pub(crate) static DUE: GlobalSignal<[usize; 3]> = Signal::global(|| [0; 3]);
+
+/// How often [`DUE`] is recounted while nothing changes, as cards come due
+/// with time.
+const DUE_RECOUNT_MS: u32 = 60_000;
+
+/// Keeps [`DUE`] current: recounted after every change to the cards, every
+/// sync, and every [`DUE_RECOUNT_MS`].
+fn use_due_counts() {
+    // A resource, so a change cancels the count or wait under way.
+    use_resource(|| async {
+        crate::sync::deck_generation();
+        loop {
+            match crate::idb::count_due(crate::srs::now_ms()).await {
+                Ok(due) => {
+                    if *DUE.peek() != due {
+                        *DUE.write() = due;
+                    }
+                }
+                Err(e) => warn!("counting the due cards failed: {e}"),
+            }
+            crate::rt::sleep_ms(DUE_RECOUNT_MS).await;
+        }
+    });
+}
+
+/// Items in staging by kind, as last counted: kept here so the count doesn't
+/// blink out while switching tabs.
+static STAGED: GlobalSignal<HashMap<CardKind, usize>> = Signal::global(HashMap::new);
+
+/// A section's tabs: Staged, List and Coverage, with how many items of `kind`
+/// are staged.
 #[component]
-fn SectionTabs(tabs: [(Route, &'static str); 3], current: Route) -> Element {
+fn SectionTabs(
+    kind: CardKind,
+    staged: Route,
+    list: Route,
+    coverage: Route,
+    current: Route,
+) -> Element {
+    // A resource, so a newer count cancels one still running.
+    use_resource(|| async {
+        crate::sync::deck_generation();
+        match crate::idb::count_staged().await {
+            Ok(counts) => *STAGED.write() = counts,
+            Err(e) => warn!("counting the staged cards failed: {e}"),
+        }
+    });
+    let staged_label = match STAGED.read().get(&kind) {
+        Some(n) => format!("Staged · {n}"),
+        None => "Staged".to_string(),
+    };
+    let tabs = [
+        (staged, staged_label),
+        (list, "List".to_string()),
+        (coverage, "Coverage".to_string()),
+    ];
     rsx! {
         div { class: "page-tabs",
             for (to, label) in tabs {
@@ -621,32 +688,41 @@ fn SectionTabs(tabs: [(Route, &'static str); 3], current: Route) -> Element {
 /// The tabs of the Words entry.
 #[component]
 fn WordsTabs(current: Route) -> Element {
-    let tabs = [
-        (Route::New {}, "New"),
-        (Route::Words {}, "List"),
-        (Route::WordCoverage {}, "Coverage"),
-    ];
-    rsx! { SectionTabs { tabs, current } }
+    rsx! {
+        SectionTabs {
+            kind: CardKind::Word,
+            staged: Route::New {},
+            list: Route::Words {},
+            coverage: Route::WordCoverage {},
+            current,
+        }
+    }
 }
 /// The tabs of the Kanji entry, laid out like [`WordsTabs`].
 #[component]
 fn KanjiTabs(current: Route) -> Element {
-    let tabs = [
-        (Route::NewKanji {}, "New"),
-        (Route::KanjiList {}, "List"),
-        (Route::KanjiCoverage {}, "Coverage"),
-    ];
-    rsx! { SectionTabs { tabs, current } }
+    rsx! {
+        SectionTabs {
+            kind: CardKind::Kanji,
+            staged: Route::NewKanji {},
+            list: Route::KanjiList {},
+            coverage: Route::KanjiCoverage {},
+            current,
+        }
+    }
 }
 /// The tabs of the Grammar entry, laid out like [`WordsTabs`].
 #[component]
 fn GrammarTabs(current: Route) -> Element {
-    let tabs = [
-        (Route::NewGrammar {}, "New"),
-        (Route::GrammarList {}, "List"),
-        (Route::GrammarCoverage {}, "Coverage"),
-    ];
-    rsx! { SectionTabs { tabs, current } }
+    rsx! {
+        SectionTabs {
+            kind: CardKind::Grammar,
+            staged: Route::NewGrammar {},
+            list: Route::GrammarList {},
+            coverage: Route::GrammarCoverage {},
+            current,
+        }
+    }
 }
 #[component]
 fn New() -> Element {

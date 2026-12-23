@@ -101,7 +101,7 @@ Six tabs ported from the Firefox extension:
 | Tab        | What it does                                                            |
 |------------|-------------------------------------------------------------------------|
 | Review     | FSRS-scheduled review session — front/back, 4-button rating, kanji + examples on the back |
-| New Words  | Staging area: accept/reject newly-added words before they enter review  |
+| Staged     | Staging area: accept/reject newly-added words before they enter review  |
 | Word List  | All active cards, filterable, with state/due-time badges                |
 | Lookup     | Manual dictionary lookup with romaji-to-hiragana input + recent history |
 | Settings   | Sync (OTP sign-in, backup/restore, account), Review (FSRS knobs), Appearance, About |

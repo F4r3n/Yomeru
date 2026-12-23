@@ -1,4 +1,4 @@
-//! Kanji → New: the staged kanji, highest priority first. Accept one into
+//! Kanji → Staged: the staged kanji, highest priority first. Accept one into
 //! review, or reject it as known so it isn't staged again.
 
 use std::collections::HashSet;
@@ -89,14 +89,8 @@ pub fn NewKanjiTab() -> Element {
     let open_k = *open.read();
     let entries = deck.entries.read();
     let used_in = deck.used_in.read();
-    let count = kanji.len();
     rsx! {
         KanjiDeckError { deck }
-        div { class: "page-header",
-            div { class: "actions",
-                span { class: "pill", "{count} staged" }
-            }
-        }
         div { class: "col",
             for (k, priority) in kanji {
                 {

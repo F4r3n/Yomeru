@@ -22,7 +22,7 @@ use crate::srs::{
     apply_review, now_ms, pick_drill_batch, rating_from_u8, trouble_kanji,
 };
 use crate::studied::StudiedWord;
-use crate::sync::{schedule_sync, use_reload_on_sync};
+use crate::sync::{deck_changed, schedule_sync, use_reload_on_sync};
 use crate::types::{CardDirection, CardItem, CardStatus, ReviewKind, SrsCard};
 
 use super::lookup::{back_on_lookup, search_on_open};
@@ -120,6 +120,8 @@ pub(crate) fn KanjiReview() -> Element {
                         Ok(map) => {
                             words.set(map);
                             load_error.set(None);
+                            // It may have added cards, without a sync.
+                            deck_changed();
                         }
                         Err(e) => {
                             warn!("ensure_kanji_cards failed: {e}");
@@ -414,7 +416,7 @@ pub(crate) fn KanjiReview() -> Element {
                     div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
                     div { class: "headline", "No kanji yet" }
                     div { class: "helper",
-                        "Kanji from your words wait in Kanji → New: accept them to review them here."
+                        "Kanji from your words wait in Kanji → Staged: accept them to review them here."
                     }
                 }
             } else {

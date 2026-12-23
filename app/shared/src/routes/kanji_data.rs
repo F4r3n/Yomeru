@@ -8,7 +8,7 @@ use kanjidic_types::KanjiEntry;
 use crate::idb::Deck;
 use crate::kanji_deck::ensure_kanji_cards;
 use crate::studied::StudiedWord;
-use crate::sync::use_reload_on_sync;
+use crate::sync::{deck_changed, use_reload_on_sync};
 use crate::types::{CardDirection, CardStatus, SrsCard};
 
 use super::new_kanji::sort_staged;
@@ -60,7 +60,11 @@ pub(crate) fn use_kanji_deck() -> KanjiDeck {
                 }
             };
             match ensure_kanji_cards(&mut deck).await {
-                Ok(map) => used_in.set(map),
+                Ok(map) => {
+                    used_in.set(map);
+                    // It may have staged kanji, without a sync.
+                    deck_changed();
+                }
                 Err(e) => {
                     warn!("kanji: ensure_kanji_cards failed: {e}");
                     error.set(Some(e));

@@ -184,7 +184,7 @@ export interface SrsCard {
    * known, never reviewed: out of Review and the page underline. */
   status: "staging" | "active" | "graduated" | "known";
   /** Bumped when Lookup (in the app) or the hover popup re-clicks "+Priority"
-   * on an already-staged word; pushes it up the New Words queue. */
+   * on an already-staged word; pushes it up the Staged queue. */
   priority: number;
   /** Every "Again" ever pressed on this card, learning steps included —
    * unlike `lapses`, which only counts forgetting a Review-state card. Ranks

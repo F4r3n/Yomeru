@@ -5,7 +5,7 @@ use jmdict_types::WordEntry;
 
 use crate::idb::get_all_cards;
 
-use crate::app::Route;
+use crate::app::{DUE, Route};
 use crate::components::{example_parts, pos_list};
 use crate::dict::{
     WordLabel, direction_label, examples_for, kanji_for, lookup_by_sequence, preferred_headword,
@@ -167,12 +167,20 @@ pub fn ReviewTab() -> Element {
         );
     };
     let current = *kind.read();
+    let [words, kanji, grammar] = *DUE.read();
+    let label = |name: &str, due: usize| {
+        if due > 0 {
+            format!("{name} · {due}")
+        } else {
+            name.to_string()
+        }
+    };
     rsx! {
         div {
             div { class: "subtabs", style: "margin-bottom: 14px;",
-                TabButton { active: current == ReviewKind::Words, onclick: move |_| select(ReviewKind::Words), label: "Words" }
-                TabButton { active: current == ReviewKind::Kanji, onclick: move |_| select(ReviewKind::Kanji), label: "Kanji" }
-                TabButton { active: current == ReviewKind::Grammar, onclick: move |_| select(ReviewKind::Grammar), label: "Grammar" }
+                TabButton { active: current == ReviewKind::Words, onclick: move |_| select(ReviewKind::Words), label: label("Words", words) }
+                TabButton { active: current == ReviewKind::Kanji, onclick: move |_| select(ReviewKind::Kanji), label: label("Kanji", kanji) }
+                TabButton { active: current == ReviewKind::Grammar, onclick: move |_| select(ReviewKind::Grammar), label: label("Grammar", grammar) }
             }
             match current {
                 ReviewKind::Words => rsx! { WordReview {} },
@@ -564,7 +572,7 @@ fn WordReview() -> Element {
                         div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
                         div { class: "headline", "{new_label}" }
                         div { class: "helper", "Pick which ones to start learning." }
-                        button { class: "primary", onclick: move |_| { navigator().push(Route::New {}); }, "Go to New Words" }
+                        button { class: "primary", onclick: move |_| { navigator().push(Route::New {}); }, "Go to staged words" }
                     }
                 } else if !*has_words.read() {
                     div { class: "empty-state",
