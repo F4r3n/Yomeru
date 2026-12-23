@@ -128,6 +128,8 @@ More detail: [`app/README.md`](app/README.md), [`server/README.md`](server/READM
 - [Dioxus CLI](https://dioxuslabs.com/) for the web and Android apps: `cargo install dioxus-cli`
 - Android SDK + NDK and `cargo-ndk` for the Android app (or Podman, see `app/android/podman-build.sh`)
 
+With Nix, `nix develop` gives all of these except the Android tools, at the versions `Cargo.lock` needs.
+
 ## Build
 
 ```bash

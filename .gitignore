@@ -1,4 +1,5 @@
 target/
+.direnv/
 extension/_generated/
 extension/dist
 extension/dev-profile/
