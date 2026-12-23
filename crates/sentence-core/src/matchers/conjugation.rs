@@ -280,7 +280,8 @@ impl Analyzer<'_> {
         // overlaps, even one starting inside it: the た of 行ったことがある
         // and 降ったら is たことがある's and たら's.
         conjugations.retain(|c| {
-            !only_inflects(c, &[Inflection::Past, Inflection::Negative])
+            !(only_inflects(c, &[Inflection::Past, Inflection::Negative])
+                || c.has(PointId::IAdjectiveForms))
                 || !grammar
                     .iter()
                     .any(|m| c.start < m.end() && m.start < c.end())
@@ -342,6 +343,20 @@ impl Analyzer<'_> {
             Inflection::Negative if reasons.contains(Reason::Past) => false,
             _ => reasons.contains_all(f.reasons()),
         };
+        // An adjective's past is its own point (寒かった), but not an
+        // expression's ending in a verb's ない (思ってもみなかった).
+        if w.class == Class::Adjective
+            && reasons == Reasons::of(&[Reason::Past])
+            && !w
+                .entry
+                .is_some_and(|e| segment::classes(e).contains(Class::Expression))
+        {
+            return self
+                .dict
+                .by_id(PointId::IAdjectiveForms)
+                .into_iter()
+                .collect();
+        }
         let mut entries: Vec<Arc<GrammarEntry>> = Vec::new();
         for (f, e) in &self.inflections {
             let covered = Inflection::ALL

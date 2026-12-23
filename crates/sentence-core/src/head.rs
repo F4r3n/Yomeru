@@ -252,7 +252,11 @@ impl Head<'_> {
                 Class::Suffix => *after_verb,
                 // A な adjective's な (静かな上に).
                 Class::Particle if w.base == "な" => true,
-                _ => !w.reasons.is_empty(),
+                // The copula's past and guess (日曜だったから, 来るだろうから).
+                _ => {
+                    !w.reasons.is_empty()
+                        || ["だった", "でした", "だろう", "でしょう"].contains(&w.base.as_str())
+                }
             },
             (Head::Text(t), After::Predicate) => jmdict_core::lookup(t).iter().any(|e| {
                 spelled(e, t)

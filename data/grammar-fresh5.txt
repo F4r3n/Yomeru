@@ -583,6 +583,7 @@
 は wa-particle
 の no-particle
 など nado
+かった i-adjective-forms
 
 # 66971
 アンソニーはエジプト人に尊敬された。

@@ -290,6 +290,7 @@
 も mo-particle
 がある ga-aru
 な@2 naa
+を wo-particle
 
 # 285726
 彼の家族はみな農場で働いている。

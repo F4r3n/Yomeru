@@ -25,6 +25,7 @@
 きましょう volitional
 ましょう mashou
 でおき te-oku
+は wa-particle
 
 # 321204
 暴動はすぐに鎮められた。
@@ -162,6 +163,7 @@
 の no-particle
 の@2 no-particle
 は wa-particle
+かった i-adjective-forms
 
 # 45603
 その走者は３塁に盗塁した。

@@ -125,6 +125,7 @@
 ことは koto-nominalizer
 という to-iu-hearsay
 した ta-form
+かった i-adjective-forms
 
 # 706405
 庄内—羽田便は現在1日4往復で、定員166人から216人の航空機が主として使われている。
@@ -859,6 +860,7 @@
 から kara-from
 への particle-plus-no
 は wa-particle
+かった i-adjective-forms
 
 # 939004
 大映ニューフェイスとして映画で悪役や敵役を熱演。

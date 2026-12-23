@@ -410,6 +410,7 @@
 も@2 mo-particle
 され passive
 となった to-naru
+かった i-adjective-forms
 
 # 1811502
 これに伴いアナログ放送はハイビジョンと同じ横長の画像比率での放送となる。
@@ -737,6 +738,7 @@
 と to-quote
 ている te-iru
 た ta-form
+かった i-adjective-forms
 
 # 604203
 アメリカ海軍台風情報センターでは香港に到達するのは17日から18日にかけてと予想している。

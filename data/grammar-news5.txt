@@ -74,6 +74,7 @@
 での particle-plus-no
 は wa-particle
 という to-iu-hearsay
+かった i-adjective-forms
 
 # 2127704
 毎日新聞によれば、ピストを運転して罰金命令を受けるのは日本全国初。
@@ -223,7 +224,7 @@
 # 586511
 大破したマシンは逆さまになり止まったが、奇跡的にC. アルバースは無事だった。
 は wa-particle
-に ni-particle
+になり naru
 が ga-particle
 的に teki
 は@2 wa-particle

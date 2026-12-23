@@ -4,7 +4,7 @@
 
 # 26789
 雨になりそうだ。傘を持っていった方がよかろう。
-に ni-particle
+になり naru
 を wo-particle
 が ga-particle
 そうだ sou-da-appearance
@@ -283,6 +283,7 @@
 # 301355
 彼は大変忍耐強かった。
 は wa-particle
+かった i-adjective-forms
 
 # 65991
 いつ新しいコンピューターが届くかお知りになりたくないのですか。

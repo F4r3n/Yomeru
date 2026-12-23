@@ -663,6 +663,7 @@
 の no-particle
 は wa-particle
 に対して ni-taishite
+かった i-adjective-forms
 
 # 272449
 赤道は地球を二つの半球に分ける。
@@ -695,6 +696,7 @@
 ので node
 のは no-nominalizer
 ことにした koto-ni-suru
+かった i-adjective-forms
 
 # 302373
 彼は農業の研究をしている。

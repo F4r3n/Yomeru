@@ -615,6 +615,7 @@
 は wa-particle
 そんな ko-so-a-do
 てはいけない te-wa-ikenai
+を wo-particle
 
 # 24429
 価格に関して話し合いたいのですが。

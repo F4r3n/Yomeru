@@ -1039,6 +1039,7 @@
 が ga-particle
 みたい mitai
 した ta-form
+かった i-adjective-forms
 
 # 268312
 上司に口答えしないではいられませんでした。
@@ -1205,7 +1206,6 @@
 私たちはとかく怠惰になりがちである。
 たち tachi
 は wa-particle
-に ni-particle
 がち gachi
 である de-aru
 になり naru

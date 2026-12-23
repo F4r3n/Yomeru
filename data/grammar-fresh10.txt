@@ -47,6 +47,7 @@
 に ni-particle
 は wa-particle
 た ta-form
+かった i-adjective-forms
 
 # 313117
 彼女は期末レポートを作成していますよ。
@@ -158,6 +159,7 @@
 で de-particle
 そんな ko-so-a-do
 ものではない mono-da
+を wo-particle
 
 # 47886
 その国の美しさは言葉で表現できないほどである。

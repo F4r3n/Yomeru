@@ -25,6 +25,36 @@ impl Analyzer<'_> {
             })
             .collect();
         grammar.extend(reads);
+        self.merge_naru_stems(text, grammar);
+    }
+
+    /// Adds なる where its stem ends a clause or leads on (医者になりそうだ,
+    /// 弱くなり、): the deinflection rules don't read a bare stem. On になり
+    /// or くなり, as its other forms, in place of the に alone.
+    fn merge_naru_stems(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
+        let Some(naru) = self.dict.by_id(PointId::Naru) else {
+            return;
+        };
+        for w in text.words.iter().filter(|w| text.word(w) == "なり") {
+            let becomes = text
+                .word_ending(w.start)
+                .is_some_and(|p| text.word(p) == "に" || p.reasons.contains(Reason::Adverbial));
+            let start = w.start.saturating_sub(1);
+            if !becomes
+                || grammar
+                    .iter()
+                    .any(|m| m.start < w.end() && w.start < m.end())
+            {
+                continue;
+            }
+            grammar.retain(|m| (m.start, m.len) != (start, 1));
+            grammar.push(GrammarMatch::new(
+                start,
+                w.end() - start,
+                vec![naru.clone()],
+                MatchKind::Text,
+            ));
+        }
     }
 
     /// The points read off a word's form ([`reads_form`]).

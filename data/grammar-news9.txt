@@ -182,6 +182,7 @@
 に@2 ni-particle
 は@2 wa-particle
 した ta-form
+かった i-adjective-forms
 
 # 407918
 午後になると、トラックに載せられ、拘留先の陸軍の基地に出発した。
@@ -293,6 +294,7 @@
 と@2 to-quote
 なかった ta-form
 た@2 ta-form
+を wo-particle
 
 # 1705505
 前田青邨らに師事し、卒業後も同大学教官として残り画家修業を行う。
@@ -504,6 +506,7 @@
 も mo-particle
 より@3 yori-hou-ga
 より@4 yori-hou-ga
+かった i-adjective-forms
 
 # 1425707
 なお、東海地区の会社については今後の営業を続けるかについては未定である。

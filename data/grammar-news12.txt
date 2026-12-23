@@ -670,6 +670,7 @@
 ため tame-ni
 は@2 wa-particle
 なかった ta-form
+かった i-adjective-forms
 
 # 4030305
 男はアフリカ・ガンビア国籍で垂水区に住む無職で、器物損壊の容疑で逮捕された。
@@ -937,6 +938,7 @@
 が@2 ga-particle
 に@2 ni-particle
 は@2 wa-particle
+かった i-adjective-forms
 
 # 491202
 曽我ひとみさんも日本人拉致事件の被害者。

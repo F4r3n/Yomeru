@@ -462,6 +462,18 @@ fn a_noun_with_suru_shows_its_past_and_negative() {
 }
 
 #[test]
+fn a_bare_nari_is_narus_stem() {
+    let has = |sentence: &str, t: &str| {
+        grammar(sentence)
+            .iter()
+            .any(|(s, ids, _)| s == t && ids.contains(&"naru".to_owned()))
+    };
+    assert!(has("学校になり、", "になり"));
+    assert!(has("高くなり、", "くなり"));
+    assert!(!has("学校なり、", "校なり"));
+}
+
+#[test]
 fn a_short_na_marvels_or_forbids_by_what_it_follows() {
     let points = |sentence: &str| -> Vec<String> {
         grammar(sentence)

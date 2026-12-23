@@ -345,6 +345,7 @@
 がいた ga-aru
 が@2 ga-particle
 は@3 wa-particle
+かった i-adjective-forms
 
 # 1678805
 原告住民は、「良好な景観を享受する利益がある」と主張。

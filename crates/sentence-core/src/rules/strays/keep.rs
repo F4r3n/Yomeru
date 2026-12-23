@@ -56,6 +56,18 @@ const EVENTS: [&str; 22] = [
 /// この, その, あの, どの.
 const KOSOADO_NO: [&str; 4] = ["その", "この", "あの", "どの"];
 
+/// The particle a こと point's match ends in (ことを, ことに), and where.
+fn ending_particle(spot: &Spot<'_>) -> Option<(usize, PointId)> {
+    let id = match spot.spelled.strip_prefix("こと")? {
+        "は" => PointId::WaParticle,
+        "が" => PointId::GaParticle,
+        "を" => PointId::WoParticle,
+        "に" => PointId::NiParticle,
+        _ => return None,
+    };
+    Some((spot.end - 1, id))
+}
+
 impl Around<'_> {
     /// Whether the point `id` of the match at `spot` stays. A point a rule
     /// drops may leave its particle to show alone (が of がした): pushed on
@@ -122,11 +134,22 @@ impl Around<'_> {
             // への, からの… end in の (not 以前からある).
             PointId::ParticlePlusNo => spelled.ends_with('の'),
             PointId::KoSoADo => self.kosoado(spot),
-            PointId::KotoNiEmotion => !self.after_char(start, 'の'),
+            PointId::KotoNiEmotion => {
+                let keep = !self.after_char(start, 'の');
+                if !keep {
+                    particle.extend(ending_particle(spot));
+                }
+                keep
+            }
             // そんなこと, このこと: the noun "thing", nothing nominalized.
+            // Its particle still shows (そんなことを言う).
             PointId::KotoNominalizer | PointId::KotoWaGa => {
-                !["そんな", "こんな", "あんな", "どんな"].contains(&prev)
-                    && !KOSOADO_NO.contains(&prev)
+                let keep = !["そんな", "こんな", "あんな", "どんな"].contains(&prev)
+                    && !KOSOADO_NO.contains(&prev);
+                if !keep {
+                    particle.extend(ending_particle(spot));
+                }
+                keep
             }
             // 人間だけに "only to people": だけ and に; "precisely
             // because" follows a clause or comes before 、 (静かなだけに, 店だけに、).

@@ -246,6 +246,7 @@
 の@2 no-particle
 があって ga-aru
 った ta-form
+は wa-particle
 
 # 240478
 公正を正確にするため、データの再検証が必要である。
@@ -312,6 +313,7 @@
 は wa-particle
 の no-particle
 に ni-particle
+かった i-adjective-forms
 
 # 323085
 明日あなたを訪問します。
