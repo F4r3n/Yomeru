@@ -1529,6 +1529,7 @@ button.palette-option.active .palette-name { color: var(--accent); }
     stroke-dasharray: 1; stroke-dashoffset: 1;
     animation: draw-stroke 0.5s ease-in-out forwards;
 }
+.draw-pad .reference polyline.missing { stroke: var(--red); }
 @keyframes draw-stroke { to { stroke-dashoffset: 0; } }
 .draw-pad .stroke-nums text { font-size: 6px; fill: var(--subtext); }
 .draw-pad-actions { gap: 16px; justify-content: center; }

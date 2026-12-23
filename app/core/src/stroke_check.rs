@@ -1,10 +1,12 @@
 //! Checks a drawn kanji against its KanjiVG strokes: which strokes match,
 //! and which are misshapen, backwards, out of order, extra or missing.
 //!
-//! The drawing is first fitted onto the reference (same centre and size), so
-//! drawing small or off-centre isn't a fault. Every stroke is then resampled
-//! to [`SAMPLES`] points and compared point by point, in grid units of
-//! KanjiVG's 109-unit square.
+//! The drawing is first placed over the reference (same centre and size), so
+//! drawing small or off-centre isn't a fault. With strokes missing, the
+//! drawing's own centre and size mislead (三 without its last stroke is only
+//! the top of the kanji), so several placements are tried and the one that
+//! fits best is kept. Every stroke is resampled to [`SAMPLES`] points and
+//! compared point by point, in grid units of KanjiVG's 109-unit square.
 
 use kanjidic_types::{STROKE_SCALE, Stroke};
 
@@ -25,6 +27,14 @@ const REVERSE_MARGIN: f64 = 3.0;
 /// Added to the distance between a drawn and a reference stroke of
 /// different positions, so near ties go to the order written.
 const ORDER_TIE: f64 = 1.0;
+/// What a [`Placement`] costs for resizing the drawing, per factor of e, and
+/// for moving it, per grid unit; against the mean distance of its strokes.
+/// Settles which stroke is missing when several would fit: a lone line at
+/// the bottom of the pad is 二's second.
+const RESIZE_COST: f64 = 3.0;
+const MOVE_COST: f64 = 0.1;
+/// Times the best placement is adjusted to the strokes it matched.
+const ADJUST_ROUNDS: usize = 3;
 
 /// What is wrong with one drawn stroke.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -125,21 +135,9 @@ pub fn grid_points(stroke: &Stroke) -> Vec<Point> {
 /// Checks `drawn` (grid units, in drawing order) against `reference`.
 pub fn check(drawn: &[Vec<Point>], reference: &[Stroke]) -> StrokeCheck {
     let reference: Vec<Vec<Point>> = reference.iter().map(grid_points).collect();
-    let fitted = fit(drawn, &reference);
     let refs: Vec<Vec<Point>> = reference.iter().map(|s| resample(s, SAMPLES)).collect();
-    let mine: Vec<Vec<Point>> = fitted.iter().map(|s| resample(s, SAMPLES)).collect();
-
-    // Each drawn stroke against each reference stroke: (forward, backward).
-    let costs: Vec<Vec<(f64, f64)>> = mine
-        .iter()
-        .map(|d| {
-            refs.iter()
-                .map(|r| (mean_distance(d, r), mean_distance_reversed(d, r)))
-                .collect()
-        })
-        .collect();
-
-    let matched = assign(&costs);
+    let mine: Vec<Vec<Point>> = drawn.iter().map(|s| resample(s, SAMPLES)).collect();
+    let Match { costs, matched, .. } = best_match(drawn, &mine, &reference, &refs);
     let in_order = longest_increasing(&matched);
 
     let drawn: Vec<DrawnStroke> = matched
@@ -177,28 +175,158 @@ pub fn check(drawn: &[Vec<Point>], reference: &[Stroke]) -> StrokeCheck {
     StrokeCheck { drawn, missing }
 }
 
-/// The drawing moved and scaled (evenly) so its box has the reference's
-/// centre and longer side.
-fn fit(drawn: &[Vec<Point>], reference: &[Vec<Point>]) -> Vec<Vec<Point>> {
-    let (Some(d), Some(r)) = (bounds(drawn), bounds(reference)) else {
-        return drawn.to_vec();
-    };
-    let side = |b: Bounds| (b.max.0 - b.min.0).max(b.max.1 - b.min.1);
-    // A drawing of a single dot has no size to scale.
-    let scale = if side(d) < 1.0 {
-        1.0
-    } else {
-        side(r) / side(d)
-    };
-    let (dc, rc) = (d.centre(), r.centre());
-    drawn
+/// The drawing's strokes taken for reference strokes, in one placement.
+struct Match {
+    /// Each drawn stroke against each reference stroke: (forward, backward).
+    costs: Vec<Vec<(f64, f64)>>,
+    matched: Vec<Option<usize>>,
+    /// Mean distance of the drawn strokes to their matches, plus what the
+    /// placement costs. Lower is better.
+    score: f64,
+}
+
+/// The match of the best placement. `mine` and `refs` are `drawn` and
+/// `reference` resampled.
+fn best_match(
+    drawn: &[Vec<Point>],
+    mine: &[Vec<Point>],
+    reference: &[Vec<Point>],
+    refs: &[Vec<Point>],
+) -> Match {
+    let whole = Placement::over(drawn, reference);
+    let mut best = match_placed(mine, refs, whole);
+    // With every stroke there, the whole drawing lies over the whole kanji.
+    if drawn.len() >= reference.len() {
+        return best;
+    }
+    // Otherwise over the kanji without some stroke, or its first strokes, or
+    // where it was drawn.
+    let without = (0..reference.len()).map(|j| {
+        let rest: Vec<Vec<Point>> = reference
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| *i != j)
+            .map(|(_, s)| s.clone())
+            .collect();
+        Placement::over(drawn, &rest)
+    });
+    let first = reference.get(..drawn.len()).unwrap_or(reference);
+    let starts = [Placement::AS_DRAWN, Placement::over(drawn, first)];
+    for start in starts.into_iter().chain(without) {
+        let found = match_placed(mine, refs, start);
+        if found.score < best.score {
+            best = found;
+        }
+    }
+    for _ in 0..ADJUST_ROUNDS {
+        let Some(p) = Placement::onto_matches(mine, refs, &best) else {
+            break;
+        };
+        let adjusted = match_placed(mine, refs, p);
+        if adjusted.score >= best.score {
+            break;
+        }
+        best = adjusted;
+    }
+    best
+}
+
+fn match_placed(mine: &[Vec<Point>], refs: &[Vec<Point>], placement: Placement) -> Match {
+    let costs: Vec<Vec<(f64, f64)>> = mine
         .iter()
-        .map(|s| {
-            s.iter()
-                .map(|&(x, y)| (rc.0 + (x - dc.0) * scale, rc.1 + (y - dc.1) * scale))
+        .map(|d| {
+            let d: Vec<Point> = d.iter().map(|&p| placement.apply(p)).collect();
+            refs.iter()
+                .map(|r| (mean_distance(&d, r), mean_distance_reversed(&d, r)))
                 .collect()
         })
-        .collect()
+        .collect();
+    let (matched, total) = assign(&costs);
+    let score = total / mine.len().max(1) as f64 + placement.cost(mine);
+    Match {
+        costs,
+        matched,
+        score,
+    }
+}
+
+/// Where the drawing is laid over the reference: scaled (evenly), then moved.
+#[derive(Clone, Copy)]
+struct Placement {
+    scale: f64,
+    by: Point,
+}
+
+impl Placement {
+    const AS_DRAWN: Placement = Placement {
+        scale: 1.0,
+        by: (0.0, 0.0),
+    };
+
+    /// The one giving `drawn`'s box the centre and longer side of
+    /// `reference`'s.
+    fn over(drawn: &[Vec<Point>], reference: &[Vec<Point>]) -> Self {
+        let (Some(d), Some(r)) = (bounds(drawn), bounds(reference)) else {
+            return Self::AS_DRAWN;
+        };
+        let side = |b: Bounds| (b.max.0 - b.min.0).max(b.max.1 - b.min.1);
+        // A drawing of a single dot has no size to scale.
+        let scale = if side(d) < 1.0 {
+            1.0
+        } else {
+            side(r) / side(d)
+        };
+        Self::taking(d.centre(), r.centre(), scale)
+    }
+
+    /// The one with this `scale` that takes `from` to `to`.
+    fn taking(from: Point, to: Point, scale: f64) -> Self {
+        Self {
+            scale,
+            by: (to.0 - from.0 * scale, to.1 - from.1 * scale),
+        }
+    }
+
+    /// The one bringing the strokes of `found` closest to their matches
+    /// (least squares). `None` when they have no size to go by.
+    fn onto_matches(mine: &[Vec<Point>], refs: &[Vec<Point>], found: &Match) -> Option<Self> {
+        let mut pairs: Vec<(Point, Point)> = Vec::new();
+        for ((d, costs), m) in mine.iter().zip(&found.costs).zip(&found.matched) {
+            let Some(j) = *m else { continue };
+            let (r, &(fwd, back)) = (refs.get(j)?, costs.get(j)?);
+            if back < fwd {
+                pairs.extend(d.iter().copied().zip(r.iter().rev().copied()));
+            } else {
+                pairs.extend(d.iter().copied().zip(r.iter().copied()));
+            }
+        }
+        let n = pairs.len() as f64;
+        let mean = |of: fn(&(Point, Point)) -> Point| {
+            let (x, y) = pairs
+                .iter()
+                .map(of)
+                .fold((0.0, 0.0), |s, p| (s.0 + p.0, s.1 + p.1));
+            (x / n, y / n)
+        };
+        let (from, to) = (mean(|p| p.0), mean(|p| p.1));
+        let (mut along, mut size) = (0.0, 0.0);
+        for (p, q) in &pairs {
+            let (px, py) = (p.0 - from.0, p.1 - from.1);
+            along += px * (q.0 - to.0) + py * (q.1 - to.1);
+            size += px * px + py * py;
+        }
+        (size > 1.0 && along > 0.0).then(|| Self::taking(from, to, along / size))
+    }
+
+    fn apply(self, (x, y): Point) -> Point {
+        (x * self.scale + self.by.0, y * self.scale + self.by.1)
+    }
+
+    /// How far this takes the drawing from where it was drawn.
+    fn cost(self, drawn: &[Vec<Point>]) -> f64 {
+        let moved = bounds(drawn).map_or(0.0, |b| dist(b.centre(), self.apply(b.centre())));
+        RESIZE_COST * self.scale.ln().abs() + MOVE_COST * moved
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -285,55 +413,80 @@ fn mean_distance_reversed(a: &[Point], b: &[Point]) -> f64 {
         / n as f64
 }
 
-/// Each drawn stroke's reference stroke, none further than [`MATCH_MAX`]:
-/// the closest pairs first, then two drawn strokes trade their matches while
-/// that brings the total down.
-fn assign(costs: &[Vec<(f64, f64)>]) -> Vec<Option<usize>> {
-    let cost = |i: usize, j: usize| {
-        costs
-            .get(i)
-            .and_then(|row| row.get(j))
-            .map_or(f64::MAX, |&(f, b)| {
-                f.min(b) + if i == j { 0.0 } else { ORDER_TIE }
-            })
-    };
+/// Each drawn stroke's reference stroke, none further than [`MATCH_MAX`], so
+/// that the total distance is the smallest possible; and that total, a
+/// stroke without a match counting as [`MATCH_MAX`].
+///
+/// The Hungarian algorithm, a drawn stroke at a time, with a column per
+/// reference stroke and one per drawn stroke for having no match. Row and
+/// column 0 are its sentinels.
+// Every index is a row up to `n` or a column up to `m`, the tables' sizes.
+#[allow(clippy::indexing_slicing)]
+fn assign(costs: &[Vec<(f64, f64)>]) -> (Vec<Option<usize>>, f64) {
+    let n = costs.len();
     let refs = costs.first().map_or(0, Vec::len);
-    let mut pairs: Vec<(f64, usize, usize)> = (0..costs.len())
-        .flat_map(|i| (0..refs).map(move |j| (i, j)))
-        .map(|(i, j)| (cost(i, j), i, j))
-        .filter(|&(c, _, _)| c <= MATCH_MAX)
-        .collect();
-    pairs.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let mut out = vec![None; costs.len()];
-    let mut taken = vec![false; refs];
-    for (_, i, j) in pairs {
-        if let (Some(o @ None), Some(t @ false)) = (out.get_mut(i), taken.get_mut(j)) {
-            *o = Some(j);
-            *t = true;
+    let m = refs + n;
+    let cost = |i: usize, j: usize| match costs.get(i).and_then(|row| row.get(j)) {
+        // Stroke `i` written in order is `i` itself, or later by as many
+        // strokes as are missing (earlier, by as many as are extra).
+        Some(&(f, b)) => {
+            let shifted = (i + refs).saturating_sub(n);
+            let in_order = (i.min(shifted)..=i.max(shifted)).contains(&j);
+            f.min(b) + if in_order { 0.0 } else { ORDER_TIE }
         }
-    }
-    // A pair's cost; an unmatched stroke counts as MATCH_MAX.
-    let of = |i: usize, m: Option<usize>| m.map_or(MATCH_MAX, |j| cost(i, j));
-    let mut improved = true;
-    while improved {
-        improved = false;
-        for a in 0..out.len() {
-            for b in a + 1..out.len() {
-                let (Some(&ma), Some(&mb)) = (out.get(a), out.get(b)) else {
+        None => MATCH_MAX,
+    };
+    let (mut u, mut v) = (vec![0.0; n + 1], vec![0.0; m + 1]);
+    // The row each column is given to.
+    let mut row_of = vec![0usize; m + 1];
+    for i in 1..=n {
+        row_of[0] = i;
+        let mut col = 0;
+        let mut least = vec![f64::INFINITY; m + 1];
+        let mut from = vec![0usize; m + 1];
+        let mut used = vec![false; m + 1];
+        while row_of[col] != 0 {
+            used[col] = true;
+            let row = row_of[col];
+            let (mut delta, mut next) = (f64::INFINITY, 0);
+            for j in 1..=m {
+                if used[j] {
                     continue;
-                };
-                let now = of(a, ma) + of(b, mb);
-                let traded = of(a, mb) + of(b, ma);
-                let fits = mb.is_none_or(|j| cost(a, j) <= MATCH_MAX)
-                    && ma.is_none_or(|j| cost(b, j) <= MATCH_MAX);
-                if fits && traded + 1e-9 < now {
-                    out.swap(a, b);
-                    improved = true;
+                }
+                let c = cost(row - 1, j - 1) - u[row] - v[j];
+                if c < least[j] {
+                    least[j] = c;
+                    from[j] = col;
+                }
+                if least[j] < delta {
+                    delta = least[j];
+                    next = j;
                 }
             }
+            for j in 0..=m {
+                if used[j] {
+                    u[row_of[j]] += delta;
+                    v[j] -= delta;
+                } else {
+                    least[j] -= delta;
+                }
+            }
+            col = next;
+        }
+        while col != 0 {
+            row_of[col] = row_of[from[col]];
+            col = from[col];
         }
     }
-    out
+    let mut out = vec![None; n];
+    let mut total = 0.0;
+    for (j, &row) in row_of.iter().enumerate().skip(1) {
+        if row != 0 {
+            total += cost(row - 1, j - 1);
+            out[row - 1] = (j <= refs).then(|| j - 1);
+        }
+    }
+    (out, total)
 }
 
 /// The drawn strokes, by index, forming the longest run whose matched
@@ -461,6 +614,30 @@ mod tests {
         assert_eq!(c.rating(), 1);
     }
 
+    /// 三: top, middle, bottom.
+    fn san() -> Vec<Stroke> {
+        vec![
+            stroke(&[(25.0, 25.0), (82.0, 23.0)]),
+            stroke(&[(31.0, 54.0), (76.0, 52.0)]),
+            stroke(&[(14.0, 89.0), (95.0, 87.0)]),
+        ]
+    }
+
+    /// The missing stroke is named even when the drawing is a different
+    /// size or shape without it, and the others aren't blamed.
+    #[test]
+    fn any_missing_stroke_is_the_one_named() {
+        for reference in [san(), kuchi()] {
+            for j in 0..reference.len() {
+                let mut d = drawn_like(&reference);
+                d.remove(j);
+                let c = check(&d, &reference);
+                assert_eq!(c.missing, [j]);
+                assert_eq!(issues(&c), [None, None], "without {j}");
+            }
+        }
+    }
+
     #[test]
     fn a_scribble_matches_nothing() {
         let mut d = drawn_like(&kuchi());
@@ -560,7 +737,9 @@ mod real {
         kanjidic_core::init_from_bytes(&std::fs::read(path).unwrap()).unwrap();
         let mut rng = fastrand::Rng::with_seed(7);
         let (mut n, mut clean, mut swap, mut back, mut backs, mut gone) = (0, 0, 0, 0, 0, 0);
+        let (mut named, mut two, mut twos) = (0, 0, 0);
         let mut failures = Vec::new();
+        let mut misnamed = Vec::new();
         for k in ('\u{4e00}'..='\u{9fff}').filter_map(|c| Some((c, kanjidic_core::strokes_for(c)?)))
         {
             let (kanji, reference) = k;
@@ -601,8 +780,25 @@ mod real {
             let mut dropped = d.clone();
             let j = rng.usize(..reference.len());
             dropped.remove(j);
-            if !check(&dropped, &reference).missing.is_empty() {
+            let c = check(&dropped, &reference);
+            if !c.missing.is_empty() {
                 gone += 1;
+            }
+            if c.missing == [j] && c.drawn.iter().all(|s| s.issue.is_none()) {
+                named += 1;
+            } else if misnamed.len() < 25 {
+                misnamed.push(format!("{kanji} without {}: {:?}", j + 1, c.messages()));
+            }
+
+            if reference.len() > 4 {
+                twos += 1;
+                let a = rng.usize(..dropped.len());
+                dropped.remove(a);
+                let mut want = [j, if a >= j { a + 1 } else { a }];
+                want.sort_unstable();
+                if check(&dropped, &reference).missing == want {
+                    two += 1;
+                }
             }
         }
         let pct = |a: usize, b: usize| 100.0 * a as f64 / b.max(1) as f64;
@@ -611,10 +807,13 @@ mod real {
         eprintln!("swap caught: {:.1}%", pct(swap, n));
         eprintln!("backwards caught: {:.1}% of {backs}", pct(back, backs));
         eprintln!("missing caught: {:.1}%", pct(gone, n));
-        for f in failures {
+        eprintln!("the missing one named: {:.1}%", pct(named, n));
+        eprintln!("two missing named: {:.1}% of {twos}", pct(two, twos));
+        for f in failures.iter().chain(&misnamed) {
             eprintln!("  {f}");
         }
         assert!(pct(clean, n) >= 99.0, "faithful drawings flagged");
+        assert!(pct(named, n) >= 99.0 && pct(two, twos) >= 99.0);
         assert!(pct(swap, n) >= 99.0 && pct(back, backs) >= 99.0 && pct(gone, n) >= 99.0);
     }
 }

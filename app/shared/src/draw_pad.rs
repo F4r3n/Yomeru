@@ -54,8 +54,8 @@ fn stroke_class(issue: Option<Issue>) -> &'static str {
 
 /// Draws `strokes` with mouse, pen or finger until `revealed`; then shows
 /// them under `reference` (the kanji's strokes, if KanjiVG has it),
-/// replaying its stroke order, each drawn stroke marked by `check` with its
-/// faults listed. With `guide`, the reference shows faintly under the
+/// replaying its stroke order, each drawn stroke marked by `check`, the
+/// missing ones in red, with the faults listed. With `guide`, the reference shows faintly under the
 /// drawing all along, to trace. With `on_play`, a ▶ in the corner plays the
 /// stroke order. The caller clears `strokes` for each card.
 #[component]
@@ -157,6 +157,7 @@ pub(crate) fn DrawPad(
                             g { key: "{replay}", class: "reference",
                                 for (i, s) in reference.iter().enumerate() {
                                     polyline {
+                                        class: if check.as_ref().is_some_and(|c| c.missing.contains(&i)) { "missing" } else { "" },
                                         "pathLength": "1",
                                         style: "animation-delay: {i as f64 * REPLAY_STEP}s;",
                                         points: svg_points(s),
