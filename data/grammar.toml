@@ -5256,6 +5256,9 @@ examples = [
   { tatoeba = "19042_180181", ja = "教室にエアコンがあ{ればいい}のにな。", en = "I wish our classroom were air-conditioned." },
   { tatoeba = "26397_189252", ja = "泳げ{たらいい}な。", en = "I wish I could swim." },
   { source = "yomeru", id = "y2", ja = "疲れたら、少し休{めばいい}よ。", en = "If you get tired, you can just rest a bit." },
+  { source = "yomeru", id = "y3", ja = "分からない時は、先生に聞い{たらいい}よ。", en = "When you don't understand, you should just ask the teacher." },
+  { source = "yomeru", id = "y4", ja = "この薬はいつ飲ん{だらいいですか}。", en = "When should I take this medicine?" },
+  { source = "yomeru", id = "y5", ja = "明日も休みだっ{たらいいのに}。", en = "I wish tomorrow were a day off too." },
 ]
 
 [[point]]
