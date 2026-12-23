@@ -1,7 +1,7 @@
 //! A typed answer as the check reads it: its breakdown, and where the
 //! plain search is trusted on it.
 
-use grammar_core::{After, GrammarDict, GrammarEntry, Verdict, Vocabulary};
+use grammar_core::{After, GrammarDict, GrammarEntry, PointId, Verdict, Vocabulary};
 use jmdict_core::segment::{self, Class, Word};
 
 use super::{has_slot, in_order, plain_trusted};
@@ -140,7 +140,13 @@ impl<'a> Answer<'a> {
     /// without a slot inside a phrase, a longer point, or for a suffix or
     /// prefix point or one with `inside_glosses` a word (型 of 新型, ら of
     /// 彼ら); see [`Answer::trusts`].
+    ///
+    /// Never なあ, whose short な is a piece of many (なので, みたいな): the
+    /// breakdown finds the real one.
     fn held(&self, e: &GrammarEntry) -> bool {
+        if e.id == PointId::Naa {
+            return false;
+        }
         let affix = e.suffix || e.prefix;
         // Without a flag only in a noun: きる "completely" isn't the end of
         // 起きる "to get up".
@@ -308,8 +314,7 @@ impl<'a> Answer<'a> {
 mod tests {
     use super::*;
     use crate::Analyzer;
-    use crate::tests::entry;
-    use grammar_core::PointId;
+    use crate::tests::{NoWords, entry};
 
     /// Runs `f` on the check's view of `text`.
     fn answer<T>(text: &str, f: impl FnOnce(&Answer<'_>) -> T) -> T {
@@ -399,10 +404,20 @@ mod tests {
     }
 
     #[test]
+    fn a_na_inside_a_longer_point_isnt_naa() {
+        let naa = entry(PointId::Naa);
+        // The な of なの, a point of its own.
+        assert!(answer("きれいなの", |a| {
+            a.breakdown.grammar.iter().any(|m| m.len == 2) && !a.uses(&naa, &NoWords)
+        }));
+        assert!(answer("高いな", |a| a.uses(&naa, &NoWords)));
+    }
+
+    #[test]
     fn the_breakdowns_own_point_is_used() {
         answer("本を食べる", |a| {
-            assert!(a.uses(&entry(PointId::WoParticle), &crate::tests::NoWords));
-            assert!(!a.uses(&entry(PointId::Mou), &crate::tests::NoWords));
+            assert!(a.uses(&entry(PointId::WoParticle), &NoWords));
+            assert!(!a.uses(&entry(PointId::Mou), &NoWords));
         });
     }
 }

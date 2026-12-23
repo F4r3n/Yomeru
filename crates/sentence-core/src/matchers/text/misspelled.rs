@@ -2,6 +2,71 @@
 
 use super::*;
 
+/// Whether `w` is a verb nobody chooses to do (ある, 分かる, a potential):
+/// it can't be forbidden.
+fn not_chosen(w: &Word) -> bool {
+    w.reasons.contains(Reason::Potential)
+        || [
+            "ある",
+            "有る",
+            "できる",
+            "出来る",
+            "わかる",
+            "分かる",
+            "見える",
+            "聞こえる",
+            "要る",
+            "違う",
+            "似合う",
+        ]
+        .contains(&w.base.as_str())
+}
+
+/// Whether a な at `at` can marvel or wish: after an adjective (いいな,
+/// 行きたいな), the copula (きれいだな), a past or polite form (行ったな),
+/// たら, だろう, のに, けど, or a verb nobody chooses to do (必要があるな).
+/// Not after another verb's dictionary form (走るな "don't"), a stem (食べな
+/// "eat") or a て-form (待ってな "wait").
+fn marvels_after(text: &Text<'_>, at: usize) -> bool {
+    const ENDINGS: [&str; 10] = [
+        "た",
+        "だ",
+        "たら",
+        "だら",
+        "ない",
+        "たい",
+        "らしい",
+        "いい",
+        "だろう",
+        "でしょう",
+    ];
+    text.word_ending(at).is_some_and(|w| {
+        let t = text.word(w);
+        match w.class {
+            Class::Adjective => t.ends_with(['い', 'た']),
+            Class::Verb | Class::Auxiliary | Class::Suffix | Class::Expression => {
+                ENDINGS.iter().any(|e| t.ends_with(e))
+                    || ["です", "ます"].contains(&t)
+                    // Not さます, a verb of its own (さますな "don't wake").
+                    || (t.ends_with("ます") && w.reasons.contains(Reason::Polite))
+                    || (t.ends_with(['る', 'う']) && not_chosen(w))
+            }
+            // The copula, read as a particle in places, and clauses left
+            // open (いいのにな, 暇だったらな).
+            _ => [
+                "だ",
+                "です",
+                "だろう",
+                "でしょう",
+                "だったら",
+                "のに",
+                "けど",
+            ]
+            .contains(&t),
+        }
+    })
+}
+
 impl PatternStart<'_> {
     /// Whether `matched` here is another word than `e`: が + できる isn't
     /// がする (準備ができたら), くれ is くれる's command, never くる's
@@ -116,23 +181,15 @@ impl PatternStart<'_> {
             // Don't-do-it な goes after a verb one can choose to do: after
             // ある, a state or a potential (必要があるな, 見えるな) it
             // marvels.
-            PointId::NaProhibition => text.word_ending(start).is_some_and(|w| {
-                w.reasons.contains(Reason::Potential)
-                    || [
-                        "ある",
-                        "有る",
-                        "できる",
-                        "出来る",
-                        "わかる",
-                        "分かる",
-                        "見える",
-                        "聞こえる",
-                        "要る",
-                        "違う",
-                        "似合う",
-                    ]
-                    .contains(&w.base.as_str())
-            }),
+            PointId::NaProhibition => text.word_ending(start).is_some_and(not_chosen),
+            // The short な of なあ closes a sentence, or a quoted one
+            // (いいなと思う), that can't be a don't-do-it な's.
+            PointId::Naa if matched == "な" => {
+                !(marvels_after(text, start)
+                    && (ends_here(text, after, true)
+                        || text.starts_at(after, "と")
+                        || text.starts_at(after, "って")))
+            }
             // After a particle, あり is a noun only before the copula or the
             // end (それもありだね "an option too"); going on, it is ある's
             // stem joining clauses (通報があり、, 情報もあり、).

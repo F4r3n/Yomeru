@@ -236,6 +236,7 @@
 は wa-particle
 の@2 no-particle
 必要がある hitsuyou-ga-aru
+な naa
 
 # 281996
 猫がネズミを嗅ぎつけたようですね。

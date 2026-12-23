@@ -108,10 +108,11 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(88, "必要とする", "ひつようとする", vec![P::Expression, P::VerbSuru], "to require"),
             word(92, "", "でかい", vec![P::Adjective], "huge"),
             word(93, "３０分", "さんじゅっぷん", vec![P::Noun], "thirty minutes"),
+            word(94, "冷ます", "さます", vec![P::VerbGodanSu], "to cool"),
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 51\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 52\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("tachi", 2, "ら", "彼{ら}。", ""),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
@@ -146,7 +147,14 @@ pub(crate) fn dict() -> &'static GrammarDict {
                 8,
                 "な",
                 "走る{な}。",
-                "after = [\"verb-plain\"]"
+                "after = [\"verb-plain\"]\nhomographs = [\"naa\"]"
+            ),
+            point(
+                "naa",
+                51,
+                "なあ",
+                "高い{なあ}。",
+                "forms = [\"な\"]\nhomographs = [\"na-prohibition\"]"
             ),
             point("number-wa", 9, "は", "三十分{は}。", "after = [\"amount\"]"),
             point("naru", 10, "なる", "大きく{なる}。", ""),
@@ -432,6 +440,28 @@ fn a_point_is_found_only_after_what_it_names() {
     assert!(has("３０分は", "number-wa"));
     assert!(has("三十分は", "number-wa"));
     assert!(!has("彼女は", "number-wa"));
+}
+
+#[test]
+fn a_short_na_marvels_or_forbids_by_what_it_follows() {
+    let points = |sentence: &str| -> Vec<String> {
+        grammar(sentence)
+            .into_iter()
+            .flat_map(|(_, ids, _)| ids)
+            .filter(|id| id == "naa" || id == "na-prohibition")
+            .collect()
+    };
+    for s in ["高いな", "食べたな。", "食べたいな", "高いなと思う"] {
+        assert_eq!(points(s), ["naa"], "{s}");
+    }
+    // 冷ます ends like the polite ます.
+    for s in ["走るな", "冷ますな"] {
+        assert_eq!(points(s), ["na-prohibition"], "{s}");
+    }
+    // A な adjective's な, and な joined to more.
+    for s in ["きれいな本", "きれいなので"] {
+        assert!(points(s).is_empty(), "{s}");
+    }
 }
 
 #[test]

@@ -2576,6 +2576,7 @@ notes = [
   "A sentence-final な after other forms is a soft exclamation:\nいいな — How nice.",
 ]
 related = ["naide-kudasai", "command-form", "nasai"]
+homographs = ["naa"]
 examples = [
   { tatoeba = "61929_224594", ja = "ここでは走る{な}。", en = "Don't run here." },
   { tatoeba = "23860_186724", ja = "火を消すのを忘れる{な}。", en = "Don't forget to put out the fire." },
@@ -14672,7 +14673,7 @@ examples = [
 id = "naa"
 seq = 416
 pattern = "なあ"
-forms = ["なぁ"]
+forms = ["なぁ", "な"]
 jlpt = "N3"
 rank = 538
 meaning = "(exclamation, wish, talking to oneself); hey"
@@ -14686,9 +14687,11 @@ It usually follows plain forms: いいなあ.
 notes = [
   "ね asks the listener to agree; なあ is more inward, a thought said out loud.",
   "Directed at someone, なあ works like a casual ね, mostly in men's speech, and なあ at the start of a sentence is \"hey\".",
-  "Don't confuse it with the prohibition な (行くな, \"don't go\").",
+  "Often shortened to な at the end of a sentence:\nいいな — How nice.\n泳げたらいいな — I wish I could swim.",
+  "Right after a verb's dictionary form, な is usually the prohibition instead:\n行くな — Don't go.",
 ]
 related = ["ne", "tai", "na-prohibition"]
+homographs = ["na-prohibition"]
 examples = [
   { tatoeba = "66692_229334", ja = "いい天気だ{なあ}。", en = "Isn't it a lovely day!" },
   { tatoeba = "27370_190212", ja = "一杯やりたい{なあ}。", en = "I feel like a drink." },
@@ -14696,6 +14699,7 @@ examples = [
   { tatoeba = "68709_231341", ja = "あのギターが買えたら{なあ}。", en = "I wish I could buy that guitar." },
   { source = "yomeru", id = "y1", ja = "{なあ}、ちょっと手伝ってくれない？", en = "Hey, can you give me a hand?" },
   { source = "yomeru", id = "y2", ja = "もっと上手になりたい{なあ}。", en = "I wish I could get better at it." },
+  { source = "yomeru", id = "y3", ja = "このかばん、かわいい{な}。", en = "Oh, this bag is so cute." },
 ]
 
 [[point]]
