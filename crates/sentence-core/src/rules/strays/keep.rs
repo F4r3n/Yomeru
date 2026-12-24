@@ -99,6 +99,8 @@ impl Around<'_> {
                     self.text.slice(from, start) == Some(w) && !self.inside_word(from)
                 }) && nothing_after(self.text, start + 1)
             }),
+            // 静かなの: a noun made of the clause, not "of".
+            PointId::NoParticle => prev != "な",
             // しか of しかたがない.
             PointId::ShikaNai => {
                 !(self.text.starts_at(start, "しかたが") || self.text.starts_at(start, "しかたな"))

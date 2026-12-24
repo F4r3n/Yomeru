@@ -678,6 +678,7 @@
 何人か nan-counter-ka
 を wo-particle
 ている te-iru
+の@3 no-particle
 
 # 869818
 彼は病み上がりで弱っているそうだ。

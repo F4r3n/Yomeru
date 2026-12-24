@@ -200,6 +200,7 @@
 にかけて kara-ni-kakete
 で de-particle
 があった ga-aru
+の no-particle
 
 # 1873907
 また遺体は一部白骨化した状態でミイラ化していた。
@@ -618,6 +619,8 @@
 は wa-particle
 と to-particle
 である de-aru
+の no-particle
+の@2 no-particle
 
 # 1914515
 これにより、村木被告の無罪判決は確実と考えられていた。
@@ -765,6 +768,7 @@
 は wa-particle
 と to-quote
 した ta-form
+の@2 n-desu
 
 # 337602
 トレモンティ副首相は2004年7月まで同職にあった。

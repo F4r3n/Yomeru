@@ -369,6 +369,7 @@
 も mo-particle
 ではない desu
 な na-adjective
+の no-nominalizer
 
 # 35442
 パジャマ姿のブライアンが、午前中家で読書している。

@@ -561,6 +561,7 @@
 化 ka-suru
 となり to-naru
 となる to-naru
+の no-particle
 
 # 551606
 また、ソフトバンク本体は2,000億円、ヤフーも1,200億円を出資するとしている。
@@ -666,6 +667,7 @@
 が ga-particle
 に ni-particle
 ている te-iru
+の no-particle
 
 # 767603
 今後遺体を司法解剖し、死因などを詳しく調べる予定。
@@ -680,6 +682,7 @@
 に ni-particle
 れた passive
 が ga-particle
+の no-particle
 
 # 337409
 大会は2006年6月23日から7月7日までの予定。

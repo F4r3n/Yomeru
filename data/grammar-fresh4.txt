@@ -479,6 +479,7 @@
 も mo-particle
 つつある tsutsu-aru
 かもしれない kamoshirenai
+の@3 n-desu
 
 # 319238
 父は私を男や女としてではなく、演技者として訓練しました。

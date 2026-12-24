@@ -90,6 +90,7 @@
 のが no-nominalizer
 の@3 no-particle
 かった i-adjective-forms
+の no-particle
 
 # 726402
 9日にも南西諸島に達し、11日頃中国大陸に上陸すると見られている。
@@ -291,6 +292,7 @@
 これ ko-so-a-do
 は wa-particle
 である de-aru
+の no-particle
 
 # 857504
 同時には3試合しか開催できず、常に1チームは試合できない状態にある。
@@ -711,6 +713,7 @@
 も mo-particle
 込まれた komu
 れた@2 passive
+の no-particle
 
 # 1740805
 学校の規則によりアルバイトは禁止されていたが、特別に学校の許可を得て行った。
@@ -800,6 +803,7 @@
 こちら ko-so-a-do
 としても to-shite-mo
 した ta-form
+の@2 no-particle
 
 # 2340104
 東映の特撮ヒーロー作品に多く携わったことで知られる。

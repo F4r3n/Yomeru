@@ -390,6 +390,7 @@
 した ta-form
 な na-adjective
 な@2 na-adjective
+の@2 no-particle
 
 # 4169202
 これにより、同地震の犠牲者はあわせて260人となった。
@@ -739,6 +740,7 @@
 ている te-iru
 た ta-form
 かった i-adjective-forms
+の@2 no-nominalizer
 
 # 604203
 アメリカ海軍台風情報センターでは香港に到達するのは17日から18日にかけてと予想している。

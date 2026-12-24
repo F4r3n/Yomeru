@@ -249,6 +249,7 @@
 のは no-nominalizer
 だった desu
 かった i-adjective-forms
+の@3 no-particle
 
 # 3980402
 2014年に静岡地方裁判所が再審を決定し袴田巌元被告人が48年振りに釈放された。
@@ -593,6 +594,7 @@
 にしていた ni-suru
 ていた te-ita
 となった to-naru
+の no-particle
 
 # 388202
 宇宙空間に5日間滞在したあとの帰還だった。

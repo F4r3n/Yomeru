@@ -755,6 +755,7 @@ Asking for the story:
 notes = [
   "Overused, it sounds insistent; for a plain fact, です/ます is enough.",
   "A んですか question shows interest in a situation, but without a reason to ask it can sound nosy.",
+  "の alone does the same before かもしれない, でしょう and なら:\n寝ているのかもしれない — Maybe they're asleep (that would explain it).",
   "んですが or んですけど opens a request:\n道を聞きたいんですが… — I'd like to ask the way…",
 ]
 related = ["node", "kedo", "no-ending", "noka"]
@@ -2008,6 +2009,7 @@ notes = [
   "こと also makes nouns from verbs, but only こと fits ことができる, ことがある and set phrases.",
   "Only の fits verbs of sensing:\n歌っているのが聞こえる — I can hear someone singing.",
   "After な-adjectives, use な: 静かなの, not 静かだの.",
+  "も, と and other particles can follow it too:\n一人で行くのもいい — Going alone is nice too.\n前に見たのと同じだ — It's the same as the one I saw before.",
 ]
 related = ["koto-nominalizer", "no-ga-suki", "n-desu"]
 examples = [
@@ -2437,6 +2439,7 @@ notes = [
   "Both nouns can be the same person:\n友達の田中さん — My friend Tanaka",
   "Other particles can come before の (友達からの手紙), but not に: use への.",
   "Adjectives don't take の: 赤い車, 静かな町.",
+  "Some words that aren't plain nouns do take it: 最高の一日 (the best day), ちょっとの間 (a little while).",
   "の also turns verbs into nouns (〜のが好き) and ends casual questions: separate points.",
 ]
 related = ["no-nominalizer", "n-desu"]

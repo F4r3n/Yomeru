@@ -506,6 +506,20 @@ fn shikata_ga_nai_is_one_word() {
 }
 
 #[test]
+fn a_no_after_a_clause_makes_a_noun() {
+    let points = |s: &str| -> Vec<String> {
+        grammar(s)
+            .into_iter()
+            .filter(|(t, _, _)| t == "の")
+            .flat_map(|(_, ids, _)| ids)
+            .collect()
+    };
+    assert_eq!(points("食べるのと学校"), ["no-nominalizer"]);
+    // An adverb before a noun, which `after` doesn't take for one.
+    assert_eq!(points("絶対の学校"), ["no-particle"]);
+}
+
+#[test]
 fn a_question_words_demo_is_any() {
     let demo = |s: &str| {
         grammar(s)
@@ -537,6 +551,11 @@ fn a_bare_sou_or_you_is_read_by_what_it_follows() {
     for s in ["絶対そう。", "家からそう。", "そう。"] {
         assert!(has(s, "そう", "ko-so-a-do"), "{s}");
     }
+    // With its copula: "so", not hearsay, which follows a clause.
+    for s in ["絶対そうだ。", "家からそうだ。", "そうだ。"] {
+        assert!(has(s, "そう", "ko-so-a-do"), "{s}");
+    }
+    assert!(has("高そうだ。", "そうだ", "sou-da-appearance"));
     assert!(has("来るよう言った。", "よう", "you-ni-iu"));
     assert!(has("泳ぐよう走った。", "よう", "you-ni-purpose"));
     assert!(!has("食べよう。", "よう", "you-ni-purpose"));

@@ -269,6 +269,7 @@
 なんて nado/nante
 が ga-particle
 でしょう deshou
+の n-desu
 
 # 252406
 私は１０時まで、寝ずに彼を待っていた。
@@ -284,6 +285,7 @@
 の@2 no-particle
 を wo-particle
 ている te-iru
+の no-particle
 
 # 283972
 彼が早起きであると信じている。

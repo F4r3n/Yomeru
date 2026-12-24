@@ -57,6 +57,7 @@ impl Analyzer<'_> {
         grammar.retain(|m| !m.entries.is_empty());
         around.hidden_endings(grammar, &mut added);
         particle.extend(split_demo(text, grammar));
+        particle.extend(bare_no(text, grammar));
         if let Some(e) = around.entry(PointId::Demo) {
             added.extend(
                 any_demo(text, grammar)
@@ -99,6 +100,62 @@ fn any_demo<'a>(
             }
             && !grammar.iter().any(held)
     })
+}
+
+/// Where a の no point holds is, by the words around it:
+/// - after a clause, the のだ of an explanation before a guess or なら
+///   (知らないのかもしれない, 行ったのでしょう), or the の that makes a noun
+///   of it before a particle (行くのと同じ, 泣かせておくのも);
+/// - between two nouns, one the dictionary has as an adverb, a な adjective
+///   or a stem (ちょっとの間, 最高の一日, 捕らわれの身), or after a digit or
+///   a quote (２、３の質問).
+fn bare_no(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, PointId)> {
+    const GUESSES: [&str; 10] = [
+        "かもしれ",
+        "かも知れ",
+        "でしょう",
+        "だろう",
+        "なら",
+        "では",
+        "じゃ",
+        "かしら",
+        "かな",
+        "に違いな",
+    ];
+    let read = |w: &Word| {
+        let next = text.word_starting(w.end());
+        let Some(prev) = text.word_ending(w.start) else {
+            let c = text.chars.get(w.start.checked_sub(1)?)?;
+            return (next.is_some() && ("」』".contains(*c) || japanese_utils::is_numeral(*c)))
+                .then_some(PointId::NoParticle);
+        };
+        let noun_made = [Reason::MasuStem, Reason::Nominalization, Reason::Adverbial]
+            .iter()
+            .any(|&r| prev.reasons == Reasons::of(&[r]));
+        if !noun_made && head_before(text, w.start).is(After::Predicate) {
+            let after = |t: &str| text.starts_at(w.end(), t);
+            return if GUESSES.iter().any(|g| after(g)) {
+                Some(PointId::NDesu)
+            } else {
+                next.is_some_and(|n| ["と", "も", "とは", "って"].contains(&text.word(n)))
+                    .then_some(PointId::NoNominalizer)
+            };
+        }
+        // そんなの, こういうの: "one", no noun before it.
+        (prev.class != Class::Prenominal
+            && next.is_some_and(|n| !matches!(n.class, Class::Particle | Class::Auxiliary)))
+        .then_some(PointId::NoParticle)
+    };
+    text.words
+        .iter()
+        .filter(|w| {
+            text.word(w) == "の"
+                && !grammar
+                    .iter()
+                    .any(|m| m.start <= w.start && w.start < m.end())
+        })
+        .filter_map(|w| Some((w.start, read(w)?)))
+        .collect()
 }
 
 /// でも the breakdown reads as で + も (地域でも被害が, see the text

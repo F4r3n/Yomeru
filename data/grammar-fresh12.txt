@@ -59,6 +59,7 @@
 ではない desu
 ない nai-form
 ない@3 nai-form
+の@2 no-nominalizer
 
 # 270434
 人々はみんなとても忙しそうで、みんな忙しそうに見えました。

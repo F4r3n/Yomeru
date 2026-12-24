@@ -432,6 +432,7 @@
 への particle-plus-no
 は wa-particle
 である de-aru
+の no-particle
 
 # 443905
 また最多出演者は北島三郎さんで42回目。

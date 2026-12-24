@@ -146,6 +146,7 @@
 として to-shite
 を wo-particle
 した ta-form
+の no-particle
 
 # 1693207
 スポーツニッポンの別の記事によると、はるなさんは今回、日本テレビの番組の企画で参加。
@@ -939,3 +940,4 @@
 と to-quote
 った ta-form
 た@3 ta-form
+の no-particle

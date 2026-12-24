@@ -214,6 +214,7 @@
 を情報源とし wo-to-suru
 を wo-particle
 ている te-iru
+の no-particle
 
 # 21733012
 3つの氷体はそれぞれ別々の氷河として扱われる見通し。
@@ -464,6 +465,7 @@
 を wo-particle
 ている te-iru
 と to-particle
+の no-particle
 
 # 38920003
 台風は今後西寄りに進み、ベトナムに接近・上陸すると予想されている。
@@ -483,6 +485,7 @@
 とされている to-iwarete-iru
 されている passive
 ている te-iru
+の no-particle
 
 # 43800008
 なお投票の詳細については非公開とされている。
@@ -922,6 +925,7 @@
 なお nao
 は wa-particle
 である de-aru
+の no-particle
 
 # 25639003
 前年までは「夏のケイバまつり」としてイベントが組まれてきた。

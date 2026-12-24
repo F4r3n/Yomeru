@@ -353,6 +353,7 @@
 に ni-particle
 は wa-particle
 がある ga-aru
+の no-particle
 
 # 24061
 家族全員が集まってパーティーを開いた日は、母の最高の日だった。
@@ -482,6 +483,7 @@
 はもちろん wa-mochiron
 も@2 mo-particle
 だった desu
+の@3 no-nominalizer
 
 # 239439
 元気を出せ。そのうちすべてうまくいくだろう。
@@ -524,6 +526,7 @@
 は wa-particle
 を wo-particle
 した ta-form
+の no-particle
 
 # 267548
 小さな子どもでもその名前を知っている。
@@ -564,6 +567,7 @@
 でしょう deshou
 った ta-form
 な@2 na-adjective
+の@2 n-desu
 
 # 309667
 彼女の美しさはたとえようもない。
