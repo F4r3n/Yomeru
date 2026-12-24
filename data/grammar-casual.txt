@@ -640,6 +640,7 @@
 で de-particle
 どきなさい te-oku
 なさい nasai
+ちょっと chotto
 
 # 2988418
 出来るだけ早く帰ってきてね。

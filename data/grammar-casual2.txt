@@ -634,6 +634,7 @@
 は wa-particle
 早く ku-adverb
 必要がある hitsuyou-ga-aru
+ちょっと chotto
 
 # 912162
 大統領は減税によって、低迷している経済を活性化させることを望んでいる。

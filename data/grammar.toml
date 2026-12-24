@@ -131,7 +131,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 1003
+next_seq = 1006
 
 [[point]]
 id = "te-mo-ii"
@@ -1477,6 +1477,48 @@ examples = [
   { source = "yomeru", id = "y2", ja = "あの店、高い{よな}。", en = "That place is pricey, isn't it?" },
 ]
 final = true
+
+[[point]]
+id = "chotto"
+seq = 1003
+pattern = "ちょっと"
+forms = []
+jlpt = "N5"
+rank = 133
+meaning = "a little; softens a request or a refusal"
+formation = [
+  "ちょっと + Verb / Adjective   (ちょっと待って, ちょっと高い)",
+  "Noun + は + ちょっと…   (明日はちょっと…: a refusal)",
+  "ちょっとした + Noun   (ちょっとした問題)",
+]
+explanation = """
+A small amount or a short time, but often it is only there to make a \
+sentence gentler.
+
+Softening a request:
+ちょっと手伝って — Can you give me a hand?
+
+Turning something down, with the rest left unsaid:
+明日はちょっと… — Tomorrow's a bit difficult…
+
+Getting someone's attention:
+ちょっとすみません — Excuse me a moment."""
+notes = [
+  "An unfinished 〜はちょっと… is a complete \"no\": don't wait for the rest.",
+  "Before a negative, 難しい or 無理, it softens the answer, not the degree:\nちょっとわかりません — I'm afraid I don't know.",
+  "Before praise it can mean \"pretty, quite\":\nちょっといい店 — A pretty nice place.",
+  "ちょっとした is \"a small, a minor\", or \"quite a\":\nちょっとした問題 — A small problem.",
+  "Said sharply on its own, ちょっと！ is a complaint: \"Hey!\"",
+  "少し is also \"a little\", but it doesn't refuse or call out to someone.",
+]
+related = ["te-kudasai"]
+examples = [
+  { tatoeba = "41823_204649", ja = "それを{ちょっと}見せてください。", en = "Let me have a look at it." },
+  { tatoeba = "12621_202736", ja = "{ちょっと}待ってね。", en = "Just a minute." },
+  { tatoeba = "40104_202869", ja = "{ちょっと}、どこへ行くの？", en = "Hey, where are you going?" },
+  { source = "yomeru", id = "y1", ja = "「日曜日、映画に行かない？」「日曜日は{ちょっと}…」", en = "\"Want to see a movie on Sunday?\" \"Sunday's a little…\"" },
+  { source = "yomeru", id = "y2", ja = "それは{ちょっと}難しいですね。", en = "I'm afraid that would be a bit difficult." },
+]
 
 [[point]]
 id = "wo-particle"
@@ -14056,6 +14098,42 @@ examples = [
 ]
 
 [[point]]
+id = "doumo"
+seq = 1004
+pattern = "どうも"
+forms = []
+jlpt = "N3"
+rank = 538
+meaning = "somehow (something is off); it seems; (thanks) very much"
+formation = [
+  "どうも + negative or unwelcome statement   (どうも変だ)",
+  "どうも + Phrase + ようだ / らしい",
+  "どうも + ありがとう / すみません",
+]
+explanation = """
+Something isn't right, and you can't say exactly why:
+どうも調子が悪い — I don't feel right somehow.
+
+A guess from what you have noticed:
+どうも道を間違えたようだ — It looks like we took a wrong turn.
+
+Strengthening thanks or an apology:
+どうもありがとう — Thank you very much."""
+notes = [
+  "Without 〜ようだ or 〜らしい, what follows is negative or unwelcome:\n×どうも元気だ",
+  "On its own, どうも is a light \"thanks\", \"sorry\" or \"hi\". To a superior, say the whole phrase.",
+  "どうしても + negative is \"just can't, however hard I try\"; どうも only says that something is off.",
+]
+related = ["doushitemo", "you-da", "rashii"]
+examples = [
+  { tatoeba = "38380_201173", ja = "{どうも}熱があるらしい。", en = "I seem to have a temperature." },
+  { tatoeba = "38382_201175", ja = "{どうも}電話の故障のようです。", en = "It seems that there is something wrong with the telephone." },
+  { source = "yomeru", id = "y1", ja = "今日は{どうも}集中できない。", en = "Somehow I can't concentrate today." },
+  { source = "yomeru", id = "y2", ja = "あの人の話は{どうも}信じられない。", en = "Somehow I can't believe what that person says." },
+  { source = "yomeru", id = "y3", ja = "遅れて{どうも}すみません。", en = "I'm very sorry I'm late." },
+]
+
+[[point]]
 id = "moshikashitara"
 seq = 394
 pattern = "もしかしたら"
@@ -22353,7 +22431,7 @@ before a "but". On its own, 確かに! is "true!" in conversation.
 確かに高いけど、おいしい — It's true it's expensive, but it's tasty."""
 notes = [
   "Without に, 確か is \"if I remember right\":\n確か火曜日だった — It was Tuesday, I think.",
-  "確かに is sure, 確か is a half-sure memory.",
+  "確かに is sure, 確か is a half-sure memory. 確か works for a plan you remember, but not for a guess about the future (use たぶん):\n確か、試験は来週だ — The exam's next week, if I remember right.\n×確か来週は寒いだろう",
   "It agrees or confirms; it is not the \"Certainly!\" of granting a request: say いいですよ or もちろん.",
 ]
 related = ["mochiron", "kitto"]
@@ -22397,6 +22475,36 @@ examples = [
   { source = "yomeru", id = "y1", ja = "{せいぜい}楽しんできてね。", en = "Enjoy yourself as much as you can." },
   { source = "yomeru", id = "y2", ja = "私の給料では、この部屋が{せいぜい}だ。", en = "On my salary, this room is the best I can manage." },
   { source = "yomeru", id = "y3", ja = "一日一時間が{せいぜい}だ。", en = "An hour a day is the most I can manage." },
+]
+
+[[point]]
+id = "semete"
+seq = 1005
+pattern = "せめて"
+forms = []
+jlpt = "N2"
+rank = 544
+meaning = "at least (the least I'd settle for)"
+formation = [
+  "せめて + Phrase + wish, request or advice",
+  "せめて + Noun + だけでも / ぐらいは   (せめて名前だけでも)",
+]
+explanation = """
+What you really want is out of reach, so you name the least you would \
+accept.
+
+せめて一日休みたい — I'd like at least one day off."""
+notes = [
+  "The sentence ends in a wish, request, advice or regret: 〜たい, 〜てください, 〜べきだ, 〜のに, 〜ばよかった.",
+  "For a plain minimum or an estimate, use 少なくとも:\n少なくとも百人いた — There were at least a hundred people.\n×せめて百人いた",
+]
+related = ["seizei", "nai-made-mo"]
+examples = [
+  { tatoeba = "51284_213996", ja = "{せめて}謝ってくれてもいいのに。", en = "He might at least apologize." },
+  { tatoeba = "51283_213995", ja = "{せめて}日常会話ができるくらいになりたい。", en = "At the very least, I'd like to be able to have everyday conversations." },
+  { source = "yomeru", id = "y1", ja = "{せめて}週に一日は休みたい。", en = "I want at least one day off a week." },
+  { source = "yomeru", id = "y2", ja = "{せめて}電話ぐらいしてよ。", en = "You could at least call me." },
+  { source = "yomeru", id = "y3", ja = "{せめて}名前だけでも教えてください。", en = "Please at least tell me your name." },
 ]
 
 [[point]]

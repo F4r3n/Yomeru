@@ -127,6 +127,7 @@
 てください te-kudasai
 ます masu
 から kara-reason
+ちょっと chotto
 
 # 1327462
 映画が若者の間で流行している。
