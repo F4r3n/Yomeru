@@ -22,6 +22,31 @@ fn not_chosen(w: &Word) -> bool {
         .contains(&w.base.as_str())
 }
 
+/// Whether よく or よくも goes with the verb a な at `at` follows, which then
+/// marvels at it (よく食べるな "you sure eat a lot"). Not across another verb
+/// (よく切れる包丁を使うな) or a comma; a て-form belongs to the verb (よく
+/// やってくれるな).
+fn yoku_before(text: &Text<'_>, at: usize) -> bool {
+    let Some(verb) = text.word_ending(at) else {
+        return false;
+    };
+    let mut from = verb.start;
+    for w in text.words_in(0, verb.start).iter().rev() {
+        if w.end() != from {
+            return false;
+        }
+        if ["よく", "よくも"].contains(&text.word(w)) {
+            return true;
+        }
+        if matches!(w.class, Class::Verb | Class::Adjective) && !w.reasons.contains(Reason::TeForm)
+        {
+            return false;
+        }
+        from = w.start;
+    }
+    false
+}
+
 /// Whether a な at `at` can marvel or wish: after an adjective (いいな,
 /// 行きたいな), the copula (きれいだな), a past or polite form (行ったな),
 /// たら, だろう, のに, けど, or a verb nobody chooses to do (必要があるな).
@@ -185,11 +210,13 @@ impl PatternStart<'_> {
             // Don't-do-it な goes after a verb one can choose to do: after
             // ある, a state or a potential (必要があるな, 見えるな) it
             // marvels.
-            PointId::NaProhibition => text.word_ending(start).is_some_and(not_chosen),
+            PointId::NaProhibition => {
+                text.word_ending(start).is_some_and(not_chosen) || yoku_before(text, start)
+            }
             // The short な of なあ closes a sentence, or a quoted one
             // (いいなと思う), that can't be a don't-do-it な's.
             PointId::Naa if matched == "な" => {
-                !(marvels_after(text, start)
+                !((marvels_after(text, start) || yoku_before(text, start))
                     && (ends_here(text, after, true)
                         || text.starts_at(after, "と")
                         || text.starts_at(after, "って")))

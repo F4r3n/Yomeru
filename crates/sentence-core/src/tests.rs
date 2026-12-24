@@ -115,6 +115,7 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(98, "", "そう", vec![P::Adverb], "so"),
             word(99, "", "から", vec![P::Particle], "from"),
             word(100, "絶対", "ぜったい", vec![P::Adverb, P::AdjectiveNa], "absolutely"),
+            word(101, "", "よく", vec![P::Adverb], "often, well"),
         ]))
         .unwrap();
         let toml = format!(
@@ -543,6 +544,13 @@ fn a_short_na_marvels_or_forbids_by_what_it_follows() {
     }
     // 冷ます ends like the polite ます.
     for s in ["走るな", "冷ますな"] {
+        assert_eq!(points(s), ["na-prohibition"], "{s}");
+    }
+    // よく goes with the verb, unless another verb comes between.
+    for s in ["よく食べるな", "よく本を食べるな。"] {
+        assert_eq!(points(s), ["naa"], "{s}");
+    }
+    for s in ["よく食べる人と走るな", "よく、走るな"] {
         assert_eq!(points(s), ["na-prohibition"], "{s}");
     }
     // A な adjective's な before its noun, and な joined to more.

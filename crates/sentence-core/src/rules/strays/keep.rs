@@ -56,6 +56,9 @@ const EVENTS: [&str; 22] = [
 /// この, その, あの, どの.
 const KOSOADO_NO: [&str; 4] = ["その", "この", "あの", "どの"];
 
+/// "Way", whose がない is "it can't be helped", not "there is no".
+const WAY: [&str; 4] = ["仕方", "しかた", "しよう", "しょう"];
+
 /// The particle a こと point's match ends in (ことを, ことに), and where.
 fn ending_particle(spot: &Spot<'_>) -> Option<(usize, PointId)> {
     let id = match spot.spelled.strip_prefix("こと")? {
@@ -92,6 +95,16 @@ impl Around<'_> {
             // 〜ない point: なかなか面白い, いいえ、少しも stand without one.
             PointId::AmariNai => spelled.contains("ない") || self.negative_after(end),
             PointId::Yo => self.ends(end),
+            // 仕方がない: JMdict's phrase says it whole.
+            PointId::GaAru => !WAY.iter().any(|w| {
+                start.checked_sub(w.chars().count()).is_some_and(|from| {
+                    self.text.slice(from, start) == Some(w) && !self.inside_word(from)
+                }) && nothing_after(self.text, start + 1)
+            }),
+            // しか of しかたがない.
+            PointId::ShikaNai => {
+                !(self.text.starts_at(start, "しかたが") || self.text.starts_at(start, "しかたな"))
+            }
             // 私たちが必要とするもの: 必要とする "to require", with no がある (not 必要となる).
             PointId::HitsuyouGaAru => {
                 let keep = !(spelled.ends_with("必要")
@@ -396,6 +409,16 @@ mod tests {
     fn you_ni_after_a_past_verb_is_as() {
         assert!(!keeps("食べたように", 3, 3, PointId::YouNiPurpose).0);
         assert!(keeps("食べるように", 3, 3, PointId::YouNiPurpose).0);
+    }
+
+    #[test]
+    fn no_way_isnt_there_is_no() {
+        for s in ["仕方がない", "仕方がありません"] {
+            assert!(!keeps(s, 2, s.chars().count() - 2, PointId::GaAru).0, "{s}");
+        }
+        assert!(keeps("仕方がある", 2, 3, PointId::GaAru).0);
+        assert!(keeps("本がない", 1, 3, PointId::GaAru).0);
+        assert!(!keeps("しかたがない", 0, 2, PointId::ShikaNai).0);
     }
 
     #[test]
