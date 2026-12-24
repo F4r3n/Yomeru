@@ -57,6 +57,7 @@ impl Around<'_> {
             || self.trying(m, spot)
             || self.ni_suru(m, spot)
             || self.looks_like(m, spot)
+            || self.thats_so(m, spot, added)
             || self.so_that(m, spot)
             || self.te_yo(m, spot, added)
             || self.ni_verb(m, spot, added)
@@ -159,11 +160,86 @@ impl Around<'_> {
             && m.read_as(self.dict, PointId::SouDaAppearance)
     }
 
+    /// 絶対そうだ, 私もそうだ: そう "so" and the copula. The hearsay そうだ
+    /// follows a whole clause (降るそうだ, 学生だそうだ), the looks-like one
+    /// a stem (おいしそうだ), which rules the hearsay out.
+    fn thats_so(
+        &self,
+        m: &mut GrammarMatch,
+        spot: &Spot<'_>,
+        added: &mut Vec<GrammarMatch>,
+    ) -> bool {
+        // なさそう, よさそう are the looks-like point's own forms, which
+        // hold the そうです of なさそうです too.
+        let own = |t: &str| ["なさ", "よさ"].contains(&t);
+        if m.has(PointId::SouDaHearsay) && spot.spelled.strip_suffix("そう").is_some_and(own) {
+            return m.read_as(self.dict, PointId::SouDaAppearance);
+        }
+        let copula = spot
+            .spelled
+            .strip_prefix("そう")
+            .is_some_and(|rest| rest.starts_with(['だ', 'で']));
+        if !copula || !(m.has(PointId::SouDaHearsay) || m.has(PointId::SouDaAppearance)) {
+            return false;
+        }
+        match head_before(self.text, spot.start) {
+            // そうだ、行こう: it opens the clause.
+            Head::Nothing if !self.after_char(spot.start, '」') => {}
+            Head::Word {
+                word: w, text: t, ..
+            } => {
+                // 食べたそうだ: "ate, I hear", or たい's stem. A plain form
+                // may spell another verb's stem (ない, 綯う's).
+                let clause = w.reasons.contains(Reason::Past)
+                    || t == "だ"
+                    || (w.class == Class::Adjective && t.ends_with('い'))
+                    || (w.class == Class::Verb && w.reasons.is_empty() && w.base == t)
+                    || (w.class == Class::Expression
+                        && t.ends_with([
+                            'う', 'く', 'ぐ', 'す', 'つ', 'ぬ', 'ぶ', 'む', 'る', 'い', 'た', 'だ',
+                        ]));
+                if clause {
+                    return m.has(PointId::SouDaHearsay)
+                        && !w.reasons.contains(Reason::Past)
+                        && m.read_as(self.dict, PointId::SouDaHearsay);
+                }
+                if self.on_a_stem(spot.start) {
+                    return m.read_as(self.dict, PointId::SouDaAppearance);
+                }
+                if head_before(self.text, spot.start).is(After::Predicate) {
+                    return false;
+                }
+            }
+            Head::Text(t) if own(t) => {
+                m.entries.clear();
+                return true;
+            }
+            // In a word's middle, or after 」, a digit or a Latin word.
+            _ => return false,
+        }
+        let Some(desu) = self.entry(PointId::Desu) else {
+            return false;
+        };
+        if !m.read_as(self.dict, PointId::KoSoADo) {
+            return false;
+        }
+        added.push(GrammarMatch::new(
+            spot.start + 2,
+            spot.len - 2,
+            vec![desu],
+            MatchKind::Text,
+        ));
+        m.move_to(spot.start, 2);
+        true
+    }
+
     /// Whether what ends at `at` is a verb's or adjective's stem. Of the
     /// words that are one only by their spelling, not から (辛い), nor the
     /// な-adjectives also said before "so" (絶対そう, 本当そう).
     fn on_a_stem(&self, at: usize) -> bool {
-        const BEFORE_SO: [&str; 10] = [
+        const BEFORE_SO: [&str; 12] = [
+            "また",
+            "又",
             "そう",
             "絶対",
             "本当",
@@ -182,6 +258,10 @@ impl Around<'_> {
         else {
             return head.is(After::MasuStem) || head.is(After::AdjectiveStem);
         };
+        // 良くなりそう, 良さそう, なさそう: read as a particle and a noun.
+        if ["なり", "良さ", "よさ", "なさ"].contains(t) {
+            return true;
+        }
         !matches!(
             w.class,
             Class::Particle | Class::Conjunction | Class::Prenominal

@@ -4,8 +4,6 @@ use crate::*;
 
 impl Analyzer<'_> {
     /// Readings of the copula the matcher can't tell by spelling:
-    /// - そうです opening a sentence is そう + です "that's right", not
-    ///   hearsay, which follows what was heard (雨だそうです);
     /// - で after a な adjective, before a comma, is its て form "is …,
     ///   and" (内気で、…), not the particle; after a noun too, when the
     ///   clause's topic (は, のは) is what it names (船体は約60mで、,
@@ -16,14 +14,7 @@ impl Analyzer<'_> {
     pub(crate) fn copula(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         for m in grammar.iter_mut() {
             let spelled = text.slice(m.start, m.end());
-            if m.is_only(PointId::SouDaHearsay) {
-                if spelled == Some("そうです")
-                    && matches!(head_before(text, m.start), Head::Nothing)
-                    && m.read_as(self.dict, PointId::Desu)
-                {
-                    m.move_to(m.start + 2, 2);
-                }
-            } else if m.is_only(PointId::Desu) {
+            if m.is_only(PointId::Desu) {
                 if spelled == Some("じゃない") && isnt_it(text, m.start, m.end()) {
                     m.read_as(self.dict, PointId::JaNaiKa);
                 }
