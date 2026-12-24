@@ -116,6 +116,8 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(99, "", "から", vec![P::Particle], "from"),
             word(100, "絶対", "ぜったい", vec![P::Adverb, P::AdjectiveNa], "absolutely"),
             word(101, "", "よく", vec![P::Adverb], "often, well"),
+            word(102, "仕方がない", "しかたがない", vec![P::Expression, P::Adjective], "it can't be helped"),
+            word(103, "仕方", "しかた", vec![P::Noun], "way"),
         ]))
         .unwrap();
         let toml = format!(
@@ -485,6 +487,22 @@ fn a_bare_nari_is_narus_stem() {
     assert!(has("学校になり、", "になり"));
     assert!(has("高くなり、", "くなり"));
     assert!(!has("学校なり、", "校なり"));
+}
+
+#[test]
+fn shikata_ga_nai_is_one_word() {
+    for (s, len) in [
+        ("仕方がない。", 5),
+        ("仕方がなかった。", 7),
+        ("仕方がありません。", 8),
+    ] {
+        let b = Analyzer::new(dict()).analyze(s);
+        let words: Vec<_> = b.words.iter().map(|w| (w.len, w.base.as_str())).collect();
+        assert_eq!(words, [(len, "仕方がない")], "{s}");
+        assert!(b.phrases.is_empty(), "{s}");
+    }
+    let b = Analyzer::new(dict()).analyze("仕方が高い。");
+    assert!(b.words.len() > 1);
 }
 
 #[test]

@@ -6,6 +6,9 @@ use crate::*;
 /// The most chars after a phrase read along when splitting it.
 const MAX_PHRASE_CONTEXT: usize = 12;
 
+/// "Way", whose がない is "it can't be helped", not "there is no".
+pub(crate) const WAY: [&str; 4] = ["仕方", "しかた", "しよう", "しょう"];
+
 /// `words` with each phrase ([`Word::phrase`]) replaced by its words, and
 /// the phrases split. `hand` is the sentence as the hand costs read it
 /// ([`segment::segment_with`]): a word [`segment`] keeps whole that is
@@ -71,7 +74,57 @@ pub(crate) fn split_phrases(
             None => out.push(w),
         }
     }
+    join_no_way(chars, &mut out, &mut phrases);
     (out, phrases)
+}
+
+/// 仕方|が|ない as one word, as しょうがない is: its words' meanings hide
+/// its own. With the polite 仕方がありません, which JMdict doesn't list.
+fn join_no_way(chars: &[char], words: &mut Vec<Word>, phrases: &mut Vec<Word>) {
+    let mut from = 0;
+    while let Some(start) = words.get(from).map(|w| w.start) {
+        let rest = chars.get(start..).unwrap_or_default();
+        let way = WAY.iter().find(|w| {
+            let n = w.chars().count();
+            rest.iter().take(n).copied().eq(w.chars()) && rest.get(n) == Some(&'が')
+        });
+        let joined = way.and_then(|way| {
+            let n = way.chars().count() + 1;
+            let to = words.iter().position(|w| w.start == start + n)?;
+            let last = words.get(to)?;
+            let polite = ["ある", "有る"].contains(&last.base.as_str());
+            if !(["ない", "無い"].contains(&last.base.as_str())
+                || polite && last.reasons.contains(Reason::Negative))
+            {
+                return None;
+            }
+            let base = format!("{way}がない");
+            let entry = entries_spelled(&base).next()?;
+            // The ない is the word's own: only ありません's politeness shows.
+            let reasons = if polite {
+                last.reasons.without(Reason::Negative)
+            } else {
+                last.reasons
+            };
+            let word = Word {
+                start,
+                len: n + last.len,
+                entry: Some(entry),
+                base,
+                reasons,
+                class: Class::Expression,
+                stem: n + last.stem,
+                attach: n + last.attach,
+                phrase: false,
+            };
+            Some((to, word))
+        });
+        if let Some((to, word)) = joined {
+            phrases.retain(|p| p.end() <= word.start || word.end() <= p.start);
+            words.splice(from..=to, [word]);
+        }
+        from += 1;
+    }
 }
 
 /// The hand words tiling `w` when they are two or more dictionary words

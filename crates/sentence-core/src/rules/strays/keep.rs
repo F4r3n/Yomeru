@@ -1,6 +1,7 @@
 //! Points of a match the words around it rule out, one rule per point.
 
 use super::around::{Around, Spot, nothing_after, question};
+use crate::phrases::WAY;
 use crate::*;
 
 /// Nouns of a sense: がする after them is "there is a smell, a sound…".
@@ -56,9 +57,6 @@ const EVENTS: [&str; 22] = [
 /// この, その, あの, どの.
 const KOSOADO_NO: [&str; 4] = ["その", "この", "あの", "どの"];
 
-/// "Way", whose がない is "it can't be helped", not "there is no".
-const WAY: [&str; 4] = ["仕方", "しかた", "しよう", "しょう"];
-
 /// The particle a こと point's match ends in (ことを, ことに), and where.
 fn ending_particle(spot: &Spot<'_>) -> Option<(usize, PointId)> {
     let id = match spot.spelled.strip_prefix("こと")? {
@@ -95,7 +93,7 @@ impl Around<'_> {
             // 〜ない point: なかなか面白い, いいえ、少しも stand without one.
             PointId::AmariNai => spelled.contains("ない") || self.negative_after(end),
             PointId::Yo => self.ends(end),
-            // 仕方がない: JMdict's phrase says it whole.
+            // 仕方がない is a word of its own (`join_no_way`).
             PointId::GaAru => !WAY.iter().any(|w| {
                 start.checked_sub(w.chars().count()).is_some_and(|from| {
                     self.text.slice(from, start) == Some(w) && !self.inside_word(from)
