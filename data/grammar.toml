@@ -2078,7 +2078,7 @@ notes = [
   "At the end of a sentence it takes だ or です instead:\n部屋は静かだ — The room is quiet.",
   "きれい and 嫌い end in い but are な-adjectives:\nきれいな花 — A pretty flower",
   "同じ, \"same\", takes no な before a noun:\n同じ人 — The same person",
-  "な also comes before の, ので and のに:\n静かなので、よく眠れる — It's quiet, so I sleep well.",
+  "な also comes before の, ので and のに, after a noun too:\n静かなので、よく眠れる — It's quiet, so I sleep well.\n病気なのを知らなかった — I didn't know they were ill.",
 ]
 related = ["i-adjective-forms", "desu", "node"]
 homographs = ["na-prohibition", "naa"]

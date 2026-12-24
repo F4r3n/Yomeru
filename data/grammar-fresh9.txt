@@ -618,6 +618,7 @@
 のは no-nominalizer
 の@2 no-particle
 だ desu
+な na-adjective
 
 # 64801
 オレゴンの友人のブラウン氏があす私たちを訪ねてきます。

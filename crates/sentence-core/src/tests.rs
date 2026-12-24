@@ -594,7 +594,13 @@ fn a_short_na_marvels_or_forbids_by_what_it_follows() {
         assert_eq!(points(s), ["na-prohibition"], "{s}");
     }
     // A な adjective's な before its noun, and な joined to more.
-    for s in ["きれいな本", "静かな学校に行く"] {
+    // Or before a comma, or after a word listed as a noun.
+    for s in [
+        "きれいな本",
+        "静かな学校に行く",
+        "きれいな、高い本",
+        "学校な本",
+    ] {
         assert_eq!(points(s), ["na-adjective"], "{s}");
     }
     assert!(points("きれいなので").is_empty());

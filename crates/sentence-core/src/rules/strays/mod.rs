@@ -76,7 +76,76 @@ impl Analyzer<'_> {
             }
         }
         grammar.extend(added);
+        for (at, len, id) in bare_na(text, grammar) {
+            // いい人|なの|でしょう: the な joins the の that explains.
+            if let Some(m) = grammar
+                .iter_mut()
+                .find(|m| id == PointId::NDesu && m.start == at + 1 && m.len == 1 && m.has(id))
+            {
+                m.move_to(at, 2);
+            } else if let Some(e) = around.entry(id) {
+                grammar.push(GrammarMatch::new(at, len, vec![e], MatchKind::Text));
+            }
+        }
     }
+}
+
+/// What a な no point holds is, as the start and length of its point:
+/// - before の or ん, the のだ of an explanation (きれいなんだろう,
+///   本当なのだろうか), or a な adjective's where the の makes a noun
+///   (頑固なのは);
+/// - ような written その様な, or after どの;
+/// - a な adjective's before a noun, though the dictionary has it as a noun
+///   (高齢な両親), or before a comma (いやな、古い家);
+/// - ending the sentence, なあ after a clause that can't be forbidden
+///   (気に入らんな, ようにな) or a set phrase (ありがとうな).
+fn bare_na(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, usize, PointId)> {
+    const THANKS: [&str; 5] = ["ありがとう", "ごめん", "すまん", "よろしく", "悪い"];
+    let held = |at: usize| grammar.iter().find(|m| m.start <= at && at < m.end());
+    let read = |w: &Word| {
+        let (at, end) = (w.start, w.end());
+        let prev = text.word_ending(at)?;
+        let before = text.word(prev);
+        if text.starts_at(end, "ん") {
+            return Some((at, 1, PointId::NDesu));
+        }
+        if text.starts_at(end, "の") {
+            let noun = held(end).is_some_and(|m| m.has(PointId::NoNominalizer));
+            let id = if noun {
+                PointId::NaAdjective
+            } else {
+                PointId::NDesu
+            };
+            return Some((at, 1, id));
+        }
+        if ends_here(text, end, false) {
+            let marvels = THANKS.contains(&before)
+                || before.ends_with("だろ")
+                || before.ends_with("ように")
+                || (prev.reasons.contains(Reason::Negative) && before.ends_with('ん'));
+            return marvels.then_some((at, 1, PointId::Naa));
+        }
+        for (you, n) in [("よう", 2), ("様", 1)] {
+            if before.ends_with(you) && prev.class == Class::NaAdjective {
+                return Some((at - n, n + 1, PointId::NoYouNa));
+            }
+        }
+        let na_adjective = prev
+            .entry
+            .is_some_and(|e| segment::classes(e).contains(Class::NaAdjective));
+        let noun_next = text
+            .word_starting(end)
+            .is_some_and(|n| matches!(n.class, Class::Noun | Class::Unknown));
+        // 今|なお "still", read as 今|な|お….
+        let links = (prev.class == Class::Noun && noun_next && before != "今")
+            || (na_adjective && text.chars.get(end) == Some(&'、'));
+        links.then_some((at, 1, PointId::NaAdjective))
+    };
+    text.words
+        .iter()
+        .filter(|w| text.word(w) == "な" && held(w.start).is_none())
+        .filter_map(read)
+        .collect()
 }
 
 /// Where a question word's でも is "any" (誰でも, いつでも, 誰とでも), even
