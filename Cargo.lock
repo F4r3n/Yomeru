@@ -8309,6 +8309,7 @@ dependencies = [
  "kanjidic-types",
  "log",
  "manganis",
+ "serde",
  "serde_json",
  "srs-core",
  "tokio",

@@ -818,7 +818,7 @@ fn ProductionInput(
 
 /// The words hint: each word's dictionary form, reading and meaning.
 #[component]
-fn WordHints(words: Vec<WordHint>) -> Element {
+pub(super) fn WordHints(words: Vec<WordHint>) -> Element {
     rsx! {
         if words.is_empty() {
             div { class: "muted grammar-words-none", "No words to hint here." }
@@ -843,11 +843,15 @@ fn WordHints(words: Vec<WordHint>) -> Element {
 /// point marked in the reference, and the point. `accepted`: the check
 /// found the point in the answer.
 #[component]
-fn ProductionBack(
+pub(super) fn ProductionBack(
     point: GrammarEntry,
     example: Example,
     answer: String,
     accepted: bool,
+    /// Only the sentences, for training, which says the rest itself: the
+    /// answer when it differs, and the reference.
+    #[props(default)]
+    compact: bool,
 ) -> Element {
     let reference = plain(&example.ja);
     let typed = !answer.trim().is_empty();
@@ -899,7 +903,7 @@ fn ProductionBack(
         })
         .collect();
     // The English rarely says how polite to be: a note on an accepted answer, never a miss.
-    let register_note = if !(typed && accepted) {
+    let register_note = if compact || !(typed && accepted) {
         None
     } else {
         match (register(&answer), register(compared)) {
@@ -913,14 +917,14 @@ fn ProductionBack(
         }
     };
     let tone_notes = match words.as_ref().map(|w| (w.get(&answer), w.get(compared))) {
-        Some((Some(a), Some(b))) if typed => {
+        Some((Some(a), Some(b))) if typed && !compact => {
             let in_point: &[bool] = if also.is_none() { &in_point } else { &[] };
             word_notes(&answer, a, compared, b, in_point, &d)
         }
         _ => Vec::new(),
     };
     // A check-accepted answer says so: the marks alone don't show it's right.
-    let accepted_note = if typed && accepted {
+    let accepted_note = if typed && accepted && !compact {
         Some(if !has_marks(&d) {
             if also.is_some() {
                 "✓ Matches another correct answer."
@@ -960,12 +964,13 @@ fn ProductionBack(
             in_point.get(k).copied().unwrap_or(false),
         )
     });
+    let show_answer = typed && !(compact && !has_marks(&d) && also.is_none());
     rsx! {
         div { class: "grammar-back",
             if let Some(note) = accepted_note {
                 div { class: "grammar-verdict ok", role: "status", "{note}" }
             }
-            if typed {
+            if show_answer {
                 div { class: "grammar-your-answer",
                     div { class: "muted", "Your answer" }
                     div { class: "jp", lang: "ja",
@@ -987,7 +992,7 @@ fn ProductionBack(
             }
             div { class: "grammar-examples",
                 div { class: "grammar-example",
-                    if typed {
+                    if show_answer {
                         div { class: "muted", "Reference" }
                     }
                     TappableExample {
@@ -1008,12 +1013,14 @@ fn ProductionBack(
                 div { key: "{note}", class: "grammar-verdict register", "{note}" }
             }
             // The point's card, closed: a tap opens its full explanation.
+            if !compact {
             div { class: "grammar-back-point",
                 GrammarEntryCard {
                     entry: point.clone(),
                     on_search: None,
                     deck_button: false,
                 }
+            }
             }
         }
     }

@@ -98,7 +98,7 @@ impl Diff {
 /// (コーヒーを飲みたい, コーヒーが飲みたい): the particle, then a verb stem
 /// of at most [`MAX_STEM`] chars, then たい, たく, たかっ, たけれ or たが.
 /// Either particle is right there.
-fn desire_objects(text: &str) -> Vec<usize> {
+pub(super) fn desire_objects(text: &str) -> Vec<usize> {
     let chars: Vec<char> = text.chars().collect();
     let desire = |at: usize| {
         let rest = chars.get(at..).unwrap_or_default();
@@ -222,7 +222,7 @@ const TOPICS: &[(&str, &[char])] = &[
 
 /// The chars of a 私は / 僕が / あなたは the sentence starts with (spaces
 /// aside), with a 、 after it.
-fn leading_topic(text: &str) -> Option<Range<usize>> {
+pub(super) fn leading_topic(text: &str) -> Option<Range<usize>> {
     let chars: Vec<char> = text.chars().collect();
     let start = chars.iter().take_while(|c| c.is_whitespace()).count();
     let rest = chars.get(start..)?;

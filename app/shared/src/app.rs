@@ -5,8 +5,8 @@ use dioxus::prelude::*;
 use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
-    grammar_coverage, kanji_coverage, kanji_finder, kanji_list, lookup, new_kanji, new_words,
-    privacy, review, sentence, settings, stats, word_coverage, word_list,
+    grammar_coverage, grammar_train, kanji_coverage, kanji_finder, kanji_list, lookup, new_kanji,
+    new_words, privacy, review, sentence, settings, stats, word_coverage, word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, ThemeChoice, global_css};
@@ -111,6 +111,8 @@ mod route {
             GrammarList {},
             #[route("/grammar-coverage")]
             GrammarCoverage {},
+            #[route("/grammar-train")]
+            GrammarTrain {},
             #[route("/settings")]
             Settings {},
             #[route("/privacy")]
@@ -594,7 +596,7 @@ fn nav_active(to: &Route, current: &Route) -> bool {
             )
             | (
                 Route::NewGrammar {},
-                Route::GrammarList {} | Route::GrammarCoverage {}
+                Route::GrammarList {} | Route::GrammarCoverage {} | Route::GrammarTrain {}
             )
     ) {
         return true;
@@ -647,13 +649,14 @@ fn use_due_counts() {
 static STAGED: GlobalSignal<HashMap<CardKind, usize>> = Signal::global(HashMap::new);
 
 /// A section's tabs: Staged, List and Coverage, with how many items of `kind`
-/// are staged.
+/// are staged, then Train where there is one.
 #[component]
 fn SectionTabs(
     kind: CardKind,
     staged: Route,
     list: Route,
     coverage: Route,
+    train: Option<Route>,
     current: Route,
 ) -> Element {
     // A resource, so a newer count cancels one still running.
@@ -668,11 +671,12 @@ fn SectionTabs(
         Some(n) => format!("Staged · {n}"),
         None => "Staged".to_string(),
     };
-    let tabs = [
+    let mut tabs = vec![
         (staged, staged_label),
         (list, "List".to_string()),
         (coverage, "Coverage".to_string()),
     ];
+    tabs.extend(train.map(|to| (to, "Train".to_string())));
     rsx! {
         div { class: "page-tabs",
             for (to, label) in tabs {
@@ -720,6 +724,7 @@ fn GrammarTabs(current: Route) -> Element {
             staged: Route::NewGrammar {},
             list: Route::GrammarList {},
             coverage: Route::GrammarCoverage {},
+            train: Route::GrammarTrain {},
             current,
         }
     }
@@ -809,6 +814,16 @@ fn GrammarCoverage() -> Element {
     rsx! {
         GrammarTabs { current: Route::GrammarCoverage {} }
         grammar_coverage::GrammarCoverage {}
+    }
+}
+#[component]
+fn GrammarTrain() -> Element {
+    rsx! {
+        // A session has "Stop here" to leave it.
+        if !*grammar_train::IN_SESSION.read() {
+            GrammarTabs { current: Route::GrammarTrain {} }
+        }
+        grammar_train::GrammarTrain {}
     }
 }
 #[component]

@@ -23,7 +23,7 @@ use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
 const ADD_NEXT: usize = 3;
 
 /// A tab of the page: a level's standard grammar, or a variety's.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Tab {
     Level(Jlpt),
     Variety(Variety),
@@ -31,7 +31,7 @@ pub(crate) enum Tab {
 
 impl Tab {
     /// Every tab, in the bar's order: the levels, then the registers.
-    const ALL: [Tab; 7] = [
+    pub(crate) const ALL: [Tab; 7] = [
         Tab::Level(Jlpt::N5),
         Tab::Level(Jlpt::N4),
         Tab::Level(Jlpt::N3),
@@ -41,7 +41,7 @@ impl Tab {
         Tab::Variety(Variety::Slang),
     ];
 
-    fn holds(self, p: &GrammarSummary) -> bool {
+    pub(crate) fn holds(self, p: &GrammarSummary) -> bool {
         match self {
             Tab::Level(l) => p.variety.is_none() && p.jlpt == l,
             Tab::Variety(r) => p.variety == Some(r),

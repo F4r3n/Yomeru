@@ -102,6 +102,14 @@ pub fn hiragana_to_katakana(input: &str) -> String {
         .collect()
 }
 
+/// A katakana char as hiragana; any other as it is.
+pub(crate) fn to_hiragana(c: char) -> char {
+    match c {
+        'ァ'..='ヶ' => char::from_u32(u32::from(c) - 0x60).unwrap_or(c),
+        _ => c,
+    }
+}
+
 /// Hepburn romaji → hiragana. Mirrors `extension/src/options/romaji.ts`.
 pub fn romaji_to_hiragana(input: &str) -> String {
     let s = input.to_lowercase();
@@ -184,6 +192,82 @@ pub fn romaji_to_hiragana(input: &str) -> String {
     }
 
     out
+}
+
+/// Whether `text` has any kana or kanji: romaji alone doesn't.
+pub fn has_japanese(text: &str) -> bool {
+    use japanese_utils::{is_hiragana, is_kanji, is_katakana};
+    text.chars()
+        .any(|c| is_hiragana(c) || is_katakana(c) || is_kanji(c))
+}
+
+/// A typed Japanese answer with its romaji in hiragana, also while it is
+/// being typed ("nagar" → ながr). Words apart: "wa", "o" and "e" after
+/// another word are the particles (kyou wa → きょうは), and the spaces
+/// go. A word with a capital past its first letter, or all in capitals,
+/// stays (iPhone, CD, Tシャツ; not the "Nagara" a phone capitalizes). So does everything that isn't ASCII letters.
+pub fn answer_to_kana(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    // The space before a run, dropped if one side of it is romaji.
+    let mut space = String::new();
+    let mut rest = text;
+    let mut after_romaji = false;
+    while let Some(c) = rest.chars().next() {
+        if c.is_whitespace() {
+            space.push(c);
+            rest = rest.get(c.len_utf8()..).unwrap_or_default();
+            continue;
+        }
+        let letter = |c: char| c.is_ascii_alphabetic() || matches!(c, '-' | '\'' | '’');
+        let run_end = rest.find(|c| !letter(c)).unwrap_or(rest.len());
+        let (run, tail) = rest.split_at(run_end);
+        let capitals = run.chars().skip(1).any(|c| c.is_ascii_uppercase())
+            || !run.chars().any(|c| c.is_ascii_lowercase());
+        // "O" alone: a phone's capital, for を.
+        let lone_vowel =
+            out.is_empty() && tail.trim().is_empty() && matches!(run, "A" | "I" | "U" | "E" | "O");
+        if !capitals || lone_vowel {
+            match run {
+                "wa" if !out.is_empty() => out.push('は'),
+                "o" if !out.is_empty() => out.push('を'),
+                "e" if !out.is_empty() => out.push('へ'),
+                _ => out.push_str(&romaji_to_hiragana(run).replace('-', "ー")),
+            }
+            space.clear();
+            after_romaji = true;
+            rest = tail;
+            continue;
+        }
+        if !after_romaji {
+            out.push_str(&space);
+        }
+        space.clear();
+        after_romaji = false;
+        if run.is_empty() {
+            out.push(c);
+            rest = rest.get(c.len_utf8()..).unwrap_or_default();
+        } else {
+            out.push_str(run);
+            rest = tail;
+        }
+    }
+    out
+}
+
+/// Kana by its sound, for comparing with an answer typed in romaji, which
+/// can't tell は from わ, を from お, へ from え, づ from ず or ぢ from じ, nor
+/// katakana from hiragana.
+pub fn sound(kana: &str) -> String {
+    kana.chars()
+        .map(|c| match to_hiragana(c) {
+            'は' => 'わ',
+            'を' => 'お',
+            'へ' => 'え',
+            'づ' => 'ず',
+            'ぢ' => 'じ',
+            other => other,
+        })
+        .collect()
 }
 
 fn lookup_romaji(c: &str) -> Option<&'static str> {
@@ -322,6 +406,41 @@ fn lookup_romaji(c: &str) -> Option<&'static str> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn romaji_alone_is_not_japanese() {
+        assert!(!has_japanese("kyou wa nichiyoubi desu."));
+        assert!(has_japanese("OKです") && has_japanese("ＦＡＸも"));
+    }
+
+    #[test]
+    fn a_typed_answer_is_read_as_kana() {
+        for (typed, kana) in [
+            ("nagara", "ながら"),
+            ("nagar", "ながr"),
+            ("ja nai", "じゃない"),
+            ("kyou wa nichiyoubi desu", "きょうはにちようびです"),
+            ("hon o yomu.", "ほんをよむ."),
+            ("gakkou e iku", "がっこうへいく"),
+            ("wa", "わ"),
+            ("ko-hi-", "こーひー"),
+            // Japanese, or both.
+            ("ながら", "ながら"),
+            ("今日 は", "今日 は"),
+            ("今日wa日曜日desu", "今日は日曜日です"),
+            ("CDをkau", "CDをかう"),
+            ("Tシャツ", "Tシャツ"),
+            ("iPhone", "iPhone"),
+            ("O", "お"),
+            ("Eメール", "Eメール"),
+            ("Nagara", "ながら"),
+            ("", ""),
+        ] {
+            assert_eq!(answer_to_kana(typed), kana, "{typed}");
+        }
+        assert_eq!(sound("には"), sound("にわ"));
+        assert_eq!(sound("ヲ"), sound("お"));
+    }
 
     #[test]
     fn a_query_finds_the_form_it_spells() {

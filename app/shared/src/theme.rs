@@ -1585,6 +1585,45 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .grammar-words .r { color: var(--subtext); font-size: 13px; }
 .grammar-words .g { font-size: 14px; }
 .grammar-words-none { margin-top: 10px; font-size: 13px; }
+/* Grammar training: the setup, then a sentence with its point blanked. */
+.train-setup { display: flex; flex-direction: column; gap: 14px; }
+.train-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.train-modes button {
+    padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--card); color: var(--text); font-size: 15px; font-weight: 600;
+}
+.train-modes button.active { border-color: var(--accent); color: var(--accent); }
+.train-summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+.train-settings { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+.train-setup .page-tabs { margin-bottom: 0; }
+.train-setup > .page-tabs button { padding: 5px 9px; }
+.train-settings button.link:first-child { padding-left: 0; }
+.train-range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
+.train-range input { width: 5em; }
+.train-points { max-height: 420px; overflow-y: auto; }
+.train-points .word-row { cursor: pointer; }
+.train-row input[type="checkbox"] { width: auto; margin: 0; flex-shrink: 0; }
+.train-sentence { font-size: 22px; line-height: 1.7; }
+.train-blank {
+    display: inline-block; min-width: 4em; margin: 0 4px; padding: 0 6px;
+    border-bottom: 2px solid var(--accent); color: var(--accent); text-align: center;
+}
+.train-base { font-size: 15px; color: var(--subtext); }
+.train-actions { justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.train-links { display: flex; flex-wrap: wrap; }
+.train-links button.link { font-size: 13px; }
+.train-links button.link:first-child { padding-left: 0; }
+.train-actions .train-links { margin-right: auto; }
+/* The point under an answer: one line, its explanation folded. */
+.train-point {
+    display: flex; align-items: baseline; gap: 8px; width: 100%; margin-top: 10px;
+    padding: 6px 0; background: transparent; color: var(--subtext); text-align: left;
+    /* Buttons do not inherit the font, and theirs may lack Japanese. */
+    font-family: inherit; font-weight: 400;
+}
+.train-point:hover:not(:disabled) { color: var(--text); opacity: 1; }
+.train-point .w { color: var(--text); font-size: 16px; font-weight: 600; flex-shrink: 0; }
+.train-point .g { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
 /* The full explanation unfolds on the card, like the lookup expansion panel. */
 .grammar-full { animation: expand-in 0.18s ease-out; }
 @media (prefers-reduced-motion: reduce) { .grammar-full { animation: none; } }

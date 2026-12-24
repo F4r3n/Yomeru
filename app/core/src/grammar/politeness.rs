@@ -284,9 +284,14 @@ fn members(a: &SentenceWord, b: &SentenceWord) -> Option<(&'static Member, &'sta
         .filter(|(x, y)| x.tone != y.tone)
 }
 
+/// Whether `a` and `b` say the same in different tones (食べる, 召し上がる).
+pub(super) fn same_family(a: &SentenceWord, b: &SentenceWord) -> bool {
+    members(a, b).is_some()
+}
+
 /// Whether a noun is used as a verb, with する (購入した). An older server
 /// doesn't say: then no.
-fn has_suru(w: &SentenceWord) -> bool {
+pub(super) fn has_suru(w: &SentenceWord) -> bool {
     w.reasons
         .as_ref()
         .is_some_and(|r| r.iter().any(|r| r == "suru-stem"))
@@ -341,16 +346,11 @@ fn written_as(written: &str, form: &str) -> Option<usize> {
 }
 
 fn hiragana(text: &str) -> String {
-    text.chars()
-        .map(|c| match c {
-            'ァ'..='ヶ' => char::from_u32(u32::from(c) - 0x60).unwrap_or(c),
-            _ => c,
-        })
-        .collect()
+    text.chars().map(crate::romaji::to_hiragana).collect()
 }
 
 /// Whether an entry is first a verb.
-fn is_verb(e: &WordEntry) -> bool {
+pub(super) fn is_verb(e: &WordEntry) -> bool {
     e.senses
         .iter()
         .take(1)

@@ -3,6 +3,7 @@
 
 use super::Keys;
 use super::compare::ignored;
+use crate::romaji::to_hiragana;
 
 /// The sentence compared by sound: each kanji of a word `words` found
 /// ([`crate::platform::DictClient::sentence_words`] of this `text`) stands
@@ -70,7 +71,7 @@ fn word_reading(
             continue;
         }
         for reading in &entry.reading_forms {
-            let reading: Vec<char> = reading.text.chars().map(hiragana).collect();
+            let reading: Vec<char> = reading.text.chars().map(to_hiragana).collect();
             let Some(parts) = align(&runs, &reading) else {
                 continue;
             };
@@ -133,7 +134,7 @@ fn align(runs: &[(bool, Vec<char>)], reading: &[char]) -> Option<Vec<Vec<char>>>
         return reading.is_empty().then(Vec::new);
     };
     if !is_kanji {
-        let run: Vec<char> = run.iter().copied().map(hiragana).collect();
+        let run: Vec<char> = run.iter().copied().map(to_hiragana).collect();
         return reading
             .strip_prefix(run.as_slice())
             .and_then(|r| align(rest, r));
@@ -154,12 +155,4 @@ fn find(surface: &[char], run: &[char], from: usize) -> Option<usize> {
         return None;
     }
     (from..surface.len()).find(|&i| surface.get(i..i + run.len()) == Some(run))
-}
-
-/// Katakana as hiragana; other chars unchanged.
-fn hiragana(c: char) -> char {
-    match c {
-        'ァ'..='ヶ' => char::from_u32(c as u32 - 0x60).unwrap_or(c),
-        _ => c,
-    }
 }
