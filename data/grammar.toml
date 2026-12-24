@@ -6321,6 +6321,7 @@ Comparing:
 Giving an example:
 東京のような大きい町 — A big city like Tokyo"""
 notes = [
+  "After a past verb, or in そのように, このように, it is \"as, in that way\":\n前に言ったように、明日は休みだ — As I said before, tomorrow's a day off.",
   "The casual equivalent is みたいな / みたいに, with no の: 東京みたいな町.",
   "A verb can also come before ような:\n夢を見ているような気持ち — A feeling as if I were dreaming",
   "Not ように \"so that\" after a verb (you-ni-purpose), which has no の.",

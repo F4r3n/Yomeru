@@ -66,6 +66,7 @@
 に@3 ni-particle
 ませんか masen-ka
 ません masu
+に ni-particle
 
 # 41051
 たくさんのイヌが生きています。

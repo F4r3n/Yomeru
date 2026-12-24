@@ -642,6 +642,7 @@
 あなたのおうちの皆様によろしく。
 の no-particle
 の@2 no-particle
+に ni-particle
 
 # 260611
 彼の言っていることに注目した。

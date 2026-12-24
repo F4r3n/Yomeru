@@ -210,6 +210,7 @@
 と to-particle
 がある ga-aru
 の no-particle
+に ni-particle
 
 # 285154
 彼に電話を使わせてあげなさい。
@@ -527,6 +528,7 @@
 # 38887
 ご両親によろしくお伝えください。
 お伝えください o-kudasai
+に ni-particle
 
 # 317221
 彼女は夜にひとりで出歩くべきではない。
@@ -575,6 +577,7 @@
 は wa-particle
 なければならなかった nakereba-naranai
 な na-adjective
+に ni-particle
 
 # 238838
 月は優しい光を投げかけた。

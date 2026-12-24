@@ -672,6 +672,7 @@
 どの ko-so-a-do
 れる passive
 のでしょうか no-darou-ka
+ように no-you-na
 
 # 327364
 椅子とかテーブルとかの搬入はどうするの？
@@ -1237,6 +1238,7 @@
 くれ command-form
 てくれ te-kureru
 った ta-form
+ように no-you-na
 
 # 311360
 彼女はその知らせを聞くと喜びのあまりわっと泣き出した。
@@ -1564,6 +1566,7 @@
 を wo-particle
 に@3 ni-particle
 した ta-form
+に@4 ni-particle
 
 # 627359
 いつまでもあなたのことを覚えているでしょう。
@@ -2129,6 +2132,7 @@
 を wo-particle
 のだろうか no-darou-ka
 った ta-form
+ように no-you-na
 
 # 254203
 私はそのような規則に従わなかった。
@@ -2413,6 +2417,7 @@
 は@2 wa-particle
 その ko-so-a-do
 ていない te-iru
+ように no-you-na
 
 # 269633
 神のみぞが知る。

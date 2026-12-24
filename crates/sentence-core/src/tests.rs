@@ -559,6 +559,9 @@ fn a_bare_sou_or_you_is_read_by_what_it_follows() {
     assert!(has("来るよう言った。", "よう", "you-ni-iu"));
     assert!(has("泳ぐよう走った。", "よう", "you-ni-purpose"));
     assert!(!has("食べよう。", "よう", "you-ni-purpose"));
+    // 食べたように: "as", のように's, not "so that".
+    assert!(has("食べたように走った。", "ように", "no-you-na"));
+    assert!(has("食べるように走った。", "ように", "you-ni-purpose"));
 }
 
 #[test]

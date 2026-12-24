@@ -308,6 +308,7 @@
 # 38481
 どうぞ御両親によろしくお伝えください。
 お伝えください o-kudasai
+に ni-particle
 
 # 256061
 私は一人でその仕事を終えた。
@@ -365,6 +366,7 @@
 ば ba
 のです n-desu
 か@2 ka-particle/question-ka
+ように no-you-na
 
 # 245754
 子供たちは掛け算を暗記している。
@@ -727,6 +729,7 @@
 に@2 ni-particle
 れている passive
 な na-adjective
+ように no-you-na
 
 # 63168
 キャロルはスペイン語を勉強している。

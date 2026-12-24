@@ -29,7 +29,9 @@ const SENSES: [&str; 20] = [
 ];
 
 /// Nouns of a time or event that don't take する.
-const EVENTS: [&str; 22] = [
+const EVENTS: [&str; 24] = [
+    "コンサート",
+    "ライブ",
     "授業",
     "試合",
     "会議",
@@ -55,7 +57,7 @@ const EVENTS: [&str; 22] = [
 ];
 
 /// この, その, あの, どの.
-const KOSOADO_NO: [&str; 4] = ["その", "この", "あの", "どの"];
+pub(super) const KOSOADO_NO: [&str; 4] = ["その", "この", "あの", "どの"];
 
 /// The particle a こと point's match ends in (ことを, ことに), and where.
 fn ending_particle(spot: &Spot<'_>) -> Option<(usize, PointId)> {

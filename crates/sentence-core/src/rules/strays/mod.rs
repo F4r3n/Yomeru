@@ -58,6 +58,7 @@ impl Analyzer<'_> {
         around.hidden_endings(grammar, &mut added);
         particle.extend(split_demo(text, grammar));
         particle.extend(bare_no(text, grammar));
+        particle.extend(bare_ni(text, grammar));
         if let Some(e) = around.entry(PointId::Demo) {
             added.extend(
                 any_demo(text, grammar)
@@ -65,7 +66,10 @@ impl Analyzer<'_> {
             );
         }
         for (start, id) in particle {
-            if !grammar.iter().any(|m| m.start == start && m.len == 1)
+            if !grammar
+                .iter()
+                .chain(&added)
+                .any(|m| m.start == start && m.len == 1)
                 && let Some(e) = around.entry(id)
             {
                 added.push(GrammarMatch::new(start, 1, vec![e], MatchKind::Text));
@@ -100,6 +104,30 @@ fn any_demo<'a>(
             }
             && !grammar.iter().any(held)
     })
+}
+
+/// Where a に after a noun is held by no point, one having been ruled out
+/// (私の前に, 今週末に) or none reading it (一時間に６キロ, お母さんに
+/// よろしく): the particle.
+fn bare_ni(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, PointId)> {
+    text.words
+        .iter()
+        .filter(|w| {
+            text.word(w) == "に"
+                && text.word_ending(w.start).is_some_and(|p| {
+                    p.reasons.is_empty()
+                        && !text.word(p).ends_with("よう")
+                        && matches!(
+                            p.class,
+                            Class::Noun | Class::Suffix | Class::Unknown | Class::Adverb
+                        )
+                })
+                && !grammar
+                    .iter()
+                    .any(|m| m.start <= w.start && w.start < m.end())
+        })
+        .map(|w| (w.start, PointId::NiParticle))
+        .collect()
 }
 
 /// Where a の no point holds is, by the words around it:

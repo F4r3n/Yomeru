@@ -2,6 +2,7 @@
 //! gives the match its reading and is the last done to it.
 
 use super::around::{Around, Spot, question};
+use super::keep::KOSOADO_NO;
 use crate::*;
 
 /// Verbs of asking or telling, whose よう(に) is what is asked.
@@ -58,6 +59,7 @@ impl Around<'_> {
             || self.ni_suru(m, spot)
             || self.looks_like(m, spot)
             || self.thats_so(m, spot, added)
+            || self.in_the_way(m, spot)
             || self.so_that(m, spot)
             || self.te_yo(m, spot, added)
             || self.ni_verb(m, spot, added)
@@ -269,6 +271,23 @@ impl Around<'_> {
             && (w.reasons.contains(Reason::MasuStem)
                 || head.is(After::MasuStem)
                 || head.is(After::AdjectiveStem))
+    }
+
+    /// 前に言ったように, そのように考える: "as, in that way", the like of
+    /// のように, not "so that".
+    fn in_the_way(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        m.has(PointId::YouNiPurpose)
+            && spot.spelled == "ように"
+            && (self
+                .text
+                .word_ending(spot.start)
+                .is_some_and(|w| w.reasons.contains(Reason::Past))
+                || spot
+                    .start
+                    .checked_sub(2)
+                    .and_then(|from| self.text.slice(from, spot.start))
+                    .is_some_and(|t| KOSOADO_NO.contains(&t)))
+            && m.read_as(self.dict, PointId::NoYouNa)
     }
 
     /// 間に合うよう急いだ: ように "so that" without its に, after a verb's

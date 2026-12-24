@@ -665,6 +665,7 @@
 て te-form-sequence
 後 go-after
 した ta-form
+に ni-particle
 
 # 237914
 契約者と話すまでは最終的な予算を計算することはできません。

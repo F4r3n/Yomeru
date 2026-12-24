@@ -317,7 +317,8 @@ fn grammar_found_on_the_words() {
 }
 
 /// Prints the breakdown of each of `BREAKDOWN=文。,文。`, for a look at
-/// one sentence.
+/// one sentence. With `UNCOVERED=に,が`, also those words no point holds,
+/// each with its neighbours.
 #[test]
 #[ignore = "debug: BREAKDOWN=… JMDICT_BIN=… cargo test … breakdown_of -- --ignored --nocapture"]
 fn breakdown_of() {
@@ -329,6 +330,11 @@ fn breakdown_of() {
     let analyzer = Analyzer::new(&dict);
     let cut =
         |s: &str, start: usize, len: usize| -> String { s.chars().skip(start).take(len).collect() };
+    let uncovered: Vec<String> = std::env::var("UNCOVERED")
+        .unwrap_or_default()
+        .split(',')
+        .map(str::to_owned)
+        .collect();
     for s in std::env::var("BREAKDOWN").unwrap_or_default().split(',') {
         let b = analyzer.analyze(s);
         let words: Vec<String> = b
@@ -371,6 +377,26 @@ fn breakdown_of() {
                 m.kind,
                 ids.join(", ")
             );
+        }
+        for (i, w) in b.words.iter().enumerate() {
+            let held = |m: &GrammarMatch| {
+                m.pieces
+                    .iter()
+                    .any(|&(at, n)| at < w.start + w.len && w.start < at + n)
+            };
+            if uncovered.contains(&cut(s, w.start, w.len)) && !b.grammar.iter().any(held) {
+                let near = |i: Option<usize>| {
+                    i.and_then(|i| b.words.get(i)).map_or(String::new(), |w| {
+                        format!("{}:{:?}", cut(s, w.start, w.len), w.class)
+                    })
+                };
+                eprintln!(
+                    "  bare: {} [{}] {}",
+                    near(i.checked_sub(1)),
+                    cut(s, w.start, w.len),
+                    near(Some(i + 1))
+                );
+            }
         }
     }
 }

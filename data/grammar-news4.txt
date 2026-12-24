@@ -444,6 +444,7 @@
 は wa-particle
 後 go-after
 られた passive/potential-form
+に ni-particle
 
 # 2090212
 現在、同社は廃棄原価の15%を負担するなどしているという。
@@ -530,6 +531,7 @@
 を wo-particle
 にして ni-suru
 ていた te-ita
+ように no-you-na
 
 # 2177607
 共同通信によると、同撮影所は、時代劇のテーマパーク・東映太秦映画村に隣接した場所にある。
@@ -721,6 +723,7 @@
 を wo-particle
 とのこと to-no-koto-da
 とされ to-suru
+に ni-particle
 
 # 1755608
 これにより外れた部品が架線に引っ掛かり、切断したことが原因であるとみられる。
@@ -754,6 +757,7 @@
 後 go-after
 にした ni-suru
 った ta-form
+に@2 ni-particle
 
 # 331703
 この計画は火星への探査飛行の第一歩として立案されている。
