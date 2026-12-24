@@ -6,8 +6,9 @@
 //! opens its entry card under the sentence, to add it to the deck or open
 //! it in the word lookup. A word that is a grammar point of its own (a
 //! particle: は, に) opens that point's card instead. An expression
-//! JMdict lists whole (と言った, 雨が降る) shows as its words, and lists
-//! under the sentence, opening its own entry card. Each
+//! JMdict lists whole (と言った, 雨が降る) shows as its words on a tinted
+//! background, offered above the card of a word in it, and lists under the
+//! sentence, opening its own entry card. Each
 //! grammar point lists under the sentence, its text marked in it while
 //! selected.
 
@@ -199,6 +200,28 @@ pub fn SentenceBreakdownPage() -> Element {
         .zip(*phrase.read())
         .and_then(|(b, i)| b.phrases.get(i))
         .map(|w| (w.start, w.len));
+    // The expression the open word, or the selected point, is in.
+    let in_phrase = breakdown.as_ref().and_then(|b| {
+        let (start, len) = match (*word.read(), sel) {
+            (Some(i), _) => b.words.get(i).map(|w| (w.start, w.len))?,
+            (_, Some(g)) => b.grammar.get(g).map(|m| (m.start, m.len))?,
+            _ => return None,
+        };
+        let i = b
+            .phrases
+            .iter()
+            .position(|p| p.start <= start && start + len <= p.start + p.len && len < p.len)?;
+        let entry = b.phrases.get(i)?.entry.clone()?;
+        Some((i, entry))
+    });
+    let on_phrase = EventHandler::new(move |i: usize| {
+        let entry = BREAKDOWN
+            .read()
+            .as_ref()
+            .and_then(|(_, b)| b.phrases.get(i)?.entry.clone());
+        selected.set(None);
+        open_card(phrase, i, entry);
+    });
 
     rsx! {
         div {
@@ -223,9 +246,11 @@ pub fn SentenceBreakdownPage() -> Element {
                         chars: chars.clone(),
                         words: b.words.clone(),
                         grammar: b.grammar.clone(),
+                        phrases: b.phrases.clone(),
                         selected: sel,
                         open_word: *word.read(),
                         open_phrase,
+                        on_phrase,
                         on_word: EventHandler::new(move |Block { word: i, start, len }: Block| {
                             let Some(w) = BREAKDOWN.read().as_ref().and_then(|(_, b)| b.words.get(i).cloned()) else {
                                 return;
@@ -249,6 +274,16 @@ pub fn SentenceBreakdownPage() -> Element {
                                 }
                             }
                         }),
+                    }
+                    if let Some((i, entry)) = in_phrase {
+                        div { class: "sentence-in-phrase",
+                            button {
+                                class: "sentence-word-point phrase",
+                                onclick: move |_| on_phrase.call(i),
+                                span { class: "pattern", lang: "ja", {primary_headword(&entry).to_owned()} }
+                                span { class: "meaning", {dict::short_gloss(&entry)} }
+                            }
+                        }
                     }
                     if let Some(OpenWord { word: w, surface, entry, points }) = open_entry {
                         {
@@ -322,11 +357,7 @@ pub fn SentenceBreakdownPage() -> Element {
                         chars: chars.clone(),
                         phrases: b.phrases.clone(),
                         open: *phrase.read(),
-                        on_open: EventHandler::new(move |i: usize| {
-                            let entry = BREAKDOWN.read().as_ref().and_then(|(_, b)| b.phrases.get(i)?.entry.clone());
-                            selected.set(None);
-                            open_card(phrase, i, entry);
-                        }),
+                        on_open: on_phrase,
                     }
                     GrammarList {
                         chars,
@@ -386,18 +417,21 @@ pub(crate) fn reason_label(name: &str) -> String {
 
 /// The sentence as written, each word underlined (a word that is a grammar
 /// point of its own, a particle, in another colour), the text between them
-/// (digits, punctuation) as it is. The selected grammar point's text and
-/// the open word are marked.
+/// (digits, punctuation) as it is. The words of an expression share a
+/// tinted background. The selected grammar point's text and the open word
+/// are marked.
 #[component]
 fn Words(
     chars: Vec<char>,
     words: Vec<BreakdownWord>,
     grammar: Vec<BreakdownGrammar>,
+    phrases: Vec<BreakdownWord>,
     selected: Option<usize>,
     /// The word whose card is open, marked.
     open_word: Option<usize>,
     /// The text of the expression whose card is open, marked.
     open_phrase: Option<(usize, usize)>,
+    on_phrase: EventHandler<usize>,
     on_word: EventHandler<Block>,
 ) -> Element {
     let marked = |start: usize, len: usize| -> bool {
@@ -414,7 +448,9 @@ fn Words(
     // text before it.
     let mut parts: Vec<Part> = Vec::new();
     let mut at = 0;
-    for block in blocks(&chars, &words, &grammar) {
+    let blocks: Vec<Block> = blocks(&chars, &words, &grammar).collect();
+    let tinted = tinted_phrases(&blocks, &phrases);
+    for block in blocks {
         if block.start > at {
             parts.push(Part::Text {
                 start: at,
@@ -431,45 +467,110 @@ fn Words(
         });
     }
 
+    // The parts of each tinted expression together, the others alone.
+    let mut groups: Vec<(Option<Tinted>, Vec<Part>)> = Vec::new();
+    for part in parts {
+        let start = part.start();
+        let tint = tinted
+            .iter()
+            .copied()
+            .find(|t| t.start <= start && start < t.end);
+        match groups.last_mut() {
+            Some((last, group)) if tint.is_some() && *last == tint => group.push(part),
+            _ => groups.push((tint, vec![part])),
+        }
+    }
+
+    let show = |part: Part, tint: Option<Tinted>| -> Element {
+        match part {
+            Part::Block(
+                block @ Block {
+                    word: i,
+                    start,
+                    len,
+                },
+            ) if let Some(w) = words.get(i) => {
+                let mut class = String::from("sentence-word");
+                if own_point(start, len) {
+                    class.push_str(" point");
+                } else if w.entry.is_none() {
+                    class.push_str(" unknown");
+                } else if own_point(w.start, w.len) {
+                    class.push_str(" point");
+                }
+                if marked(start, len) {
+                    class.push_str(" marked");
+                }
+                if open_word == Some(i)
+                    // An open expression that is tinted deepens its tint.
+                    || tint.is_none()
+                        && open_phrase.is_some_and(|(s, n)| s <= start && start + len <= s + n)
+                {
+                    class.push_str(" open");
+                }
+                rsx! {
+                    span {
+                        class,
+                        role: "button",
+                        title: w.entry.as_ref().map(dict::short_gloss).unwrap_or_default(),
+                        onclick: move |e: MouseEvent| {
+                            e.stop_propagation();
+                            on_word.call(block);
+                        },
+                        {cut(start, len)}
+                    }
+                }
+            }
+            Part::Text { start, len } | Part::Block(Block { start, len, .. }) => rsx! {
+                span { {cut(start, len)} }
+            },
+        }
+    };
+
     rsx! {
         div { class: "card sentence-text", lang: "ja",
-            for part in parts {
-                match part {
-                    Part::Block(block @ Block { word: i, start, len }) if let Some(w) = words.get(i) => {
-                        let mut class = String::from("sentence-word");
-                        if own_point(start, len) {
-                            class.push_str(" point");
-                        } else if w.entry.is_none() {
-                            class.push_str(" unknown");
-                        } else if own_point(w.start, w.len) {
-                            class.push_str(" point");
-                        }
-                        if marked(start, len) {
-                            class.push_str(" marked");
-                        }
-                        if open_word == Some(i)
-                            || open_phrase.is_some_and(|(s, n)| s <= start && start + len <= s + n)
-                        {
-                            class.push_str(" open");
-                        }
-                        rsx! {
-                            span {
-                                key: "w{i}",
-                                class,
-                                role: "button",
-                                title: w.entry.as_ref().map(dict::short_gloss).unwrap_or_default(),
-                                onclick: move |_| on_word.call(block),
-                                {cut(start, len)}
-                            }
+            for (tint, group) in groups {
+                if let Some(t) = tint {
+                    span {
+                        key: "p{t.start}",
+                        class: if open_phrase == Some((t.start, t.end - t.start)) { "sentence-phrase open" } else { "sentence-phrase" },
+                        onclick: move |_| on_phrase.call(t.phrase),
+                        for part in group {
+                            Fragment { key: "{part.start()}", {show(part, tint)} }
                         }
                     }
-                    Part::Text { start, len } | Part::Block(Block { start, len, .. }) => rsx! {
-                        span { key: "t{start}", {cut(start, len)} }
-                    },
+                } else {
+                    for part in group {
+                        Fragment { key: "{part.start()}", {show(part, None)} }
+                    }
                 }
             }
         }
     }
+}
+
+/// An expression whose words show on a tinted background: its place in the
+/// phrases, and its span in chars.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct Tinted {
+    phrase: usize,
+    start: usize,
+    end: usize,
+}
+
+/// The expressions to tint: those made of two blocks or more. One shown as
+/// a single block (ような) is a word to the eye already.
+fn tinted_phrases(blocks: &[Block], phrases: &[BreakdownWord]) -> Vec<Tinted> {
+    phrases
+        .iter()
+        .enumerate()
+        .filter_map(|(phrase, p)| {
+            let (start, end) = (p.start, p.start + p.len);
+            let first = blocks.iter().position(|b| b.start == start)?;
+            let last = blocks.iter().position(|b| b.start + b.len == end)?;
+            (first < last).then_some(Tinted { phrase, start, end })
+        })
+        .collect()
 }
 
 /// The word or expression whose card is open.
@@ -504,6 +605,15 @@ struct Block {
 enum Part {
     Block(Block),
     Text { start: usize, len: usize },
+}
+
+impl Part {
+    fn start(&self) -> usize {
+        match self {
+            Part::Block(b) => b.start,
+            Part::Text { start, .. } => *start,
+        }
+    }
 }
 
 /// The blocks the sentence shows, in order: each word, or block of words a

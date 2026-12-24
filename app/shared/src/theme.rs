@@ -1176,6 +1176,20 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
 .sentence-word.unknown { text-decoration-style: dotted; text-decoration-color: var(--subtext); cursor: default; }
 .sentence-word.marked { background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .sentence-word.open { background: var(--accent); color: var(--on-accent); text-decoration-color: var(--on-accent); }
+/* An expression's words (気に入る), together on a tint. */
+.sentence-phrase {
+    cursor: pointer;
+    padding: 5px 3px 9px;
+    border-radius: 6px;
+    background: color-mix(in srgb, var(--yellow) 16%, transparent);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.sentence-phrase.open { background: color-mix(in srgb, var(--yellow) 34%, transparent); }
+/* The expression the open word is in, above its card. */
+.sentence-in-phrase { display: flex; margin: -4px 0 14px; }
+.sentence-word-point.phrase { border-color: var(--yellow); }
+.sentence-word-point.phrase:hover { background: color-mix(in srgb, var(--yellow) 15%, transparent); }
 .sentence-entry { margin: -6px 0 14px; }
 .sentence-entry-actions { gap: 6px; justify-content: flex-end; margin-top: 6px; }
 .sentence-form { font-size: 15px; margin-bottom: 6px; }
