@@ -501,6 +501,10 @@ fn shikata_ga_nai_is_one_word() {
         assert_eq!(words, [(len, "仕方がない")], "{s}");
         assert!(b.phrases.is_empty(), "{s}");
     }
+    // A way of doing something, there is none of.
+    let b = Analyzer::new(dict()).analyze("本の仕方がない。");
+    assert!(b.words.iter().any(|w| w.base == "仕方"));
+    assert!(b.phrases.is_empty());
     let b = Analyzer::new(dict()).analyze("仕方が高い。");
     assert!(b.words.len() > 1);
 }
@@ -534,7 +538,7 @@ fn a_question_words_demo_is_any() {
     ] {
         assert!(demo(s), "{s}");
     }
-    for s in ["何でもない。", "何でもありません。"] {
+    for s in ["何でもない。", "何でもありません。", "誰でもない。"] {
         assert!(!demo(s), "{s}");
     }
 }

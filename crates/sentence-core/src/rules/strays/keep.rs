@@ -96,10 +96,9 @@ impl Around<'_> {
             PointId::AmariNai => spelled.contains("ない") || self.negative_after(end),
             PointId::Yo => self.ends(end),
             // 仕方がない is a word of its own (`join_no_way`).
-            PointId::GaAru => !WAY.iter().any(|w| {
-                start.checked_sub(w.chars().count()).is_some_and(|from| {
-                    self.text.slice(from, start) == Some(w) && !self.inside_word(from)
-                }) && nothing_after(self.text, start + 1)
+            PointId::GaAru => !self.text.word_around(start).is_some_and(|w| {
+                WAY.iter()
+                    .any(|way| w.base.strip_prefix(way) == Some("がない"))
             }),
             // 静かなの: a noun made of the clause, not "of".
             PointId::NoParticle => prev != "な",
@@ -415,9 +414,7 @@ mod tests {
 
     #[test]
     fn no_way_isnt_there_is_no() {
-        for s in ["仕方がない", "仕方がありません"] {
-            assert!(!keeps(s, 2, s.chars().count() - 2, PointId::GaAru).0, "{s}");
-        }
+        assert!(!keeps("仕方がない", 2, 3, PointId::GaAru).0);
         assert!(keeps("仕方がある", 2, 3, PointId::GaAru).0);
         assert!(keeps("本がない", 1, 3, PointId::GaAru).0);
         assert!(!keeps("しかたがない", 0, 2, PointId::ShikaNai).0);

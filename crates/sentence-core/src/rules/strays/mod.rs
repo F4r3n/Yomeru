@@ -150,7 +150,7 @@ fn bare_na(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, usize, Poin
 
 /// Where a question word's でも is "any" (誰でも, いつでも, 誰とでも), even
 /// inside a word the dictionary lists whole, and no point holds it. Not
-/// 何でもない "it's nothing".
+/// 何でもない "it's nothing", 誰でもない "it's nobody".
 fn any_demo<'a>(
     text: &'a Text<'_>,
     grammar: &'a [GrammarMatch],
@@ -166,8 +166,7 @@ fn any_demo<'a>(
         let held = |m: &GrammarMatch| m.start < at + 2 && at < m.end();
         text.starts_at(at, "でも")
             && match (after(at), text.slice(at - 1, at)) {
-                (Some("何" | "なん"), _) => !nothing_after(text, at + 2),
-                (Some(_), _) => true,
+                (Some(_), _) => !nothing_after(text, at + 2),
                 (None, Some("に" | "と" | "へ")) => after(at - 1).is_some(),
                 _ => false,
             }

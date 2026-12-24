@@ -80,6 +80,7 @@ pub(crate) fn split_phrases(
 
 /// 仕方|が|ない as one word, as しょうがない is: its words' meanings hide
 /// its own. With the polite 仕方がありません, which JMdict doesn't list.
+/// Not after の: 説明の仕方がない has no way of explaining.
 fn join_no_way(chars: &[char], words: &mut Vec<Word>, phrases: &mut Vec<Word>) {
     let mut from = 0;
     while let Some(start) = words.get(from).map(|w| w.start) {
@@ -88,7 +89,14 @@ fn join_no_way(chars: &[char], words: &mut Vec<Word>, phrases: &mut Vec<Word>) {
             let n = w.chars().count();
             rest.iter().take(n).copied().eq(w.chars()) && rest.get(n) == Some(&'が')
         });
-        let joined = way.and_then(|way| {
+        let way_of = from
+            .checked_sub(1)
+            .and_then(|i| words.get(i))
+            .is_some_and(|w| w.end() == start && surface(chars, w) == "の");
+        if way_of && way.is_some() {
+            phrases.retain(|p| p.start != start);
+        }
+        let joined = way.filter(|_| !way_of).and_then(|way| {
             let n = way.chars().count() + 1;
             let to = words.iter().position(|w| w.start == start + n)?;
             let last = words.get(to)?;
