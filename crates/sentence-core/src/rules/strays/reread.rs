@@ -59,6 +59,8 @@ impl Around<'_> {
             || self.ni_suru(m, spot)
             || self.looks_like(m, spot)
             || self.thats_so(m, spot, added)
+            || self.partly_because(m, spot, added)
+            || self.was_once(m, spot)
             || self.in_the_way(m, spot)
             || self.so_that(m, spot)
             || self.te_yo(m, spot, added)
@@ -271,6 +273,39 @@ impl Around<'_> {
             && (w.reasons.contains(Reason::MasuStem)
                 || head.is(After::MasuStem)
                 || head.is(After::AdjectiveStem))
+    }
+
+    /// 先生だったことがある: "was once", as after a verb's past; the だった is
+    /// the copula's own match.
+    fn was_once(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        spot.prev == "だった"
+            && (m.has(PointId::KotoGaAruSometimes) || m.has(PointId::KotoWaNai))
+            && m.read_as(self.dict, PointId::TaKotoGaAru)
+    }
+
+    /// 疲れていたこともあって: "partly because", not an experience.
+    fn partly_because(
+        &self,
+        m: &mut GrammarMatch,
+        spot: &Spot<'_>,
+        added: &mut Vec<GrammarMatch>,
+    ) -> bool {
+        if !(m.has(PointId::TaKotoGaAru)
+            && spot.spelled.ends_with("こともあって")
+            && m.read_as(self.dict, PointId::KotoMoAtte))
+        {
+            return false;
+        }
+        m.move_to(spot.start + 1, spot.len - 1);
+        if let Some(e) = self.entry(PointId::TaForm) {
+            added.push(GrammarMatch::new(
+                spot.start,
+                1,
+                vec![e],
+                MatchKind::Conjugation,
+            ));
+        }
+        true
     }
 
     /// 前に言ったように, そのように考える: "as, in that way", the like of

@@ -100,6 +100,27 @@ impl Around<'_> {
                 WAY.iter()
                     .any(|way| w.base.strip_prefix(way) == Some("がない"))
             }),
+            // たいしたことない: its た isn't a past verb's.
+            PointId::TaKotoGaAru => !self
+                .text
+                .word_at(start)
+                .is_some_and(|w| w.class == Class::Prenominal || w.end() > start + 1),
+            // 大したことはない, そんなことはない: a "thing", not "no need to",
+            // which follows a verb. Its は or も shows alone.
+            PointId::KotoWaNai => {
+                let keep = !self
+                    .text
+                    .word_ending(start)
+                    .is_some_and(|w| w.class == Class::Prenominal);
+                if !keep {
+                    match self.chars.get(start + 2) {
+                        Some('は') => particle.push((start + 2, PointId::WaParticle)),
+                        Some('も') => particle.push((start + 2, PointId::MoParticle)),
+                        _ => {}
+                    }
+                }
+                keep
+            }
             // 静かなの: a noun made of the clause, not "of".
             PointId::NoParticle => prev != "な",
             // しか of しかたがない.

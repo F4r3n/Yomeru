@@ -180,7 +180,7 @@ examples = [
 id = "ta-koto-ga-aru"
 seq = 2
 pattern = "たことがある"
-forms = ["だことがある", "たことがない", "たことがあります"]
+forms = ["だことがある", "たことがない", "だことがない", "たことがあります", "たことはある", "たことはない", "たこともある", "たこともない", "たことある", "たことない", "たことのある", "たことのない", "たことさえない", "たことすらない", "たことなどない", "たことってある", "たことってない", "だことはある", "だことはない", "だこともある", "だこともない", "だことある", "だことない", "だことのある", "だことのない", "だことさえない", "だことすらない", "だことなどない", "だことってある", "だことってない"]
 jlpt = "N5"
 rank = 121
 meaning = "have done before, have the experience of"
@@ -201,8 +201,10 @@ notes = [
   "It doesn't go with habit words like いつも or よく either.",
   "Don't confuse with Verb［る］ + ことがある, \"it sometimes happens that…\".",
   "こと can't be swapped for の here.",
+  "は and も can replace が, and casual speech drops it:\n会ったことはない — I've never met them (though I may know of them).\n食べたことある？ — Have you ever eaten it?",
+  "Before a noun, が is often の:\n聞いたことのない話 — A story I've never heard",
 ]
-related = ["koto-ga-aru-sometimes"]
+related = ["koto-ga-aru-sometimes", "koto-wa-nai"]
 examples = [
   { tatoeba = "254086_160435", ja = "私はそこへ１度行っ{たことがある}。", en = "I've been there once." },
   { tatoeba = "322090_81625", ja = "本を書い{たことがあります}か。", en = "Have you ever written a book?" },
