@@ -11,7 +11,8 @@ use serde::Deserialize;
 use crate::PointId;
 use crate::format;
 use crate::types::{
-    After, AnswerCheck, Example, GrammarEntry, Inflection, Jlpt, Related, Variety, parse_marked,
+    After, AnswerCheck, Example, GrammarEntry, Inflection, Jlpt, Mood, Related, SecondHalf,
+    Variety, parse_marked,
 };
 
 #[derive(Deserialize)]
@@ -94,6 +95,20 @@ struct Point {
     /// breakdown.
     #[serde(default)]
     inside_glosses: Vec<String>,
+    /// What the clause after the point can't be, for the answer check.
+    second_half: Option<RawSecondHalf>,
+    /// Plain sentences that misuse the point, which the check must see.
+    #[serde(default)]
+    wrong: Vec<String>,
+}
+
+/// `second_half = { not = ["request"], use = "tara" }`.
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawSecondHalf {
+    not: Vec<Mood>,
+    #[serde(rename = "use")]
+    instead: Option<String>,
 }
 
 /// `check = "self"` or `check = { inflection = ["causative"] }`; left out,
@@ -359,6 +374,33 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
                 bail!("{}: reads {name:?}, not one of {}", p.id, known.join(", "));
             }
         }
+        let second_half = match p.second_half {
+            None => None,
+            Some(rule) if rule.not.is_empty() => bail!("{}: second_half rules out nothing", p.id),
+            Some(rule) => Some(SecondHalf {
+                not: rule.not,
+                instead: match rule.instead {
+                    None => None,
+                    Some(id) => Some(Related {
+                        pattern: pattern_of
+                            .get(&id)
+                            .with_context(|| format!("{}: second_half uses {id}, no entry", p.id))?
+                            .clone(),
+                        id: PointId::parse(&id)
+                            .with_context(|| format!("{}: {id} is no PointId", p.id))?,
+                    }),
+                },
+            }),
+        };
+        if !p.wrong.is_empty() && second_half.is_none() {
+            bail!(
+                "{}: wrong sentences, and no rule (second_half) they break",
+                p.id
+            );
+        }
+        if let Some(s) = p.wrong.iter().find(|s| s.contains(['{', '}', '×'])) {
+            bail!("{}: `wrong` sentences are plain: {s}", p.id);
+        }
         if p.ends && p.continues {
             bail!("{}: final and continues both set", p.id);
         }
@@ -418,6 +460,8 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             suffix: p.suffix,
             prefix: p.prefix,
             inside_glosses: p.inside_glosses,
+            second_half,
+            wrong: p.wrong,
         });
     }
 

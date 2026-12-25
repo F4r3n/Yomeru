@@ -126,6 +126,15 @@
 #                かける "half-done", 出かける "to go out" isn't. A leading
 #                `=` asks for the whole gloss ("=us", not "focus"). After
 #                `after`
+#   second_half  optional: for a point that joins two clauses, what the
+#                second can't be: second_half = { not = ["request"],
+#                use = "tara" }, of request (してください), command (しろ),
+#                invitation (しよう), wish (したい) and intention
+#                (するつもりだ); `use`, optional, is the point to use there.
+#                A typed answer that breaks it is told so. Only for a rule
+#                the references agree on, with no common exception. Last
+#   wrong        with `second_half`: plain sentences that break it, which a
+#                test checks are seen. After `second_half`
 #   hover        optional, default true; false keeps the entry out of the
 #                hover popup, reachable by search only (って would match
 #                inside 行って). One-char patterns (は, に, て) never show on
@@ -4582,6 +4591,8 @@ examples = [
 after = ["predicate"]
 no_quote = true
 no_suru = true
+second_half = { not = ["request", "command", "invitation", "wish", "intention"], use = "tara" }
+wrong = ["駅に着くと電話してください", "春になると旅行に行こう", "家に帰るとテレビを見るつもりだ"]
 
 [[point]]
 id = "nara"
@@ -6010,6 +6021,8 @@ examples = [
   { source = "yomeru", id = "y2", ja = "日曜日{なのに}、会社に行った。", en = "Even though it was Sunday, I went to work." },
   { source = "yomeru", id = "y3", ja = "せっかく作った{のに}。", en = "But I went to all the trouble of making it!" },
 ]
+second_half = { not = ["request", "command", "invitation", "wish", "intention"], use = "kedo" }
+wrong = ["雨なのに行こう", "寒いのに窓を開けてください"]
 
 [[point]]
 id = "shi"
@@ -11743,6 +11756,8 @@ examples = [
   { tatoeba = "26836_189683", ja = "雨が止ん{だとたんに}きれいな虹が出た。", en = "No sooner had it stopped raining than a beautiful rainbow appeared." },
   { source = "yomeru", id = "y1", ja = "電車に乗っ{たとたん}、眠くなった。", en = "The moment I got on the train, I got sleepy." },
 ]
+second_half = { not = ["request", "command", "invitation", "wish", "intention"] }
+wrong = ["家に着いたとたん、テレビをつけよう", "ベルが鳴ったとたんに出てください"]
 
 [[point]]
 id = "tabi-ni"
@@ -14636,6 +14651,8 @@ examples = [
   { source = "yomeru", id = "y5", ja = "「試験、難しかった？」「{ところが}、簡単だったんだ。」", en = "\"Was the exam hard?\" \"Actually, it turned out to be easy.\"" },
   { source = "yomeru", id = "y6", ja = "薬を飲んだ。{ところが}、熱は下がらなかった。", en = "I took medicine. But my fever didn't go down." },
 ]
+second_half = { not = ["request", "command", "invitation", "wish", "intention"] }
+wrong = ["ところが、行きましょう"]
 
 [[point]]
 id = "sate"
@@ -17096,6 +17113,8 @@ examples = [
   { source = "yomeru", id = "y4", ja = "母が病気な{ものですから}、今日は早く帰ります。", en = "My mother is ill, you see, so I'm going home early today." },
   { source = "yomeru", id = "y5", ja = "初めてな{ものですから}、よく分からなくて。", en = "It's my first time, you see, so I don't really understand." },
 ]
+second_half = { not = ["request", "command", "invitation", "wish", "intention"], use = "kara-reason" }
+wrong = ["近いものだから歩こう", "寒いものだから窓を閉めてください"]
 
 [[point]]
 id = "koto-dakara"
@@ -17713,6 +17732,8 @@ examples = [
   { source = "yomeru", id = "y4", ja = "計画は簡単だ。{とはいうものの}、時間はかかる。", en = "The plan is simple. That said, it will take time." },
   { source = "yomeru", id = "y5", ja = "彼は有名な{ものの}、本はあまり売れていない。", en = "Although he's famous, his books don't sell very well." },
 ]
+second_half = { not = ["request", "command", "invitation", "wish", "intention"] }
+wrong = ["雨が降っているものの、出かけよう"]
 
 [[point]]
 id = "ni-mo-kakawarazu"

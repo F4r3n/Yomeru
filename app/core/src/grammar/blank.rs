@@ -1,7 +1,7 @@
 //! An example with its grammar point blanked, for training: the answer
 //! typed in the blank, put back in the sentence and read against it.
 
-use super::{Example, Gaps, GrammarEntry, Span, Verdict, plain};
+use super::{Example, Gaps, GrammarEntry, Mood, Span, Verdict, plain};
 use crate::platform::SentenceWord;
 
 /// An example cut at its mark: `before` + `mark` + `after`.
@@ -29,6 +29,9 @@ pub enum BlankVerdict {
     /// The point is there, with this left by a typing slip (もあ for も): a
     /// free retry.
     Stray(String),
+    /// The point is there, in a sentence it can't lead to; the pattern to
+    /// use there instead, if any. A free retry.
+    Misused(Mood, Option<String>),
     /// A related point (its pattern): a free retry.
     Close(String),
     /// Not the point; the patterns of the ones used instead, if any.
@@ -208,6 +211,10 @@ impl Blank {
 /// the answer isn't the answer's (the は of 彼は in 彼は本＿＿読む).
 pub fn blank_verdict(filled: Verdict, empty: &Verdict) -> BlankVerdict {
     match (filled, empty) {
+        (Verdict::Misused { .. }, Verdict::Misused { .. }) => BlankVerdict::Wrong(Vec::new()),
+        (Verdict::Misused { mood, instead }, _) => {
+            BlankVerdict::Misused(mood, instead.map(|r| r.pattern))
+        }
         (Verdict::SelfGraded, _) => BlankVerdict::Unchecked,
         (Verdict::Accepted, Verdict::Accepted) => BlankVerdict::Wrong(Vec::new()),
         (Verdict::Accepted, _) => BlankVerdict::RightPoint,

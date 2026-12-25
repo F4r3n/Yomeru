@@ -14,7 +14,7 @@ use crate::dict::{grammar_by_seq, grammar_check, sentence_words};
 use crate::drill_log;
 use crate::example_words::TappableExample;
 use crate::grammar::{
-    AnswerCheck, Diff, Example, GrammarEntry, Jlpt, Register, Span, Verdict, WordHint,
+    AnswerCheck, Diff, Example, GrammarEntry, Jlpt, Mood, Register, Span, Verdict, WordHint,
     bare_formation, closest_also, hint_words, plain, register, sentence_diff, topic_is_optional,
     word_notes,
 };
@@ -55,6 +55,10 @@ struct GrammarResult {
 /// Where the production card on screen stands. Reset for each card.
 #[derive(Clone, Default, PartialEq)]
 struct Attempt {
+    /// The answer last told it misuses the point.
+    misused: Option<String>,
+    /// What the back says of an answer kept after that.
+    kept: Option<String>,
     answer: String,
     /// The last check's outcome, for the banner.
     verdict: Option<Verdict>,
@@ -284,8 +288,25 @@ pub(crate) fn GrammarReview() -> Element {
                     Verdict::SelfGraded
                 }
             };
+            // The same answer again: the user stands by it.
+            let kept = match &verdict {
+                Verdict::Misused { mood, .. }
+                    if attempt.peek().misused.as_ref() == Some(&a.answer) =>
+                {
+                    Some(kept_note(&point.pattern, *mood))
+                }
+                _ => None,
+            };
+            let verdict = if kept.is_some() {
+                Verdict::Accepted
+            } else {
+                verdict
+            };
             let found = matches!(verdict, Verdict::Accepted | Verdict::SelfGraded);
+            let misused = matches!(verdict, Verdict::Misused { .. }).then_some(a.answer);
             attempt.with_mut(|a| {
+                a.misused = misused;
+                a.kept = kept;
                 a.checking = false;
                 a.accepted = found;
                 a.verdict = Some(verdict);
@@ -601,6 +622,7 @@ pub(crate) fn GrammarReview() -> Element {
                 if !show_back_v {
                     if typing {
                         ProductionInput {
+                            pattern: point.pattern.clone(),
                             attempt,
                             on_check: move |_| check(),
                             on_hint: move |_| attempt.with_mut(|a| {
@@ -621,6 +643,7 @@ pub(crate) fn GrammarReview() -> Element {
                         example,
                         answer: if typing { a.answer.clone() } else { String::new() },
                         accepted: matches!(a.verdict, Some(Verdict::Accepted)),
+                        kept: a.kept.clone(),
                     }
                     if typing && !a.accepted && !a.answer.trim().is_empty() {
                         // The check can miss a valid sentence: the user is
@@ -719,10 +742,29 @@ pub(crate) fn GrammarReview() -> Element {
     }
 }
 
+/// What an answer that uses `pattern` where it can't go is told.
+pub(super) fn misused_note(pattern: &str, mood: Mood, instead: Option<&str>) -> String {
+    let use_instead = instead.map_or(String::new(), |i| format!(": use {i} there"));
+    format!(
+        "{pattern} can\u{2019}t lead to {}{use_instead}. Change it, or check again to keep it.",
+        mood.phrase()
+    )
+}
+
+/// What the back says of an answer the user kept after [`misused_note`].
+fn kept_note(pattern: &str, mood: Mood) -> String {
+    format!(
+        "Kept as you wrote it: {pattern} usually can\u{2019}t lead to {}.",
+        mood.phrase()
+    )
+}
+
 /// The front of a typed production card: the answer field, the check's
 /// banner, the hint and the give-up.
 #[component]
 fn ProductionInput(
+    /// The card's point.
+    pattern: String,
     attempt: Signal<Attempt>,
     on_check: EventHandler<()>,
     on_hint: EventHandler<()>,
@@ -749,6 +791,14 @@ fn ProductionInput(
                 ),
             ))
         }
+        Verdict::Misused { mood, instead } => Some((
+            "close",
+            misused_note(
+                &pattern,
+                *mood,
+                instead.as_ref().map(|r| r.pattern.as_str()),
+            ),
+        )),
         Verdict::NotFound => Some(("miss", "The card's point isn't in your answer yet.".into())),
         Verdict::Accepted | Verdict::SelfGraded => None,
     });
@@ -848,6 +898,9 @@ pub(super) fn ProductionBack(
     example: Example,
     answer: String,
     accepted: bool,
+    /// Said instead of "right", of an answer kept against the check.
+    #[props(default)]
+    kept: Option<String>,
     /// Only the sentences, for training, which says the rest itself: the
     /// answer when it differs, and the reference.
     #[props(default)]
@@ -903,7 +956,7 @@ pub(super) fn ProductionBack(
         })
         .collect();
     // The English rarely says how polite to be: a note on an accepted answer, never a miss.
-    let register_note = if compact || !(typed && accepted) {
+    let register_note = if compact || kept.is_some() || !(typed && accepted) {
         None
     } else {
         match (register(&answer), register(compared)) {
@@ -924,7 +977,7 @@ pub(super) fn ProductionBack(
         _ => Vec::new(),
     };
     // A check-accepted answer says so: the marks alone don't show it's right.
-    let accepted_note = if typed && accepted && !compact {
+    let accepted_note = if typed && accepted && kept.is_none() && !compact {
         Some(if !has_marks(&d) {
             if also.is_some() {
                 "✓ Matches another correct answer."
@@ -967,6 +1020,9 @@ pub(super) fn ProductionBack(
     let show_answer = typed && !(compact && !has_marks(&d) && also.is_none());
     rsx! {
         div { class: "grammar-back",
+            if let Some(note) = &kept {
+                div { class: "grammar-verdict close", role: "status", "{note}" }
+            }
             if let Some(note) = accepted_note {
                 div { class: "grammar-verdict ok", role: "status", "{note}" }
             }

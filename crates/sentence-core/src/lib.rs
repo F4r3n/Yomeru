@@ -16,6 +16,7 @@
 //!   deinflection, for the points whose answer check names a form.
 
 mod check;
+mod clause;
 mod entry;
 mod head;
 mod matchers;

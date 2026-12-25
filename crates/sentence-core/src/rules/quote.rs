@@ -4,7 +4,7 @@ use crate::*;
 use std::borrow::Cow;
 
 /// The verbs a quote's と goes with.
-const VERBS: [&str; 40] = [
+pub(crate) const VERBS: [&str; 40] = [
     "言う",
     "いう",
     "云う",

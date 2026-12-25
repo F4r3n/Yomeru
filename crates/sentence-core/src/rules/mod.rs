@@ -6,7 +6,7 @@ use crate::*;
 mod asks;
 mod casual;
 mod copula;
-mod quote;
+pub(crate) mod quote;
 mod slots;
 mod strays;
 mod time;

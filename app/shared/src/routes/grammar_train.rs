@@ -35,7 +35,7 @@ use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
 use super::grammar_coverage::Tab;
 use super::lookup_grammar::{ExampleList, GrammarExplanation, Struck};
 use super::review::shuffle;
-use super::review_grammar::{ProductionBack, WordHints};
+use super::review_grammar::{ProductionBack, WordHints, misused_note};
 
 /// A question or a lesson is on screen: the page hides its tabs.
 pub(crate) static IN_SESSION: GlobalSignal<bool> = Signal::global(|| false);
@@ -178,7 +178,8 @@ async fn judge(point: &GrammarEntry, example: &Example, answer: &str) -> (String
         grammar_check(id, &blank.fill("")).await,
     ) {
         (Ok(found), Ok(empty)) => match blank_verdict(found, &empty) {
-            BlankVerdict::RightPoint => {
+            // The rest of the sentence isn't the answer's.
+            BlankVerdict::RightPoint | BlankVerdict::Misused(..) => {
                 if let Some(slip) = form_slip(&point.pattern, &blank.mark, &fitted) {
                     BlankVerdict::Slip(slip)
                 } else if let Some(s) = blank.extra_kana(&fitted) {
@@ -1000,7 +1001,9 @@ fn Question(
                     }
                     // The same answer again: the user stands by it.
                     let verdict = match verdict {
-                        BlankVerdict::Slip(_) | BlankVerdict::Stray(_)
+                        BlankVerdict::Slip(_)
+                        | BlankVerdict::Stray(_)
+                        | BlankVerdict::Misused(..)
                             if t.verdict.as_ref() == Some(&verdict) && t.fitted == fitted =>
                         {
                             BlankVerdict::RightPoint
@@ -1013,12 +1016,16 @@ fn Question(
                         BlankVerdict::Close(_)
                         | BlankVerdict::Slip(_)
                         | BlankVerdict::Stray(_)
+                        | BlankVerdict::Misused(..)
                         | BlankVerdict::Differs(_)
                         | BlankVerdict::Unchecked => None,
                     };
                     t.revealed = !matches!(
                         verdict,
-                        BlankVerdict::Close(_) | BlankVerdict::Slip(_) | BlankVerdict::Stray(_)
+                        BlankVerdict::Close(_)
+                            | BlankVerdict::Slip(_)
+                            | BlankVerdict::Stray(_)
+                            | BlankVerdict::Misused(..)
                     );
                     // What was checked, whatever was typed meanwhile.
                     if t.revealed {
@@ -1132,6 +1139,11 @@ fn Question(
                         "{pattern} is close, but this one practises another point. Try again."
                     }
                 }
+                if let Some(BlankVerdict::Misused(mood, instead)) = &t.verdict {
+                    div { class: "grammar-verdict close", role: "status",
+                        {misused_note(&point.pattern, *mood, instead.as_deref())}
+                    }
+                }
                 if let Some(BlankVerdict::Stray(left)) = &t.verdict {
                     div { class: "grammar-verdict close", role: "status",
                         "The point is there, but "
@@ -1217,6 +1229,7 @@ fn Question(
             BlankVerdict::Close(_)
             | BlankVerdict::Slip(_)
             | BlankVerdict::Stray(_)
+            | BlankVerdict::Misused(..)
             | BlankVerdict::Unchecked,
         )
         | None => None,

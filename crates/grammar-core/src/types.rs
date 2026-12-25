@@ -215,6 +215,22 @@ pub struct GrammarEntry {
     /// out" isn't. Empty: anywhere.
     #[serde(default)]
     pub inside_glosses: Vec<String>,
+    /// What the clause after the point can't be; `None` for a point that
+    /// takes any.
+    #[serde(default)]
+    pub second_half: Option<SecondHalf>,
+    /// Sentences that misuse the point, which the answer check must see.
+    #[serde(default)]
+    pub wrong: Vec<String>,
+}
+
+/// The rule of a point that joins two clauses on what the second asks or
+/// wants (駅に着くと、… can't lead to a request).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SecondHalf {
+    pub not: Vec<Mood>,
+    /// The point to use there instead.
+    pub instead: Option<Related>,
 }
 
 impl GrammarEntry {
@@ -255,6 +271,36 @@ pub enum After {
     /// A particle or この, その…: the の of 夏休みの間, その; not a noun
     /// right before it (賢島間 is a section of a line).
     ParticleOrDemonstrative,
+}
+
+/// What a sentence's main clause asks or wants, when it isn't a plain
+/// statement: what some points can't lead to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Mood {
+    /// 電話してください, 電話して.
+    Request,
+    /// 行け, 行きなさい.
+    Command,
+    /// 行こう, 行きましょう.
+    Invitation,
+    /// 行きたい, 来てほしい.
+    Wish,
+    /// 行くつもりだ, 行こうと思う.
+    Intention,
+}
+
+impl Mood {
+    /// As in "it can't lead to a request".
+    pub fn phrase(self) -> &'static str {
+        match self {
+            Self::Request => "a request",
+            Self::Command => "a command",
+            Self::Invitation => "\u{201c}let\u{2019}s\u{201d}",
+            Self::Wish => "a wish",
+            Self::Intention => "a plan",
+        }
+    }
 }
 
 /// How a production review checks that the typed answer uses the point.

@@ -16,7 +16,8 @@ mod answer;
 
 use grammar_core::{AnswerCheck, GrammarEntry, PointId, Related, Verdict, Vocabulary};
 
-use crate::{Analyzer, GrammarMatch};
+use crate::text::Text;
+use crate::{Analyzer, GrammarMatch, clause};
 use answer::Answer;
 
 /// The shortest pattern, in chars (less its `〜`), the plain search alone
@@ -29,7 +30,8 @@ const OTHER_MIN_CHARS: usize = 2;
 
 impl Analyzer<'_> {
     /// Checks a typed production answer for the point `id`: accepted when
-    /// it uses the point, close when it uses one of the point's `related`
+    /// it uses the point, misused when it does against the point's
+    /// `second_half`, close when it uses one of the point's `related`
     /// instead, other when it uses other points.
     pub fn check_answer(&self, id: PointId, answer: &str, vocab: &impl Vocabulary) -> Verdict {
         let Some(entry) = self.dict.by_id(id) else {
@@ -40,6 +42,15 @@ impl Analyzer<'_> {
         }
         let text: String = answer.chars().filter(|c| !c.is_whitespace()).collect();
         let breakdown = self.analyze(&text);
+        if entry.second_half.is_some()
+            && let Some(misused) = clause::misused(
+                &entry,
+                &Text::new(&text, &breakdown.words),
+                &breakdown.grammar,
+            )
+        {
+            return misused;
+        }
         let answer = Answer::new(self.dict, &text, &breakdown);
         if answer.uses(&entry, vocab) {
             return Verdict::Accepted;

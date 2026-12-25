@@ -5,7 +5,7 @@
 
 pub use grammar_core::types::{bare_formation, form_runs, plain, struck_runs};
 pub use grammar_core::{
-    AnswerCheck, Example, GrammarEntry, GrammarSummary, Jlpt, PointId, Related, Rich, Span,
+    AnswerCheck, Example, GrammarEntry, GrammarSummary, Jlpt, Mood, PointId, Related, Rich, Span,
     Variety, Verdict,
 };
 
