@@ -226,6 +226,12 @@ fn typing_slips() {
         ("去年は京都にもあ行きました。", Some("あ行")),
         ("去年は京都にもけ行きました。", Some("け")),
         ("去年は京都にもk行きました。", Some("k")),
+        ("去年は京都にもに行きました。", None),
+        ("去年は京都にもにも行きました。", Some("にもにも")),
+        ("去年は京都にに行きました。", Some("にに")),
+        // One word, and で before できる.
+        ("去年は京都に行ったらいい", None),
+        ("牛乳でできている", None),
         (reference, None),
         ("去年は京都へも行った。", None),
         ("京都には去年も行きましたよ", None),
@@ -453,5 +459,5 @@ fn real_typos() {
     }
     let all = counts["all"];
     assert!(all[3] * 2 < all[0], "{} of {} passed", all[3], all[0]);
-    assert!(blanks_seen * 8 >= blanks, "{blanks_seen} of {blanks}");
+    assert!(blanks_seen * 2 >= blanks, "{blanks_seen} of {blanks}");
 }

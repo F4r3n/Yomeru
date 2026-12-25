@@ -497,6 +497,30 @@ fn gaps(
 /// prefixes, the ends of forms the words are cut at.
 const LONE_KANA: &str = "はがをにへでともかのやよねわぞぜさなだしおごばてたんぬ";
 
+/// The longest text looked for twice in a row, in chars.
+const MAX_DOUBLED: usize = 6;
+
+/// Words of `a` written twice in a row (をを, のためのため) where `reference`
+/// doesn't: both, as one text. Each copy is whole words: いい and にこにこ are
+/// one, and the でで of でできる ends inside another.
+fn doubled(a: &Sentence<'_>, reference: &str) -> Option<String> {
+    let edge = |i: usize| a.words.iter().any(|w| w.start == i || w.start + w.len == i);
+    (1..=MAX_DOUBLED).find_map(|n| {
+        a.chars.windows(2 * n).enumerate().find_map(|(i, both)| {
+            let (one, two) = both.split_at(n);
+            let text: String = both.iter().collect();
+            let words = one
+                .iter()
+                .all(|&c| japanese_utils::is_hiragana(c) || japanese_utils::is_kanji(c));
+            (one == two
+                && words
+                && [i, i + n, i + 2 * n].into_iter().all(edge)
+                && !reference.contains(&text))
+            .then_some(text)
+        })
+    })
+}
+
 /// The first kanji or katakana of `a` that no word covers and `reference`
 /// lacks. Katakana is taken as written, whole: the dictionary may know a
 /// part of a misspelt メアイー.
@@ -536,7 +560,7 @@ fn unknown_text(a: &Sentence<'_>, reference: &str) -> Option<String> {
 }
 
 /// The piece of `answer` that a typing slip seems to have left, if any: a
-/// kana that is no word there (のあ, もけ), kanji or katakana no word covers
+/// kana that is no word there (のあ, もけ), words written twice (をを), kanji or katakana no word covers
 /// and the reference doesn't have (a name it has is right), or the word that
 /// runs into one of the reference's (京都にもあ行きました reads あ行, the kana
 /// row, then きました). The grammar check only looks for its point, so it says nothing
@@ -577,6 +601,9 @@ pub fn stray(
         if let Some(x) = into {
             return Some(a.surface(x));
         }
+    }
+    if let Some(twice) = doubled(&a, reference) {
+        return Some(twice);
     }
     if let Some(unknown) = unknown_text(&a, reference) {
         return Some(unknown);

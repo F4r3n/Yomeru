@@ -156,24 +156,25 @@ impl Blank {
 
     /// The kana typed in excess when `fitted` is the sentence's own words
     /// and one more (もあ for も). Not one that can be meant: a particle
-    /// (にも for も, のは for の) or a polite お.
+    /// (にも for も, のは for の) or a polite お; the same kana twice (をを) can't.
     pub fn extra_kana(&self, fitted: &str) -> Option<String> {
         const BEFORE: &str = "にでとへをがはものおご";
         const AFTER: &str = "はもよねかさなのとにでがを";
         let (typed, mark) = (squeeze(fitted), squeeze(&self.mark));
-        let one = |rest: &str, meant: &str| {
+        let one = |rest: &str, beside: Option<char>, meant: &str| {
             let mut chars = rest.chars();
             let c = chars.next()?;
-            (chars.next().is_none() && japanese_utils::is_hiragana(c) && !meant.contains(c))
+            let meant = meant.contains(c) && beside != Some(c);
+            (chars.next().is_none() && japanese_utils::is_hiragana(c) && !meant)
                 .then(|| c.to_string())
         };
         typed
             .strip_prefix(mark.as_str())
-            .and_then(|rest| one(rest, AFTER))
+            .and_then(|rest| one(rest, mark.chars().last(), AFTER))
             .or_else(|| {
                 typed
                     .strip_suffix(mark.as_str())
-                    .and_then(|rest| one(rest, BEFORE))
+                    .and_then(|rest| one(rest, mark.chars().next(), BEFORE))
             })
     }
 
@@ -291,6 +292,7 @@ mod tests {
             ("けも", Some("け")),
             ("も", None),
             ("でも", None),
+            ("もも", Some("も")),
             ("もね", None),
             ("もあい", None),
             ("は", None),
