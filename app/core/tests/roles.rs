@@ -25,7 +25,7 @@ use std::sync::Once;
 use grammar_core::GrammarDict;
 use grammar_core::types::parse_marked;
 use yomeru_core::grammar::blank::Slip;
-use yomeru_core::grammar::{Example, Gaps, Span, plain, sentence_gaps};
+use yomeru_core::grammar::{Example, Gaps, Span, plain, sentence_gaps, stray};
 use yomeru_core::platform::SentenceWord;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
@@ -209,6 +209,37 @@ fn known_pairs() {
     assert_eq!((g.missing, g.unrelated), (vec!["日曜日".to_owned()], false));
 }
 
+fn stray_in(answer: &str, reference: &str) -> Option<String> {
+    stray(answer, &words(answer), reference, &words(reference))
+}
+
+#[test]
+#[ignore = "needs JMDICT_BIN"]
+fn typing_slips() {
+    load();
+    let reference = "去年は京都にも行きました。";
+    for (answer, left) in [
+        // あ行, the kana row, then きました.
+        ("去年は京都にもあ行きました。", Some("あ行")),
+        ("去年は京都にもけ行きました。", Some("け")),
+        ("去年は京都にもk行きました。", Some("k")),
+        (reference, None),
+        ("去年は京都へも行った。", None),
+        ("京都には去年も行きましたよ", None),
+    ] {
+        assert_eq!(stray_in(answer, reference).as_deref(), left, "{answer}");
+    }
+    // Names the dictionary lacks: the reference's, then misspelt.
+    let reference = "メアリーは台所へ飛び込んできた。";
+    for (answer, left) in [
+        ("メアリーが台所に飛び込んできた", None),
+        ("メアイーは台所へ飛び込んできた", Some("メアイー")),
+    ] {
+        assert_eq!(stray_in(answer, reference).as_deref(), left, "{answer}");
+    }
+    assert_eq!(stray_in("田中さんは休みだ", "田中さんは休んでいる"), None);
+}
+
 /// Every example against itself, then with two nouns in different roles
 /// swapped, which must show.
 #[test]
@@ -279,11 +310,19 @@ fn tanaka() {
     }
     let mut counts = BTreeMap::<&str, usize>::new();
     let mut out = String::new();
+    let mut strays = String::new();
     for (en, group) in by_en.iter().filter(|(_, g)| g.len() > 1) {
         let group: Vec<_> = group.iter().take(3).collect();
         for answer in &group {
             for reference in group.iter().filter(|r| r != &answer) {
                 let g = gaps(answer, reference);
+                if let Some(s) = stray_in(answer, reference) {
+                    *counts.entry("(stray)").or_default() += 1;
+                    writeln!(strays, "{s}\t{answer}\t{reference}").unwrap();
+                    if g.is_empty() {
+                        *counts.entry("(stray, else right)").or_default() += 1;
+                    }
+                }
                 if g.missing.is_empty() && !g.forms.is_empty() {
                     *counts.entry("(same words, forms differ)").or_default() += 1;
                 }
@@ -314,6 +353,9 @@ fn tanaka() {
         }
     }
     println!("{counts:?}");
+    for s in strays.lines().take(40) {
+        println!("  {s}");
+    }
     if let Ok(path) = std::env::var("ROLES_OUT") {
         std::fs::write(path, out).unwrap();
     }

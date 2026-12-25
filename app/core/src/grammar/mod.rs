@@ -21,7 +21,7 @@ use compare::Keys;
 pub use compare::{Diff, Register, closest_also, register, sentence_diff, topic_is_optional};
 pub use hints::{WordHint, hint_words};
 pub use politeness::{PairWord, Respect, Tone, WordPair, WordRegister, word_notes, word_pairs};
-pub use roles::{FormSlip, Gaps, RoleSlip, sentence_gaps};
+pub use roles::{FormSlip, Gaps, RoleSlip, sentence_gaps, stray};
 
 /// Deletes the grammar dictionary earlier versions downloaded and converted
 /// on the device (bee-san's, never ours to keep around). Once per device;

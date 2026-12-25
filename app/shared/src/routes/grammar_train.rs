@@ -23,7 +23,7 @@ use crate::grammar::train::{
 };
 use crate::grammar::{
     AnswerCheck, Example, Gaps, GrammarEntry, GrammarSummary, Jlpt, Verdict, WordHint, hint_words,
-    plain, sentence_diff, sentence_gaps,
+    plain, sentence_diff, sentence_gaps, stray,
 };
 use crate::icons::{Icon, IconName};
 use crate::idb::{get_all_cards, put_cards};
@@ -177,9 +177,16 @@ async fn judge(point: &GrammarEntry, example: &Example, answer: &str) -> (String
         grammar_check(id, &filled).await,
         grammar_check(id, &blank.fill("")).await,
     ) {
-        (Ok(filled), Ok(empty)) => match blank_verdict(filled, &empty) {
-            BlankVerdict::RightPoint => form_slip(&point.pattern, &blank.mark, &fitted)
-                .map_or(BlankVerdict::RightPoint, BlankVerdict::Slip),
+        (Ok(found), Ok(empty)) => match blank_verdict(found, &empty) {
+            BlankVerdict::RightPoint => {
+                if let Some(slip) = form_slip(&point.pattern, &blank.mark, &fitted) {
+                    BlankVerdict::Slip(slip)
+                } else if let Some(s) = blank.extra_kana(&fitted) {
+                    BlankVerdict::Stray(s)
+                } else {
+                    stray_in(example, &filled).await
+                }
+            }
             v => v,
         },
         (Err(e), _) | (_, Err(e)) => {
@@ -202,7 +209,7 @@ async fn judge_whole(point: &GrammarEntry, example: &Example, answer: &str) -> B
         Ok(v) => match blank_verdict(v, &Verdict::NotFound) {
             BlankVerdict::RightPoint => match whole_gaps(example, answer).await {
                 Some(g) if !g.is_empty() => BlankVerdict::Differs(g),
-                _ => BlankVerdict::RightPoint,
+                _ => stray_in(example, answer).await,
             },
             v => v,
         },
@@ -211,6 +218,25 @@ async fn judge_whole(point: &GrammarEntry, example: &Example, answer: &str) -> B
             BlankVerdict::Unchecked
         }
     }
+}
+
+/// The verdict on `answer`, which has the point: right, unless a typing slip
+/// shows against the sentence of `example` and each of its `also`.
+async fn stray_in(example: &Example, answer: &str) -> BlankVerdict {
+    let Ok(theirs) = sentence_words(answer).await else {
+        return BlankVerdict::RightPoint;
+    };
+    let mut found = None;
+    for s in std::iter::once(plain(&example.ja)).chain(example.also.iter().cloned()) {
+        let Ok(ours) = sentence_words(&s).await else {
+            return BlankVerdict::RightPoint;
+        };
+        match stray(answer, &theirs, &s, &ours) {
+            Some(left) => found = Some(left),
+            None => return BlankVerdict::RightPoint,
+        }
+    }
+    found.map_or(BlankVerdict::RightPoint, BlankVerdict::Stray)
 }
 
 /// What `answer` lacks of the reference; `None` when its words can't be had.
@@ -972,11 +998,10 @@ fn Question(
                     if t.revealed {
                         return;
                     }
-                    // The same answer again: the user stands by its form.
+                    // The same answer again: the user stands by it.
                     let verdict = match verdict {
-                        BlankVerdict::Slip(_)
-                            if matches!(t.verdict, Some(BlankVerdict::Slip(_)))
-                                && t.fitted == fitted =>
+                        BlankVerdict::Slip(_) | BlankVerdict::Stray(_)
+                            if t.verdict.as_ref() == Some(&verdict) && t.fitted == fitted =>
                         {
                             BlankVerdict::RightPoint
                         }
@@ -987,10 +1012,14 @@ fn Question(
                         BlankVerdict::Wrong(_) => Some(false),
                         BlankVerdict::Close(_)
                         | BlankVerdict::Slip(_)
+                        | BlankVerdict::Stray(_)
                         | BlankVerdict::Differs(_)
                         | BlankVerdict::Unchecked => None,
                     };
-                    t.revealed = !matches!(verdict, BlankVerdict::Close(_) | BlankVerdict::Slip(_));
+                    t.revealed = !matches!(
+                        verdict,
+                        BlankVerdict::Close(_) | BlankVerdict::Slip(_) | BlankVerdict::Stray(_)
+                    );
                     // What was checked, whatever was typed meanwhile.
                     if t.revealed {
                         t.answer = checked;
@@ -1103,6 +1132,13 @@ fn Question(
                         "{pattern} is close, but this one practises another point. Try again."
                     }
                 }
+                if let Some(BlankVerdict::Stray(left)) = &t.verdict {
+                    div { class: "grammar-verdict close", role: "status",
+                        "The point is there, but "
+                        span { lang: "ja", "{left}" }
+                        " looks like a typo. Fix it, or check again to keep it."
+                    }
+                }
                 if let Some(BlankVerdict::Slip(slip)) = &t.verdict {
                     div { class: "grammar-verdict close", role: "status",
                         "Right point, wrong form: "
@@ -1177,9 +1213,13 @@ fn Question(
                 },
             ),
         )),
-        Some(BlankVerdict::Close(_) | BlankVerdict::Slip(_) | BlankVerdict::Unchecked) | None => {
-            None
-        }
+        Some(
+            BlankVerdict::Close(_)
+            | BlankVerdict::Slip(_)
+            | BlankVerdict::Stray(_)
+            | BlankVerdict::Unchecked,
+        )
+        | None => None,
     };
     let differs = matches!(t.verdict, Some(BlankVerdict::Differs(_)));
     rsx! {

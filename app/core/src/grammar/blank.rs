@@ -26,6 +26,9 @@ pub enum BlankVerdict {
     /// The point is there, but not in the form the English asks for: a free
     /// retry.
     Slip(Slip),
+    /// The point is there, with this left by a typing slip (もあ for も): a
+    /// free retry.
+    Stray(String),
     /// A related point (its pattern): a free retry.
     Close(String),
     /// Not the point; the patterns of the ones used instead, if any.
@@ -151,6 +154,29 @@ impl Blank {
         cut(long(head), long(tail)).unwrap_or(typed)
     }
 
+    /// The kana typed in excess when `fitted` is the sentence's own words
+    /// and one more (もあ for も). Not one that can be meant: a particle
+    /// (にも for も, のは for の) or a polite お.
+    pub fn extra_kana(&self, fitted: &str) -> Option<String> {
+        const BEFORE: &str = "にでとへをがはものおご";
+        const AFTER: &str = "はもよねかさなのとにでがを";
+        let (typed, mark) = (squeeze(fitted), squeeze(&self.mark));
+        let one = |rest: &str, meant: &str| {
+            let mut chars = rest.chars();
+            let c = chars.next()?;
+            (chars.next().is_none() && japanese_utils::is_hiragana(c) && !meant.contains(c))
+                .then(|| c.to_string())
+        };
+        typed
+            .strip_prefix(mark.as_str())
+            .and_then(|rest| one(rest, AFTER))
+            .or_else(|| {
+                typed
+                    .strip_suffix(mark.as_str())
+                    .and_then(|rest| one(rest, BEFORE))
+            })
+    }
+
     /// Whether the filled sentence is the example's or one of its `also`.
     pub fn matches(&self, fitted: &str, example: &Example) -> bool {
         let filled = squeeze(&self.fill(fitted));
@@ -255,6 +281,22 @@ mod tests {
         // One repeated kana is the answer's own.
         let b = Blank::of(&example("本に{関して}話す。")).unwrap();
         assert_eq!(b.fit("につき"), "につき");
+    }
+
+    #[test]
+    fn a_kana_too_many_is_seen_unless_it_can_be_meant() {
+        let b = Blank::of(&example("去年は京都に{も}行きました。")).unwrap();
+        for (typed, extra) in [
+            ("もあ", Some("あ")),
+            ("けも", Some("け")),
+            ("も", None),
+            ("でも", None),
+            ("もね", None),
+            ("もあい", None),
+            ("は", None),
+        ] {
+            assert_eq!(b.extra_kana(typed).as_deref(), extra, "{typed}");
+        }
     }
 
     #[test]

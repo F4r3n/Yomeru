@@ -493,6 +493,116 @@ fn gaps(
     out
 }
 
+/// Kana that stand alone as a word: particles, the copula, the polite
+/// prefixes, the ends of forms the words are cut at.
+const LONE_KANA: &str = "はがをにへでともかのやよねわぞぜさなだしおごばてたんぬ";
+
+/// The first kanji or katakana of `a` that no word covers and `reference`
+/// lacks. Katakana is taken as written, whole: the dictionary may know a
+/// part of a misspelt メアイー.
+fn unknown_text(a: &Sentence<'_>, reference: &str) -> Option<String> {
+    let known = |i: usize| a.words.iter().any(|w| w.start <= i && i < w.start + w.len);
+    let katakana = |c: char| matches!(c, 'ァ'..='ヺ' | 'ー');
+    let mut i = 0;
+    while let Some(&c) = a.chars.get(i) {
+        let start = i;
+        i += 1;
+        let kana = katakana(c);
+        if !(kana || japanese_utils::is_kanji(c) && !known(start)) {
+            continue;
+        }
+        while a.chars.get(i).is_some_and(|&d| {
+            if kana {
+                katakana(d)
+            } else {
+                japanese_utils::is_kanji(d) && !known(i)
+            }
+        }) {
+            i += 1;
+        }
+        // A ー or a small kana alone draws out what is before it.
+        let unknown = (start..i).any(|k| {
+            !known(k)
+                && a.chars
+                    .get(k)
+                    .is_some_and(|c| !"ーァィゥェォッ".contains(*c))
+        });
+        let text = a.slice(start, i);
+        if unknown && !reference.contains(&text) {
+            return Some(text);
+        }
+    }
+    None
+}
+
+/// The piece of `answer` that a typing slip seems to have left, if any: a
+/// kana that is no word there (のあ, もけ), kanji or katakana no word covers
+/// and the reference doesn't have (a name it has is right), or the word that
+/// runs into one of the reference's (京都にもあ行きました reads あ行, the kana
+/// row, then きました). The grammar check only looks for its point, so it says nothing
+/// of these. A slip that makes other words (の for も) isn't seen.
+pub fn stray(
+    answer: &str,
+    answer_words: &[SentenceWord],
+    reference: &str,
+    reference_words: &[SentenceWord],
+) -> Option<String> {
+    let a = Sentence::new(answer, answer_words);
+    let r = Sentence::new(reference, reference_words);
+    for w in r.words {
+        let word: Vec<char> = r.surface(w).chars().collect();
+        // Short kana turn up inside other words.
+        if word.len() < 2 || !word.iter().any(|&c| japanese_utils::is_kanji(c)) {
+            continue;
+        }
+        let found: Vec<usize> = (0..a.chars.len())
+            .filter(|&i| a.chars.get(i..i + word.len()) == Some(word.as_slice()))
+            .collect();
+        let starts = |i: usize| a.words.iter().any(|x| x.start == i);
+        if found.iter().any(|&i| starts(i)) {
+            continue;
+        }
+        // One kana before it, but the polite お of お名前; はみ出る and あざ笑う
+        // are other words.
+        let into = found.iter().find_map(|&i| {
+            let before = i.checked_sub(1)?;
+            let c = *a.chars.get(before)?;
+            a.words.iter().find(|x| {
+                x.start == before
+                    && x.len > 1
+                    && japanese_utils::is_hiragana(c)
+                    && !['お', 'ご'].contains(&c)
+            })
+        });
+        if let Some(x) = into {
+            return Some(a.surface(x));
+        }
+    }
+    if let Some(unknown) = unknown_text(&a, reference) {
+        return Some(unknown);
+    }
+    let lone = |s: &Sentence<'_>, i: usize| {
+        !s.words
+            .iter()
+            .any(|w| w.len > 1 && w.start <= i && i < w.start + w.len)
+    };
+    a.chars.iter().enumerate().find_map(|(i, &c)| {
+        // A letter the romaji left.
+        if c.is_ascii_alphabetic() && !r.chars.contains(&c) {
+            return Some(c.to_string());
+        }
+        let odd = japanese_utils::is_hiragana(c)
+            && !LONE_KANA.contains(c)
+            // Drawn out: 食べぇ, 来ぃ.
+            && !"ぁぃぅぇぉっ".contains(c)
+            && lone(&a, i)
+            // 劣らぬ, 踏み込まぬ: a classical negative, cut there.
+            && a.chars.get(i + 1) != Some(&'ぬ')
+            && !r.chars.iter().enumerate().any(|(k, &d)| d == c && lone(&r, k));
+        odd.then(|| c.to_string())
+    })
+}
+
 /// What `answer` lacks of the sentence of `example` it is closest to, its
 /// own or one of its `also`. `words` gives a sentence's words; a sentence
 /// it has none for is left out. `None` when nothing could be compared.
