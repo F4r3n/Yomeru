@@ -17,8 +17,8 @@ use crate::dict::{grammar_by_seq, grammar_check, grammar_level, sentence_words};
 use crate::drill_log;
 use crate::grammar::blank::{Blank, BlankVerdict, Slip, blank_verdict, form_slip};
 use crate::grammar::train::{
-    AnswerWith, Candidate, SESSION_POINTS, Step, TrainCard, TrainInput, TrainMode, TrainPoint,
-    TrainSession, pick_practice,
+    AnswerWith, Candidate, MAX_NEW, SessionSize, Step, TrainCard, TrainInput, TrainMode,
+    TrainPoint, TrainSession, pick_practice,
 };
 use crate::grammar::{
     AnswerCheck, Example, Gaps, GrammarEntry, GrammarSummary, Jlpt, Verdict, WordHint, hint_words,
@@ -54,6 +54,8 @@ struct Setup {
     learned: bool,
     #[serde(default)]
     with: AnswerWith,
+    #[serde(default)]
+    size: SessionSize,
 }
 
 impl Default for Setup {
@@ -65,6 +67,7 @@ impl Default for Setup {
             discover: true,
             learned: false,
             with: AnswerWith::default(),
+            size: SessionSize::default(),
         }
     }
 }
@@ -553,13 +556,13 @@ pub fn GrammarTrain() -> Element {
         .map(|(_, p, _)| p.seq)
         .filter(|q| !skipped.read().contains(q))
         .collect();
-    let session_size = ticked.len().min(SESSION_POINTS);
+    let session_size = s.size.of(m, ticked.len());
     let (session_offered, session_ticked) = (offered.len(), ticked.len());
     let offered_seqs: Vec<u32> = offered.iter().map(|(_, p, _)| p.seq).collect();
     let none_ticked = ticked.is_empty() && !offered.is_empty();
     let on_start = move |_| {
         let picked = match m {
-            TrainMode::Discover => ticked.iter().copied().take(SESSION_POINTS).collect(),
+            TrainMode::Discover => ticked.iter().copied().take(session_size).collect(),
             TrainMode::Practise => {
                 let (d, t) = (deck.peek(), trained.peek());
                 let candidates = ticked
@@ -570,7 +573,7 @@ pub fn GrammarTrain() -> Element {
                         forgotten: d.get(&seq).map_or(0, |p| p.forgotten),
                     })
                     .collect();
-                shuffle(pick_practice(candidates))
+                shuffle(pick_practice(candidates, session_size))
                     .into_iter()
                     .map(|c| c.seq)
                     .collect()
@@ -604,6 +607,10 @@ pub fn GrammarTrain() -> Element {
         if session_offered != session_ticked {
             parts.push(format!("{session_ticked} ticked"));
         }
+        parts.push(match s.size {
+            SessionSize::All => "all at once".to_owned(),
+            n => format!("{} at a time", size_name(n)),
+        });
         if !s.discover {
             parts.push(with_name(s.with).to_owned());
             if s.learned {
@@ -685,6 +692,27 @@ pub fn GrammarTrain() -> Element {
                     },
                 }
                 span { class: "muted", "of {total}" }
+            }
+            div {
+                div { class: "train-range",
+                    span { "Points per session" }
+                    div { class: "page-tabs",
+                        for (size, name) in SessionSize::EACH.map(|n| (n, size_name(n))) {
+                            button {
+                                key: "{name}",
+                                class: if s.size == size { "active" } else { "" },
+                                "aria-pressed": s.size == size,
+                                onclick: move |_| change(&|s| s.size = size),
+                                "{name}"
+                            }
+                        }
+                    }
+                }
+                if s.discover && s.size == SessionSize::All {
+                    div { class: "muted", style: "font-size: 13px; margin-top: 6px;",
+                        "At most {MAX_NEW} new points at once."
+                    }
+                }
             }
             if !s.discover {
                 div {
@@ -788,6 +816,15 @@ pub fn GrammarTrain() -> Element {
                 }
             }
         }
+    }
+}
+
+fn size_name(size: SessionSize) -> &'static str {
+    match size {
+        SessionSize::Three => "3",
+        SessionSize::Five => "5",
+        SessionSize::Ten => "10",
+        SessionSize::All => "All",
     }
 }
 
@@ -1419,6 +1456,14 @@ mod tests {
         assert_eq!(range(Some(0), Some(500)), (1, 40));
         assert_eq!(range(Some(50), None), (40, 40));
         assert_eq!(Setup::default().range(0), (1, 1));
+    }
+
+    #[test]
+    fn a_setup_kept_before_sizes_still_loads() {
+        let mut old = serde_json::to_value(Setup::default()).unwrap();
+        old.as_object_mut().unwrap().remove("size");
+        let s: Setup = serde_json::from_value(old).unwrap();
+        assert_eq!(s.size, SessionSize::Five);
     }
 
     #[test]

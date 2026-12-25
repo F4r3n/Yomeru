@@ -6,8 +6,9 @@ use std::collections::VecDeque;
 
 use serde::{Deserialize, Serialize};
 
-/// Points of one session.
-pub const SESSION_POINTS: usize = 5;
+/// The most new points one session teaches: each brings a lesson and three
+/// questions.
+pub const MAX_NEW: usize = 20;
 /// Right answers after which a point leaves the session.
 const RIGHT_NEEDED: u32 = 2;
 /// Sentences after which a point leaves whatever the answers, so a hard one
@@ -24,6 +25,33 @@ pub enum TrainMode {
     Discover,
     /// Points of the deck.
     Practise,
+}
+
+/// How many points a session takes, of those picked.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum SessionSize {
+    Three,
+    #[default]
+    Five,
+    Ten,
+    /// Every one, up to [`MAX_NEW`] in Discover.
+    All,
+}
+
+impl SessionSize {
+    pub const EACH: [Self; 4] = [Self::Three, Self::Five, Self::Ten, Self::All];
+
+    /// The points a session of `mode` takes when `picked` are.
+    pub fn of(self, mode: TrainMode, picked: usize) -> usize {
+        let most = match (self, mode) {
+            (Self::Three, _) => 3,
+            (Self::Five, _) => 5,
+            (Self::Ten, _) => 10,
+            (Self::All, TrainMode::Discover) => MAX_NEW,
+            (Self::All, TrainMode::Practise) => picked,
+        };
+        picked.min(most)
+    }
 }
 
 /// What the user writes in [`TrainMode::Practise`]; Discover asks only
@@ -264,12 +292,12 @@ pub struct Candidate {
     pub forgotten: u32,
 }
 
-/// The points to practise next: the least trained first, then the most
+/// The `size` points to practise next: the least trained first, then the most
 /// forgotten in reviews, then in the order given. Sessions on the same
 /// range so go through all of it.
-pub fn pick_practice(mut points: Vec<Candidate>) -> Vec<Candidate> {
+pub fn pick_practice(mut points: Vec<Candidate>, size: usize) -> Vec<Candidate> {
     points.sort_by_key(|c| (c.trained, std::cmp::Reverse(c.forgotten)));
-    points.truncate(SESSION_POINTS);
+    points.truncate(size);
     points
 }
 
@@ -484,17 +512,28 @@ mod tests {
             trained,
             forgotten,
         };
-        let picked = pick_practice(vec![
-            c(1, 1, 9),
-            c(2, 0, 0),
-            c(3, 0, 2),
-            c(4, 0, 0),
-            c(5, 2, 0),
-            c(6, 1, 0),
-        ]);
-        assert_eq!(
-            picked.iter().map(|c| c.seq).collect::<Vec<_>>(),
-            [3, 2, 4, 1, 6]
-        );
+        let picked = |size| -> Vec<u32> {
+            let all = vec![
+                c(1, 1, 9),
+                c(2, 0, 0),
+                c(3, 0, 2),
+                c(4, 0, 0),
+                c(5, 2, 0),
+                c(6, 1, 0),
+            ];
+            pick_practice(all, size).iter().map(|c| c.seq).collect()
+        };
+        assert_eq!(picked(5), [3, 2, 4, 1, 6]);
+        assert_eq!(picked(3), [3, 2, 4]);
+        assert_eq!(picked(6), [3, 2, 4, 1, 6, 5]);
+    }
+
+    #[test]
+    fn a_session_takes_its_size_or_what_there_is() {
+        let of = |mode, picked| SessionSize::EACH.map(|s| s.of(mode, picked));
+        assert_eq!(of(TrainMode::Discover, 40), [3, 5, 10, MAX_NEW]);
+        assert_eq!(of(TrainMode::Practise, 40), [3, 5, 10, 40]);
+        assert_eq!(of(TrainMode::Discover, 4), [3, 4, 4, 4]);
+        assert_eq!(of(TrainMode::Practise, 0), [0; 4]);
     }
 }
