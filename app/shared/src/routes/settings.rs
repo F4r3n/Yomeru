@@ -6,6 +6,7 @@ use srs_core::WeightGroup;
 use crate::api;
 use crate::app::{Appearance, Route};
 use crate::cards_io::{format_import_result, import_cards_json, trigger_download};
+use crate::components::Stepper;
 use crate::idb::get_all_cards;
 use crate::platform::Platform;
 use crate::routes::about::AboutTab;
@@ -663,10 +664,11 @@ fn ReviewSettings() -> Element {
 
             div { class: "form-row",
                 label { "Graduate when next review is ≥ N days away" }
-                input {
-                    r#type: "number", min: "0",
-                    value: "{cur.graduation_interval_days}",
-                    oninput: move |e| settings.write().graduation_interval_days = e.value().parse().unwrap_or(0),
+                Stepper {
+                    label: "Days before a card graduates",
+                    value: cur.graduation_interval_days,
+                    min: 0,
+                    on_change: move |n: Option<u32>| settings.write().graduation_interval_days = n.unwrap_or(0),
                 }
                 span { class: "hint",
                     "0 = never graduate (recommended) · e.g. 365 = 1 year. A graduated card is never tested again."
@@ -698,10 +700,12 @@ fn ReviewSettings() -> Element {
             }
             div { class: "form-row",
                 label { "Max cards per session" }
-                input {
-                    r#type: "number", min: "1", max: "200",
-                    value: "{cur.max_session_cards}",
-                    oninput: move |e| settings.write().max_session_cards = e.value().parse().unwrap_or(20),
+                Stepper {
+                    label: "Max cards per session",
+                    value: cur.max_session_cards,
+                    min: 1,
+                    max: 200,
+                    on_change: move |n: Option<u32>| settings.write().max_session_cards = n.unwrap_or(20),
                 }
             }
             div { class: "form-row",

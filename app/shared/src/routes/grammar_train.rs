@@ -13,6 +13,7 @@ use dioxus::prelude::*;
 use serde::{Deserialize, Serialize};
 
 use crate::app::Route;
+use crate::components::Stepper;
 use crate::dict::{grammar_by_seq, grammar_check, grammar_level, sentence_words};
 use crate::drill_log;
 use crate::grammar::blank::{Blank, BlankVerdict, Slip, blank_verdict, form_slip};
@@ -619,7 +620,8 @@ pub fn GrammarTrain() -> Element {
         }
         parts.join(" · ")
     };
-    let place = |v: Option<usize>| v.map(|n| n.to_string()).unwrap_or_default();
+    let small = |n: usize| u32::try_from(n).unwrap_or(u32::MAX);
+    let last = small(total.max(1));
 
     rsx! {
         div { class: "train-setup",
@@ -670,26 +672,22 @@ pub fn GrammarTrain() -> Element {
             div { class: "card train-settings",
             div { class: "train-range",
                 span { "Points" }
-                input {
-                    r#type: "number", min: "1", max: "{total}",
-                    "aria-label": "First point",
-                    placeholder: "1",
-                    value: place(s.from),
-                    oninput: move |e| {
-                        let n = e.value().parse().ok();
-                        change(&|s| s.from = n);
-                    },
+                Stepper {
+                    label: "First point",
+                    value: s.from.map(small),
+                    empty: 1,
+                    min: 1,
+                    max: last,
+                    on_change: move |n: Option<u32>| change(&|s| s.from = n.map(|n| n as usize)),
                 }
                 span { "to" }
-                input {
-                    r#type: "number", min: "1", max: "{total}",
-                    "aria-label": "Last point",
-                    placeholder: "{total}",
-                    value: place(s.to),
-                    oninput: move |e| {
-                        let n = e.value().parse().ok();
-                        change(&|s| s.to = n);
-                    },
+                Stepper {
+                    label: "Last point",
+                    value: s.to.map(small),
+                    empty: last,
+                    min: 1,
+                    max: last,
+                    on_change: move |n: Option<u32>| change(&|s| s.to = n.map(|n| n as usize)),
                 }
                 span { class: "muted", "of {total}" }
             }

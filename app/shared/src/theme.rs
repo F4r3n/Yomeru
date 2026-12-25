@@ -358,6 +358,9 @@ fn palette_css() -> String {
 const BASE_CSS: &str = r#"
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
+/* The browser's own controls (scrollbars, dropdown lists, checkboxes). */
+:root { color-scheme: dark; }
+:root[data-theme="light"] { color-scheme: light; }
 html { -webkit-text-size-adjust: 100%; }
 body {
     background: var(--bg);
@@ -1421,6 +1424,46 @@ input.switch:checked::after { transform: translateX(18px); background: var(--on-
 input.switch:focus { box-shadow: none; }
 input.switch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* A number between − and +: one box, its parts borderless. */
+.stepper {
+    display: inline-flex; align-items: stretch; justify-self: start;
+    height: 36px; overflow: hidden;
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+}
+.stepper:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.stepper button {
+    width: 36px; padding: 0; border-radius: 0;
+    background: transparent; color: var(--subtext);
+    font-size: 18px; line-height: 1;
+    user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.stepper button:hover:not([aria-disabled="true"]),
+.stepper button:focus-visible {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    color: var(--accent); opacity: 1; outline: none;
+}
+.stepper button:active:not(:disabled) { transform: none; }
+.stepper button[aria-disabled="true"] { opacity: 0.35; cursor: default; }
+.stepper input {
+    width: 3.6em; padding: 0; border: none; border-radius: 0;
+    background: transparent; text-align: center; font-variant-numeric: tabular-nums;
+    appearance: textfield; -moz-appearance: textfield;
+}
+/* The box sets the height. No room for the buttons on a phone: the number
+   is typed there. */
+.stepper button, .stepper input { min-height: 0; }
+@media (max-width: 540px) {
+    .stepper { height: 40px; }
+    .stepper button { display: none; }
+    .stepper input { width: 3.4em; }
+}
+.stepper input:focus { box-shadow: none; }
+.stepper input::-webkit-inner-spin-button,
+.stepper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
 /* ── Settings › Appearance: theme picker ─────────────────────────── */
 .palette-grid {
     display: grid;
@@ -1599,7 +1642,6 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .train-setup > .page-tabs button { padding: 5px 9px; }
 .train-settings button.link:first-child { padding-left: 0; }
 .train-range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; }
-.train-range input { width: 5em; }
 .train-points { max-height: 420px; overflow-y: auto; }
 .train-points .word-row { cursor: pointer; }
 .train-row input[type="checkbox"] { width: auto; margin: 0; flex-shrink: 0; }

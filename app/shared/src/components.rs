@@ -1,3 +1,4 @@
+use dioxus::html::input_data::MouseButton;
 use dioxus::prelude::*;
 use examples_types::ExampleEntry;
 use jmdict_types::{PartOfSpeech, WordEntry};
@@ -38,6 +39,115 @@ pub fn Switch(label: String, checked: bool, on_change: EventHandler<bool>) -> El
                 checked,
                 onchange: move |e| on_change.call(e.checked()),
             }
+        }
+    }
+}
+
+/// How long a [`Stepper`] button is held before it repeats, then how often.
+const HOLD_MS: u32 = 400;
+const REPEAT_MS: u32 = 70;
+
+/// `value` one up or down, within `min..=max`.
+fn stepped(value: u32, up: bool, min: u32, max: u32) -> u32 {
+    let next = if up {
+        value.saturating_add(1)
+    } else {
+        value.saturating_sub(1)
+    };
+    next.min(max).max(min)
+}
+
+/// A number between − and + buttons, which repeat while held. It can be
+/// typed too: `on_change` gets what is there, even out of bounds, and `None`
+/// when that isn't a number. A narrow screen has only the number.
+#[component]
+pub fn Stepper(
+    /// What the number is, for screen readers.
+    label: String,
+    value: Option<u32>,
+    /// Shown greyed when there is no value, and what the buttons start from.
+    #[props(default)]
+    empty: u32,
+    min: u32,
+    #[props(default = u32::MAX)] max: u32,
+    on_change: EventHandler<Option<u32>>,
+) -> Element {
+    let shown = value.unwrap_or(empty);
+    // The number now, for a held button, which outlives the render.
+    let mut now = use_hook(|| CopyValue::new(shown));
+    now.set(shown);
+    let mut hold = use_hook(|| CopyValue::new(Option::<dioxus::core::Task>::None));
+    // The press on hand has repeated: its click is not one more step.
+    let mut repeated = use_hook(|| CopyValue::new(false));
+
+    // Whether the number moved.
+    let mut step = move |up: bool| {
+        let from = *now.peek();
+        let to = stepped(from, up, min, max);
+        if to != from {
+            now.set(to);
+            on_change.call(Some(to));
+        }
+        to != from
+    };
+    let mut release = move || {
+        if let Some(t) = hold.write().take() {
+            t.cancel();
+        }
+    };
+    let mut press = move |up: bool| {
+        release();
+        repeated.set(false);
+        hold.set(Some(spawn(async move {
+            crate::rt::sleep_ms(HOLD_MS).await;
+            while step(up) {
+                repeated.set(true);
+                crate::rt::sleep_ms(REPEAT_MS).await;
+            }
+        })));
+    };
+    let button = move |up: bool, name: String| {
+        let at_end = if up { shown >= max } else { shown <= min };
+        rsx! {
+            button {
+                r#type: "button",
+                "aria-label": name,
+                // Not `disabled`: it would lose the focus, and the release
+                // of a button held down to the end.
+                "aria-disabled": at_end,
+                onpointerdown: move |e| {
+                    if e.trigger_button() == Some(MouseButton::Primary) {
+                        press(up);
+                    }
+                },
+                onpointerup: move |_| release(),
+                onpointerleave: move |_| release(),
+                onpointercancel: move |_| release(),
+                // A long touch.
+                oncontextmenu: move |e| e.prevent_default(),
+                onclick: move |_| {
+                    if !repeated.replace(false) {
+                        step(up);
+                    }
+                },
+                if up { "+" } else { "−" }
+            }
+        }
+    };
+    rsx! {
+        div { class: "stepper",
+            {button(false, format!("{label}: less"))}
+            input {
+                r#type: "number",
+                inputmode: "numeric",
+                min: "{min}",
+                max: "{max}",
+                "aria-label": label.clone(),
+                placeholder: "{empty}",
+                value: value.map(|n| n.to_string()).unwrap_or_default(),
+                oninput: move |e| on_change.call(e.value().parse().ok()),
+            }
+            {button(true, format!("{label}: more"))}
         }
     }
 }
@@ -406,5 +516,22 @@ pub fn DeckButton(
                 },
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_step_stays_in_bounds_and_comes_back_to_them() {
+        assert_eq!(stepped(5, true, 1, 10), 6);
+        assert_eq!(stepped(5, false, 1, 10), 4);
+        assert_eq!(stepped(10, true, 1, 10), 10);
+        assert_eq!(stepped(1, false, 1, 10), 1);
+        // Typed out of bounds.
+        assert_eq!(stepped(500, false, 1, 10), 10);
+        assert_eq!(stepped(0, true, 1, 10), 1);
+        assert_eq!(stepped(u32::MAX, true, 0, u32::MAX), u32::MAX);
     }
 }
