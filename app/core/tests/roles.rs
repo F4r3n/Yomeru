@@ -10,6 +10,9 @@
 //! ```
 //!
 //! `tanaka` reads `examples.utf` and writes its pairs to `ROLES_OUT` (a TSV).
+//!
+//! `real_typos` reads `jwtd-test.jsonl`, from Kyoto University's Japanese
+//! Wikipedia Typo Dataset. `cargo xtask prepare` downloads both.
 
 #![allow(
     clippy::unwrap_used,
@@ -24,7 +27,7 @@ use std::sync::Once;
 
 use grammar_core::GrammarDict;
 use grammar_core::types::parse_marked;
-use yomeru_core::grammar::blank::Slip;
+use yomeru_core::grammar::blank::{Blank, Slip};
 use yomeru_core::grammar::{Example, Gaps, Span, plain, sentence_gaps, stray};
 use yomeru_core::platform::SentenceWord;
 
@@ -359,4 +362,96 @@ fn tanaka() {
     if let Ok(path) = std::env::var("ROLES_OUT") {
         std::fs::write(path, out).unwrap();
     }
+}
+
+/// How the typos of real writers fare, each against its correction. They are
+/// Wikipedia's, not learners', in longer sentences than the examples: a
+/// measure to compare rules by, not the share a user would see.
+#[test]
+#[ignore = "report: needs JMDICT_BIN and jwtd-test.jsonl"]
+fn real_typos() {
+    load();
+    let text = std::fs::read_to_string(format!("{ROOT}/jwtd-test.jsonl"))
+        .expect("run cargo xtask prepare");
+    // By category: all, asked about for other reasons, flagged, passed.
+    let mut counts = BTreeMap::<String, [usize; 4]>::new();
+    let mut passed = BTreeMap::<String, Vec<String>>::new();
+    // One kana too many beside a word, as if the word were a blank.
+    let (mut blanks, mut blanks_seen) = (0, 0);
+    for line in text.lines() {
+        let v: serde_json::Value = serde_json::from_str(line).unwrap();
+        let s = |v: &serde_json::Value| v.as_str().unwrap().to_owned();
+        let [diff] = v["diffs"].as_array().unwrap().as_slice() else {
+            continue;
+        };
+        let (typo, right) = (s(&v["pre_text"]), s(&v["post_text"]));
+        let (typed, meant) = (s(&diff["pre_str"]), s(&diff["post_str"]));
+        let flagged = stray_in(&typo, &right).is_some();
+        let kind = if !gaps(&typo, &right).is_empty() {
+            1
+        } else if flagged {
+            2
+        } else {
+            3
+        };
+        let category = s(&diff["category"]);
+        for key in ["all", &category] {
+            let c = counts.entry(key.to_owned()).or_default();
+            c[0] += 1;
+            c[kind] += 1;
+        }
+        if kind == 3 {
+            passed
+                .entry(category)
+                .or_default()
+                .push(format!("{typed} → {meant}\t{typo}"));
+        }
+        let mut kana = typed.chars();
+        if !(meant.is_empty()
+            && kana.next().is_some_and(japanese_utils::is_hiragana)
+            && kana.next().is_none())
+        {
+            continue;
+        }
+        let at = typo
+            .chars()
+            .zip(right.chars())
+            .take_while(|(a, b)| a == b)
+            .count();
+        let Some(w) = words(&right)
+            .into_iter()
+            .find(|w| w.start + w.len == at || w.start == at)
+        else {
+            continue;
+        };
+        let chars: Vec<char> = right.chars().collect();
+        let end = w.start + w.len;
+        let part = |a: usize, b: usize| chars[a..b].iter().collect::<String>();
+        let blank = Blank {
+            before: part(0, w.start),
+            mark: part(w.start, end),
+            after: part(end, chars.len()),
+        };
+        let answer = if end == at {
+            format!("{}{typed}", blank.mark)
+        } else {
+            format!("{typed}{}", blank.mark)
+        };
+        blanks += 1;
+        blanks_seen += usize::from(blank.extra_kana(&answer).is_some() || flagged);
+    }
+    println!("category: [all, asked otherwise, flagged, passed]");
+    for (category, c) in &counts {
+        println!("{category}: {c:?}, {}% passed", 100 * c[3] / c[0]);
+    }
+    println!("in a blank: {blanks_seen} of {blanks} flagged");
+    for (category, typos) in &passed {
+        println!("{category}");
+        for t in typos.iter().step_by(typos.len() / 10 + 1) {
+            println!("  {t}");
+        }
+    }
+    let all = counts["all"];
+    assert!(all[3] * 2 < all[0], "{} of {} passed", all[3], all[0]);
+    assert!(blanks_seen * 8 >= blanks, "{blanks_seen} of {blanks}");
 }

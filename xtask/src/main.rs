@@ -8,6 +8,7 @@ use std::process::Command;
 
 mod grammar_audio;
 mod jlpt;
+mod typos;
 
 // Upstream URLs + decompressed filenames live in one file so the
 // server Dockerfile can pre-fetch the inputs in its own cacheable
@@ -153,6 +154,9 @@ enum Cmd {
     BuildJs,
     /// Package the extension into release/ and japanese-reader.zip.
     Package,
+    /// Download the corpora the `--ignored` tests measure on: examples.utf
+    /// and the typo dataset, jwtd-test.jsonl.
+    Prepare,
     /// Run `cargo test` for host crates only (not WASM).
     Test,
     /// Isolated test setup: a dev-mode yomeru-server on its own database plus
@@ -306,6 +310,12 @@ fn main() -> Result<()> {
         Cmd::Dev { port, db } => {
             let db = db.unwrap_or_else(|| root.join("yomeru-dev.db"));
             dev(&root, port, &db)?;
+        }
+
+        Cmd::Prepare => {
+            for out in [download_examples(&root)?, typos::download(&root)?] {
+                eprintln!("{} ready", out.display());
+            }
         }
 
         Cmd::Test => {

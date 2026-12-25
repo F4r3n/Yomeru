@@ -14,6 +14,8 @@ clap    = { version = "4", features = ["derive"] }
 ureq    = { version = "3", default-features = false, features = ["json", "gzip", "rustls-no-provider", "rustls-webpki-roots"] }
 rustls  = { version = "0.23", default-features = false, features = ["ring", "std"] }
 flate2  = "1"
+# The typo dataset (prepare).
+tar     = { version = "0.4", default-features = false }
 zip     = "9"
 # data/grammar.toml → grammar.bin, in process: no download, no -build crate.
 grammar-core = { path = "../crates/grammar-core", features = ["build"] }

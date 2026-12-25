@@ -51,6 +51,14 @@ JMDICT_BIN=~/.cache/yomeru-sentence/jmdict-full.bin cargo bench -p sentence-core
 # first (SENTENCE_GOLDEN_UPDATE=1), then compare after the change
 JMDICT_BIN=~/.cache/yomeru-sentence/jmdict-full.bin cargo test --release -p sentence-core --test golden -- --ignored
 
+# Download the corpora the ignored tests measure on (examples.utf, and Kyoto's
+# typo dataset as jwtd-test.jsonl; both kept out of git)
+cargo xtask prepare
+
+# Train answers' typo check: `real_typos` counts what it catches, `tanaka` the
+# right answers it asks about
+JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p yomeru-core --test roles -- --ignored --nocapture
+
 # Build extension TypeScript/Svelte (requires node + npm)
 cargo xtask build-js
 # or directly:
