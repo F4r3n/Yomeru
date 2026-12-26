@@ -131,6 +131,8 @@
 #                use = "tara" }, of request (してください), command (しろ),
 #                invitation (しよう), wish (したい) and intention
 #                (するつもりだ); `use`, optional, is the point to use there.
+#                same_subject = true, alone or with `not`: both halves are
+#                about one person (ながら).
 #                A typed answer that breaks it is told so. Only for a rule
 #                the references agree on, with no common exception. Last
 #   wrong        with `second_half`: plain sentences that break it, which a
@@ -2747,6 +2749,8 @@ examples = [
   { source = "yomeru", id = "y4", ja = "姉はアルバイトをし{ながら}、大学に通っています。", en = "My sister goes to university while working part-time." },
 ]
 after = ["masu-stem"]
+second_half = { same_subject = true, use = "aida-ni" }
+wrong = ["私が歌いながら、彼が踊った", "母が料理をしながら、父が掃除した"]
 
 [[point]]
 id = "you-ni-suru"
@@ -10787,6 +10791,8 @@ examples = [
   { source = "yomeru", id = "y3", ja = "お金がない{くせに}、高い物ばかり買う。", en = "She has no money, and yet she keeps buying expensive things." },
   { source = "yomeru", id = "y4", ja = "子供の{くせに}、生意気だ。", en = "He's just a kid, and yet he's so cheeky." },
 ]
+second_half = { same_subject = true, use = "noni" }
+wrong = ["彼が約束したくせに、彼女が来なかった"]
 
 [[point]]
 id = "ni-shite-wa"

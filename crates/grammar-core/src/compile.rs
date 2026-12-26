@@ -102,11 +102,15 @@ struct Point {
     wrong: Vec<String>,
 }
 
-/// `second_half = { not = ["request"], use = "tara" }`.
+/// `second_half = { not = ["request"], use = "tara" }`, or
+/// `{ same_subject = true }`.
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RawSecondHalf {
+    #[serde(default)]
     not: Vec<Mood>,
+    #[serde(default)]
+    same_subject: bool,
     #[serde(rename = "use")]
     instead: Option<String>,
 }
@@ -376,9 +380,12 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
         }
         let second_half = match p.second_half {
             None => None,
-            Some(rule) if rule.not.is_empty() => bail!("{}: second_half rules out nothing", p.id),
+            Some(rule) if rule.not.is_empty() && !rule.same_subject => {
+                bail!("{}: second_half rules out nothing", p.id)
+            }
             Some(rule) => Some(SecondHalf {
                 not: rule.not,
+                same_subject: rule.same_subject,
                 instead: match rule.instead {
                     None => None,
                     Some(id) => Some(Related {

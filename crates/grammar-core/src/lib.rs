@@ -23,8 +23,8 @@ pub use dict::{GrammarDict, HOVER_MIN_CHARS};
 pub use format::FORMAT_VERSION;
 pub use id::{PointId, UnknownPoint};
 pub use types::{
-    After, AnswerCheck, Example, GrammarEntry, GrammarSummary, Inflection, Jlpt, Mood, Related,
-    Rich, SecondHalf, Span, Variety,
+    After, AnswerCheck, Example, GrammarEntry, GrammarSummary, Inflection, Jlpt, Misuse, Mood,
+    Related, Rich, SecondHalf, Span, Variety,
 };
 
 /// The points the breakdown often reads wrong on text it has never seen:

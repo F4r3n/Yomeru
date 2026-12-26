@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::PointId;
 use crate::dict::{Found, GrammarDict, MAX_PATTERN_CHARS};
-use crate::types::{AnswerCheck, GrammarEntry, Inflection, Mood, Related};
+use crate::types::{AnswerCheck, GrammarEntry, Inflection, Misuse, Related};
 
 /// The longest stretch of an answer tried as one inflected verb, in chars.
 const MAX_VERB_CHARS: usize = 12;
@@ -54,11 +54,11 @@ impl Vocabulary for JmdictVocabulary {
 pub enum Verdict {
     /// The answer uses the card's point.
     Accepted,
-    /// The answer uses the card's point, in a sentence it can't lead to
+    /// The answer uses the card's point, in a sentence it can't be in
     /// ([`crate::SecondHalf`]): 駅に着くと電話してください. Only the check on
     /// the breakdown (sentence-core) sees it.
     Misused {
-        mood: Mood,
+        why: Misuse,
         instead: Option<Related>,
     },
     /// The answer uses a point of the card's `related` list instead: "this

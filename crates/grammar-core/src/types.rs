@@ -224,11 +224,13 @@ pub struct GrammarEntry {
     pub wrong: Vec<String>,
 }
 
-/// The rule of a point that joins two clauses on what the second asks or
-/// wants (駅に着くと、… can't lead to a request).
+/// The rule of a point that joins two clauses on the second: what it can't
+/// ask or want (駅に着くと、… can't lead to a request), and whose act it is.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SecondHalf {
     pub not: Vec<Mood>,
+    /// Both clauses are about the same person (ながら).
+    pub same_subject: bool,
     /// The point to use there instead.
     pub instead: Option<Related>,
 }
@@ -288,6 +290,16 @@ pub enum Mood {
     Wish,
     /// 行くつもりだ, 行こうと思う.
     Intention,
+}
+
+/// How an answer breaks its point's [`SecondHalf`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Misuse {
+    /// The second clause asks or wants this.
+    LeadsTo(Mood),
+    /// Each clause has its own subject: 私が歌いながら、彼が踊った.
+    TwoSubjects,
 }
 
 impl Mood {

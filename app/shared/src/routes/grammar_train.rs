@@ -1139,9 +1139,9 @@ fn Question(
                         "{pattern} is close, but this one practises another point. Try again."
                     }
                 }
-                if let Some(BlankVerdict::Misused(mood, instead)) = &t.verdict {
+                if let Some(BlankVerdict::Misused(why, instead)) = &t.verdict {
                     div { class: "grammar-verdict close", role: "status",
-                        {misused_note(&point.pattern, *mood, instead.as_deref())}
+                        {misused_note(&point.pattern, *why, instead.as_deref())}
                     }
                 }
                 if let Some(BlankVerdict::Stray(left)) = &t.verdict {

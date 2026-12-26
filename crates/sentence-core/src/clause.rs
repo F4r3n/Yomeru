@@ -6,7 +6,7 @@
 //! wrong. So [`Clause::head`] is set only when no other reading is left,
 //! by how tightly each joint binds ([`Tie`]).
 
-use grammar_core::{Mood, Verdict};
+use grammar_core::{Misuse, Mood, Verdict};
 
 use crate::*;
 
@@ -53,7 +53,7 @@ pub struct Clause {
 
 /// What joins a clause to the next, after its predicate (and だ, です).
 /// The longest that fits is read.
-const JOINTS: [(&str, Tie); 29] = [
+const JOINTS: [(&str, Tie); 32] = [
     ("ながら", Tie::Within),
     ("つつ", Tie::Within),
     ("と", Tie::Middle),
@@ -62,6 +62,9 @@ const JOINTS: [(&str, Tie); 29] = [
     ("ので", Tie::Middle),
     ("のに", Tie::Middle),
     ("ものの", Tie::Middle),
+    ("くせに", Tie::Middle),
+    ("くせして", Tie::Middle),
+    ("癖に", Tie::Middle),
     ("とたん", Tie::Middle),
     ("とたんに", Tie::Middle),
     ("途端", Tie::Middle),
@@ -166,18 +169,101 @@ pub(crate) fn misused(
     let clauses = clauses(text);
     found.chain(inside).find_map(|end| {
         let main = clauses.get(head_after(text, &clauses, end)?)?;
+        let misused = |why| Verdict::Misused {
+            why,
+            instead: rule.instead.clone(),
+        };
+        let own = clauses.iter().find(|c| c.end == end);
+        if rule.same_subject && own.is_some_and(|c| two_people(text, c, main)) {
+            return Some(misused(Misuse::TwoSubjects));
+        }
         let mood = main.mood?;
         // 伝えてください after a と, however far: it quotes.
-        let quotes = conditional
-            && main
-                .predicate
-                .and_then(|i| text.words.get(i))
-                .is_some_and(|w| says(&w.base));
-        (rule.not.contains(&mood) && !quotes).then(|| Verdict::Misused {
-            mood,
-            instead: rule.instead.clone(),
-        })
+        let quotes = conditional && predicate(text, main).is_some_and(|w| says(&w.base));
+        (rule.not.contains(&mood) && !quotes).then(|| misused(Misuse::LeadsTo(mood)))
     })
+}
+
+fn predicate<'w>(text: &Text<'w>, c: &Clause) -> Option<&'w Word> {
+    text.words.get(c.predicate?)
+}
+
+/// Words for one person, as a subject.
+const PEOPLE: [&str; 42] = [
+    "私",
+    "わたし",
+    "僕",
+    "ぼく",
+    "俺",
+    "おれ",
+    "彼",
+    "彼女",
+    "あなた",
+    "君",
+    "父",
+    "母",
+    "兄",
+    "姉",
+    "弟",
+    "妹",
+    "お父さん",
+    "お母さん",
+    "お兄さん",
+    "お姉さん",
+    "祖父",
+    "祖母",
+    "夫",
+    "妻",
+    "息子",
+    "娘",
+    "友達",
+    "友人",
+    "先生",
+    "学生",
+    "生徒",
+    "子供",
+    "子ども",
+    "赤ちゃん",
+    "さん",
+    "くん",
+    "ちゃん",
+    "先輩",
+    "後輩",
+    "社長",
+    "部長",
+    "店員",
+];
+
+/// Whether `a` and `b` each name a person, and not the same, as the one
+/// acting. Narrow on purpose: が marks more than who acts (お金がありながら,
+/// 彼が好きなくせに), and 彼がいながら is "although he's there".
+fn two_people(text: &Text<'_>, a: &Clause, b: &Clause) -> bool {
+    let actor = |c: &Clause| {
+        let p = predicate(text, c)?;
+        let acts = predicative(p)
+            && p.class != Class::Adjective
+            && ![Reason::Potential, Reason::Desiderative, Reason::TeHoshii]
+                .into_iter()
+                .any(|r| p.reasons.contains(r))
+            && ![
+                "いる",
+                "居る",
+                "おる",
+                "ある",
+                "できる",
+                "出来る",
+                "分かる",
+                "わかる",
+                "要る",
+            ]
+            .contains(&p.base.as_str());
+        let who = text.word(text.words.get(c.subject?)?);
+        (acts && PEOPLE.contains(&who)).then_some(who)
+    };
+    match (actor(a), actor(b)) {
+        (Some(x), Some(y)) => x != y,
+        _ => false,
+    }
 }
 
 /// Whether a match of `id` is surely that point, for those spelled as

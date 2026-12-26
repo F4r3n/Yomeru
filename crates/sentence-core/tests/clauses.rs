@@ -108,6 +108,17 @@ fn sentences_are_cut_into_clauses() {
     for (id, sentence, wrong) in [
         (PointId::Noni, "寒いのに歌いながら歩こう", true),
         (PointId::ToConditional, "駅に着くと出発しよう", true),
+        (PointId::Nagara, "私が歌いながら彼女が踊った", true),
+        (PointId::Nagara, "私が歌いながら踊った", false),
+        (PointId::Nagara, "彼がいながら、私が払った", false),
+        (PointId::Nagara, "涙が流れながら、彼が笑った", false),
+        (
+            PointId::Nagara,
+            "父が働きながら、私が大学に通うお金を貯めた",
+            false,
+        ),
+        (PointId::KuseNi, "彼が好きなくせに、彼女が黙っている", false),
+        (PointId::KuseNi, "お金がないくせに、彼が払った", false),
         (
             PointId::ToConditional,
             "駅に着くと、友達が待っているから急いでください",

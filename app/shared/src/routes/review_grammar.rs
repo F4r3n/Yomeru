@@ -14,7 +14,7 @@ use crate::dict::{grammar_by_seq, grammar_check, sentence_words};
 use crate::drill_log;
 use crate::example_words::TappableExample;
 use crate::grammar::{
-    AnswerCheck, Diff, Example, GrammarEntry, Jlpt, Mood, Register, Span, Verdict, WordHint,
+    AnswerCheck, Diff, Example, GrammarEntry, Jlpt, Misuse, Register, Span, Verdict, WordHint,
     bare_formation, closest_also, hint_words, plain, register, sentence_diff, topic_is_optional,
     word_notes,
 };
@@ -290,10 +290,10 @@ pub(crate) fn GrammarReview() -> Element {
             };
             // The same answer again: the user stands by it.
             let kept = match &verdict {
-                Verdict::Misused { mood, .. }
+                Verdict::Misused { why, .. }
                     if attempt.peek().misused.as_ref() == Some(&a.answer) =>
                 {
-                    Some(kept_note(&point.pattern, *mood))
+                    Some(kept_note(&point.pattern, *why))
                 }
                 _ => None,
             };
@@ -743,20 +743,22 @@ pub(crate) fn GrammarReview() -> Element {
 }
 
 /// What an answer that uses `pattern` where it can't go is told.
-pub(super) fn misused_note(pattern: &str, mood: Mood, instead: Option<&str>) -> String {
+pub(super) fn misused_note(pattern: &str, why: Misuse, instead: Option<&str>) -> String {
+    let rule = match why {
+        Misuse::LeadsTo(mood) => format!("can\u{2019}t lead to {}", mood.phrase()),
+        Misuse::TwoSubjects => "needs the same person in both halves".to_owned(),
+    };
     let use_instead = instead.map_or(String::new(), |i| format!(": use {i} there"));
-    format!(
-        "{pattern} can\u{2019}t lead to {}{use_instead}. Change it, or check again to keep it.",
-        mood.phrase()
-    )
+    format!("{pattern} {rule}{use_instead}. Change it, or check again to keep it.")
 }
 
 /// What the back says of an answer the user kept after [`misused_note`].
-fn kept_note(pattern: &str, mood: Mood) -> String {
-    format!(
-        "Kept as you wrote it: {pattern} usually can\u{2019}t lead to {}.",
-        mood.phrase()
-    )
+fn kept_note(pattern: &str, why: Misuse) -> String {
+    let rule = match why {
+        Misuse::LeadsTo(mood) => format!("can\u{2019}t lead to {}", mood.phrase()),
+        Misuse::TwoSubjects => "needs the same person in both halves".to_owned(),
+    };
+    format!("Kept as you wrote it: {pattern} usually {rule}.")
 }
 
 /// The front of a typed production card: the answer field, the check's
@@ -791,13 +793,9 @@ fn ProductionInput(
                 ),
             ))
         }
-        Verdict::Misused { mood, instead } => Some((
+        Verdict::Misused { why, instead } => Some((
             "close",
-            misused_note(
-                &pattern,
-                *mood,
-                instead.as_ref().map(|r| r.pattern.as_str()),
-            ),
+            misused_note(&pattern, *why, instead.as_ref().map(|r| r.pattern.as_str())),
         )),
         Verdict::NotFound => Some(("miss", "The card's point isn't in your answer yet.".into())),
         Verdict::Accepted | Verdict::SelfGraded => None,
