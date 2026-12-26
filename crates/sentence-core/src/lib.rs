@@ -24,6 +24,7 @@ mod phrases;
 mod rules;
 mod text;
 
+pub use clause::{Clause, Tie};
 use deinflect::{Reason, Reasons};
 use entry::*;
 use grammar_core::{After, AnswerCheck, GrammarDict, GrammarEntry, Inflection};
@@ -139,6 +140,13 @@ pub struct Breakdown {
     /// The phrases split in `words`, as the expressions read: their
     /// entries, a learner's to open.
     pub phrases: Vec<Word>,
+}
+
+impl Breakdown {
+    /// The clauses of `sentence`, which this is the breakdown of.
+    pub fn clauses(&self, sentence: &str) -> Vec<Clause> {
+        clause::clauses(&Text::new(sentence, &self.words))
+    }
 }
 
 /// The grammar dictionary with what the matching needs indexed: its slot

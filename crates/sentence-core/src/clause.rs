@@ -1,12 +1,107 @@
-//! What a sentence asks or wants after a point that joins two clauses: the
-//! request of 駅に着くと電話してください. Japanese ends a sentence on its
-//! main predicate, so the end is read, and nothing is said when another
-//! predicate stands between (雨が降ると危ないから行かないで: the と goes with
-//! 危ない).
+//! A sentence cut into its clauses, and the rules read on them: what a
+//! point's second half can't be (駅に着くと電話してください).
+//!
+//! What a clause goes with is often a matter of meaning (駅に着くと友達が
+//! 待っているから急いで), and a wrong guess would call a right sentence
+//! wrong. So [`Clause::head`] is set only when no other reading is left,
+//! by how tightly each joint binds ([`Tie`]).
 
 use grammar_core::{Mood, Verdict};
 
 use crate::*;
+
+/// How tightly a clause goes with what follows, tightest first. A clause
+/// can't stand inside a tighter one: the けど of 寒いけど駅に着くと… isn't
+/// part of the と clause.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Tie {
+    /// ながら, つつ: another act of the same subject.
+    Within,
+    /// と, たら, ば, ので, のに: a circumstance or a condition.
+    Middle,
+    /// から, けど, が, し: nearly a sentence of its own.
+    Outer,
+    /// Before a noun or a quote's と, or joined by nothing known: any
+    /// clause may stand inside.
+    Open,
+}
+
+/// A clause: up to its predicate and the words joining it to the next. A
+/// て-form or a stem runs on in the same clause (駅に行って待つ), but for
+/// てから and ても.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Clause {
+    /// In chars; the end is past the joint.
+    pub start: usize,
+    pub end: usize,
+    /// The index of its verb, adjective or noun in the words, if it was
+    /// found.
+    pub predicate: Option<usize>,
+    /// Where the joint is, in chars: the ので of 寒いので.
+    pub joint: Option<(usize, usize)>,
+    /// `None` for a sentence's last clause.
+    pub tie: Option<Tie>,
+    /// The index of the word its が marks. `None` when it has none, or
+    /// more than one.
+    pub subject: Option<usize>,
+    /// What a sentence's last clause asks or wants; `None` for a plain
+    /// statement, and for the clauses before it.
+    pub mood: Option<Mood>,
+    /// The index of the clause it goes with, when that's certain.
+    pub head: Option<usize>,
+}
+
+/// What joins a clause to the next, after its predicate (and だ, です).
+/// The longest that fits is read.
+const JOINTS: [(&str, Tie); 29] = [
+    ("ながら", Tie::Within),
+    ("つつ", Tie::Within),
+    ("と", Tie::Middle),
+    ("なら", Tie::Middle),
+    ("ならば", Tie::Middle),
+    ("ので", Tie::Middle),
+    ("のに", Tie::Middle),
+    ("ものの", Tie::Middle),
+    ("とたん", Tie::Middle),
+    ("とたんに", Tie::Middle),
+    ("途端", Tie::Middle),
+    ("途端に", Tie::Middle),
+    ("から", Tie::Outer),
+    ("ものだから", Tie::Outer),
+    ("ものですから", Tie::Outer),
+    ("もんだから", Tie::Outer),
+    ("もんですから", Tie::Outer),
+    ("けれども", Tie::Outer),
+    ("けれど", Tie::Outer),
+    ("けども", Tie::Outer),
+    ("けど", Tie::Outer),
+    ("が", Tie::Outer),
+    ("し", Tie::Outer),
+    // だから, なので of a noun: 雨だから.
+    ("だから", Tie::Outer),
+    ("ですから", Tie::Outer),
+    ("だけど", Tie::Outer),
+    ("ですけど", Tie::Outer),
+    ("なので", Tie::Middle),
+    ("なのに", Tie::Middle),
+];
+
+/// What may stand between a predicate and its joint.
+const COPULAS: [&str; 13] = [
+    "んです",
+    "のです",
+    "んだ",
+    "のだ",
+    "だった",
+    "でした",
+    "だろう",
+    "でしょう",
+    "です",
+    "だ",
+    "な",
+    "んだった",
+    "んでした",
+];
 
 /// What may follow the main predicate without changing what it asks.
 const ENDINGS: [&str; 12] = [
@@ -46,19 +141,6 @@ const REQUESTS: [&str; 16] = [
 
 const INTENTIONS: [&str; 4] = ["つもりだ", "つもりです", "つもり", "つもりでいる"];
 
-/// Words that end a clause of their own without a verb before them.
-const JOINTS: [&str; 9] = [
-    "だから",
-    "ので",
-    "なので",
-    "けど",
-    "けれど",
-    "けれども",
-    "のに",
-    "なら",
-    "だったら",
-];
-
 /// The verdict on an answer that uses `e` where its [`second_half`] rule
 /// forbids it, if it does.
 ///
@@ -81,10 +163,16 @@ pub(crate) fn misused(
         .iter()
         .filter(|w| conditional && text.word(w) == "になると")
         .map(Word::end);
+    let clauses = clauses(text);
     found.chain(inside).find_map(|end| {
-        let (mood, main) = mood_after(text, end)?;
+        let main = clauses.get(head_after(text, &clauses, end)?)?;
+        let mood = main.mood?;
         // 伝えてください after a と, however far: it quotes.
-        let quotes = conditional && says(&main.base);
+        let quotes = conditional
+            && main
+                .predicate
+                .and_then(|i| text.words.get(i))
+                .is_some_and(|w| says(&w.base));
         (rule.not.contains(&mood) && !quotes).then(|| Verdict::Misused {
             mood,
             instead: rule.instead.clone(),
@@ -137,25 +225,219 @@ fn says(base: &str) -> bool {
         || ["お伝え", "伝え", "頼む", "願う", "お願い"].contains(&base)
 }
 
-/// What the main clause of the sentence holding `after` asks or wants, and
-/// its predicate, when that clause starts right there; `None` for a plain
-/// statement, and whenever another clause may come between.
-fn mood_after<'w>(text: &Text<'w>, after: usize) -> Option<(Mood, &'w Word)> {
-    let end = (after..text.chars.len())
-        .find(|&i| ends_sentence(&text.chars, i))
-        .unwrap_or(text.chars.len());
-    let said = text.slice(after, end)?;
-    if said.contains(['「', '『', '（', '(']) {
+/// The clause that what ends at `end` goes with: a clause, or a word that
+/// opens a sentence (ところが).
+fn head_after(text: &Text<'_>, clauses: &[Clause], end: usize) -> Option<usize> {
+    if let Some(c) = clauses.iter().find(|c| c.end == end) {
+        return c.head;
+    }
+    // Nothing is said of a point read where no clause ends.
+    let opens = clauses
+        .iter()
+        .find(|c| c.start < end && end < c.end)
+        .is_some_and(|c| text.words_in(c.start, end).len() == 1);
+    opens
+        .then(|| head(text, clauses, end, Tie::Outer))
+        .flatten()
+}
+
+/// The only clause after `end` one joined by `tie` can go with; `None`
+/// when there are several, and before a bracket, whose text is another's.
+fn head(text: &Text<'_>, clauses: &[Clause], end: usize, tie: Tie) -> Option<usize> {
+    if tie == Tie::Open {
         return None;
     }
-    let (mood, cut) = mood_of(text, after, end, said)?;
-    // The main predicate, with what the ending was cut from.
-    let main = text.words_in(after, cut).last()?;
-    let between_clear = text
-        .words_in(after, main.start)
+    let mut able = clauses
         .iter()
-        .all(|w| !ends_clause(text, w));
-    between_clear.then_some((mood, main))
+        .enumerate()
+        .skip_while(|(_, c)| c.end <= end)
+        // To the sentence's last clause, the only one without a tie.
+        .scan(false, |past, (i, c)| {
+            let within = !*past;
+            *past = c.tie.is_none();
+            within.then_some((i, c))
+        });
+    let last = able
+        .by_ref()
+        .find(|(_, c)| c.tie.is_none_or(|t| t >= tie))
+        .filter(|(_, c)| c.tie.is_none())?;
+    let said = text.slice(end, last.1.end)?;
+    (!said.contains(['「', '『', '（', '('])).then_some(last.0)
+}
+
+/// The clauses of `text`, in order.
+pub(crate) fn clauses(text: &Text<'_>) -> Vec<Clause> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    while start < text.len() {
+        let end = (start..text.len())
+            .find(|&i| ends_sentence(&text.chars, i))
+            .unwrap_or(text.len());
+        if end > start {
+            sentence_clauses(text, start, end, &mut out);
+        }
+        start = end + 1;
+    }
+    let heads: Vec<_> = out
+        .iter()
+        .map(|c| c.tie.and_then(|tie| head(text, &out, c.end, tie)))
+        .collect();
+    for (c, h) in out.iter_mut().zip(heads) {
+        c.head = h;
+    }
+    out
+}
+
+/// Adds the clauses of the sentence at `start..end`.
+fn sentence_clauses(text: &Text<'_>, start: usize, end: usize, out: &mut Vec<Clause>) {
+    let words = text.words_in(start, end);
+    let mood = text
+        .slice(start, end)
+        .and_then(|said| mood_of(text, start, end, said));
+    // The main predicate, with what the ending was cut from.
+    let main = mood.and_then(|(_, cut)| text.words_in(start, cut).last());
+    let index = |w: &Word| text.words.iter().position(|x| x.start == w.start);
+    let clause = |from: usize, to: usize, predicate: Option<&Word>| Clause {
+        start: from,
+        end: to,
+        predicate: predicate.and_then(index),
+        joint: None,
+        tie: None,
+        subject: predicate
+            .and_then(|p| subject(text, from, p.start))
+            .and_then(index),
+        mood: None,
+        head: None,
+    };
+    let mut from = start;
+    for w in words {
+        // Inside the last joint, or in the main clause.
+        if w.start < from {
+            continue;
+        }
+        if main.is_some_and(|m| w.start >= m.start) {
+            break;
+        }
+        let Some((to, joint, tie)) = clause_end(text, w, end) else {
+            continue;
+        };
+        out.push(Clause {
+            joint,
+            tie: Some(tie),
+            ..clause(from, to, Some(w))
+        });
+        // Past the comma after it.
+        from = (to..end)
+            .find(|&i| !text.chars.get(i).is_some_and(|c| CLAUSE_END.contains(*c)))
+            .unwrap_or(end);
+    }
+    if from < end {
+        let predicate = main.or_else(|| {
+            text.words_in(from, end)
+                .iter()
+                .rfind(|w| predicative(w) || w.class == Class::Noun)
+        });
+        out.push(Clause {
+            mood: mood.map(|(m, _)| m),
+            ..clause(from, end, predicate)
+        });
+    } else if let Some(last) = out.last_mut() {
+        // 寒いけど。: nothing follows.
+        last.tie = None;
+    }
+}
+
+/// A verb or an adjective, or a noun with する: 記録されている.
+fn predicative(w: &Word) -> bool {
+    matches!(w.class, Class::Verb | Class::Adjective)
+        || (w.class == Class::Noun
+            && !w.reasons.is_empty()
+            && !w.reasons.contains(Reason::Nominalization))
+}
+
+/// The word が marks in `start..end`, if only one is.
+fn subject<'w>(text: &Text<'w>, start: usize, end: usize) -> Option<&'w Word> {
+    let mut marked = text
+        .words_in(start, end)
+        .iter()
+        .filter(|w| w.class == Class::Particle && text.word(w) == "が")
+        .filter_map(|w| text.word_ending(w.start))
+        .filter(|w| w.start >= start && !predicative(w));
+    marked.next().filter(|_| marked.next().is_none())
+}
+
+/// Whether the predicate `w` ends a clause in the sentence ending at
+/// `end`: where, with the joint after it and how it ties.
+#[allow(clippy::type_complexity)]
+fn clause_end(
+    text: &Text<'_>,
+    w: &Word,
+    end: usize,
+) -> Option<(usize, Option<(usize, usize)>, Tie)> {
+    let has = |r| w.reasons.contains(r);
+    let at = w.end();
+    // JMdict lists it whole, its と inside.
+    if text.word(w) == "になると" {
+        return Some((at, Some((at - 1, 1)), Tie::Middle));
+    }
+    if has(Reason::Conditional) || has(Reason::Tara) {
+        return Some((at, None, Tie::Middle));
+    }
+    if has(Reason::TeForm) {
+        // てもいい, てもかまわない: allowed, not "even if".
+        let allows = |p| {
+            ["いい", "よい", "良い", "かま", "構"]
+                .iter()
+                .any(|s| text.starts_at(p, s))
+        };
+        return ["から", "も"]
+            .iter()
+            .filter_map(|j| text.literal_at(at, j))
+            .find(|&p| p < end && !allows(p))
+            .map(|p| (p, Some((at, p - at)), Tie::Middle));
+    }
+    let joint = |p: usize| {
+        JOINTS
+            .iter()
+            .filter_map(|(j, tie)| Some((text.literal_at(p, j)?, *tie)))
+            .filter(|(to, _)| *to <= end)
+            .max_by_key(|(to, _)| *to)
+            .map(|(to, tie)| (to, Some((p, to - p)), tie))
+    };
+    if has(Reason::MasuStem) {
+        return joint(at).filter(|(_, _, tie)| *tie == Tie::Within);
+    }
+    let after_copula = || {
+        COPULAS
+            .iter()
+            .filter_map(|c| text.literal_at(at, c))
+            .filter_map(joint)
+            .max_by_key(|(to, _, _)| *to)
+    };
+    if !predicative(w) {
+        // A noun's clause shows by its joint alone, and と, が or から
+        // after one are particles: 雨だと, 雨なら.
+        let bare = ["な", "だ", "で"].iter().any(|c| text.starts_at(at, c));
+        return (!matches!(w.class, Class::Particle | Class::Auxiliary) && bare)
+            .then(|| joint(at).or_else(after_copula))
+            .flatten();
+    }
+    if [Reason::Adverbial, Reason::WithoutDoing, Reason::Tari]
+        .into_iter()
+        .any(has)
+    {
+        return None;
+    }
+    let (to, joint, tie) = joint(at)
+        .or_else(after_copula)
+        .unwrap_or((at, None, Tie::Open));
+    // 遅れると言った: a quote's と.
+    let quotes = joint.is_some_and(|(p, n)| n == 1 && text.starts_at(p, "と"))
+        && text.word_starting(to).is_some_and(|v| says(&v.base));
+    // What only ends the sentence is no joint.
+    let rest = text.slice(to, end).unwrap_or_default();
+    let last = tie == Tie::Open && (rest.is_empty() || ENDINGS.contains(&rest));
+    (!last).then_some((to, joint, if quotes { Tie::Open } else { tie }))
 }
 
 /// The mood of a clause ending at `end`, and where its predicate ends.
@@ -207,7 +489,7 @@ fn mood_of(text: &Text<'_>, after: usize, end: usize, said: &str) -> Option<(Moo
     let has = |r| w.reasons.contains(r);
     let mood = if has(Reason::Imperative) || has(Reason::Nasai) {
         Mood::Command
-    } else if has(Reason::Volitional) && w.class == Class::Verb && w.base != "である" {
+    } else if has(Reason::Volitional) && predicative(w) && w.base != "である" {
         // Not 強力であろう.
         Mood::Invitation
     } else if wishes(w) || ["ほしい", "欲しい"].iter().any(|h| rest.ends_with(h)) {
@@ -230,23 +512,4 @@ fn wishes(w: &Word) -> bool {
         ]
         .into_iter()
         .any(|r| w.reasons.contains(r))
-}
-
-/// Whether `w` ends a clause, or a noun's: a predicate that doesn't run on
-/// to the next (電話して, 食べ, 早く do), or a word that joins.
-fn ends_clause(text: &Text<'_>, w: &Word) -> bool {
-    let predicate = matches!(w.class, Class::Verb | Class::Adjective);
-    let runs_on = [
-        Reason::TeForm,
-        Reason::MasuStem,
-        Reason::Adverbial,
-        Reason::WithoutDoing,
-        Reason::Tari,
-    ]
-    .into_iter()
-    .any(|r| w.reasons.contains(r));
-    (predicate && !runs_on)
-        || text
-            .slice(w.start, w.end())
-            .is_some_and(|s| JOINTS.contains(&s))
 }
