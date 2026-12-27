@@ -8,7 +8,7 @@ description: Bump the project version. Uses the bump-version.sh script (which up
 This repo's version lives in:
 - `extension/manifest.json`
 - `extension/package.json` and `extension/package-lock.json`
-- The `Cargo.toml` of every workspace member (crates, server, app/*, xtask; the script asks `cargo metadata`, so new crates are covered automatically)
+- The `Cargo.toml` of every workspace member (crates, including `yomeru-api` and `answer-check`, server, app/*, xtask). The script asks `cargo metadata`, so a new crate is covered once it is in the root `Cargo.toml`'s `members`; its own `Cargo.toml` needs a literal `version = "X.Y.Z"` line under `[package]`
 - `Cargo.lock`, refreshed by the script so the bump commit is complete
 
 Do **not** edit those files by hand. The repo ships `./scripts/bump-version.sh` which keeps them all in sync.
@@ -19,11 +19,18 @@ Do **not** edit those files by hand. The repo ships `./scripts/bump-version.sh` 
    ```bash
    ./scripts/bump-version.sh <X.Y.Z>
    ```
-   It validates semver and updates every file.
+   It validates semver and updates every file. If `jq` is missing, run it through nix:
+   ```bash
+   nix shell nixpkgs#jq -c ./scripts/bump-version.sh <X.Y.Z>
+   ```
 
 2. **Review the diff**:
    ```bash
    jj diff --stat
+   ```
+   Then check that no crate kept the old version (this must print nothing):
+   ```bash
+   grep -L '^version = "<X.Y.Z>"' $(git ls-files '*Cargo.toml' | grep -v '^Cargo.toml$')
    ```
 
 3. **Commit with jj** — the commit message is just the bare version, matching the existing convention (`0.4.7`, `0.4.6`, …):
@@ -42,5 +49,4 @@ Do **not** edit those files by hand. The repo ships `./scripts/bump-version.sh` 
 ## Notes
 
 - Only use this skill for version bumps. Regular feature/fix commits go through the normal `commit-with-jj` flow.
-- The script uses `jq` and `sed`; both are expected to be installed.
-- If the script's printed hint says `git add -p && git commit …`, **ignore it** — this repo uses jj, not git, for commits. The hint is stale.
+- The script uses `cargo`, `jq` and `sed`.
