@@ -30,6 +30,9 @@ use super::review_common::{
 };
 use super::review_grammar::GrammarReview;
 use super::review_kanji::KanjiReview;
+use super::review_screens::{
+    AllCaughtUp, Answer, RowText, TroubleKind, TroubleList, TroubleRow, recap,
+};
 use super::review_session::use_review_session;
 
 #[derive(Clone, Copy, PartialEq)]
@@ -44,16 +47,6 @@ const EXAMPLES: usize = 5;
 /// Examples read to find those showing the word's patterns: all the
 /// dictionary keeps of a word.
 const EXAMPLES_READ: u8 = 20;
-
-/// One answered card, kept for the end-of-session recap.
-#[derive(Clone, PartialEq)]
-struct SessionResult {
-    id: String,
-    sequence: u32,
-    direction: CardDirection,
-    entry: WordEntry,
-    rating: u8,
-}
 
 /// `v` in a random order.
 pub(crate) fn shuffle<T>(mut v: Vec<T>) -> Vec<T> {
@@ -109,14 +102,6 @@ async fn attach_entries(cards: Vec<SrsCard>) -> Attached {
         entries,
         skipped,
     }
-}
-
-/// A trouble word as its row shows it.
-struct TroubleRow {
-    word: TroubleWord,
-    label: Option<WordLabel>,
-    /// Times drilled.
-    drilled: u32,
 }
 
 /// localStorage key remembering which review tab was open last.
@@ -179,10 +164,10 @@ pub fn ReviewTab() -> Element {
 
 #[component]
 fn WordReview() -> Element {
-    let session = use_review_session::<SessionResult>();
+    let session = use_review_session::<Answer>();
     let (mut due_cards, idx, mut show_back) = (session.cards, session.idx, session.show_back);
     let (started, drill) = (session.started, session.drill);
-    let (results, next_due) = (session.results, session.next_due);
+    let next_due = session.next_due;
     let mut entries = use_signal(Vec::<WordEntry>::new);
     let mut skipped = use_signal(Vec::<String>::new);
     let mut staging_count = use_signal(|| 0usize);
@@ -355,12 +340,18 @@ fn WordReview() -> Element {
             .map(|e| preferred_headword(e).to_string())
             .unwrap_or_else(|| format!("seq {}", word_seq(&card)));
         let direction = card.direction;
-        let result = entry.map(|entry| SessionResult {
-            id: card.id.clone(),
-            sequence: word_seq(&card),
-            direction,
-            entry,
-            rating: r,
+        let result = entry.map(|entry| {
+            let asked = direction_label(direction);
+            Answer {
+                id: card.id.clone(),
+                text: row_text(word_seq(&card), Some(WordLabel::of(&entry))),
+                rating: r,
+                badge: if r == 1 {
+                    asked.to_string()
+                } else {
+                    format!("{asked} · {}", rating_label(r))
+                },
+            }
         });
         session.rate(r, result, SrsCard::is_word, move |outcome| {
             if let ReviewOutcome::Graduated(_) = outcome {
@@ -459,78 +450,25 @@ fn WordReview() -> Element {
                         }
                     }
                 } else {
-                    div { class: "empty-state",
-                        div { class: "glyph", Icon { name: IconName::CircleCheck, size: 44 } }
-                        div { class: "headline", "All caught up" }
-                        div { class: "helper",
-                            if let Some(m) = next_due.read().clone() { "{m}" } else { "No cards due right now." }
-                        }
-                    }
+                    AllCaughtUp { next_due: next_due.read().clone(), none: "No cards due right now." }
                 }
 
                 if !trouble.read().is_empty() {
-                    {
-                        let total = trouble.read().len();
-                        let drill_label = if total > DRILL_BATCH {
-                            format!("Drill next {DRILL_BATCH}")
-                        } else {
-                            "Drill these".to_string()
-                        };
-                        let shown = if *show_all_trouble.read() {
-                            total
-                        } else {
-                            total.min(DRILL_BATCH)
-                        };
-                        let rows: Vec<TroubleRow> = trouble
+                    TroubleList {
+                        kind: TroubleKind::Words,
+                        rows: trouble
                             .read()
                             .iter()
-                            .take(shown)
                             .map(|(w, l)| TroubleRow {
+                                key: w.item.key(),
+                                text: row_text(w.item.word_seq().unwrap_or_default(), l.clone()),
+                                fails: w.fails,
                                 drilled: drilled.read().get(&w.item).copied().unwrap_or(0),
-                                word: w.clone(),
-                                label: l.clone(),
                             })
-                            .collect();
-                        rsx! {
-                        div { class: "card", style: "margin-top: 16px;",
-                            div { class: "row", style: "justify-content: space-between; margin-bottom: 8px;",
-                                div { class: "section-title", style: "margin-bottom: 0;", "Trouble words · {total}" }
-                                button { class: "outline", onclick: start_drill,
-                                    Icon { name: IconName::Play, size: 14 }
-                                    "{drill_label}"
-                                }
-                            }
-                            details { class: "info",
-                                summary { Icon { name: IconName::Info, size: 13 } "How this works" }
-                                ul {
-                                    li { "Words you keep failing." }
-                                    li { "A word leaves once a real review schedules it a month or more out." }
-                                    li { "Drills take {DRILL_BATCH} words at a time, least-drilled first." }
-                                    li { "Drilling never changes a word's schedule." }
-                                }
-                            }
-                            div { class: "word-rows",
-                                for TroubleRow { word: w, label: l, drilled: n } in rows {
-                                    WordRow {
-                                        key: "{w.item.key()}",
-                                        sequence: w.item.word_seq().unwrap_or_default(),
-                                        label: l,
-                                        note: (n > 0).then(|| format!("drilled {n}×")),
-                                        badge: format!("failed {}×", w.fails),
-                                        badge_class: "badge fail",
-                                    }
-                                }
-                            }
-                            if total > DRILL_BATCH {
-                                div { style: "text-align: center; margin-top: 8px;",
-                                    button { class: "link",
-                                        onclick: move |_| show_all_trouble.toggle(),
-                                        if *show_all_trouble.read() { "Show less" } else { "Show all ({total})" }
-                                    }
-                                }
-                            }
-                        }
-                        }
+                            .collect::<Vec<_>>(),
+                        show_all: *show_all_trouble.read(),
+                        on_toggle_all: move |_| show_all_trouble.toggle(),
+                        on_drill: start_drill,
                     }
                 }
             } else if let Some(c) = current {
@@ -649,121 +587,29 @@ fn WordReview() -> Element {
                 }
 
             } else {
-                {
-                    let res = results.read();
-                    let (forgot, remembered): (Vec<SessionResult>, Vec<SessionResult>) =
-                        res.iter().cloned().partition(|r| r.rating == 1);
-                    let headline = if *drill.read() { "Drill complete!" } else { "Review complete!" };
-                    rsx! {
-                        div { class: "empty-state",
-                            div { class: "glyph", Icon { name: IconName::CircleCheck, size: 44 } }
-                            div { class: "headline", "{headline}" }
-                            div { class: "helper",
-                                "{remembered.len()} remembered · {forgot.len()} forgot"
-                                if let Some(m) = next_due.read().clone() { " · {m}" }
-                            }
-                        }
-                        if !res.is_empty() {
-                            div { class: "recap-grid",
-                                RecapList {
-                                    title: format!("Forgot · {}", forgot.len()),
-                                    title_class: "section-title error",
-                                    empty: "Nothing forgotten — clean session.",
-                                    results: forgot,
-                                }
-                                RecapList {
-                                    title: format!("Remembered · {}", remembered.len()),
-                                    title_class: "section-title ok",
-                                    empty: "Nothing remembered this time.",
-                                    results: remembered,
-                                }
-                            }
-                        }
-                        div { class: "row", style: "justify-content: center; gap: 8px; margin-top: 16px;",
-                            if can_undo {
-                                UndoButton { disabled: *session.saving.read(), on_undo: move |_| undo() }
-                            }
-                            button { class: "primary", onclick: move |_| load_session(), "Done" }
-                        }
-                    }
-                }
+                {recap(session, undo, load_session)}
             }
         }
     }
 }
 
-#[component]
-fn WordRow(
-    sequence: u32,
-    label: Option<WordLabel>,
-    /// Small muted text before the badge, e.g. "drilled 2×".
-    note: Option<String>,
-    badge: String,
-    badge_class: &'static str,
-) -> Element {
-    let (head, reading, gloss) = match label {
-        Some(l) => {
-            let reading = if l.reading == l.headword {
+/// One-line word summary; without a label, the dictionary lost the word.
+fn row_text(sequence: u32, label: Option<WordLabel>) -> RowText {
+    match label {
+        Some(l) => RowText {
+            reading: if l.reading == l.headword {
                 String::new()
             } else {
                 l.reading
-            };
-            (l.headword, reading, l.gloss)
-        }
-        None => (format!("(seq {sequence})"), String::new(), String::new()),
-    };
-    rsx! {
-        div { class: "word-row",
-            span { class: "w", "{head}" }
-            if !reading.is_empty() {
-                span { class: "r", "{reading}" }
-            }
-            span { class: "g", title: "{gloss}", "{gloss}" }
-            if let Some(n) = note {
-                span { class: "n", "{n}" }
-            }
-            span { class: "{badge_class}", "{badge}" }
-        }
-    }
-}
-
-#[component]
-fn RecapList(
-    title: String,
-    title_class: &'static str,
-    empty: &'static str,
-    results: Vec<SessionResult>,
-) -> Element {
-    rsx! {
-        div { class: "card",
-            div { class: "{title_class}", "{title}" }
-            if results.is_empty() {
-                div { class: "muted", style: "font-size: 13px;", "{empty}" }
-            } else {
-                div { class: "word-rows",
-                    for r in results {
-                        {
-                            let failed = r.rating == 1;
-                            let badge = if failed {
-                                direction_label(r.direction).to_string()
-                            } else {
-                                format!("{} · {}", direction_label(r.direction), rating_label(r.rating))
-                            };
-                            let badge_class = if failed { "badge fail" } else { "badge" };
-                            rsx! {
-                                WordRow {
-                                    key: "{r.id}",
-                                    sequence: r.sequence,
-                                    label: Some(WordLabel::of(&r.entry)),
-                                    badge,
-                                    badge_class,
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+            },
+            head: l.headword,
+            gloss: l.gloss,
+            ja: false,
+        },
+        None => RowText {
+            head: format!("(seq {sequence})"),
+            ..RowText::default()
+        },
     }
 }
 

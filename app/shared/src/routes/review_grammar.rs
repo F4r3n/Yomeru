@@ -31,25 +31,13 @@ use crate::types::{CardDirection, SrsCard};
 
 use super::lookup_grammar::{ExampleList, GrammarExplanation, Struck};
 use super::review_common::{
-    ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
-    use_review_shortcuts,
+    RateButtons, ShowAnswerButton, UndoButton, rating_label, use_review_shortcuts,
 };
+use super::review_screens::{AllCaughtUp, Answer, RowText, recap, use_mode_start};
 use super::review_session::{next_due_message, use_review_session};
 
 /// Examples the back of a recognition card shows.
 const BACK_EXAMPLES: usize = 2;
-
-/// The session mode last picked, kept on this device.
-const MODE_KEY: &str = "yomeru.grammar_mode";
-
-/// One answered grammar card, kept for the end-of-session recap.
-#[derive(Clone, PartialEq)]
-struct GrammarResult {
-    id: String,
-    pattern: String,
-    meaning: String,
-    rating: u8,
-}
 
 /// Where the production card on screen stands. Reset for each card.
 #[derive(Clone, Default, PartialEq)]
@@ -104,22 +92,6 @@ fn checkable(point: &GrammarEntry) -> bool {
     point.check != AnswerCheck::SelfGraded
 }
 
-/// What a session in mode `m` asks, under its button.
-fn mode_helper(m: GrammarMode) -> &'static str {
-    match m {
-        GrammarMode::Mix => "Both kinds of card, one per point",
-        GrammarMode::Recognition => "See the pattern, recall what it means",
-        GrammarMode::Production => "Read the English, write the Japanese",
-    }
-}
-
-fn load_mode() -> GrammarMode {
-    crate::rt::kv_get::<String>(MODE_KEY)
-        .as_deref()
-        .and_then(GrammarMode::parse)
-        .unwrap_or(GrammarMode::Mix)
-}
-
 /// The example a card shows, picked anew each session so the sentence
 /// can't be learned by heart.
 fn pick_example(count: usize, seed: u64, position: usize) -> usize {
@@ -134,21 +106,16 @@ fn pick_example(count: usize, seed: u64, position: usize) -> usize {
 
 #[component]
 pub(crate) fn GrammarReview() -> Element {
-    let mut mode = use_signal(load_mode);
-    let session = use_review_session::<GrammarResult>();
+    let modes = use_mode_start::<GrammarMode>();
+    let session = use_review_session::<Answer>();
     let (due, idx, mut show_back) = (session.cards, session.idx, session.show_back);
-    let (started, results, mut next_due) = (session.started, session.results, session.next_due);
+    let (started, mut next_due) = (session.started, session.next_due);
     // The example each card of `due` shows, by position.
     let mut prompts = use_signal(Vec::<usize>::new);
-    // Cards due in each mode, in `GrammarMode::ALL` order.
-    let mut counts = use_signal(|| [0usize; 3]);
     // Card sequence → its point. Cards whose point left the dictionary are
     // kept out of `due` (their schedule is kept).
     let mut points = use_signal(HashMap::<u32, GrammarEntry>::new);
     let mut attempt = use_signal(Attempt::default);
-    // Start the session as soon as the mode picked has loaded.
-    let mut autostart = use_signal(|| false);
-    let mut loaded = use_signal(|| false);
     let mut has_deck = use_signal(|| false);
     // The card whose full explanation is open on the back. Keyed by id, so
     // it closes by itself once the session moves on (or undo steps back).
@@ -161,7 +128,7 @@ pub(crate) fn GrammarReview() -> Element {
             if let Err(e) = ensure_grammar_production_cards().await {
                 warn!("ensure_grammar_production_cards failed: {e}");
             }
-            let m = *mode.peek();
+            let m = modes.current();
             let cards = get_due_grammar_cards(now_ms(), m).await.unwrap_or_default();
             let seqs: Vec<u32> = cards.iter().filter_map(SrsCard::grammar_seq).collect();
             let found = match grammar_by_seq(&seqs).await {
@@ -206,18 +173,13 @@ pub(crate) fn GrammarReview() -> Element {
             points.set(map);
             prompts.set(picks);
             attempt.set(Attempt::default());
-            counts.set(due_counts);
+            modes.set_counts(due_counts);
             all.retain(SrsCard::is_grammar);
             has_deck.set(!all.is_empty());
             all.retain(|c| m.takes(c));
-            let go = *autostart.peek() && !cards.is_empty();
-            autostart.set(false);
             session.reset(cards);
             next_due.set(next_due_message(&all, now_ms()));
-            loaded.set(true);
-            if go {
-                session.start();
-            }
+            modes.finish_load(session);
         });
     };
 
@@ -227,22 +189,6 @@ pub(crate) fn GrammarReview() -> Element {
             load_session();
         }
     });
-
-    // Starts a session in mode `m`, loading its cards first unless they
-    // are the ones on hand.
-    let mut start_mode = move |m: GrammarMode| {
-        if *mode.peek() == m {
-            if !due.peek().is_empty() {
-                session.start();
-            }
-            return;
-        }
-        mode.set(m);
-        let _ = crate::rt::kv_set(MODE_KEY, &m.as_str().to_string());
-        autostart.set(true);
-        loaded.set(false);
-        load_session();
-    };
 
     // Shows the back. On a production card, before the point was found,
     // that is the reference shown: the rating is capped at Again.
@@ -376,13 +322,18 @@ pub(crate) fn GrammarReview() -> Element {
         else {
             return;
         };
-        let result = GrammarResult {
+        let result = Answer {
             id: card.id,
-            pattern: point.pattern,
-            meaning: point.meaning,
+            text: RowText {
+                head: point.pattern,
+                reading: String::new(),
+                gloss: point.meaning,
+                ja: true,
+            },
             rating: r,
+            badge: rating_label(r).to_owned(),
         };
-        let m = *mode.peek();
+        let m = modes.current();
         session.rate(
             r,
             Some(result),
@@ -396,7 +347,7 @@ pub(crate) fn GrammarReview() -> Element {
     use_review_shortcuts(move || session.on_card(), show_back, reveal, rate, undo);
     let can_undo = session.can_undo();
 
-    if !*loaded.read() {
+    if !modes.is_loaded() {
         return rsx! { div { class: "loading", "Loading grammar…" } };
     }
 
@@ -405,32 +356,12 @@ pub(crate) fn GrammarReview() -> Element {
     let total = cards.len();
 
     if !*started.read() {
-        let current = *mode.read();
-        let counts_v = *counts.read();
-        let any_due = counts_v.iter().any(|&n| n > 0);
         return rsx! {
-            if any_due {
+            if modes.any_due() {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Play, size: 44 } }
                     div { class: "headline", "Review grammar" }
-                    ModePicker {
-                        choices: GrammarMode::ALL
-                            .into_iter()
-                            .zip(counts_v)
-                            .map(|(m, due)| ModeChoice {
-                                key: m.as_str(),
-                                label: m.label(),
-                                helper: mode_helper(m),
-                                due,
-                                last: m == current,
-                            })
-                            .collect::<Vec<_>>(),
-                        on_pick: move |key: &'static str| {
-                            if let Some(m) = GrammarMode::parse(key) {
-                                start_mode(m);
-                            }
-                        },
-                    }
+                    {modes.picker(move |m| modes.start(m, session, load_session))}
                 }
             } else if !*has_deck.read() {
                 div { class: "empty-state",
@@ -449,13 +380,7 @@ pub(crate) fn GrammarReview() -> Element {
                     }
                 }
             } else {
-                div { class: "empty-state",
-                    div { class: "glyph", Icon { name: IconName::CircleCheck, size: 44 } }
-                    div { class: "headline", "All caught up" }
-                    div { class: "helper",
-                        if let Some(m) = next_due.read().clone() { "{m}" } else { "No grammar due right now." }
-                    }
-                }
+                AllCaughtUp { next_due: next_due.read().clone(), none: "No grammar due right now." }
             }
         };
     }
@@ -466,40 +391,7 @@ pub(crate) fn GrammarReview() -> Element {
         .and_then(SrsCard::grammar_seq)
         .and_then(|s| points.read().get(&s).cloned());
     let (Some(card), Some(point)) = (card, point) else {
-        let (forgot, remembered): (Vec<GrammarResult>, Vec<GrammarResult>) =
-            results.read().iter().cloned().partition(|r| r.rating == 1);
-        return rsx! {
-            div { class: "empty-state",
-                div { class: "glyph", Icon { name: IconName::CircleCheck, size: 44 } }
-                div { class: "headline", "Review complete!" }
-                div { class: "helper",
-                    "{remembered.len()} remembered · {forgot.len()} forgot"
-                    if let Some(m) = next_due.read().clone() { " · {m}" }
-                }
-            }
-            if !forgot.is_empty() || !remembered.is_empty() {
-                div { class: "recap-grid",
-                    GrammarRecapList {
-                        title: format!("Forgot · {}", forgot.len()),
-                        title_class: "section-title error",
-                        empty: "Nothing forgotten — clean session.",
-                        results: forgot,
-                    }
-                    GrammarRecapList {
-                        title: format!("Remembered · {}", remembered.len()),
-                        title_class: "section-title ok",
-                        empty: "Nothing remembered this time.",
-                        results: remembered,
-                    }
-                }
-            }
-            div { class: "row", style: "justify-content: center; gap: 8px; margin-top: 16px;",
-                if can_undo {
-                    UndoButton { disabled: *session.saving.read(), on_undo: move |_| undo() }
-                }
-                button { class: "primary", onclick: move |_| load_session(), "Done" }
-            }
-        };
+        return recap(session, undo, load_session);
     };
 
     let show_back_v = *show_back.read();
@@ -1035,37 +927,6 @@ fn runs<S: PartialEq + Copy>(text: &str, style: impl Fn(usize) -> S) -> Vec<(Str
         }
     }
     out
-}
-
-/// One column of the end-of-session recap.
-#[component]
-fn GrammarRecapList(
-    title: String,
-    title_class: &'static str,
-    empty: &'static str,
-    results: Vec<GrammarResult>,
-) -> Element {
-    rsx! {
-        div { class: "card",
-            div { class: "{title_class}", "{title}" }
-            if results.is_empty() {
-                div { class: "muted", style: "font-size: 13px;", "{empty}" }
-            } else {
-                div { class: "word-rows",
-                    for r in results {
-                        div { key: "{r.id}", class: "word-row",
-                            span { class: "w", lang: "ja", "{r.pattern}" }
-                            span { class: "g", title: "{r.meaning}", "{r.meaning}" }
-                            span {
-                                class: if r.rating == 1 { "badge fail" } else { "badge" },
-                                "{rating_label(r.rating)}"
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
 }
 
 #[cfg(test)]

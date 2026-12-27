@@ -26,40 +26,12 @@ use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
 use super::lookup::{back_on_lookup, search_on_open};
 use super::review::shuffle;
 use super::review_common::{
-    ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
-    use_review_shortcuts,
+    RateButtons, ShowAnswerButton, UndoButton, rating_label, use_review_shortcuts,
+};
+use super::review_screens::{
+    AllCaughtUp, Answer, RowText, TroubleKind, TroubleList, TroubleRow, recap, use_mode_start,
 };
 use super::review_session::{next_due_message, use_review_session};
-
-/// Device key of the last [`KanjiMode`] picked.
-const MODE_KEY: &str = "yomeru.kanji_mode";
-
-/// The mode a session starts in: the last one picked, Meaning at first so
-/// writing cards only come once asked for.
-fn load_mode() -> KanjiMode {
-    crate::rt::kv_get::<String>(MODE_KEY)
-        .as_deref()
-        .and_then(KanjiMode::parse)
-        .unwrap_or(KanjiMode::Meaning)
-}
-
-/// What a session in mode `m` asks, under its button.
-fn mode_helper(m: KanjiMode) -> &'static str {
-    match m {
-        KanjiMode::Mix => "Both kinds of card, one per kanji",
-        KanjiMode::Meaning => "See the kanji, recall its meaning and readings",
-        KanjiMode::Writing => "See a word, write its missing kanji",
-    }
-}
-
-/// One answered kanji card, kept for the end-of-session recap.
-#[derive(Clone, PartialEq)]
-struct KanjiResult {
-    id: String,
-    kanji: char,
-    entry: Option<KanjiEntry>,
-    rating: u8,
-}
 
 /// Dictionary entries for `kanji`, keyed by literal. Missing ones are absent.
 pub(crate) async fn kanji_entries(kanji: impl Iterator<Item = char>) -> HashMap<char, KanjiEntry> {
@@ -79,16 +51,11 @@ pub(crate) async fn kanji_entries(kanji: impl Iterator<Item = char>) -> HashMap<
 
 #[component]
 pub(crate) fn KanjiReview() -> Element {
-    let mut mode = use_signal(load_mode);
-    let session = use_review_session::<KanjiResult>();
+    let modes = use_mode_start::<KanjiMode>();
+    let session = use_review_session::<Answer>();
     let (due, idx, mut show_back) = (session.cards, session.idx, session.show_back);
     let (started, drill) = (session.started, session.drill);
-    let (results, mut next_due) = (session.results, session.next_due);
-    // Cards due in each mode, in `KanjiMode::ALL` order.
-    let mut counts = use_signal(|| [0usize; 3]);
-    // Start the session as soon as the mode picked has loaded.
-    let mut autostart = use_signal(|| false);
-    let mut loaded = use_signal(|| false);
+    let mut next_due = session.next_due;
     let mut load_error = use_signal(|| Option::<String>::None);
     // Kanji → the studied words using it, for the back of the card.
     let mut words = use_signal(HashMap::<char, Vec<StudiedWord>>::new);
@@ -141,7 +108,7 @@ pub(crate) fn KanjiReview() -> Element {
                 }
             };
             let settings = load_settings();
-            let m = *mode.peek();
+            let m = modes.current();
             let cards: Vec<SrsCard> = get_due_kanji_cards(now_ms(), m)
                 .await
                 .unwrap_or_default()
@@ -152,7 +119,7 @@ pub(crate) fn KanjiReview() -> Element {
             if !session.is_current(load) {
                 return;
             }
-            counts.set(due_counts);
+            modes.set_counts(due_counts);
             has_deck.set(!kanji_cards.is_empty());
             session.reset(cards);
             let of_mode: Vec<SrsCard> =
@@ -175,13 +142,7 @@ pub(crate) fn KanjiReview() -> Element {
                     .collect(),
             );
             drilled.set(counts);
-            loaded.set(true);
-            // Only now: a load dropped on the way leaves it to the next one.
-            let go = *autostart.peek() && !due.peek().is_empty();
-            autostart.set(false);
-            if go {
-                session.start();
-            }
+            modes.finish_load(session);
         });
     };
 
@@ -191,24 +152,6 @@ pub(crate) fn KanjiReview() -> Element {
             load_session();
         }
     });
-
-    // Starts a session in mode `m`, loading its cards first unless they are
-    // the ones on hand.
-    let mut start_mode = move |m: KanjiMode| {
-        if *mode.peek() == m {
-            if !due.peek().is_empty() {
-                session.start();
-            }
-            return;
-        }
-        mode.set(m);
-        if let Err(e) = crate::rt::kv_set(MODE_KEY, &m.as_str().to_string()) {
-            warn!("saving the kanji mode failed: {e}");
-        }
-        autostart.set(true);
-        loaded.set(false);
-        load_session();
-    };
 
     let start_drill = move |_| {
         let list: Vec<TroubleWord> = trouble.read().iter().map(|(t, _)| t.clone()).collect();
@@ -276,13 +219,14 @@ pub(crate) fn KanjiReview() -> Element {
         let Some(kanji) = card.kanji_char() else {
             return;
         };
-        let result = KanjiResult {
+        let entry = info.peek().clone().flatten().filter(|k| k.literal == kanji);
+        let result = Answer {
             id: card.id,
-            kanji,
-            entry: info.peek().clone().flatten().filter(|k| k.literal == kanji),
+            text: row_text(kanji, entry.as_ref()),
             rating: r,
+            badge: rating_label(r).to_owned(),
         };
-        let m = *mode.peek();
+        let m = modes.current();
         session.rate(r, Some(result), move |c| m.takes(c), |_| ());
     };
 
@@ -291,7 +235,7 @@ pub(crate) fn KanjiReview() -> Element {
     use_review_shortcuts(move || session.on_card(), show_back, reveal, rate, undo);
     let can_undo = session.can_undo();
 
-    if !*loaded.read() {
+    if !modes.is_loaded() {
         return rsx! { div { class: "loading", "Building kanji deck…" } };
     }
 
@@ -301,35 +245,15 @@ pub(crate) fn KanjiReview() -> Element {
 
     if !*started.read() {
         let deck_empty = !*has_deck.read();
-        let current = *mode.read();
-        let counts_v = *counts.read();
-        let any_due = counts_v.iter().any(|&n| n > 0);
         return rsx! {
             if let Some(e) = load_error.read().clone() {
                 div { class: "card error", "Couldn't update the kanji deck: {e}" }
             }
-            if any_due {
+            if modes.any_due() {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Play, size: 44 } }
                     div { class: "headline", "Review kanji" }
-                    ModePicker {
-                        choices: KanjiMode::ALL
-                            .into_iter()
-                            .zip(counts_v)
-                            .map(|(m, due)| ModeChoice {
-                                key: m.as_str(),
-                                label: m.label(),
-                                helper: mode_helper(m),
-                                due,
-                                last: m == current,
-                            })
-                            .collect::<Vec<_>>(),
-                        on_pick: move |key: &'static str| {
-                            if let Some(m) = KanjiMode::parse(key) {
-                                start_mode(m);
-                            }
-                        },
-                    }
+                    {modes.picker(move |m| modes.start(m, session, load_session))}
                     div { class: "helper",
                         "A kanji's writing card comes after its first review. To draw one sooner, open it in Kanji and use its Draw tab."
                     }
@@ -343,23 +267,23 @@ pub(crate) fn KanjiReview() -> Element {
                     }
                 }
             } else {
-                div { class: "empty-state",
-                    div { class: "glyph", Icon { name: IconName::CircleCheck, size: 44 } }
-                    div { class: "headline", "All caught up" }
-                    div { class: "helper",
-                        if let Some(m) = next_due.read().clone() { "{m}" } else { "No kanji due right now." }
-                    }
-                }
+                AllCaughtUp { next_due: next_due.read().clone(), none: "No kanji due right now." }
             }
             if !trouble.read().is_empty() {
-                TroubleKanji {
+                TroubleList {
+                    kind: TroubleKind::Kanji,
                     rows: trouble
                         .read()
                         .iter()
                         .filter_map(|(t, e)| {
                             let kanji = t.cards.first()?.kanji_char()?;
                             let n = drilled.read().get(&t.item).copied().unwrap_or(0);
-                            Some(TroubleRow { kanji, entry: e.clone(), fails: t.fails, drilled: n })
+                            Some(TroubleRow {
+                                key: kanji.to_string(),
+                                text: row_text(kanji, e.as_ref()),
+                                fails: t.fails,
+                                drilled: n,
+                            })
                         })
                         .collect::<Vec<_>>(),
                     show_all: *show_all_trouble.read(),
@@ -374,45 +298,7 @@ pub(crate) fn KanjiReview() -> Element {
         .get(i)
         .is_some_and(|c| c.direction == CardDirection::Writing);
     let Some(kanji) = cards.get(i).and_then(SrsCard::kanji_char) else {
-        let (forgot, remembered): (Vec<KanjiResult>, Vec<KanjiResult>) =
-            results.read().iter().cloned().partition(|r| r.rating == 1);
-        let headline = if *drill.read() {
-            "Drill complete!"
-        } else {
-            "Review complete!"
-        };
-        return rsx! {
-            div { class: "empty-state",
-                div { class: "glyph", Icon { name: IconName::CircleCheck, size: 44 } }
-                div { class: "headline", "{headline}" }
-                div { class: "helper",
-                    "{remembered.len()} remembered · {forgot.len()} forgot"
-                    if let Some(m) = next_due.read().clone() { " · {m}" }
-                }
-            }
-            if !forgot.is_empty() || !remembered.is_empty() {
-                div { class: "recap-grid",
-                    KanjiRecapList {
-                        title: format!("Forgot · {}", forgot.len()),
-                        title_class: "section-title error",
-                        empty: "Nothing forgotten — clean session.",
-                        results: forgot,
-                    }
-                    KanjiRecapList {
-                        title: format!("Remembered · {}", remembered.len()),
-                        title_class: "section-title ok",
-                        empty: "Nothing remembered this time.",
-                        results: remembered,
-                    }
-                }
-            }
-            div { class: "row", style: "justify-content: center; gap: 8px; margin-top: 16px;",
-                if can_undo {
-                    UndoButton { disabled: *session.saving.read(), on_undo: move |_| undo() }
-                }
-                button { class: "primary", onclick: move |_| load_session(), "Done" }
-            }
-        };
+        return recap(session, undo, load_session);
     };
 
     let show_back_v = *show_back.read();
@@ -571,139 +457,17 @@ fn WritingPrompt(kanji: char, entry: Option<KanjiEntry>, used_in: Vec<StudiedWor
     }
 }
 
-/// One line of the trouble-kanji list.
-#[derive(Clone, PartialEq)]
-struct TroubleRow {
-    kanji: char,
-    entry: Option<KanjiEntry>,
-    fails: u32,
-    /// Drill sessions this kanji was in, on this device.
-    drilled: u32,
-}
-
-/// The trouble-kanji card under the start screen: the kanji the user keeps
-/// failing, and the button that drills the next batch of them.
-#[component]
-fn TroubleKanji(
-    rows: Vec<TroubleRow>,
-    show_all: bool,
-    on_toggle_all: EventHandler<()>,
-    on_drill: EventHandler<()>,
-) -> Element {
-    let total = rows.len();
-    let drill_label = if total > DRILL_BATCH {
-        format!("Drill next {DRILL_BATCH}")
-    } else {
-        "Drill these".to_string()
-    };
-    let shown = if show_all {
-        total
-    } else {
-        total.min(DRILL_BATCH)
-    };
-    rsx! {
-        div { class: "card", style: "margin-top: 16px;",
-            div { class: "row", style: "justify-content: space-between; margin-bottom: 8px;",
-                div { class: "section-title", style: "margin-bottom: 0;", "Trouble kanji · {total}" }
-                button { class: "outline", onclick: move |_| on_drill.call(()),
-                    Icon { name: IconName::Play, size: 14 }
-                    "{drill_label}"
-                }
-            }
-            details { class: "info",
-                summary { Icon { name: IconName::Info, size: 13 } "How this works" }
-                ul {
-                    li { "Kanji you keep failing." }
-                    li { "A kanji leaves once a real review schedules it a month or more out." }
-                    li { "Drills take {DRILL_BATCH} kanji at a time, least-drilled first." }
-                    li { "Drilling never changes a kanji's schedule." }
-                }
-            }
-            div { class: "word-rows",
-                for r in rows.into_iter().take(shown) {
-                    KanjiRow {
-                        key: "{r.kanji}",
-                        kanji: r.kanji,
-                        entry: r.entry,
-                        note: (r.drilled > 0).then(|| format!("drilled {}×", r.drilled)),
-                        badge: format!("failed {}×", r.fails),
-                        badge_class: "badge fail",
-                    }
-                }
-            }
-            if total > DRILL_BATCH {
-                div { style: "text-align: center; margin-top: 8px;",
-                    button { class: "link",
-                        onclick: move |_| on_toggle_all.call(()),
-                        if show_all { "Show less" } else { "Show all ({total})" }
-                    }
-                }
-            }
-        }
-    }
-}
-
-#[component]
-fn KanjiRecapList(
-    title: String,
-    title_class: &'static str,
-    empty: &'static str,
-    results: Vec<KanjiResult>,
-) -> Element {
-    rsx! {
-        div { class: "card",
-            div { class: "{title_class}", "{title}" }
-            if results.is_empty() {
-                div { class: "muted", style: "font-size: 13px;", "{empty}" }
-            } else {
-                div { class: "word-rows",
-                    for r in results {
-                        {
-                            let badge_class = if r.rating == 1 { "badge fail" } else { "badge" };
-                            rsx! {
-                                KanjiRow {
-                                    key: "{r.id}",
-                                    kanji: r.kanji,
-                                    entry: r.entry,
-                                    badge: rating_label(r.rating).to_string(),
-                                    badge_class,
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-/// One-line kanji summary in the same shape as a word row: the kanji, its
-/// first readings, and its first meanings.
-#[component]
-fn KanjiRow(
-    kanji: char,
-    entry: Option<KanjiEntry>,
-    /// Small muted text before the badge, e.g. "drilled 2×".
-    note: Option<String>,
-    badge: String,
-    badge_class: &'static str,
-) -> Element {
+/// One-line kanji summary: the kanji, its first readings, and its first
+/// meanings.
+fn row_text(kanji: char, entry: Option<&KanjiEntry>) -> RowText {
     let (reading, gloss) = entry
-        .as_ref()
         .map(|k| (k.readings(2), k.gloss(3)))
         .unwrap_or_default();
-    rsx! {
-        div { class: "word-row",
-            span { class: "w", "{kanji}" }
-            if !reading.is_empty() {
-                span { class: "r", "{reading}" }
-            }
-            span { class: "g", title: "{gloss}", "{gloss}" }
-            if let Some(n) = note {
-                span { class: "n", "{n}" }
-            }
-            span { class: "{badge_class}", "{badge}" }
-        }
+    RowText {
+        head: kanji.to_string(),
+        reading,
+        gloss,
+        ja: false,
     }
 }
 

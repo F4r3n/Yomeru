@@ -14,6 +14,7 @@ pub mod review;
 mod review_common;
 mod review_grammar;
 pub(crate) mod review_kanji;
+mod review_screens;
 mod review_session;
 pub mod sentence;
 pub mod settings;
