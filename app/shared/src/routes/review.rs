@@ -15,22 +15,22 @@ use crate::drill_log;
 use crate::example_words::TappableExample;
 use crate::grammar::Jlpt;
 use crate::icons::{Icon, IconName};
-use crate::idb::{get_due_cards, get_staging_cards, put_card_logged};
+use crate::idb::{get_due_cards, get_staging_cards};
 use crate::settings::load as load_settings;
 use crate::srs::{
-    DRILL_BATCH, ReviewOutcome, TROUBLE_EXIT_INTERVAL_DAYS, TROUBLE_MIN_FAILS, TroubleWord,
-    apply_review, now_ms, pick_drill_batch, rating_from_u8, trouble_words,
+    DRILL_BATCH, ReviewOutcome, TROUBLE_EXIT_INTERVAL_DAYS, TROUBLE_MIN_FAILS, TroubleWord, now_ms,
+    pick_drill_batch, trouble_words,
 };
-use crate::sync::{schedule_sync, use_reload_on_sync};
-use crate::types::{CardDirection, CardItem, CardStatus, ReviewKind as LogKind, SrsCard};
+use crate::sync::use_reload_on_sync;
+use crate::types::{CardDirection, CardItem, SrsCard};
 use crate::word_patterns::{Part, WordPattern, particle_before, patterns_first, patterns_of};
 
 use super::review_common::{
-    Answered, RateButtons, ShowAnswerButton, TabButton, UndoButton, rating_label, undo_answer,
-    use_review_shortcuts,
+    RateButtons, ShowAnswerButton, TabButton, UndoButton, rating_label, use_review_shortcuts,
 };
 use super::review_grammar::GrammarReview;
 use super::review_kanji::KanjiReview;
+use super::review_session::use_review_session;
 
 #[derive(Clone, Copy, PartialEq)]
 enum BackTab {
@@ -55,8 +55,7 @@ struct SessionResult {
     rating: u8,
 }
 
-/// First two senses' glosses, flattened — enough to jog the memory in a
-/// one-line row without crowding it.
+/// `v` in a random order.
 pub(crate) fn shuffle<T>(mut v: Vec<T>) -> Vec<T> {
     // Fisher-Yates with Math.random() — good enough for review-order randomness.
     for i in (1..v.len()).rev() {
@@ -120,26 +119,6 @@ struct TroubleRow {
     drilled: u32,
 }
 
-/// "Next card due in …" for the cards a tab reviews; callers pass only their
-/// own kind (words or kanji).
-pub(crate) fn next_due_message(cards: &[SrsCard], now: f64) -> Option<String> {
-    let next = cards
-        .iter()
-        .filter(|c| matches!(c.status, CardStatus::Active) && c.due_ms > now)
-        .map(|c| c.due_ms)
-        .fold(f64::INFINITY, f64::min);
-    if next.is_finite() {
-        let mins = ((next - now) / 60_000.0).round() as i64;
-        Some(if mins < 60 {
-            format!("Next card due in {mins} min")
-        } else {
-            format!("Next card due in {} hr", (mins / 60).max(1))
-        })
-    } else {
-        None
-    }
-}
-
 /// localStorage key remembering which review tab was open last.
 const REVIEW_TAB_KEY: &str = "yomeru.review_tab";
 
@@ -200,16 +179,15 @@ pub fn ReviewTab() -> Element {
 
 #[component]
 fn WordReview() -> Element {
-    let mut due_cards = use_signal(Vec::<SrsCard>::new);
+    let session = use_review_session::<SessionResult>();
+    let (mut due_cards, idx, mut show_back) = (session.cards, session.idx, session.show_back);
+    let (started, drill) = (session.started, session.drill);
+    let (results, next_due) = (session.results, session.next_due);
     let mut entries = use_signal(Vec::<WordEntry>::new);
     let mut skipped = use_signal(Vec::<String>::new);
-    let mut idx = use_signal(|| 0usize);
-    let mut show_back = use_signal(|| false);
-    let mut started = use_signal(|| false);
     let mut staging_count = use_signal(|| 0usize);
     // Whether the deck has any word, staged or not: a new user's has none.
     let mut has_words = use_signal(|| true);
-    let mut next_due = use_signal(|| Option::<String>::None);
     let mut graduated_msg = use_signal(|| Option::<String>::None);
     let mut back_tab = use_signal(|| BackTab::Word);
     let mut kanji = use_signal(Vec::<kanjidic_types::KanjiEntry>::new);
@@ -221,31 +199,14 @@ fn WordReview() -> Element {
     // start after the second.
     let mut cards_loaded = use_signal(|| false);
     let mut entries_ready = use_signal(|| false);
-    // Bumped by every load. A sync can start a new load while an older one
-    // is still awaiting; the older one then drops its results.
-    let load_gen = use_signal(|| 0u32);
     let mut trouble = use_signal(Vec::<(TroubleWord, Option<WordLabel>)>::new);
-    // Drill sessions replay trouble words without touching their schedule:
-    // ratings feed the recap and nothing else.
-    let mut drill = use_signal(|| false);
     // Drill counts from the answer log, which rotate the batch a drill picks.
     let mut drilled = use_signal(std::collections::HashMap::<CardItem, u32>::new);
     let mut show_all_trouble = use_signal(|| false);
-    let mut results = use_signal(Vec::<SessionResult>::new);
-    // Set while a rating is being saved: the card only advances once the write
-    // lands, and a second press in that window would rate the same card again
-    // and then skip the next one.
-    let mut rating_in_flight = use_signal(|| false);
-    // The last answer, while it can still be taken back. Only one: undo
-    // steps back a single card.
-    let mut last_answer = use_signal(|| Option::<Answered>::None);
 
     let load_session = move || {
-        let generation = *load_gen.peek() + 1;
-        // A copy of the handle, so this closure stays `Fn`.
-        let mut gen_signal = load_gen;
-        gen_signal.set(generation);
-        let current = move || *load_gen.peek() == generation;
+        let load = session.begin_load();
+        let current = move || session.is_current(load);
         spawn(async move {
             // Stage 1: the cards alone, enough for the start screen.
             let settings = load_settings();
@@ -279,18 +240,11 @@ fn WordReview() -> Element {
                 .filter(|c| c.is_word() && seen.insert(c.item))
                 .count();
             staging_count.set(n);
-            due_cards.set(limited.clone());
+            session.reset(limited.clone());
             entries.set(vec![]);
             entries_ready.set(false);
             skipped.set(vec![]);
-            idx.set(0);
-            show_back.set(false);
-            started.set(false);
             graduated_msg.set(None);
-            next_due.set(None);
-            drill.set(false);
-            results.set(vec![]);
-            last_answer.set(None);
             cards_loaded.set(true);
 
             // Stage 2: their words. Waits for the dictionary on a cold start.
@@ -344,7 +298,7 @@ fn WordReview() -> Element {
     let start_review = move |_| {
         // The button is disabled until then; this also covers a queued click.
         if *entries_ready.peek() {
-            started.set(true);
+            session.start();
         }
     };
 
@@ -362,17 +316,10 @@ fn WordReview() -> Element {
             } = attach_entries(cards).await;
             let paired: Vec<_> = shuffle(kept.into_iter().zip(ents).collect());
             let (kept_final, ents_final) = paired.into_iter().unzip();
-            due_cards.set(kept_final);
             entries.set(ents_final);
             skipped.set(skips);
-            idx.set(0);
-            show_back.set(false);
             graduated_msg.set(None);
-            next_due.set(None);
-            results.set(vec![]);
-            last_answer.set(None);
-            drill.set(true);
-            started.set(true);
+            session.start_drill(kept_final);
         });
     };
 
@@ -399,138 +346,42 @@ fn WordReview() -> Element {
     };
 
     let rate = move |r: u8| {
-        // Each card is rated once, and only with its answer showing. Queued
-        // shortcut presses run after the card has moved on, so they must not
-        // land on the next card before it has been seen.
-        if *rating_in_flight.peek() || !*show_back.peek() {
-            return;
-        }
-        let cards = due_cards.read();
-        let i = *idx.read();
-        let Some(card) = cards.get(i).cloned() else {
+        let Some(card) = session.ratable() else {
             return;
         };
-        let entry_for_label = entries.read().get(i).cloned();
-        let results_before = results.peek().len();
-        if let Some(entry) = entry_for_label.clone() {
-            results.with_mut(|v| {
-                v.push(SessionResult {
-                    id: card.id.clone(),
-                    sequence: word_seq(&card),
-                    direction: card.direction,
-                    entry,
-                    rating: r,
-                })
-            });
-        }
-        if *drill.peek() {
-            // A drill counts per card and a word takes its best card's count,
-            // so walking away mid-drill still credits what was practised.
-            let row = drill_log::record_drill(&card, r);
-            last_answer.set(Some(Answered {
-                prev: None,
-                row,
-                idx: i,
-                results: results_before,
-            }));
-            idx.with_mut(|i| *i += 1);
-            show_back.set(false);
-            return;
-        }
-        rating_in_flight.set(true);
-        spawn(async move {
-            let settings = load_settings();
-            let outcome = apply_review(&card, rating_from_u8(r), now_ms(), &settings);
-            let row = drill_log::answer(&card, r, LogKind::Review);
-            let card_id = card.id.clone();
-            let answered = Answered {
-                prev: Some(card.clone()),
-                row: row.clone(),
-                idx: i,
-                results: results_before,
-            };
-            match outcome {
-                ReviewOutcome::Rescheduled(c) => {
-                    if let Err(e) = put_card_logged(&c, &row).await {
-                        warn!("put_card({card_id}) after review failed: {e}");
-                    } else {
-                        last_answer.set(Some(answered));
-                        schedule_sync();
-                    }
-                }
-                ReviewOutcome::Graduated(c) => {
-                    if let Err(e) = put_card_logged(&c, &row).await {
-                        warn!("put_card({card_id}) on graduation failed: {e}");
-                    } else {
-                        last_answer.set(Some(answered));
-                        schedule_sync();
-                    }
-                    let label = entry_for_label
-                        .as_ref()
-                        .map(|e| preferred_headword(e).to_string())
-                        .unwrap_or_else(|| format!("seq {}", word_seq(&card)));
-                    graduated_msg.set(Some(format!(
-                        "「{}」 ({}) graduated — kept in Words → List, hidden from Review.",
-                        label,
-                        card.direction.as_str(),
-                    )));
-                }
+        let entry = entries.peek().get(*idx.peek()).cloned();
+        let label = entry
+            .as_ref()
+            .map(|e| preferred_headword(e).to_string())
+            .unwrap_or_else(|| format!("seq {}", word_seq(&card)));
+        let direction = card.direction;
+        let result = entry.map(|entry| SessionResult {
+            id: card.id.clone(),
+            sequence: word_seq(&card),
+            direction,
+            entry,
+            rating: r,
+        });
+        session.rate(r, result, SrsCard::is_word, move |outcome| {
+            if let ReviewOutcome::Graduated(_) = outcome {
+                graduated_msg.set(Some(format!(
+                    "「{label}」 ({}) graduated — kept in Words → List, hidden from Review.",
+                    direction.as_str(),
+                )));
             }
-            idx.with_mut(|i| *i += 1);
-
-            show_back.set(false);
-            // If session ended, compute next-due across all active cards. The
-            // check is taken before the await: a read guard held across it
-            // would panic on any `due_cards` write in the meantime.
-            let session_over = *idx.peek() >= due_cards.peek().len();
-            if session_over {
-                match get_all_cards().await {
-                    Ok(mut all) => {
-                        all.retain(SrsCard::is_word);
-                        next_due.set(next_due_message(&all, now_ms()));
-                    }
-                    Err(e) => warn!("get_all_cards for next-due summary failed: {e}"),
-                }
-            }
-            // Last, so an undo can't run before the summary lands.
-            rating_in_flight.set(false);
         });
     };
 
-    // Steps back to the last answered card, question side up.
-    let mut undo = move || {
-        if *rating_in_flight.peek() || !*started.peek() {
-            return;
-        }
-        let Some(last) = last_answer.peek().clone() else {
-            return;
-        };
-        rating_in_flight.set(true);
-        spawn(async move {
-            match undo_answer(&last).await {
-                Ok(()) => {
-                    last_answer.set(None);
-                    // Also drops answers after it whose save failed.
-                    results.with_mut(|v| v.truncate(last.results));
-                    idx.set(last.idx);
-                    show_back.set(false);
-                    graduated_msg.set(None);
-                    next_due.set(None);
-                }
-                Err(e) => warn!("undo of {} failed: {e}", last.row.card_id),
-            }
-            rating_in_flight.set(false);
-        });
-    };
+    let undo = move || session.undo(move || graduated_msg.set(None));
 
     use_review_shortcuts(
-        move || *started.peek() && *idx.peek() < due_cards.peek().len(),
+        move || session.on_card(),
         show_back,
         reveal_answer,
         rate,
         undo,
     );
-    let can_undo = *started.read() && last_answer.read().is_some();
+    let can_undo = session.can_undo();
 
     let cards = due_cards.read();
     let i = *idx.read();
@@ -719,7 +570,7 @@ fn WordReview() -> Element {
                         })
                         .unwrap_or_default();
                     let show_back_v = *show_back.read();
-                    let in_flight = *rating_in_flight.read();
+                    let in_flight = *session.saving.read();
                     let is_recall = matches!(c.direction, CardDirection::Recall);
                     // Recognition cards test going from the written word to its
                     // reading, so the reading (and, for kana-preferred headwords,
@@ -786,7 +637,11 @@ fn WordReview() -> Element {
                                 if !show_back_v {
                                     ShowAnswerButton { on_reveal: move |_| reveal_answer() }
                                 } else {
-                                    RateButtons { disabled: in_flight, on_rate: rate }
+                                    RateButtons {
+                                        disabled: in_flight,
+                                        failed: *session.save_failed.read(),
+                                        on_rate: rate,
+                                    }
                                 }
                             }
                         }
@@ -826,7 +681,7 @@ fn WordReview() -> Element {
                         }
                         div { class: "row", style: "justify-content: center; gap: 8px; margin-top: 16px;",
                             if can_undo {
-                                UndoButton { disabled: *rating_in_flight.read(), on_undo: move |_| undo() }
+                                UndoButton { disabled: *session.saving.read(), on_undo: move |_| undo() }
                             }
                             button { class: "primary", onclick: move |_| load_session(), "Done" }
                         }

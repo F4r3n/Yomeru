@@ -233,7 +233,7 @@ pub(crate) fn ShowAnswerButton(on_reveal: EventHandler<()>) -> Element {
 
 /// Again/Hard/Good/Easy, with their shortcut hints. `disabled` while a rating
 /// is being saved; ratings above `max` are off (a production card answered
-/// with a hint).
+/// with a hint). `failed` says the last press couldn't be saved.
 #[component]
 pub(crate) fn RateButtons(
     disabled: bool,
@@ -241,9 +241,15 @@ pub(crate) fn RateButtons(
     /// The rating a check suggests, outlined; the user still picks.
     #[props(default)]
     suggested: Option<u8>,
+    failed: bool,
     on_rate: EventHandler<u8>,
 ) -> Element {
     rsx! {
+        if failed {
+            div { class: "error", role: "alert", style: "margin-bottom: 8px;",
+                "Couldn't save your answer. Rate the card again to retry."
+            }
+        }
         div { class: "rate-grid",
             for (r, class) in [(1u8, "danger"), (2, "warning"), (3, "success"), (4, "primary")] {
                 button { key: "{r}",

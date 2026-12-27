@@ -12,25 +12,24 @@ use crate::dict::{kanji_for, kanji_strokes};
 use crate::draw_pad::{CheckControls, DrawPad, DrawPractice, Point, check_drawing};
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
-use crate::idb::{
-    Deck, KanjiMode, count_due_kanji, get_all_cards, get_due_kanji_cards, put_card_logged,
-};
+use crate::idb::{Deck, KanjiMode, count_due_kanji, get_due_kanji_cards};
 use crate::kanji_deck::ensure_kanji_cards;
 use crate::settings::load as load_settings;
 use crate::srs::{
-    DRILL_BATCH, ReviewOutcome, TROUBLE_EXIT_INTERVAL_DAYS, TROUBLE_MIN_FAILS, TroubleWord,
-    apply_review, now_ms, pick_drill_batch, rating_from_u8, trouble_kanji,
+    DRILL_BATCH, TROUBLE_EXIT_INTERVAL_DAYS, TROUBLE_MIN_FAILS, TroubleWord, now_ms,
+    pick_drill_batch, trouble_kanji,
 };
 use crate::studied::StudiedWord;
-use crate::sync::{deck_changed, schedule_sync, use_reload_on_sync};
-use crate::types::{CardDirection, CardItem, CardStatus, ReviewKind, SrsCard};
+use crate::sync::{deck_changed, use_reload_on_sync};
+use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
 
 use super::lookup::{back_on_lookup, search_on_open};
-use super::review::{next_due_message, shuffle};
+use super::review::shuffle;
 use super::review_common::{
-    Answered, ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
-    undo_answer, use_review_shortcuts,
+    ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
+    use_review_shortcuts,
 };
+use super::review_session::{next_due_message, use_review_session};
 
 /// Device key of the last [`KanjiMode`] picked.
 const MODE_KEY: &str = "yomeru.kanji_mode";
@@ -81,42 +80,40 @@ pub(crate) async fn kanji_entries(kanji: impl Iterator<Item = char>) -> HashMap<
 #[component]
 pub(crate) fn KanjiReview() -> Element {
     let mut mode = use_signal(load_mode);
+    let session = use_review_session::<KanjiResult>();
+    let (due, idx, mut show_back) = (session.cards, session.idx, session.show_back);
+    let (started, drill) = (session.started, session.drill);
+    let (results, mut next_due) = (session.results, session.next_due);
     // Cards due in each mode, in `KanjiMode::ALL` order.
     let mut counts = use_signal(|| [0usize; 3]);
     // Start the session as soon as the mode picked has loaded.
     let mut autostart = use_signal(|| false);
-    let mut due = use_signal(Vec::<SrsCard>::new);
-    let mut idx = use_signal(|| 0usize);
-    let mut show_back = use_signal(|| false);
-    let mut started = use_signal(|| false);
     let mut loaded = use_signal(|| false);
     let mut load_error = use_signal(|| Option::<String>::None);
     // Kanji → the studied words using it, for the back of the card.
     let mut words = use_signal(HashMap::<char, Vec<StudiedWord>>::new);
-    let mut next_due = use_signal(|| Option::<String>::None);
     // Kanji cards outlive their words, so the deck can hold cards even when no
     // current word has kanji.
     let mut has_deck = use_signal(|| false);
     let mut trouble = use_signal(Vec::<(TroubleWord, Option<KanjiEntry>)>::new);
-    // Drill sessions replay trouble kanji without touching their schedule:
-    // ratings feed the recap and nothing else.
-    let mut drill = use_signal(|| false);
     // Drill counts from the answer log, which rotate the batch a drill picks.
     let mut drilled = use_signal(HashMap::<CardItem, u32>::new);
     let mut show_all_trouble = use_signal(|| false);
-    let mut results = use_signal(Vec::<KanjiResult>::new);
-    // Same guard as word review: the card only advances once its write lands,
-    // so a second press in that window must not rate it again.
-    let mut rating_in_flight = use_signal(|| false);
-    // The last answer, while it can still be taken back. Only one: undo
-    // steps back a single card.
-    let mut last_answer = use_signal(|| Option::<Answered>::None);
 
     let load_session = move || {
+        let load = session.begin_load();
         spawn(async move {
             let kanji_cards: Vec<SrsCard> = match Deck::load().await {
                 Ok(mut deck) => {
-                    match ensure_kanji_cards(&mut deck).await {
+                    let ensured = ensure_kanji_cards(&mut deck).await;
+                    if !session.is_current(load) {
+                        // Cards it added still count, whoever loads next.
+                        if ensured.is_ok() {
+                            deck_changed();
+                        }
+                        return;
+                    }
+                    match ensured {
                         Ok(map) => {
                             words.set(map);
                             load_error.set(None);
@@ -151,23 +148,23 @@ pub(crate) fn KanjiReview() -> Element {
                 .into_iter()
                 .take(settings.max_session_cards as usize)
                 .collect();
-            due.set(cards);
-            idx.set(0);
-            show_back.set(false);
-            let go = *autostart.peek() && !due.peek().is_empty();
-            autostart.set(false);
-            started.set(go);
-            counts.set(count_due_kanji(now_ms()).await.unwrap_or_default());
-            drill.set(false);
-            results.set(vec![]);
-            last_answer.set(None);
+            let due_counts = count_due_kanji(now_ms()).await.unwrap_or_default();
+            if !session.is_current(load) {
+                return;
+            }
+            counts.set(due_counts);
             has_deck.set(!kanji_cards.is_empty());
+            session.reset(cards);
             let of_mode: Vec<SrsCard> =
                 kanji_cards.iter().filter(|c| m.takes(c)).cloned().collect();
             next_due.set(next_due_message(&of_mode, now_ms()));
             let list = trouble_kanji(&kanji_cards, TROUBLE_MIN_FAILS, TROUBLE_EXIT_INTERVAL_DAYS);
             let mut entries =
                 kanji_entries(list.iter().filter_map(|t| t.cards.first()?.kanji_char())).await;
+            let counts = drill_log::load().await;
+            if !session.is_current(load) {
+                return;
+            }
             trouble.set(
                 list.into_iter()
                     .map(|t| {
@@ -177,8 +174,14 @@ pub(crate) fn KanjiReview() -> Element {
                     })
                     .collect(),
             );
-            drilled.set(drill_log::load().await);
+            drilled.set(counts);
             loaded.set(true);
+            // Only now: a load dropped on the way leaves it to the next one.
+            let go = *autostart.peek() && !due.peek().is_empty();
+            autostart.set(false);
+            if go {
+                session.start();
+            }
         });
     };
 
@@ -194,7 +197,7 @@ pub(crate) fn KanjiReview() -> Element {
     let mut start_mode = move |m: KanjiMode| {
         if *mode.peek() == m {
             if !due.peek().is_empty() {
-                started.set(true);
+                session.start();
             }
             return;
         }
@@ -213,13 +216,7 @@ pub(crate) fn KanjiReview() -> Element {
             .into_iter()
             .flat_map(|t| t.cards.iter().cloned())
             .collect();
-        due.set(shuffle(cards));
-        idx.set(0);
-        show_back.set(false);
-        results.set(vec![]);
-        last_answer.set(None);
-        drill.set(true);
-        started.set(true);
+        session.start_drill(shuffle(cards));
     };
 
     // Dictionary details for the card on screen, fetched as soon as it shows
@@ -270,103 +267,29 @@ pub(crate) fn KanjiReview() -> Element {
     let mut reveal = move || show_back.set(true);
 
     let rate = move |r: u8| {
-        if *rating_in_flight.peek() || !*show_back.peek() || *retrying.peek() {
+        if *retrying.peek() {
             return;
         }
-        let Some(card) = due.peek().get(*idx.peek()).cloned() else {
+        let Some(card) = session.ratable() else {
             return;
         };
         let Some(kanji) = card.kanji_char() else {
             return;
         };
-        let entry = info.peek().clone().flatten().filter(|k| k.literal == kanji);
-        let i = *idx.peek();
-        let results_before = results.peek().len();
-        results.with_mut(|v| {
-            v.push(KanjiResult {
-                id: card.id.clone(),
-                kanji,
-                entry,
-                rating: r,
-            })
-        });
-        if *drill.peek() {
-            // One card per kanji, so each drill answer is that kanji's one drill.
-            let row = drill_log::record_drill(&card, r);
-            last_answer.set(Some(Answered {
-                prev: None,
-                row,
-                idx: i,
-                results: results_before,
-            }));
-            idx += 1;
-            show_back.set(false);
-            return;
-        }
-        rating_in_flight.set(true);
-        spawn(async move {
-            let settings = load_settings();
-            let (ReviewOutcome::Rescheduled(c) | ReviewOutcome::Graduated(c)) =
-                apply_review(&card, rating_from_u8(r), now_ms(), &settings);
-            let row = drill_log::answer(&card, r, ReviewKind::Review);
-            match put_card_logged(&c, &row).await {
-                Ok(()) => {
-                    last_answer.set(Some(Answered {
-                        prev: Some(card.clone()),
-                        row,
-                        idx: i,
-                        results: results_before,
-                    }));
-                    schedule_sync();
-                }
-                Err(e) => warn!("put_card({}) after kanji review failed: {e}", card.id),
-            }
-            idx += 1;
-            show_back.set(false);
-            if *idx.peek() >= due.peek().len() {
-                let mut all = get_all_cards().await.unwrap_or_default();
-                let m = *mode.peek();
-                all.retain(|c| m.takes(c));
-                next_due.set(next_due_message(&all, now_ms()));
-            }
-            // Last, so an undo can't run before the summary lands.
-            rating_in_flight.set(false);
-        });
-    };
-
-    // Steps back to the last answered card, question side up.
-    let mut undo = move || {
-        if *rating_in_flight.peek() || !*started.peek() {
-            return;
-        }
-        let Some(last) = last_answer.peek().clone() else {
-            return;
+        let result = KanjiResult {
+            id: card.id,
+            kanji,
+            entry: info.peek().clone().flatten().filter(|k| k.literal == kanji),
+            rating: r,
         };
-        rating_in_flight.set(true);
-        spawn(async move {
-            match undo_answer(&last).await {
-                Ok(()) => {
-                    last_answer.set(None);
-                    // Also drops answers after it whose save failed.
-                    results.with_mut(|v| v.truncate(last.results));
-                    idx.set(last.idx);
-                    show_back.set(false);
-                    next_due.set(None);
-                }
-                Err(e) => warn!("undo of {} failed: {e}", last.row.card_id),
-            }
-            rating_in_flight.set(false);
-        });
+        let m = *mode.peek();
+        session.rate(r, Some(result), move |c| m.takes(c), |_| ());
     };
 
-    use_review_shortcuts(
-        move || *started.peek() && *idx.peek() < due.peek().len(),
-        show_back,
-        reveal,
-        rate,
-        undo,
-    );
-    let can_undo = *started.read() && last_answer.read().is_some();
+    let undo = move || session.undo(|| ());
+
+    use_review_shortcuts(move || session.on_card(), show_back, reveal, rate, undo);
+    let can_undo = session.can_undo();
 
     if !*loaded.read() {
         return rsx! { div { class: "loading", "Building kanji deck…" } };
@@ -485,7 +408,7 @@ pub(crate) fn KanjiReview() -> Element {
             }
             div { class: "row", style: "justify-content: center; gap: 8px; margin-top: 16px;",
                 if can_undo {
-                    UndoButton { disabled: *rating_in_flight.read(), on_undo: move |_| undo() }
+                    UndoButton { disabled: *session.saving.read(), on_undo: move |_| undo() }
                 }
                 button { class: "primary", onclick: move |_| load_session(), "Done" }
             }
@@ -493,7 +416,7 @@ pub(crate) fn KanjiReview() -> Element {
     };
 
     let show_back_v = *show_back.read();
-    let in_flight = *rating_in_flight.read();
+    let in_flight = *session.saving.read();
     let is_drill = *drill.read();
     let used_in = words.read().get(&kanji).cloned().unwrap_or_default();
     // The resource keeps its last value until the new lookup lands, so right
@@ -597,7 +520,12 @@ pub(crate) fn KanjiReview() -> Element {
                     if *retried.read() && suggested.is_some() {
                         div { class: "muted suggested-note", "Suggested from your first try" }
                     }
-                    RateButtons { disabled: in_flight, suggested, on_rate: rate }
+                    RateButtons {
+                        disabled: in_flight,
+                        suggested,
+                        failed: *session.save_failed.read(),
+                        on_rate: rate,
+                    }
                 }
             }
         }

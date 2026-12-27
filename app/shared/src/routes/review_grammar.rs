@@ -11,7 +11,6 @@ use dioxus::prelude::*;
 
 use crate::audio::example_audio_url;
 use crate::dict::{grammar_by_seq, grammar_check, sentence_words};
-use crate::drill_log;
 use crate::example_words::TappableExample;
 use crate::grammar::{
     AnswerCheck, Diff, Example, GrammarEntry, Jlpt, Misuse, Register, Span, Verdict, WordHint,
@@ -21,21 +20,21 @@ use crate::grammar::{
 use crate::icons::{Icon, IconName};
 use crate::idb::{
     GrammarMode, count_due_grammar, ensure_grammar_production_cards, get_all_cards,
-    get_due_grammar_cards, put_card_logged,
+    get_due_grammar_cards,
 };
 use crate::platform::SentenceWord;
 use crate::routes::lookup_grammar::GrammarEntryCard;
 use crate::settings::load as load_settings;
-use crate::srs::{ReviewOutcome, apply_review, now_ms, rating_from_u8};
-use crate::sync::{schedule_sync, use_reload_on_sync};
-use crate::types::{CardDirection, ReviewKind, SrsCard};
+use crate::srs::now_ms;
+use crate::sync::use_reload_on_sync;
+use crate::types::{CardDirection, SrsCard};
 
 use super::lookup_grammar::{ExampleList, GrammarExplanation, Struck};
-use super::review::next_due_message;
 use super::review_common::{
-    Answered, ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
-    undo_answer, use_review_shortcuts,
+    ModeChoice, ModePicker, RateButtons, ShowAnswerButton, UndoButton, rating_label,
+    use_review_shortcuts,
 };
+use super::review_session::{next_due_message, use_review_session};
 
 /// Examples the back of a recognition card shows.
 const BACK_EXAMPLES: usize = 2;
@@ -136,7 +135,9 @@ fn pick_example(count: usize, seed: u64, position: usize) -> usize {
 #[component]
 pub(crate) fn GrammarReview() -> Element {
     let mut mode = use_signal(load_mode);
-    let mut due = use_signal(Vec::<SrsCard>::new);
+    let session = use_review_session::<GrammarResult>();
+    let (due, idx, mut show_back) = (session.cards, session.idx, session.show_back);
+    let (started, results, mut next_due) = (session.started, session.results, session.next_due);
     // The example each card of `due` shows, by position.
     let mut prompts = use_signal(Vec::<usize>::new);
     // Cards due in each mode, in `GrammarMode::ALL` order.
@@ -144,32 +145,17 @@ pub(crate) fn GrammarReview() -> Element {
     // Card sequence → its point. Cards whose point left the dictionary are
     // kept out of `due` (their schedule is kept).
     let mut points = use_signal(HashMap::<u32, GrammarEntry>::new);
-    let mut idx = use_signal(|| 0usize);
-    let mut show_back = use_signal(|| false);
     let mut attempt = use_signal(Attempt::default);
-    let mut started = use_signal(|| false);
     // Start the session as soon as the mode picked has loaded.
     let mut autostart = use_signal(|| false);
     let mut loaded = use_signal(|| false);
     let mut has_deck = use_signal(|| false);
-    let mut next_due = use_signal(|| Option::<String>::None);
-    let mut results = use_signal(Vec::<GrammarResult>::new);
-    // The card only advances once its write lands, so a second press in that
-    // window must not rate it again.
-    let mut rating_in_flight = use_signal(|| false);
-    // The last answer, while it can still be taken back.
-    let mut last_answer = use_signal(|| Option::<Answered>::None);
     // The card whose full explanation is open on the back. Keyed by id, so
     // it closes by itself once the session moves on (or undo steps back).
     let mut full_for = use_signal(|| Option::<String>::None);
 
-    let next_due_of = move |all: &mut Vec<SrsCard>| {
-        let m = *mode.peek();
-        all.retain(|c| m.takes(c));
-        next_due_message(all, now_ms())
-    };
-
     let load_session = move || {
+        let load = session.begin_load();
         spawn(async move {
             let settings = load_settings();
             if let Err(e) = ensure_grammar_production_cards().await {
@@ -212,23 +198,26 @@ pub(crate) fn GrammarReview() -> Element {
                     pick_example(n, seed, i)
                 })
                 .collect();
-            points.set(map);
-            due.set(cards);
-            prompts.set(picks);
-            idx.set(0);
-            show_back.set(false);
-            attempt.set(Attempt::default());
-            let go = *autostart.peek() && !due.peek().is_empty();
-            autostart.set(false);
-            started.set(go);
-            results.set(vec![]);
-            last_answer.set(None);
-            counts.set(count_due_grammar(now_ms()).await.unwrap_or_default());
+            let due_counts = count_due_grammar(now_ms()).await.unwrap_or_default();
             let mut all = get_all_cards().await.unwrap_or_default();
+            if !session.is_current(load) {
+                return;
+            }
+            points.set(map);
+            prompts.set(picks);
+            attempt.set(Attempt::default());
+            counts.set(due_counts);
             all.retain(SrsCard::is_grammar);
             has_deck.set(!all.is_empty());
-            next_due.set(next_due_of(&mut all));
+            all.retain(|c| m.takes(c));
+            let go = *autostart.peek() && !cards.is_empty();
+            autostart.set(false);
+            session.reset(cards);
+            next_due.set(next_due_message(&all, now_ms()));
             loaded.set(true);
+            if go {
+                session.start();
+            }
         });
     };
 
@@ -244,7 +233,7 @@ pub(crate) fn GrammarReview() -> Element {
     let mut start_mode = move |m: GrammarMode| {
         if *mode.peek() == m {
             if !due.peek().is_empty() {
-                started.set(true);
+                session.start();
             }
             return;
         }
@@ -378,10 +367,7 @@ pub(crate) fn GrammarReview() -> Element {
     };
 
     let rate = move |r: u8| {
-        if *rating_in_flight.peek() || !*show_back.peek() || r > max_rating() {
-            return;
-        }
-        let Some(card) = due.peek().get(*idx.peek()).cloned() else {
+        let Some(card) = session.ratable().filter(|_| r <= max_rating()) else {
             return;
         };
         let Some(point) = card
@@ -390,79 +376,25 @@ pub(crate) fn GrammarReview() -> Element {
         else {
             return;
         };
-        let i = *idx.peek();
-        let results_before = results.peek().len();
-        results.with_mut(|v| {
-            v.push(GrammarResult {
-                id: card.id.clone(),
-                pattern: point.pattern.clone(),
-                meaning: point.meaning.clone(),
-                rating: r,
-            })
-        });
-        rating_in_flight.set(true);
-        spawn(async move {
-            let settings = load_settings();
-            let (ReviewOutcome::Rescheduled(c) | ReviewOutcome::Graduated(c)) =
-                apply_review(&card, rating_from_u8(r), now_ms(), &settings);
-            let row = drill_log::answer(&card, r, ReviewKind::Review);
-            match put_card_logged(&c, &row).await {
-                Ok(()) => {
-                    last_answer.set(Some(Answered {
-                        prev: Some(card.clone()),
-                        row,
-                        idx: i,
-                        results: results_before,
-                    }));
-                    schedule_sync();
-                }
-                Err(e) => warn!("put_card({}) after grammar review failed: {e}", card.id),
-            }
-            idx += 1;
-            show_back.set(false);
-            attempt.set(Attempt::default());
-            if *idx.peek() >= due.peek().len() {
-                let mut all = get_all_cards().await.unwrap_or_default();
-                next_due.set(next_due_of(&mut all));
-            }
-            // Last, so an undo can't run before the summary lands.
-            rating_in_flight.set(false);
-        });
-    };
-
-    // Steps back to the last answered card, question side up.
-    let mut undo = move || {
-        if *rating_in_flight.peek() || !*started.peek() {
-            return;
-        }
-        let Some(last) = last_answer.peek().clone() else {
-            return;
+        let result = GrammarResult {
+            id: card.id,
+            pattern: point.pattern,
+            meaning: point.meaning,
+            rating: r,
         };
-        rating_in_flight.set(true);
-        spawn(async move {
-            match undo_answer(&last).await {
-                Ok(()) => {
-                    last_answer.set(None);
-                    results.with_mut(|v| v.truncate(last.results));
-                    idx.set(last.idx);
-                    show_back.set(false);
-                    attempt.set(Attempt::default());
-                    next_due.set(None);
-                }
-                Err(e) => warn!("undo of {} failed: {e}", last.row.card_id),
-            }
-            rating_in_flight.set(false);
-        });
+        let m = *mode.peek();
+        session.rate(
+            r,
+            Some(result),
+            move |c| m.takes(c),
+            move |_| attempt.set(Attempt::default()),
+        );
     };
 
-    use_review_shortcuts(
-        move || *started.peek() && *idx.peek() < due.peek().len(),
-        show_back,
-        reveal,
-        rate,
-        undo,
-    );
-    let can_undo = *started.read() && last_answer.read().is_some();
+    let undo = move || session.undo(move || attempt.set(Attempt::default()));
+
+    use_review_shortcuts(move || session.on_card(), show_back, reveal, rate, undo);
+    let can_undo = session.can_undo();
 
     if !*loaded.read() {
         return rsx! { div { class: "loading", "Loading grammar…" } };
@@ -563,7 +495,7 @@ pub(crate) fn GrammarReview() -> Element {
             }
             div { class: "row", style: "justify-content: center; gap: 8px; margin-top: 16px;",
                 if can_undo {
-                    UndoButton { disabled: *rating_in_flight.read(), on_undo: move |_| undo() }
+                    UndoButton { disabled: *session.saving.read(), on_undo: move |_| undo() }
                 }
                 button { class: "primary", onclick: move |_| load_session(), "Done" }
             }
@@ -571,7 +503,8 @@ pub(crate) fn GrammarReview() -> Element {
     };
 
     let show_back_v = *show_back.read();
-    let in_flight = *rating_in_flight.read();
+    let in_flight = *session.saving.read();
+    let failed = *session.save_failed.read();
     let production = card.direction == CardDirection::Production;
     let full_open = full_for.read().as_deref() == Some(card.id.as_str());
     let card_id = card.id.clone();
@@ -663,7 +596,7 @@ pub(crate) fn GrammarReview() -> Element {
                         }
                     }
                     div { style: "margin-top: 16px;",
-                        RateButtons { disabled: in_flight, max: cap, on_rate: rate }
+                        RateButtons { disabled: in_flight, max: cap, failed, on_rate: rate }
                     }
                 }
             }
@@ -735,7 +668,7 @@ pub(crate) fn GrammarReview() -> Element {
                 if !show_back_v {
                     ShowAnswerButton { on_reveal: move |_| reveal() }
                 } else {
-                    RateButtons { disabled: in_flight, on_rate: rate }
+                    RateButtons { disabled: in_flight, failed, on_rate: rate }
                 }
             }
         }
