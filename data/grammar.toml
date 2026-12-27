@@ -148,7 +148,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 1006
+next_seq = 1007
 
 [[point]]
 id = "te-mo-ii"
@@ -5736,7 +5736,7 @@ notes = [
   "Almost always in its ます-form.",
   "In western Japan おる is ordinary dialect for いる and isn't humble there.",
 ]
-related = ["te-iru", "irassharu", "itasu"]
+related = ["te-iru", "te-toru", "irassharu", "itasu"]
 examples = [
   { tatoeba = "54417_217110", ja = "ご親切に感謝し{ております}。", word = "感謝する", en = "I appreciate your kindness." },
   { tatoeba = "325835_77853", ja = "良い返事をお待ちし{ております}。", word = "する", en = "I am looking forward to receiving your favorable answer." },
@@ -32997,6 +32997,44 @@ examples = [
 ]
 
 [[point]]
+id = "te-toru"
+seq = 1006
+pattern = "とる"
+forms = ["どる"]
+jlpt = "N5"
+variety = "kansai"
+rank = 62
+meaning = "be doing, be in a state (Kansai ている)"
+formation = ["Verb［て］ → とる / どる   (知っとる, 食べとる, 読んどる)"]
+explanation = """
+The ている of Kansai and most of western Japan: something is going on, or \
+a change has left its result. It is ておる run together, and it conjugates \
+like any verb in る: past とった, polite とります, negative とらん.
+
+何しとるん？ — What are you doing?
+そんなん、みんな知っとる — Everybody knows that."""
+notes = [
+  "In Osaka, Kyoto and Shiga てる is the neutral choice; とる sounds a little rough there and can look down on the person it's about. Elsewhere in the west it's plain everyday speech, and Nagoya says it too.",
+  "Around Kobe it often becomes とう (知っとう).",
+  "In much of western Japan outside Osaka and Kyoto, とる is only for the result and よる for what is still going on:\n桜が散っとる — The cherry blossoms have fallen.\n桜が散りよる — The cherry blossoms are falling.",
+  "おる here is just いる, not the humble おる of polite speech.",
+  "Old men and professors in manga and games talk this way too, wherever they come from.",
+  "Written in kana it can look like the verb 取る, which follows a noun or を:\n手をとった — I took their hand.",
+  "とって can be ておいて as well, in requests:\nここで待っとって — Wait here.",
+]
+related = ["te-iru", "te-ita", "te-oru", "temau"]
+examples = [
+  { source = "yomeru", id = "y1", ja = "そこで何し{とる}ん？", word = "する", en = "What are you doing there?" },
+  { source = "yomeru", id = "y2", ja = "その話なら、もう知っ{とる}で。", word = "知る", en = "I already know about that, you know." },
+  { source = "yomeru", id = "y3", ja = "朝からずっと雨が降っ{とる}。", word = "降る", en = "It's been raining since this morning." },
+  { source = "yomeru", id = "y4", ja = "お父さんは新聞を読ん{どる}。", word = "読む", en = "Dad is reading the newspaper." },
+  { source = "yomeru", id = "y5", ja = "昨日は一日中寝{とった}。", word = "寝る", en = "I was sleeping all day yesterday." },
+  { source = "yomeru", id = "y6", ja = "駅の前で友達が待っ{とる}。", word = "待つ", en = "My friend is waiting in front of the station." },
+]
+hover = false
+after = ["te-form"]
+
+[[point]]
 id = "temau"
 seq = 993
 pattern = "てまう"
@@ -33013,9 +33051,9 @@ regret. The past てもうた is the form you hear most.
 財布、忘れてもうた — I've gone and forgotten my wallet."""
 notes = [
   "てもた is a shorter past: 忘れてもた.",
-  "Other Kansai て-form shortenings: とく for ておく (書いとく, also standard casual), たる for てやる (言うたる, \"I'll tell him\"), とる for ている (何しとるん, mostly men).",
+  "Other Kansai て-form shortenings: とく for ておく (書いとく, also standard casual), たる for てやる (言うたる, \"I'll tell him\"), とる for ている (te-toru).",
 ]
-related = ["te-shimau", "te-oku", "te-yaru"]
+related = ["te-shimau", "te-oku", "te-yaru", "te-toru"]
 examples = [
   { source = "yomeru", id = "y1", ja = "財布、忘れ{てもうた}。", word = "忘れる", en = "I've gone and forgotten my wallet." },
   { source = "yomeru", id = "y2", ja = "ケーキ全部食べ{てもうた}。", word = "食べる", en = "I ate the whole cake." },

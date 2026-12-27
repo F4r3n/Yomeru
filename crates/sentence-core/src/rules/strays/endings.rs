@@ -151,7 +151,7 @@ impl Around<'_> {
 }
 
 /// Where the ending of `form` lies in `w`, as `(start, len)`,
-/// and the point it shows: ていた is ていた's own point.
+/// and the point it shows: ていた and western とる have points of their own.
 fn ending_in(text: &Text<'_>, w: &Word, form: &Ending) -> Option<(usize, usize, PointId)> {
     let (reason, id) = (form.reason, form.point);
     // ていった is ていく's: no ている in it.
@@ -180,7 +180,9 @@ fn ending_in(text: &Text<'_>, w: &Word, form: &Ending) -> Option<(usize, usize, 
     {
         return None;
     }
-    let id = if id == PointId::TeIru && w.reasons.contains(Reason::Past) && ending.contains('た') {
+    let id = if id == PointId::TeIru && ending.starts_with(['と', 'ど']) {
+        PointId::TeToru
+    } else if id == PointId::TeIru && w.reasons.contains(Reason::Past) && ending.contains('た') {
         PointId::TeIta
     } else {
         id
@@ -267,6 +269,14 @@ mod tests {
     fn te_ita_is_its_own_point() {
         let w = word(0, 4, &[Reason::Progressive, Reason::Past]);
         assert_eq!(ending("読んでた", &w, 1), Some((2, 2, PointId::TeIta)));
+        assert_eq!(
+            ending(
+                "読んどった",
+                &word(0, 5, &[Reason::Progressive, Reason::Past]),
+                1
+            ),
+            Some((2, 3, PointId::TeToru))
+        );
         let w = word(0, 4, &[Reason::Progressive]);
         assert_eq!(ending("読んでる", &w, 1), Some((2, 2, PointId::TeIru)));
     }
