@@ -9,7 +9,7 @@ use crate::dict::{self, examples_for, kanji_for, primary_headword};
 use crate::example_words::TappableExample;
 use crate::grammar::GrammarEntry;
 use crate::icons::{Icon, IconName};
-use crate::idb::{bump_priority, get_cards_of, put_cards, reset_card};
+use crate::idb::{bump_priority, get_cards_of, get_cards_of_each, put_cards, reset_card};
 use crate::romaji::{hiragana_to_katakana, is_romaji, romaji_to_hiragana};
 use crate::routes::lookup_grammar::GrammarResults;
 use crate::srs::now_ms;
@@ -428,13 +428,12 @@ fn LookupListPane() -> Element {
             }
             let mut statuses: HashMap<u32, CardStatus> = HashMap::new();
             let mut priorities: HashMap<u32, u32> = HashMap::new();
-
-            //TODO: for each result we open IDB to see if the card exists.
-            // It's slow, need to do it on batch
-            for e in &results {
-                let siblings = get_cards_of(CardItem::Word(e.sequence))
-                    .await
-                    .unwrap_or_default();
+            let items: Vec<CardItem> = results.iter().map(|e| CardItem::Word(e.sequence)).collect();
+            let cards = get_cards_of_each(&items).await.unwrap_or_else(|e| {
+                warn!("reading the cards of the results failed: {e}");
+                Vec::new()
+            });
+            for (e, siblings) in results.iter().zip(cards) {
                 if let Some(s) = status_of(&siblings) {
                     statuses.insert(e.sequence, s);
                 }

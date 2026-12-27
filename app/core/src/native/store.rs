@@ -420,6 +420,22 @@ pub(crate) fn get_cards_of_on(conn: &Connection, item: CardItem) -> Result<Vec<S
     )
 }
 
+/// The cards of each of `items`, in the same order. See
+/// `idb::get_cards_of_each`.
+pub async fn get_cards_of_each(items: &[CardItem]) -> Result<Vec<Vec<SrsCard>>, String> {
+    get_cards_of_each_on(&*conn()?, items)
+}
+
+fn get_cards_of_each_on(
+    conn: &Connection,
+    items: &[CardItem],
+) -> Result<Vec<Vec<SrsCard>>, String> {
+    items
+        .iter()
+        .map(|&item| get_cards_of_on(conn, item))
+        .collect()
+}
+
 pub async fn has_card(item: CardItem) -> Result<bool, String> {
     conn()?
         .query_row(
@@ -650,6 +666,23 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[test]
+    fn cards_of_each_item_keep_the_order_asked() {
+        let conn = db();
+        let a = card(1_000_001, CardDirection::Recognition);
+        let b = card(1_000_002, CardDirection::Recall);
+        put_all_on(&conn, &[a.clone(), b.clone()], false, 0.0).unwrap();
+        // The one with no card keeps its place, empty.
+        let items = [1_000_002, 1_000_003, 1_000_001].map(CardItem::Word);
+        let ids: Vec<Vec<String>> = get_cards_of_each_on(&conn, &items)
+            .unwrap()
+            .into_iter()
+            .map(|cards| cards.into_iter().map(|c| c.id).collect())
+            .collect();
+        assert_eq!(ids, [vec![b.id], vec![], vec![a.id]]);
+        assert!(get_cards_of_each_on(&conn, &[]).unwrap().is_empty());
     }
 
     #[test]

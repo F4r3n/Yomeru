@@ -294,6 +294,39 @@ pub async fn get_cards_of(item: CardItem) -> Result<Vec<SrsCard>, String> {
     Ok(arr.into_iter().filter_map(|v| from_value(v).ok()).collect())
 }
 
+/// The cards of each of `items`, in the same order, read in one transaction.
+pub async fn get_cards_of_each(items: &[CardItem]) -> Result<Vec<Vec<SrsCard>>, String> {
+    let db = open().await.map_err(|e| e.to_string())?;
+    let tx = db
+        .transaction(&[STORE], TransactionMode::ReadOnly)
+        .map_err(|e| e.to_string())?;
+    let store = tx.object_store(STORE).map_err(|e| e.to_string())?;
+    let index = store.index("item").map_err(|e| e.to_string())?;
+    // Every request is made before the first is awaited: a transaction left
+    // with none pending closes. `into_future` is what listens for a request's
+    // end: left to its `.await`, one that ended earlier would hang.
+    let requests = items
+        .iter()
+        .map(|&item| {
+            index
+                .get_all(Some(Query::Key(item_key(item))), None)
+                .map(IntoFuture::into_future)
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map_err(|e| e.to_string())?;
+    let mut out = Vec::with_capacity(items.len());
+    for request in requests {
+        let cards = request.await.map_err(|e| e.to_string())?;
+        out.push(
+            cards
+                .into_iter()
+                .filter_map(|v| from_value(v).ok())
+                .collect(),
+        );
+    }
+    Ok(out)
+}
+
 pub async fn has_card(item: CardItem) -> Result<bool, String> {
     let db = open().await.map_err(|e| e.to_string())?;
     let tx = db
