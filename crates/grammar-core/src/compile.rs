@@ -170,6 +170,7 @@ struct RawExample {
     #[serde(default)]
     also: Vec<String>,
     say: Option<String>,
+    word: Option<String>,
 }
 
 /// An example's `also`: plain sentences, each written once and none the
@@ -333,6 +334,20 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
                 Some(s) => s,
                 None => String::new(),
             };
+            let word = ex.word.unwrap_or_default();
+            let before = ja
+                .iter()
+                .position(|s| matches!(s, crate::Span::Highlight { .. }))
+                .and_then(|at| ja.get(..at))
+                .map(crate::types::plain)
+                .unwrap_or_default();
+            if !word.is_empty() && crate::stem_before(&word, &before).is_none() {
+                bail!(
+                    "{}: no form of `word` {word} right before the mark: {}",
+                    p.id,
+                    ex.ja
+                );
+            }
             let spoken = if say.is_empty() { &plain } else { &say };
             let audio = crate::audio::file_name(crate::audio::voice(examples.len()), spoken);
             examples.push(Example {
@@ -342,6 +357,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
                 key,
                 also,
                 say,
+                word,
                 audio,
             });
         }

@@ -9,6 +9,7 @@ mod compile;
 mod dict;
 mod format;
 mod id;
+mod stem;
 pub mod types;
 
 #[cfg(all(test, feature = "build"))]
@@ -22,6 +23,7 @@ pub use compile::{Compiled, compile};
 pub use dict::{GrammarDict, HOVER_MIN_CHARS};
 pub use format::FORMAT_VERSION;
 pub use id::{PointId, UnknownPoint};
+pub use stem::stem_before;
 pub use types::{
     After, AnswerCheck, Example, GrammarEntry, GrammarSummary, Inflection, Jlpt, Misuse, Mood,
     Related, Rich, SecondHalf, Span, Variety,

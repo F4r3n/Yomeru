@@ -32,6 +32,8 @@ pub enum BlankVerdict {
     /// The point is there, in a sentence it can't be in; the pattern to
     /// use there instead, if any. A free retry.
     Misused(Misuse, Option<String>),
+    /// The word the blank hides with the point is the matter: a free retry.
+    Word(WordSlip),
     /// A related point (its pattern): a free retry.
     Close(String),
     /// Not the point; the patterns of the ones used instead, if any.
@@ -51,6 +53,130 @@ pub enum Slip {
     NeedsPast,
     /// The other way round.
     NotPast,
+}
+
+/// What is wrong with the word before the point ([`BlankWord`]).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WordSlip {
+    /// Only the point was typed (すぎた for 飲みすぎた), or another word.
+    Missing,
+    /// Not in the form the point goes after (飲むすぎた).
+    Form,
+}
+
+/// The word an example's point changes the form of, hidden with it: 飲み of
+/// 昨日は飲み{すぎた}, the blank being 昨日は＿＿ (飲む).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BlankWord {
+    /// Its dictionary form, shown.
+    pub base: String,
+    /// As the sentence has it.
+    pub stem: String,
+    /// The blank that hides it too.
+    pub blank: Blank,
+}
+
+impl BlankWord {
+    /// `None` when the point leaves the word before it as it is.
+    pub fn of(example: &Example) -> Option<Self> {
+        let narrow = Blank::of(example)?;
+        let stem = grammar_core::stem_before(&example.word, &narrow.before)?;
+        Some(Self {
+            base: example.word.clone(),
+            stem: stem.to_owned(),
+            blank: Blank {
+                before: narrow.before.strip_suffix(stem)?.to_owned(),
+                mark: format!("{stem}{}", narrow.mark),
+                after: narrow.after,
+            },
+        })
+    }
+
+    /// The word's stem in kana (のみ), given the words of `base`: an answer
+    /// may be typed without its kanji.
+    fn kana_stem(&self, words: &[SentenceWord]) -> String {
+        words.iter().fold(self.stem.clone(), |stem, w| {
+            let (kanji, kana) = (w.entry.headword(), w.entry.primary_reading());
+            if kanji == "来る" {
+                // こない, こられる, こよう; くれば; きた.
+                let next = stem.split_once('来').map_or("", |(_, rest)| rest);
+                let mark = self.blank.mark.strip_prefix(&self.stem).unwrap_or_default();
+                let sound = match next.chars().chain(mark.chars()).next() {
+                    Some('な' | 'ら' | 'さ' | 'ず' | 'ざ' | 'ぬ' | 'よ' | 'へ') => "こ",
+                    Some('れ') => "く",
+                    _ => "き",
+                };
+                return stem.replacen('来', sound, 1);
+            }
+            let same = kanji
+                .chars()
+                .rev()
+                .zip(kana.chars().rev())
+                .take_while(|(a, b)| a == b)
+                .map(|(a, _)| a.len_utf8())
+                .sum::<usize>();
+            match (
+                kanji.get(..kanji.len() - same),
+                kana.get(..kana.len() - same),
+            ) {
+                (Some(k), Some(r)) if !k.is_empty() => stem.replacen(k, r, 1),
+                _ => stem,
+            }
+        })
+    }
+
+    /// What `fitted` has after the word in its right form, given the words
+    /// of `base`: すぎた of 飲みすぎた or のみすぎた.
+    pub fn rest<'a>(&self, fitted: &'a str, words: &[SentenceWord]) -> Option<&'a str> {
+        fitted
+            .strip_prefix(self.stem.as_str())
+            .or_else(|| fitted.strip_prefix(self.kana_stem(words).as_str()))
+    }
+
+    /// What `fitted` has after the word left in its dictionary form: すぎる
+    /// of 高いすぎる. `None` when the sentence has that form too, the point
+    /// holding its end (帰{ることがある}).
+    pub fn after_base<'a>(&self, fitted: &'a str, words: &[SentenceWord]) -> Option<&'a str> {
+        if self.blank.mark.starts_with(self.base.as_str()) {
+            return None;
+        }
+        let kana: String = words.iter().map(|w| w.entry.primary_reading()).collect();
+        fitted.strip_prefix(self.base.as_str()).or_else(|| {
+            fitted
+                .strip_prefix(kana.as_str())
+                .filter(|_| !kana.is_empty())
+        })
+    }
+
+    /// Whether the point goes after the dictionary form as well: べき of
+    /// すべき, するべき.
+    pub fn takes_base(&self) -> bool {
+        self.blank
+            .mark
+            .strip_prefix(self.stem.as_str())
+            .is_some_and(|mark| mark.starts_with('べ'))
+    }
+
+    /// Whether `fitted` starts with the word in any form (飲むすぎた).
+    pub fn has_word(&self, fitted: &str, words: &[SentenceWord]) -> bool {
+        let root = |s: &str| {
+            let mut chars = s.chars();
+            chars.next_back();
+            chars.as_str().to_owned()
+        };
+        let kana: String = words.iter().map(|w| w.entry.primary_reading()).collect();
+        [root(&self.base), root(&kana)]
+            .iter()
+            .any(|r| !r.is_empty() && fitted.starts_with(r.as_str()))
+    }
+
+    /// Whether `fitted` ends with the sentence's own words for the point.
+    pub fn ends_with_point(&self, fitted: &str) -> bool {
+        self.blank
+            .mark
+            .strip_prefix(self.stem.as_str())
+            .is_some_and(|mark| fitted.ends_with(squeeze(mark).as_str()))
+    }
 }
 
 /// Whether `text` holds a negative ending.
@@ -289,6 +415,66 @@ mod tests {
         // One repeated kana is the answer's own.
         let b = Blank::of(&example("本に{関して}話す。")).unwrap();
         assert_eq!(b.fit("につき"), "につき");
+    }
+
+    #[test]
+    fn the_word_the_point_changes_is_hidden_too() {
+        let word = |ja: &str, word: &str| {
+            BlankWord::of(&Example {
+                word: word.into(),
+                ..example(ja)
+            })
+        };
+        let entry = |kanji: &str, kana: &str| SentenceWord {
+            start: 0,
+            len: kanji.chars().count(),
+            reasons: None,
+            entry: jmdict_types::WordEntry {
+                classes: 0,
+                kanji_forms: vec![jmdict_types::KanjiElement::from_text(kanji)],
+                reading_forms: vec![jmdict_types::ReadingElement::from_reading(kana)],
+                sequence: 0,
+                senses: vec![],
+            },
+        };
+        let w = word("昨日は飲み{すぎた}。", "飲む").unwrap();
+        assert_eq!(
+            (w.blank.before.as_str(), w.blank.mark.as_str()),
+            ("昨日は", "飲みすぎた")
+        );
+        let nomu = [entry("飲む", "のむ")];
+        for (typed, rest) in [
+            ("飲みすぎた", Some("すぎた")),
+            ("のみすぎました", Some("すぎました")),
+            ("すぎた", None),
+            ("飲むすぎた", None),
+            ("食べすぎた", None),
+        ] {
+            assert_eq!(w.rest(typed, &nomu), rest, "{typed}");
+        }
+        assert!(w.has_word("飲むすぎた", &nomu) && w.has_word("のむすぎた", &nomu));
+        assert!(!w.has_word("すぎた", &nomu));
+        assert!(w.ends_with_point("飲むすぎた") && !w.ends_with_point("飲んだ"));
+
+        let w = word("これは高{すぎる}。", "高い").unwrap();
+        let takai = [entry("高い", "たかい")];
+        assert_eq!(w.after_base("高いすぎる", &takai), Some("すぎる"));
+        assert_eq!(w.after_base("たかいすぎる", &takai), Some("すぎる"));
+        assert_eq!(w.after_base("高すぎる", &takai), None);
+        assert!(!w.takes_base());
+        let w = word("時々歩いて帰{ることがある}。", "帰る").unwrap();
+        assert_eq!(w.after_base("帰ることがあります", &[]), None);
+        let w = word("すぐにす{べき}だ。", "する").unwrap();
+        assert_eq!(w.after_base("するべき", &[]), Some("べき"));
+        assert!(w.takes_base());
+
+        let kuru = [entry("来る", "くる")];
+        let w = word("明日は来{なくてもいい}。", "来る").unwrap();
+        assert_eq!(w.rest("こなくてもいい", &kuru), Some("なくてもいい"));
+        let w = word("日本に来{てから}", "来る").unwrap();
+        assert_eq!(w.rest("きてから", &kuru), Some("てから"));
+
+        assert_eq!(word("駅{から}歩く", ""), None);
     }
 
     #[test]

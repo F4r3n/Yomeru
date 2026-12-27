@@ -349,6 +349,12 @@ a Read first, and the file is thousands of lines. Instead:
   `id = "y<n>"`, unique within the entry: a new one takes the next number
   up (`examples.py show` prints it), and a removed one's number is never
   given again. Never renumber.
+- **word**: `word = "飲む"` on every example whose mark comes after a word it
+  changes the form of (飲み{すぎた}, 高{すぎる}, 行っ{たことがある}): its
+  dictionary form. Training blanks that word too and shows this. Only the
+  last ending is undone: 起こされ{そうだ} is 起こされる. Not after a noun or
+  a form that stands alone (静か{すぎる}, 眠い{から}). The build refuses a
+  `word` with no form right before the mark, but not a missing one.
 - **also**: optional on an example, `also = ["間に合ってよかった。"]`:
   other answers to its English a learner would rightly write (a word the
   English doesn't call for left out, another word order), plain, no

@@ -19,7 +19,7 @@ use std::collections::BTreeMap;
 use std::path::Path;
 
 use grammar_core::{GrammarDict, JmdictVocabulary};
-use yomeru_core::grammar::blank::{Blank, BlankVerdict, blank_verdict};
+use yomeru_core::grammar::blank::{Blank, BlankVerdict, BlankWord, blank_verdict};
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 
@@ -58,6 +58,18 @@ fn the_sentences_own_words_pass() {
                     .push(format!("{}[{}]{}", blank.before, blank.mark, blank.after));
             }
         }
+    }
+    // A word hidden with its point is found again, before the same answer.
+    for ex in dict.entries().flat_map(|p| p.examples.clone()) {
+        let ex = &ex;
+        let blank = Blank::of(ex).unwrap();
+        let Some(word) = BlankWord::of(ex) else {
+            assert!(ex.word.is_empty(), "{}", ex.word);
+            continue;
+        };
+        assert_eq!(word.blank.fill(&word.blank.mark), blank.fill(&blank.mark));
+        assert_eq!(word.rest(&word.blank.mark, &[]), Some(blank.mark.as_str()));
+        assert_eq!(word.blank.fit(&word.blank.mark), word.blank.mark);
     }
     println!("{counts:?}");
     for (pattern, sentences) in &wrong {

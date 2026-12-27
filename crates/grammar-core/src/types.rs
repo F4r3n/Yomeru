@@ -415,6 +415,11 @@ pub struct Example {
     /// "いちにち"); empty speaks `ja`.
     #[serde(default)]
     pub say: String,
+    /// The word right before the mark that the point changes the form of,
+    /// in its dictionary form (飲む for 飲み{すぎた}); empty when it changes
+    /// none. The mark comes after one of its stems ([`crate::stem_before`]).
+    #[serde(default)]
+    pub word: String,
     /// The audio file of `say`, or else of `ja` ([`crate::audio::file_name`]).
     #[serde(default)]
     pub audio: String,

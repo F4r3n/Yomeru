@@ -16,7 +16,9 @@ use crate::app::Route;
 use crate::components::Stepper;
 use crate::dict::{grammar_by_seq, grammar_check, grammar_level, sentence_words};
 use crate::drill_log;
-use crate::grammar::blank::{Blank, BlankVerdict, Slip, blank_verdict, form_slip};
+use crate::grammar::blank::{
+    Blank, BlankVerdict, BlankWord, Slip, WordSlip, blank_verdict, form_slip,
+};
 use crate::grammar::train::{
     AnswerWith, Candidate, MAX_NEW, SessionSize, Step, TrainCard, TrainInput, TrainMode,
     TrainPoint, TrainSession, pick_practice,
@@ -158,6 +160,67 @@ async fn judge(point: &GrammarEntry, example: &Example, answer: &str) -> (String
     let Some(blank) = Blank::of(example) else {
         return (answer.to_owned(), BlankVerdict::Unchecked);
     };
+    match BlankWord::of(example) {
+        Some(word) => judge_word(point, example, &blank, &word, answer).await,
+        None => judge_in(point, example, &blank, answer).await,
+    }
+}
+
+/// Checks an answer that holds the word before the point too: the word, in
+/// the form the point goes after, then the rest as if it alone were asked.
+async fn judge_word(
+    point: &GrammarEntry,
+    example: &Example,
+    narrow: &Blank,
+    word: &BlankWord,
+    answer: &str,
+) -> (String, BlankVerdict) {
+    let typed = word.blank.fit(answer);
+    if word.blank.matches(&typed, example) {
+        return (typed, BlankVerdict::Right);
+    }
+    let has_point = |v: &BlankVerdict| {
+        !matches!(
+            v,
+            BlankVerdict::Wrong(_) | BlankVerdict::Close(_) | BlankVerdict::Unchecked
+        )
+    };
+    let words = sentence_words(&word.base).await.unwrap_or_default();
+    // Before the stem: 高いすぎる starts with the 高 of 高すぎる too.
+    if let Some(after) = word.after_base(&typed, &words) {
+        let (_, verdict) = judge_in(point, example, narrow, after).await;
+        if has_point(&verdict) {
+            let verdict = if word.takes_base() {
+                verdict
+            } else {
+                BlankVerdict::Word(WordSlip::Form)
+            };
+            return (typed, verdict);
+        }
+    }
+    if let Some(rest) = word.rest(&typed, &words) {
+        let (_, verdict) = judge_in(point, example, narrow, rest).await;
+        return (typed, verdict);
+    }
+    if !word.has_word(&typed, &words) {
+        // The point alone, or after another word: only the word is asked.
+        let (_, alone) = judge_in(point, example, narrow, &typed).await;
+        if has_point(&alone) {
+            return (typed, BlankVerdict::Word(WordSlip::Missing));
+        }
+    } else if word.ends_with_point(&typed) {
+        return (typed, BlankVerdict::Word(WordSlip::Form));
+    }
+    judge_in(point, example, &word.blank, &typed).await
+}
+
+/// Checks `answer` in `blank`, one of `example`.
+async fn judge_in(
+    point: &GrammarEntry,
+    example: &Example,
+    blank: &Blank,
+    answer: &str,
+) -> (String, BlankVerdict) {
     let fitted = blank.fit(answer);
     if blank.matches(&fitted, example) {
         return (fitted, BlankVerdict::Right);
@@ -947,14 +1010,22 @@ fn Question(
         formation: easy,
         ..Turn::default()
     });
-    let blank = Blank::of(&example).unwrap_or_default();
+    let word = BlankWord::of(&example);
+    let blank = word
+        .as_ref()
+        .map(|w| w.blank.clone())
+        .or_else(|| Blank::of(&example))
+        .unwrap_or_default();
     let base = {
         let (point, example, blank) = (point.clone(), example.clone(), blank.clone());
         use_resource(move || {
             let (point, example, blank) = (point.clone(), example.clone(), blank.clone());
             async move {
                 // Only a point that is a word's form needs it.
-                if whole || (point.check == AnswerCheck::Forms && point.reads.is_empty()) {
+                if whole
+                    || !example.word.is_empty()
+                    || (point.check == AnswerCheck::Forms && point.reads.is_empty())
+                {
                     return None;
                 }
                 let words = sentence_words(&plain(&example.ja)).await.ok()?;
@@ -962,7 +1033,9 @@ fn Question(
             }
         })
     };
-    let base = base.read().clone().flatten();
+    let base = word
+        .map(|w| w.base)
+        .or_else(|| base.read().clone().flatten());
 
     let mut check = {
         let (point, example) = (point.clone(), example.clone());
@@ -1017,6 +1090,7 @@ fn Question(
                         | BlankVerdict::Slip(_)
                         | BlankVerdict::Stray(_)
                         | BlankVerdict::Misused(..)
+                        | BlankVerdict::Word(_)
                         | BlankVerdict::Differs(_)
                         | BlankVerdict::Unchecked => None,
                     };
@@ -1026,6 +1100,7 @@ fn Question(
                             | BlankVerdict::Slip(_)
                             | BlankVerdict::Stray(_)
                             | BlankVerdict::Misused(..)
+                            | BlankVerdict::Word(_)
                     );
                     // What was checked, whatever was typed meanwhile.
                     if t.revealed {
@@ -1144,6 +1219,19 @@ fn Question(
                         {misused_note(&point.pattern, *why, instead.as_deref())}
                     }
                 }
+                if let Some(BlankVerdict::Word(slip)) = &t.verdict {
+                    div { class: "grammar-verdict close", role: "status",
+                        match slip {
+                            WordSlip::Missing => "The blank holds ",
+                            WordSlip::Form => "Right point, but ",
+                        }
+                        span { lang: "ja", "{example.word}" }
+                        match slip {
+                            WordSlip::Missing => " too: write it before the point, in the right form.",
+                            WordSlip::Form => " isn\u{2019}t in the right form before it. Try again.",
+                        }
+                    }
+                }
                 if let Some(BlankVerdict::Stray(left)) = &t.verdict {
                     div { class: "grammar-verdict close", role: "status",
                         "The point is there, but "
@@ -1230,6 +1318,7 @@ fn Question(
             | BlankVerdict::Slip(_)
             | BlankVerdict::Stray(_)
             | BlankVerdict::Misused(..)
+            | BlankVerdict::Word(_)
             | BlankVerdict::Unchecked,
         )
         | None => None,
