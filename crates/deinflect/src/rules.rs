@@ -39,6 +39,12 @@ fn before_te(c: char) -> bool {
     c == 'っ' || "いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ".contains(c) || is_kanji(c)
 }
 
+/// What the とる of 知っとる (知っている) follows: as [`before_te`], but not
+/// け or じ, since 受けとる and 感じとる are 受け取る and 感じ取る.
+fn before_toru(c: char) -> bool {
+    before_te(c) && !matches!(c, 'け' | 'じ')
+}
+
 /// What an ichidan stem ends on: an e- or i-row kana, or a kanji (見よ,
 /// 食べよ; not す of ですよ).
 fn ichidan_stem_end(c: char) -> bool {
@@ -359,6 +365,49 @@ pub static RULES: &[Rule] = &[
     rule_after!(before_de, "でた", "でいた", Progressive),
     rule_after!(before_de, "でます", "でいます", Progressive),
     rule_after!(before_de, "でました", "でいました", Progressive),
+    // Western ておる run together (知っとった, 読んどる): the ている forms.
+    rule_after!(before_toru, "とる", "ている", Progressive),
+    rule_after!(before_de, "どる", "でいる", Progressive),
+    rule_after!(before_toru, "とった", "ていた", Progressive),
+    rule_after!(before_de, "どった", "でいた", Progressive),
+    rule_after!(before_toru, "とって", "ていて", Progressive),
+    rule_after!(before_de, "どって", "でいて", Progressive),
+    rule_after!(before_toru, "とります", "ています", Progressive),
+    rule_after!(before_de, "どります", "でいます", Progressive),
+    rule_after!(before_toru, "とりました", "ていました", Progressive),
+    rule_after!(before_de, "どりました", "でいました", Progressive),
+    rule_after!(before_toru, "とらん", "ていない", Progressive, Negative),
+    rule_after!(before_de, "どらん", "でいない", Progressive, Negative),
+    rule_after!(before_toru, "とらない", "ていない", Progressive, Negative),
+    rule_after!(before_de, "どらない", "でいない", Progressive, Negative),
+    rule_after!(
+        before_toru,
+        "とらんかった",
+        "ていなかった",
+        Progressive,
+        Negative
+    ),
+    rule_after!(
+        before_de,
+        "どらんかった",
+        "でいなかった",
+        Progressive,
+        Negative
+    ),
+    rule_after!(
+        before_toru,
+        "とらなかった",
+        "ていなかった",
+        Progressive,
+        Negative
+    ),
+    rule_after!(
+        before_de,
+        "どらなかった",
+        "でいなかった",
+        Progressive,
+        Negative
+    ),
     // ていく in kana: 行った's own rules are kanji-only (いった is as often
     // 言った), but after て it is いく.
     rule!("ていった", "ていく", Past),

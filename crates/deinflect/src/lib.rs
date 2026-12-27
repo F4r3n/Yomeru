@@ -452,6 +452,27 @@ mod tests {
     }
 
     #[test]
+    fn western_toru_is_te_iru() {
+        for (said, base) in [
+            ("知っとった", "知る"),
+            ("待っとって", "待つ"),
+            ("何しとる", "何する"),
+            ("読んどる", "読む"),
+            ("書いとった", "書く"),
+            ("食べとります", "食べる"),
+            ("知っとらん", "知る"),
+        ] {
+            let got = deinflect_with_reasons(said);
+            assert!(
+                got.iter()
+                    .any(|d| d.text == base && d.reasons.contains(Reason::Progressive)),
+                "{said}: {got:?}"
+            );
+        }
+        assert!(!forms("受けとった").contains(&"受ける".to_owned()));
+    }
+
+    #[test]
     fn godan_ru_polite() {
         assert!(forms("帰ります").contains(&"帰る".to_owned()));
     }
