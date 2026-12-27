@@ -1,0 +1,21 @@
+[package]
+name = "yomeru-api"
+version = "0.40.0"
+license.workspace = true
+edition = "2024"
+
+# The JSON of the dictionary endpoints (`/api/*`), written once for the server
+# and its clients. Types only: it is compiled into the website's WASM.
+
+[dependencies]
+jmdict-types   = { path = "../jmdict-types" }
+kanjidic-types = { path = "../kanjidic-types" }
+examples-types = { path = "../examples-types" }
+grammar-core   = { path = "../grammar-core" }
+serde          = { version = "1", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1"
+
+[lints]
+workspace = true

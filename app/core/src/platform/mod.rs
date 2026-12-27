@@ -14,7 +14,6 @@ use grammar_core::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
 use jmdict_types::WordEntry;
 use jmdict_types::label::WordLabel;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
-use serde::{Deserialize, Serialize};
 
 use crate::settings::SrsSettings;
 use async_trait::async_trait;
@@ -23,6 +22,10 @@ mod account;
 mod fsrs;
 mod http_dict;
 mod settings;
+
+pub use yomeru_api::{
+    BreakdownGrammar, BreakdownWord, SentenceBreakdown, SentenceWord, WordSearch,
+};
 
 pub use account::{PrivacyInfo, delete_account, privacy_info, request_account_deletion};
 pub use fsrs::{OptimizedParams, optimize_fsrs};
@@ -139,71 +142,10 @@ pub trait DictClient: Send + Sync {
     }
 }
 
-/// What a search finds (see [`DictClient::search`]).
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
-pub struct WordSearch {
-    /// The words spelled as typed, aligned with the texts.
-    pub exact: Vec<Vec<WordEntry>>,
-    /// The words the texts may be conjugated from, whatever their class.
-    pub conjugated: Vec<WordEntry>,
-    /// The words starting with each text, aligned with the texts.
-    pub prefix: Vec<Vec<WordEntry>>,
-    /// The grammar points for the first text: patterns are kana, and seldom
-    /// katakana.
-    pub grammar: Vec<GrammarEntry>,
-}
-
-/// A sentence read into words and grammar.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
-pub struct SentenceBreakdown {
-    pub words: Vec<BreakdownWord>,
-    pub grammar: Vec<BreakdownGrammar>,
-    /// The expressions JMdict lists whole that `words` shows split
-    /// (と言った as と|言った). An older server sends none.
-    #[serde(default)]
-    pub phrases: Vec<BreakdownWord>,
-}
-
-/// One word of a [`SentenceBreakdown`]: where it is, in chars, its
-/// dictionary form, how it is conjugated from it (`deinflect::Reason`
-/// names: `past`, `te-form`) and its entry, if it has one.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct BreakdownWord {
-    pub start: usize,
-    pub len: usize,
-    pub base: String,
-    pub reasons: Vec<String>,
-    pub entry: Option<WordEntry>,
-}
-
-/// One grammar point of a [`SentenceBreakdown`]: where it is, in chars,
-/// its pattern's own text as `(start, len)` pieces (ければ and ほど of
-/// 早ければ早いほど), and the points spelled that way.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct BreakdownGrammar {
-    pub start: usize,
-    pub len: usize,
-    pub pieces: Vec<(usize, usize)>,
-    pub entries: Vec<GrammarEntry>,
-}
-
 /// Whether the breakdown often misreads grammar point `id` on new text
 /// ([`grammar_core::UNSURE`]): the page marks it rather than hiding it.
 pub fn unsure_point(id: grammar_core::PointId) -> bool {
     grammar_core::unsure(id)
-}
-
-/// One word of a sentence: where it is, in chars, and its entry.
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
-pub struct SentenceWord {
-    pub start: usize,
-    pub len: usize,
-    /// How the text is conjugated from the entry (`deinflect::Reason`
-    /// names: `past`, `polite`), empty for the dictionary form. `None` from
-    /// an older server, which doesn't say.
-    #[serde(default)]
-    pub reasons: Option<Vec<String>>,
-    pub entry: WordEntry,
 }
 
 /// Settings persistence + sync orchestration. `load()` is intentionally

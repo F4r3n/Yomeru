@@ -12,6 +12,7 @@ crate-type = ["cdylib", "rlib"]
 dioxus = { version = "0.7.10", features = ["web"] }
 yomeru-shared = { path = "../shared" }
 
+yomeru-api     = { path = "../../crates/yomeru-api" }
 jmdict-types   = { path = "../../crates/jmdict-types" }
 kanjidic-types = { path = "../../crates/kanjidic-types" }
 examples-types = { path = "../../crates/examples-types" }

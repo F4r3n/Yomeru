@@ -9,6 +9,8 @@ edition = "2024"
 # `yomeru-shared` (e.g. a native one) can sit on top of it.
 
 [dependencies]
+# The JSON of the server's dictionary endpoints.
+yomeru-api       = { path = "../../crates/yomeru-api" }
 jmdict-types     = { path = "../../crates/jmdict-types" }
 kanjidic-types   = { path = "../../crates/kanjidic-types" }
 examples-types   = { path = "../../crates/examples-types" }

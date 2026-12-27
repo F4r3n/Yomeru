@@ -11,6 +11,14 @@ use super::{DictClient, SentenceBreakdown, SentenceWord, WordSearch};
 use crate::rt;
 use crate::settings::default_server_url;
 use async_trait::async_trait;
+use yomeru_api::{
+    DictVersionResponse, ExamplesBody, ExamplesResponse, GrammarBody, GrammarBySeqResponse,
+    GrammarCheckBody, GrammarCheckResponse, GrammarLevelBody, GrammarLevelResponse,
+    GrammarResponse, KanjiByPartsBody, KanjiPartsResponse, KanjiResponse, KanjiStrokesBody,
+    KanjiStrokesResponse, LookupBody, LookupBySequenceBody, LookupBySequenceResponse,
+    LookupPrefixBody, LookupPrefixResponse, LookupResponse, SearchBody, SentenceBody,
+    SentenceWordsResponse, WordBody, WordLabelsResponse,
+};
 
 pub(super) struct HttpDict;
 
@@ -20,118 +28,6 @@ fn api_url(path: &str) -> String {
         return path.to_string();
     }
     format!("{}{}", base.trim_end_matches('/'), path)
-}
-
-#[derive(Serialize)]
-struct LookupBody<'a> {
-    words: &'a [String],
-}
-#[derive(Deserialize)]
-struct LookupResponse {
-    results: Vec<Vec<WordEntry>>,
-}
-#[derive(Serialize)]
-struct SearchBody<'a> {
-    texts: &'a [String],
-    max: u8,
-    grammar_max: u8,
-}
-#[derive(Serialize)]
-struct LookupPrefixBody<'a> {
-    text: &'a str,
-    max: u8,
-}
-#[derive(Deserialize)]
-struct LookupPrefixResponse {
-    results: Vec<WordEntry>,
-}
-#[derive(Serialize)]
-struct LookupBySequenceBody<'a> {
-    sequences: &'a [u32],
-}
-#[derive(Deserialize)]
-struct LookupBySequenceResponse {
-    results: Vec<Option<WordEntry>>,
-}
-#[derive(Deserialize)]
-struct DictVersionResponse {
-    jmdict: Option<String>,
-}
-#[derive(Deserialize)]
-struct WordLabelsResponse {
-    results: Vec<Option<WordLabel>>,
-}
-#[derive(Serialize)]
-struct WordBody<'a> {
-    word: &'a str,
-}
-#[derive(Serialize)]
-struct WordMaxBody<'a> {
-    word: &'a str,
-    max: u8,
-}
-#[derive(Deserialize)]
-struct KanjiResponse {
-    entries: Vec<KanjiEntry>,
-}
-#[derive(Deserialize)]
-struct ExamplesResponse {
-    entries: Vec<ExampleEntry>,
-}
-#[derive(Serialize)]
-struct TextMaxBody<'a> {
-    text: &'a str,
-    max: u8,
-}
-#[derive(Deserialize)]
-struct GrammarResponse {
-    entries: Vec<GrammarEntry>,
-}
-#[derive(Deserialize)]
-struct GrammarBySeqResponse {
-    results: Vec<Option<GrammarEntry>>,
-}
-#[derive(Serialize)]
-struct GrammarLevelBody {
-    level: Jlpt,
-}
-#[derive(Deserialize)]
-struct GrammarLevelResponse {
-    points: Vec<GrammarSummary>,
-}
-#[derive(Serialize)]
-struct GrammarCheckBody<'a> {
-    id: &'a str,
-    answer: &'a str,
-}
-#[derive(Deserialize)]
-struct GrammarCheckResponse {
-    verdict: Verdict,
-}
-#[derive(Serialize)]
-struct SentenceBody<'a> {
-    text: &'a str,
-}
-#[derive(Deserialize)]
-struct SentenceWordsResponse {
-    words: Vec<SentenceWord>,
-}
-#[derive(Serialize)]
-struct KanjiStrokesBody {
-    kanji: char,
-}
-#[derive(Deserialize)]
-struct KanjiStrokesResponse {
-    strokes: Option<Vec<Stroke>>,
-}
-#[derive(Deserialize)]
-struct KanjiPartsResponse {
-    parts: Vec<PartInfo>,
-}
-#[derive(Serialize)]
-struct KanjiByPartsBody<'a> {
-    parts: &'a str,
-    max: u8,
 }
 
 async fn post_json<B: Serialize, R: for<'de> Deserialize<'de>>(
@@ -154,7 +50,13 @@ impl DictClient for HttpDict {
     }
 
     async fn lookup_many(&self, words: &[String]) -> Result<Vec<Vec<WordEntry>>, String> {
-        let parsed: LookupResponse = post_json("/api/lookup", &LookupBody { words }).await?;
+        let parsed: LookupResponse = post_json(
+            "/api/lookup",
+            &LookupBody {
+                words: words.to_vec(),
+            },
+        )
+        .await?;
         Ok(parsed.results)
     }
 
@@ -164,7 +66,9 @@ impl DictClient for HttpDict {
     ) -> Result<Vec<Option<WordEntry>>, String> {
         let parsed: LookupBySequenceResponse = post_json(
             "/api/lookup-by-sequence",
-            &LookupBySequenceBody { sequences },
+            &LookupBySequenceBody {
+                sequences: sequences.to_vec(),
+            },
         )
         .await?;
         Ok(parsed.results)
@@ -176,14 +80,25 @@ impl DictClient for HttpDict {
     }
 
     async fn word_labels(&self, sequences: &[u32]) -> Result<Vec<Option<WordLabel>>, String> {
-        let parsed: WordLabelsResponse =
-            post_json("/api/word-labels", &LookupBySequenceBody { sequences }).await?;
+        let parsed: WordLabelsResponse = post_json(
+            "/api/word-labels",
+            &LookupBySequenceBody {
+                sequences: sequences.to_vec(),
+            },
+        )
+        .await?;
         Ok(parsed.results)
     }
 
     async fn lookup_prefix(&self, text: &str, max: u8) -> Result<Vec<WordEntry>, String> {
-        let parsed: LookupPrefixResponse =
-            post_json("/api/lookup-prefix", &LookupPrefixBody { text, max }).await?;
+        let parsed: LookupPrefixResponse = post_json(
+            "/api/lookup-prefix",
+            &LookupPrefixBody {
+                text: text.to_owned(),
+                max,
+            },
+        )
+        .await?;
         Ok(parsed.results)
     }
 
@@ -196,7 +111,7 @@ impl DictClient for HttpDict {
         grammar_max: u8,
     ) -> Result<WordSearch, String> {
         let body = SearchBody {
-            texts,
+            texts: texts.to_vec(),
             max,
             grammar_max,
         };
@@ -204,13 +119,25 @@ impl DictClient for HttpDict {
     }
 
     async fn kanji_for(&self, word: &str) -> Result<Vec<KanjiEntry>, String> {
-        let parsed: KanjiResponse = post_json("/api/kanji", &WordBody { word }).await?;
+        let parsed: KanjiResponse = post_json(
+            "/api/kanji",
+            &WordBody {
+                word: word.to_owned(),
+            },
+        )
+        .await?;
         Ok(parsed.entries)
     }
 
     async fn examples_for(&self, word: &str, max: u8) -> Result<Vec<ExampleEntry>, String> {
-        let parsed: ExamplesResponse =
-            post_json("/api/examples", &WordMaxBody { word, max }).await?;
+        let parsed: ExamplesResponse = post_json(
+            "/api/examples",
+            &ExamplesBody {
+                word: word.to_owned(),
+                max,
+            },
+        )
+        .await?;
         Ok(parsed.entries)
     }
 
@@ -226,18 +153,34 @@ impl DictClient for HttpDict {
     }
 
     async fn kanji_with_parts(&self, parts: &str, max: u8) -> Result<PartSearch, String> {
-        post_json("/api/kanji-by-parts", &KanjiByPartsBody { parts, max }).await
+        post_json(
+            "/api/kanji-by-parts",
+            &KanjiByPartsBody {
+                parts: parts.to_owned(),
+                max,
+            },
+        )
+        .await
     }
 
     async fn grammar_search(&self, text: &str, max: u8) -> Result<Vec<GrammarEntry>, String> {
-        let parsed: GrammarResponse = post_json("/api/grammar", &TextMaxBody { text, max }).await?;
+        let parsed: GrammarResponse = post_json(
+            "/api/grammar",
+            &GrammarBody {
+                text: text.to_owned(),
+                max,
+            },
+        )
+        .await?;
         Ok(parsed.entries)
     }
 
     async fn grammar_by_seq(&self, sequences: &[u32]) -> Result<Vec<Option<GrammarEntry>>, String> {
         let parsed: GrammarBySeqResponse = post_json(
             "/api/grammar-by-sequence",
-            &LookupBySequenceBody { sequences },
+            &LookupBySequenceBody {
+                sequences: sequences.to_vec(),
+            },
         )
         .await?;
         Ok(parsed.results)
@@ -250,14 +193,25 @@ impl DictClient for HttpDict {
     }
 
     async fn grammar_check(&self, id: &str, answer: &str) -> Result<Verdict, String> {
-        let parsed: GrammarCheckResponse =
-            post_json("/api/grammar-check", &GrammarCheckBody { id, answer }).await?;
+        let parsed: GrammarCheckResponse = post_json(
+            "/api/grammar-check",
+            &GrammarCheckBody {
+                id: id.to_owned(),
+                answer: answer.to_owned(),
+            },
+        )
+        .await?;
         Ok(parsed.verdict)
     }
 
     async fn sentence_words(&self, sentence: &str) -> Result<Vec<SentenceWord>, String> {
-        let parsed: SentenceWordsResponse =
-            post_json("/api/sentence-words", &SentenceBody { text: sentence }).await?;
+        let parsed: SentenceWordsResponse = post_json(
+            "/api/sentence-words",
+            &SentenceBody {
+                text: sentence.to_owned(),
+            },
+        )
+        .await?;
         Ok(parsed.words)
     }
 
@@ -266,6 +220,12 @@ impl DictClient for HttpDict {
     }
 
     async fn sentence_breakdown(&self, sentence: &str) -> Result<SentenceBreakdown, String> {
-        post_json("/api/sentence-breakdown", &SentenceBody { text: sentence }).await
+        post_json(
+            "/api/sentence-breakdown",
+            &SentenceBody {
+                text: sentence.to_owned(),
+            },
+        )
+        .await
     }
 }

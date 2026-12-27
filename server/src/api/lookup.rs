@@ -7,7 +7,7 @@
 //! [`super::run_blocking`] rather than holding the async worker.
 
 use std::net::SocketAddr;
-use std::sync::OnceLock;
+use std::sync::{Arc, OnceLock};
 use std::time::Instant;
 
 use axum::{
@@ -16,12 +16,19 @@ use axum::{
     http::{HeaderMap, HeaderValue, header::CONTENT_TYPE},
     response::IntoResponse,
 };
-use examples_types::ExampleEntry;
 use jmdict_types::ArchivedWordEntry;
-use jmdict_types::label::WordLabel;
-use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
-use serde::{Deserialize, Serialize};
+use kanjidic_types::PartSearch;
+use serde::Deserialize;
 use tracing::debug;
+use yomeru_api::{
+    BreakdownGrammar, BreakdownWord, DictVersionResponse, ExamplesBody, ExamplesResponse,
+    GrammarBody, GrammarBySeqResponse, GrammarCheckBody, GrammarCheckResponse, GrammarLevelBody,
+    GrammarLevelResponse, GrammarResponse, KanjiByPartsBody, KanjiPartsResponse, KanjiResponse,
+    KanjiStrokesBody, KanjiStrokesResponse, LookupBody, LookupBySequenceBody,
+    LookupBySequenceResponse, LookupPrefixBody, LookupPrefixResponse, LookupResponse, SearchBody,
+    SentenceBody, SentenceBreakdown, SentenceWord, SentenceWordsResponse, WordBody,
+    WordLabelsResponse, WordSearch, default_grammar_max, default_prefix_max,
+};
 
 use super::{ApiError, rate_limit, run_blocking};
 use crate::AppState;
@@ -62,28 +69,6 @@ fn bounded_sequences(body: LookupBySequenceBody) -> Result<Vec<u32>, ApiError> {
     Ok(body.sequences)
 }
 
-#[derive(Deserialize)]
-pub struct LookupBody {
-    pub words: Vec<String>,
-}
-
-#[derive(Serialize)]
-pub struct LookupResponse {
-    pub results: Vec<Vec<&'static ArchivedWordEntry>>,
-}
-
-/// A search's options, as JSON.
-#[derive(Deserialize)]
-pub struct SearchBody {
-    /// The spellings of what was typed (たべる and タベル for "taberu").
-    pub texts: Vec<String>,
-    /// Words per prefix.
-    #[serde(default = "default_prefix_max")]
-    pub max: u8,
-    #[serde(default = "default_grammar_max")]
-    pub grammar_max: u8,
-}
-
 /// [`SearchBody`] in a URL: `?texts=たべる,タベル&max=30&grammar_max=10`.
 #[derive(Deserialize)]
 pub struct SearchQuery {
@@ -109,196 +94,6 @@ impl From<SearchQuery> for SearchBody {
             grammar_max: q.grammar_max,
         }
     }
-}
-
-#[derive(Serialize)]
-pub struct SearchResponse {
-    /// The words spelled as typed, aligned with `texts`.
-    pub exact: Vec<Vec<&'static ArchivedWordEntry>>,
-    /// The words `texts` may be conjugated from.
-    pub conjugated: Vec<&'static ArchivedWordEntry>,
-    /// The words starting with each text, aligned with `texts`.
-    pub prefix: Vec<Vec<&'static ArchivedWordEntry>>,
-    /// The grammar points for the first text.
-    pub grammar: Vec<std::sync::Arc<grammar_core::GrammarEntry>>,
-}
-
-#[derive(Deserialize)]
-pub struct LookupBySequenceBody {
-    pub sequences: Vec<u32>,
-}
-
-#[derive(Serialize)]
-pub struct LookupBySequenceResponse {
-    pub results: Vec<Option<&'static ArchivedWordEntry>>,
-}
-
-#[derive(Serialize)]
-pub struct WordLabelsResponse {
-    pub results: Vec<Option<WordLabel>>,
-}
-
-#[derive(Deserialize)]
-pub struct LookupPrefixBody {
-    pub text: String,
-    #[serde(default = "default_prefix_max")]
-    pub max: u8,
-}
-
-fn default_prefix_max() -> u8 {
-    30
-}
-
-#[derive(Serialize)]
-pub struct LookupPrefixResponse {
-    pub results: Vec<&'static ArchivedWordEntry>,
-}
-
-#[derive(Deserialize)]
-pub struct KanjiBody {
-    pub word: String,
-}
-
-#[derive(Serialize)]
-pub struct KanjiResponse {
-    pub entries: Vec<KanjiEntry>,
-}
-
-#[derive(Deserialize)]
-pub struct KanjiStrokesBody {
-    pub kanji: char,
-}
-
-#[derive(Serialize)]
-pub struct KanjiStrokesResponse {
-    /// `null` for a kanji KanjiVG doesn't draw.
-    pub strokes: Option<Vec<Stroke>>,
-}
-
-#[derive(Serialize)]
-pub struct KanjiPartsResponse {
-    pub parts: Vec<PartInfo>,
-}
-
-#[derive(Deserialize)]
-pub struct KanjiByPartsBody {
-    /// The selected parts, one char each.
-    pub parts: String,
-    #[serde(default = "default_by_parts_max")]
-    pub max: u8,
-}
-
-fn default_by_parts_max() -> u8 {
-    100
-}
-
-#[derive(Deserialize)]
-pub struct ExamplesBody {
-    pub word: String,
-    #[serde(default = "default_examples_max")]
-    pub max: u8,
-}
-
-fn default_examples_max() -> u8 {
-    5
-}
-
-#[derive(Serialize)]
-pub struct ExamplesResponse {
-    pub entries: Vec<ExampleEntry>,
-}
-
-#[derive(Deserialize)]
-pub struct GrammarBody {
-    pub text: String,
-    #[serde(default = "default_grammar_max")]
-    pub max: u8,
-}
-
-fn default_grammar_max() -> u8 {
-    8
-}
-
-#[derive(Serialize)]
-pub struct GrammarResponse {
-    pub entries: Vec<std::sync::Arc<grammar_core::GrammarEntry>>,
-}
-
-#[derive(Deserialize)]
-pub struct GrammarLevelBody {
-    pub level: grammar_core::Jlpt,
-}
-
-#[derive(Serialize)]
-pub struct GrammarLevelResponse {
-    pub points: Vec<grammar_core::GrammarSummary>,
-}
-
-#[derive(Serialize)]
-pub struct GrammarBySeqResponse {
-    pub results: Vec<Option<std::sync::Arc<grammar_core::GrammarEntry>>>,
-}
-
-#[derive(Deserialize)]
-pub struct SentenceBody {
-    pub text: String,
-}
-
-#[derive(Serialize)]
-pub struct SentenceWord {
-    pub start: usize,
-    pub len: usize,
-    /// How the text is conjugated (`deinflect::Reason` names).
-    pub reasons: Vec<&'static str>,
-    pub entry: &'static ArchivedWordEntry,
-}
-
-#[derive(Serialize)]
-pub struct SentenceWordsResponse {
-    pub words: Vec<SentenceWord>,
-}
-
-/// One word of a sentence breakdown: where it is, in chars, its dictionary
-/// form, how it is conjugated from it (`deinflect::Reason` names) and its
-/// entry, if it has one.
-#[derive(Serialize)]
-pub struct BreakdownWord {
-    pub start: usize,
-    pub len: usize,
-    pub base: String,
-    pub reasons: Vec<&'static str>,
-    pub entry: Option<&'static ArchivedWordEntry>,
-}
-
-/// One grammar point found in a sentence: where it is, its pattern's own
-/// text as `[start, len]` pieces, and the points spelled that way.
-#[derive(Serialize)]
-pub struct BreakdownGrammar {
-    pub start: usize,
-    pub len: usize,
-    pub pieces: Vec<(usize, usize)>,
-    pub entries: Vec<std::sync::Arc<grammar_core::GrammarEntry>>,
-}
-
-#[derive(Serialize)]
-pub struct SentenceBreakdownResponse {
-    pub words: Vec<BreakdownWord>,
-    pub grammar: Vec<BreakdownGrammar>,
-    /// The expressions JMdict lists whole that `words` shows split
-    /// (と言った as と|言った).
-    pub phrases: Vec<BreakdownWord>,
-}
-
-#[derive(Deserialize)]
-pub struct GrammarCheckBody {
-    /// The point's id.
-    pub id: String,
-    pub answer: String,
-}
-
-#[derive(Serialize)]
-pub struct GrammarCheckResponse {
-    pub verdict: grammar_core::Verdict,
 }
 
 pub async fn lookup_handler(
@@ -352,7 +147,7 @@ pub async fn search_json_handler(
         }
     }
     let found = run_blocking("search", move || {
-        Ok(SearchResponse {
+        Ok(WordSearch {
             exact: texts.iter().map(|t| jmdict_core::lookup(t)).collect(),
             conjugated: deinflect::base_forms(&texts)
                 .iter()
@@ -439,7 +234,7 @@ pub async fn kanji_handler(
     State(state): State<AppState>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
     headers: HeaderMap,
-    Json(body): Json<KanjiBody>,
+    Json(body): Json<WordBody>,
 ) -> Result<impl IntoResponse, ApiError> {
     rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
     let word = body.word;
@@ -464,12 +259,6 @@ pub async fn kanji_strokes_handler(
     Ok(Json(KanjiStrokesResponse { strokes }))
 }
 
-#[derive(Serialize)]
-pub struct DictVersionResponse {
-    /// See [`crate::dicts::jmdict_id`].
-    pub jmdict: Option<&'static str>,
-}
-
 /// Which dictionary this server answers from, so a client can drop labels
 /// it cached from another one.
 pub async fn dict_version_handler(
@@ -479,7 +268,7 @@ pub async fn dict_version_handler(
 ) -> Result<impl IntoResponse, ApiError> {
     rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
     Ok(Json(DictVersionResponse {
-        jmdict: crate::dicts::jmdict_id(),
+        jmdict: crate::dicts::jmdict_id().map(str::to_owned),
     }))
 }
 
@@ -683,7 +472,7 @@ pub async fn sentence_words_handler(
             .map(|w| SentenceWord {
                 start: w.start,
                 len: w.len,
-                reasons: w.reason_names(),
+                reasons: Some(owned(w.reason_names())),
                 entry: w.entry,
             })
             .collect::<Vec<_>>())
@@ -732,14 +521,22 @@ pub async fn sentence_breakdown_handler(
     Ok(json_bytes(json))
 }
 
+/// `names` as the API carries them.
+fn owned(names: Vec<&'static str>) -> Vec<String> {
+    names.into_iter().map(str::to_owned).collect()
+}
+
+/// A breakdown over the dictionaries' own entries.
+type Breakdown = SentenceBreakdown<&'static ArchivedWordEntry, Arc<grammar_core::GrammarEntry>>;
+
 /// The breakdown of `text`. Without the grammar dictionary, the words
 /// alone; without JMdict, nothing (the analyzer would read every char as an
 /// unknown word).
-fn sentence_breakdown(text: &str) -> SentenceBreakdownResponse {
+fn sentence_breakdown(text: &str) -> Breakdown {
     let word = |w: jmdict_core::segment::Word| BreakdownWord {
         start: w.start,
         len: w.len,
-        reasons: sentence_core::reason_names(w.reasons),
+        reasons: owned(sentence_core::reason_names(w.reasons)),
         base: w.base,
         entry: w.entry,
     };
@@ -750,14 +547,13 @@ fn sentence_breakdown(text: &str) -> SentenceBreakdownResponse {
         } else {
             Vec::new()
         };
-        return SentenceBreakdownResponse {
+        return SentenceBreakdown {
             words: words.into_iter().map(word).collect(),
-            grammar: Vec::new(),
-            phrases: Vec::new(),
+            ..SentenceBreakdown::default()
         };
     };
     let b = analyzer.analyze(text);
-    SentenceBreakdownResponse {
+    SentenceBreakdown {
         words: b.words.into_iter().map(word).collect(),
         phrases: b.phrases.into_iter().map(word).collect(),
         grammar: b

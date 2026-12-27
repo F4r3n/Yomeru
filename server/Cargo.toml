@@ -27,6 +27,7 @@ anyhow = "1"
 dotenvy = "0.15"
 
 # Dict crates — used for in-process JMdict/KANJIDIC/examples lookup.
+yomeru-api     = { path = "../crates/yomeru-api" }
 jmdict-types   = { path = "../crates/jmdict-types" }
 kanjidic-types = { path = "../crates/kanjidic-types" }
 examples-types = { path = "../crates/examples-types" }

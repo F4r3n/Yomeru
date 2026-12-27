@@ -85,6 +85,7 @@ cd extension && npm install && npm run build
 | `grammar-wasm` | WASM wrapper over `grammar-core` + `sentence-core` for the extension background (`GrammarDictionary` JS class). Also exports `jmdict-wasm`'s `Dictionary`: the answer check needs JMdict in the same memory, so the background loads it from here; content scripts use the smaller `jmdict-wasm` |
 | `srs-core` | Stateless FSRS-7 (via `fsrs` 7, with rs-fsrs-style learning steps): `new_card`, `review_card` (+ `_with_retention` / `_with` for custom retention or weights), `default_weights`, `valid_weights`, `filter_due` |
 | `srs-wasm` | WASM wrapper for srs-core |
+| `yomeru-api` | The JSON of the dictionary endpoints (`/api/*`), shared by the server, the app's `HttpDict` and the extension's messages. Generic over the entries: the server serializes archived ones uncopied, clients read owned ones. The sync types are not here (see `testdata/sync/`) |
 | `yomeru-core` (`app/core`) | The app's logic with no UI and no Dioxus: card store (IndexedDB/SQLite), SRS, sync, settings, `Platform` (dict + settings traits; `DictClient::grammar_search` for grammar), offline `LocalDict`. Functions needing the dictionary/settings take `&Platform` |
 | `yomeru-shared` (`app/shared`) | Dioxus UI over `yomeru-core`; re-exports its modules and wraps `&Platform` functions with versions reading it from Dioxus context |
 

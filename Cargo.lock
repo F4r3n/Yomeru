@@ -6076,6 +6076,7 @@ dependencies = [
  "tower-http 0.7.1",
  "tracing",
  "tracing-subscriber",
+ "yomeru-api",
 ]
 
 [[package]]
@@ -8262,6 +8263,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "yomeru-api"
+version = "0.40.0"
+dependencies = [
+ "examples-types",
+ "grammar-core",
+ "jmdict-types",
+ "kanjidic-types",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "yomeru-core"
 version = "0.40.0"
 dependencies = [
@@ -8297,6 +8310,7 @@ dependencies = [
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
+ "yomeru-api",
 ]
 
 [[package]]
@@ -8315,6 +8329,7 @@ dependencies = [
  "serde-wasm-bindgen",
  "wasm-bindgen",
  "wasm-bindgen-futures",
+ "yomeru-api",
  "yomeru-shared",
 ]
 
