@@ -11121,7 +11121,7 @@ examples = [
 id = "wake-ni-wa-ikanai"
 seq = 306
 pattern = "わけにはいかない"
-forms = ["わけにもいかない", "わけにはいきません", "わけにもいきません", "訳にはいかない", "ないわけにはいかない", "わけにいかない", "訳にいかない", "わけにいきません"]
+forms = ["わけにもいかない", "わけにはいきません", "わけにもいきません", "訳にはいかない", "ないわけにはいかない", "わけにいかない", "訳にいかない", "わけにいきません", "わけにはいくまい", "わけにもいくまい", "訳にはいくまい", "訳にもいくまい"]
 jlpt = "N3"
 rank = 443
 meaning = "can't very well, can't afford to (social or moral reasons)"
@@ -11139,9 +11139,10 @@ notes = [
   "Not for ability: \"I can't swim\" is 泳げない.",
   "わけにもいかない adds \"nor can I…\" when another option was also ruled out.",
   "Compare わけがない \"there's no way it's true\", about facts, not choices.",
+  "わけにはいくまい is the old-fashioned, literary version, with まい for ない.",
   "ないわけにはいかない is a firm \"must\", from duty or circumstances, stronger than なければならない.",
 ]
-related = ["wake-de-wa-nai", "wake-ga-nai", "nakereba-naranai"]
+related = ["wake-de-wa-nai", "wake-ga-nai", "nakereba-naranai", "mai"]
 examples = [
   { tatoeba = "18018_157461", ja = "それをさせる{わけにはいかない}。", en = "I can't allow you to do that." },
   { tatoeba = "322194_81520", ja = "本当に捨てる{わけにはいかない}よ。", en = "We can't really throw it away!" },
@@ -19689,6 +19690,7 @@ notes = [
   "Written and a little old-fashioned. In speech: ないつもりだ (resolve) or ないだろう (guess).",
   "Someone else's resolve takes まいと決める:\n彼は泣くまいと決めた — He made up his mind not to cry.",
   "With nouns, ではあるまい, \"it probably isn't\".",
+  "て can close the sentence after it, an old-fashioned touch of feeling, now mostly from old men in fiction:\n誰も知るまいて — I don't suppose anyone knows.",
   "ようと〜まいと, \"whether or not\", is a separate pattern.",
   "Search-only: まい hides inside うまい, せまい and しまい.",
 ]
@@ -19701,6 +19703,7 @@ examples = [
   { source = "yomeru", id = "y3", ja = "こんな簡単な問題なら、間違える人はいる{まい}。", en = "With a question this easy, probably nobody will get it wrong." },
   { source = "yomeru", id = "y4", ja = "忘れ{まいとして}、手に書いた。", en = "I wrote it on my hand so as not to forget." },
 ]
+after = ["verb-plain", "masu-stem"]
 
 [[point]]
 id = "mono-ka"

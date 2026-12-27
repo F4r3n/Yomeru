@@ -13,6 +13,9 @@ use deinflect::Reason;
 use super::learned::Model;
 use super::*;
 
+/// The cost of a pair of words that can't be: more than weights make up.
+const NEVER: f64 = 100_000.0;
+
 /// Orders two ways by cost, then by a state: the lowest wins. Equal ways
 /// keep their order.
 fn tie_break(a: (f64, usize), b: (f64, usize)) -> std::cmp::Ordering {
@@ -93,6 +96,19 @@ impl Lattice {
         &self.nodes[i.start][i.idx]
     }
 
+    /// Whether `step` read a word that can be a verb in its dictionary
+    /// form, however it was read (いく as 行く or いい's adverb).
+    fn plain_verb(&self, step: Step) -> bool {
+        let Step::Node(i) = step else {
+            return false;
+        };
+        let info = &self.infos[i];
+        let len = self.node(info).len;
+        self.nodes[info.start]
+            .iter()
+            .any(|n| n.len == len && n.class == Class::Verb && n.reasons.is_empty())
+    }
+
     /// Whether `i` meets `bounds`: no word edge where one is forbidden, no
     /// required boundary inside it.
     pub(super) fn allowed(i: &Info, len: usize, bounds: &[Boundary]) -> bool {
@@ -169,6 +185,7 @@ impl Lattice {
                 if bounds.is_some_and(|b| !Self::allowed(info, node.len, b)) {
                     continue;
                 }
+                let maite = self.chars[at..at + node.len] == ['ま', 'い', 'て'];
                 let mut best: Option<Best> = None;
                 for (wi, way) in ways[at].iter().enumerate() {
                     let hand_prev = if way.prev.state == AFTER_NUMBER {
@@ -181,8 +198,18 @@ impl Lattice {
                         pair_features(way.prev, info, |f| keys.push(f.key()));
                         keys.iter().map(|k| m.weight(*k)).sum()
                     });
-                    let cost =
-                        way.cost + f64::from(costs.connection(hand_prev, node)) + uni[ii] + pair;
+                    // 行く|まい|て, まい and the old-fashioned て that ends a
+                    // sentence: 巻いて never follows a plain verb.
+                    let stray = if maite && self.plain_verb(way.step) {
+                        NEVER
+                    } else {
+                        0.0
+                    };
+                    let cost = way.cost
+                        + f64::from(costs.connection(hand_prev, node))
+                        + stray
+                        + uni[ii]
+                        + pair;
                     if best
                         .is_none_or(|b| tie_break((cost, way.prev.state), (b.cost, b.came)).is_lt())
                     {
@@ -366,6 +393,32 @@ mod tests {
         let first = vec![node(Class::Noun, 1, 5), node(Class::Verb, 1, 5)];
         let second = vec![particle("し"), particle("の")];
         assert_eq!(read(first, second), (2, Class::Verb));
+    }
+
+    #[test]
+    fn maite_is_no_word_after_a_plain_verb() {
+        let word = |class, base: &str, len| Node {
+            class,
+            base: base.into(),
+            ..unknown(&['本'; 3], len, 100)
+        };
+        let words = |first: Node| {
+            let nodes = vec![
+                vec![first],
+                vec![],
+                vec![
+                    word(Class::Verb, "まく", 3),
+                    word(Class::Auxiliary, "まい", 2),
+                ],
+                vec![],
+                vec![word(Class::Particle, "て", 1)],
+            ];
+            Lattice::from_nodes(chars("いくまいて"), nodes)
+                .hand_words(&Costs::default())
+                .len()
+        };
+        assert_eq!(words(word(Class::Verb, "いく", 2)), 3);
+        assert_eq!(words(word(Class::Adverb, "いく", 2)), 2);
     }
 
     #[test]
