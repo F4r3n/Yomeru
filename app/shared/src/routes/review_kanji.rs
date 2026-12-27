@@ -861,7 +861,7 @@ fn PartChip(part: KanjiPart, entry: Option<KanjiEntry>, original: Option<KanjiEn
         .map(|m| m.into_iter().take(3).collect::<Vec<_>>().join(", "))
         .unwrap_or_default();
     let sub = entry.map(|e| e.parts).unwrap_or_default();
-    // Radical and sound are marked on the chip's edges (see theme.rs), not
+    // Radical and sound are marked on the chip's edges (see base.css), not
     // spelled out; the glyph's tooltip names them.
     let roles = [(part.radical, "radical"), (part.phonetic, "sound")];
     let role_title = roles
