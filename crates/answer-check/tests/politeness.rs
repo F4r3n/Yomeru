@@ -3,7 +3,7 @@
 //! sentences with the same English stand for an answer and its reference.
 //!
 //! ```sh
-//! JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p yomeru-core \
+//! JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p answer-check \
 //!     --test politeness -- --ignored --nocapture
 //! ```
 //!
@@ -22,8 +22,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::sync::Once;
 
-use yomeru_core::grammar::{PairWord, Respect, Tone, WordPair, WordRegister, word_pairs};
-use yomeru_core::platform::SentenceWord;
+use answer_check::{PairWord, Respect, Tone, WordPair, WordRegister, word_pairs};
+use yomeru_api::SentenceWord;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 

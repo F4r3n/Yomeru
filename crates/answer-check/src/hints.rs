@@ -13,11 +13,11 @@ pub struct WordHint {
 }
 
 /// The vocabulary hint of a production card: the words of its reference
-/// `example` (`words`, from [`crate::platform::DictClient::sentence_words`])
+/// `example` (`words`, from `DictClient::sentence_words`)
 /// minus the point's own, which would give the answer away, and minus
 /// particles, the copula and short kana words, which the user knows and
 /// which only crowd the list. Each word once.
-pub fn hint_words(words: &[crate::platform::SentenceWord], example: &Example) -> Vec<WordHint> {
+pub fn hint_words(words: &[yomeru_api::SentenceWord], example: &Example) -> Vec<WordHint> {
     use jmdict_types::PartOfSpeech as P;
     let mut point = Vec::new();
     for span in &example.ja {
@@ -89,11 +89,11 @@ mod tests {
     #[test]
     fn the_hint_leaves_out_the_point_and_particles() {
         use super::{Example, WordHint, hint_words};
-        use crate::platform::SentenceWord;
         use grammar_core::types::parse_marked;
         use jmdict_types::{
             Gloss, KanjiElement, PartOfSpeech as P, ReadingElement, Sense, WordEntry,
         };
+        use yomeru_api::SentenceWord;
 
         let entry = |seq, kanji: &str, reading: &str, pos: P, gloss: &str| WordEntry {
             classes: 0,

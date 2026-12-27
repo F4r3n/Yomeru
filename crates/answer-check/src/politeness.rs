@@ -9,7 +9,7 @@ use std::ops::Range;
 use jmdict_types::{Class, PartOfSpeech as P, WordEntry};
 
 use super::compare::Diff;
-use crate::platform::SentenceWord;
+use yomeru_api::SentenceWord;
 
 /// A word of a family. An entry can be in several: いただく is the humble
 /// "eat" and "receive".
@@ -346,7 +346,9 @@ fn written_as(written: &str, form: &str) -> Option<usize> {
 }
 
 fn hiragana(text: &str) -> String {
-    text.chars().map(crate::romaji::to_hiragana).collect()
+    text.chars()
+        .map(japanese_utils::romaji::to_hiragana)
+        .collect()
 }
 
 /// Whether an entry is first a verb.

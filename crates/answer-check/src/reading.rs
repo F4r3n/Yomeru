@@ -3,16 +3,16 @@
 
 use super::Keys;
 use super::compare::ignored;
-use crate::romaji::to_hiragana;
+use japanese_utils::romaji::to_hiragana;
 
 /// The sentence compared by sound: each kanji of a word `words` found
-/// ([`crate::platform::DictClient::sentence_words`] of this `text`) stands
+/// (`DictClient::sentence_words` of this `text`) stands
 /// for its reading, so 持って来て and 持ってきて, or 時 and とき, match;
 /// but a kanji `keep` names stays as written. Other chars are kept as
 /// they are, like [`char_keys`].
 pub(super) fn reading_keys(
     text: &str,
-    words: &[crate::platform::SentenceWord],
+    words: &[yomeru_api::SentenceWord],
     keep: impl Fn(char) -> bool,
 ) -> Keys {
     let chars: Vec<char> = text.chars().collect();

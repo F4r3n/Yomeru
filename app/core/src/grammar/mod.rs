@@ -3,26 +3,9 @@
 //! [`crate::platform::DictClient::grammar_search`]: the server, the
 //! Android app's bundled copy, or the extension's background.
 
-pub use grammar_core::types::{bare_formation, form_runs, plain, struck_runs};
-pub use grammar_core::{
-    AnswerCheck, Example, GrammarEntry, GrammarSummary, Jlpt, Misuse, PointId, Related, Rich, Span,
-    Variety, Verdict,
-};
+pub use answer_check::*;
 
-pub mod blank;
-mod compare;
-mod hints;
 pub mod judge;
-mod politeness;
-mod reading;
-mod roles;
-pub mod train;
-
-use compare::Keys;
-pub use compare::{Diff, Register, closest_also, register, sentence_diff, topic_is_optional};
-pub use hints::{WordHint, hint_words};
-pub use politeness::{PairWord, Respect, Tone, WordPair, WordRegister, word_notes, word_pairs};
-pub use roles::{FormSlip, Gaps, RoleSlip, sentence_gaps, stray};
 
 /// Deletes the grammar dictionary earlier versions downloaded and converted
 /// on the device (bee-san's, never ours to keep around). Once per device;

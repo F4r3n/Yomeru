@@ -5,7 +5,7 @@
 //! reference: what it flags there, a user would be asked about for nothing.
 //!
 //! ```sh
-//! JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p yomeru-core \
+//! JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p answer-check \
 //!     --test roles -- --ignored --nocapture
 //! ```
 //!
@@ -25,11 +25,11 @@ use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::fmt::Write as _;
 use std::sync::Once;
 
+use answer_check::blank::{Blank, Slip};
+use answer_check::{Example, Gaps, Span, plain, sentence_gaps, stray};
 use grammar_core::GrammarDict;
 use grammar_core::types::parse_marked;
-use yomeru_core::grammar::blank::{Blank, Slip};
-use yomeru_core::grammar::{Example, Gaps, Span, plain, sentence_gaps, stray};
-use yomeru_core::platform::SentenceWord;
+use yomeru_api::SentenceWord;
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 

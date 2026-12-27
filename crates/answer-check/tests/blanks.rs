@@ -4,7 +4,7 @@
 //! what the sentence shows without them.
 //!
 //! ```sh
-//! JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p yomeru-core \
+//! JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p answer-check \
 //!     --test blanks -- --ignored --nocapture
 //! ```
 
@@ -18,8 +18,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use answer_check::blank::{Blank, BlankVerdict, BlankWord, blank_verdict};
 use grammar_core::{GrammarDict, JmdictVocabulary};
-use yomeru_core::grammar::blank::{Blank, BlankVerdict, BlankWord, blank_verdict};
 
 const ROOT: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../..");
 

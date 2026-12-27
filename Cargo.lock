@@ -128,6 +128,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "answer-check"
+version = "0.40.0"
+dependencies = [
+ "grammar-core",
+ "japanese-utils",
+ "jmdict-core",
+ "jmdict-types",
+ "sentence-core",
+ "serde",
+ "serde_json",
+ "yomeru-api",
+]
+
+[[package]]
 name = "anyhow"
 version = "1.0.105"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8278,6 +8292,7 @@ dependencies = [
 name = "yomeru-core"
 version = "0.40.0"
 dependencies = [
+ "answer-check",
  "anyhow",
  "async-trait",
  "chrono",

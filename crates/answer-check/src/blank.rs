@@ -2,8 +2,8 @@
 //! typed in the blank, put back in the sentence and read against it.
 
 use super::{Example, Gaps, GrammarEntry, Misuse, Span, Verdict, plain};
-use crate::platform::SentenceWord;
 use jmdict_types::WordEntry;
+use yomeru_api::SentenceWord;
 
 /// An example cut at its mark: `before` + `mark` + `after`.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -468,7 +468,7 @@ impl Blank {
         let after: Vec<char> = squeeze(&self.after).chars().collect();
         let chars: Vec<char> = typed.chars().collect();
         // "wa" for は: romaji writes the sound.
-        if crate::romaji::sound(&typed) == crate::romaji::sound(&mark) {
+        if japanese_utils::romaji::sound(&typed) == japanese_utils::romaji::sound(&mark) {
             return self.mark.clone();
         }
         // The longest run of the answer that repeats the text beside the blank.

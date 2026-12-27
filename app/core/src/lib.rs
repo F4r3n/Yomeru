@@ -7,6 +7,8 @@
 //! task spawner ([`rt::set_spawner`], native only) and the sync status sink
 //! ([`sync::set_observer`]).
 
+pub use japanese_utils::romaji;
+
 pub mod activity;
 pub mod cards_io;
 pub mod dict;
@@ -27,7 +29,6 @@ pub mod labels;
 #[path = "native/dict.rs"]
 pub mod local_dict;
 pub mod platform;
-pub mod romaji;
 pub mod rt;
 pub mod settings;
 pub mod srs;

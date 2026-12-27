@@ -1,0 +1,25 @@
+[package]
+name = "answer-check"
+version = "0.40.0"
+license.workspace = true
+edition = "2024"
+
+# What a typed grammar answer is worth, compared with its example: no
+# dictionary of its own, no storage, no network. Callers look the words up.
+
+[dependencies]
+yomeru-api     = { path = "../yomeru-api" }
+grammar-core   = { path = "../grammar-core" }
+jmdict-types   = { path = "../jmdict-types" }
+japanese-utils = { path = "../japanese-utils" }
+serde          = { version = "1", features = ["derive"] }
+
+# The reports in `tests/` run on the full dictionary.
+[dev-dependencies]
+grammar-core  = { path = "../grammar-core", features = ["jmdict"] }
+jmdict-core   = { path = "../jmdict-core" }
+sentence-core = { path = "../sentence-core" }
+serde_json    = "1"
+
+[lints]
+workspace = true

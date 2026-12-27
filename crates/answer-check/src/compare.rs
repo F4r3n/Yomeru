@@ -137,9 +137,9 @@ const MAX_STEM: usize = 6;
 /// たい form's object ([`desire_objects`]) compare as one.
 pub fn sentence_diff(
     a: &str,
-    wa: Option<&[crate::platform::SentenceWord]>,
+    wa: Option<&[yomeru_api::SentenceWord]>,
     b: &str,
-    wb: Option<&[crate::platform::SentenceWord]>,
+    wb: Option<&[yomeru_api::SentenceWord]>,
     optional_topic: bool,
 ) -> Diff {
     let (ka, kb) = match (wa, wb) {
@@ -467,8 +467,8 @@ mod tests {
     #[test]
     fn kanji_and_kana_spellings_of_a_word_match() {
         use super::sentence_diff;
-        use crate::platform::SentenceWord;
         use jmdict_types::{KanjiElement, ReadingElement, WordEntry};
+        use yomeru_api::SentenceWord;
 
         let entry = |kanji: &str, reading: &str| WordEntry {
             classes: 0,

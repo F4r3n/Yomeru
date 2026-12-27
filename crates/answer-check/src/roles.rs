@@ -14,7 +14,7 @@ use super::blank::Slip;
 use super::compare::{desire_objects, leading_topic, topic_is_optional};
 use super::politeness::{has_suru, is_verb, same_family};
 use super::{Example, Span, plain};
-use crate::platform::SentenceWord;
+use yomeru_api::SentenceWord;
 
 /// A word whose particle isn't the reference's.
 #[derive(Clone, Debug, PartialEq, Eq)]

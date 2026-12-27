@@ -2,6 +2,7 @@
 use wasm_bindgen::prelude::*;
 
 mod char_class;
+pub mod romaji;
 mod text_range;
 
 pub use char_class::*;

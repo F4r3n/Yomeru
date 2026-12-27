@@ -1,6 +1,6 @@
 //! Romaji → hiragana conversion, shared by anywhere the app lets a user type
 //! Japanese input in ASCII (Lookup, and the search bars in Staged / Word
-//! List). Mirrors `extension/src/options/romaji.ts`.
+//! List).
 
 pub fn is_romaji(s: &str) -> bool {
     !s.is_empty()
@@ -103,14 +103,14 @@ pub fn hiragana_to_katakana(input: &str) -> String {
 }
 
 /// A katakana char as hiragana; any other as it is.
-pub(crate) fn to_hiragana(c: char) -> char {
+pub fn to_hiragana(c: char) -> char {
     match c {
         'ァ'..='ヶ' => char::from_u32(u32::from(c) - 0x60).unwrap_or(c),
         _ => c,
     }
 }
 
-/// Hepburn romaji → hiragana. Mirrors `extension/src/options/romaji.ts`.
+/// Hepburn romaji → hiragana.
 pub fn romaji_to_hiragana(input: &str) -> String {
     let s = input.to_lowercase();
     let mut out = String::with_capacity(s.len()); // Pre-allocate to avoid re-allocations
@@ -196,7 +196,7 @@ pub fn romaji_to_hiragana(input: &str) -> String {
 
 /// Whether `text` has any kana or kanji: romaji alone doesn't.
 pub fn has_japanese(text: &str) -> bool {
-    use japanese_utils::{is_hiragana, is_kanji, is_katakana};
+    use crate::{is_hiragana, is_kanji, is_katakana};
     text.chars()
         .any(|c| is_hiragana(c) || is_katakana(c) || is_kanji(c))
 }
