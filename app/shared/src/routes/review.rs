@@ -23,6 +23,7 @@ use crate::srs::{
 };
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardDirection, CardItem, CardStatus, ReviewKind as LogKind, SrsCard};
+use crate::word_patterns::{Part, WordPattern, particle_before, patterns_first, patterns_of};
 
 use super::review_common::{
     Answered, RateButtons, ShowAnswerButton, TabButton, UndoButton, rating_label, undo_answer,
@@ -37,6 +38,12 @@ enum BackTab {
     Kanji,
     Examples,
 }
+
+/// Examples on a card's back.
+const EXAMPLES: usize = 5;
+/// Examples read to find those showing the word's patterns: all the
+/// dictionary keeps of a word.
+const EXAMPLES_READ: u8 = 20;
 
 /// One answered card, kept for the end-of-session recap.
 #[derive(Clone, PartialEq)]
@@ -379,11 +386,14 @@ fn WordReview() -> Element {
         let head = entries
             .read()
             .get(i)
-            .map(|e| preferred_headword(e).to_string());
-        if let Some(head) = head {
+            .map(|e| (e.sequence, preferred_headword(e).to_string()));
+        if let Some((seq, head)) = head {
             spawn(async move {
                 kanji.set(kanji_for(&head).await.unwrap_or_default());
-                examples.set(examples_for(&head, 5).await.unwrap_or_default());
+                let found = examples_for(&head, EXAMPLES_READ).await.unwrap_or_default();
+                let mut found = patterns_first(patterns_of(seq), found);
+                found.truncate(EXAMPLES);
+                examples.set(found);
             });
         }
     };
@@ -754,6 +764,9 @@ fn WordReview() -> Element {
                                         } else if !reading.is_empty() && reading != front_word {
                                             div { class: "reading", "{reading}" }
                                         }
+                                        if let Some(e) = &entry {
+                                            WordPatterns { patterns: patterns_of(e.sequence) }
+                                        }
                                     }
                                 }
                             }
@@ -899,6 +912,65 @@ fn RecapList(
     }
 }
 
+/// The particles a word takes, on the back of its card: 試験に合格する.
+#[component]
+fn WordPatterns(patterns: &'static [WordPattern]) -> Element {
+    if patterns.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: "word-patterns",
+            for p in patterns {
+                div { class: "word-pattern",
+                    span { class: "jp", lang: "ja",
+                        for part in p.parts {
+                            match part {
+                                Part::Text(t) => rsx! { "{t}" },
+                                Part::Particles(ps) => rsx! {
+                                    span { class: "particle", {ps.join("/")} }
+                                },
+                            }
+                        }
+                    }
+                    span { class: "en", "{p.meaning}" }
+                }
+            }
+        }
+    }
+}
+
+/// An example's runs for [`TappableExample`], with a class for each: the
+/// particle of one of `patterns` right before the word is a run of its own.
+fn runs_with_particle(
+    parts: Vec<(String, bool)>,
+    patterns: &[WordPattern],
+) -> (Vec<(String, bool)>, Vec<&'static str>) {
+    let mut runs = Vec::new();
+    let mut classes = Vec::new();
+    let before_mark = parts.iter().position(|(_, marked)| *marked);
+    let after: String = parts
+        .iter()
+        .skip(before_mark.unwrap_or(parts.len()))
+        .map(|(t, _)| t.as_str())
+        .collect();
+    for (i, (text, marked)) in parts.into_iter().enumerate() {
+        let particle = before_mark
+            .filter(|m| i + 1 == *m)
+            .and_then(|_| particle_before(patterns, &text, &after));
+        match particle.and_then(|p| Some((text.strip_suffix(p)?.to_owned(), p))) {
+            Some((rest, p)) => {
+                runs.extend([(rest, false), (p.to_owned(), false)]);
+                classes.extend(["", "particle"]);
+            }
+            None => {
+                runs.push((text, marked));
+                classes.push("");
+            }
+        }
+    }
+    (runs, classes)
+}
+
 #[component]
 fn BackContent(
     entry: Option<WordEntry>,
@@ -909,6 +981,7 @@ fn BackContent(
     on_tab: EventHandler<BackTab>,
 ) -> Element {
     let kanji_visible = !kanji.is_empty();
+    let patterns = entry.as_ref().map_or(&[][..], |e| patterns_of(e.sequence));
     rsx! {
         div { class: "subtabs",
             TabButton { active: tab == BackTab::Word,     onclick: move |_| on_tab.call(BackTab::Word),     label: "Word" }
@@ -968,8 +1041,14 @@ fn BackContent(
                         div { class: "empty", "No examples found." }
                     } else {
                         for ex in examples {
-                            div { class: "example-row",
-                                                                TappableExample { parts: example_parts(&ex, &word), en: ex.english.clone() }
+                            {
+                                let (parts, classes) =
+                                    runs_with_particle(example_parts(&ex, &word), patterns);
+                                rsx! {
+                                    div { class: "example-row",
+                                        TappableExample { parts, classes, en: ex.english.clone() }
+                                    }
+                                }
                             }
                         }
                     }

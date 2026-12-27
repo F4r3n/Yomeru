@@ -6,7 +6,7 @@
 //! Dioxus context.
 
 pub use yomeru_core::{
-    activity, grammar, idb, kanji_groups, platform, romaji, srs, types, word_groups,
+    activity, grammar, idb, kanji_groups, platform, romaji, srs, types, word_groups, word_patterns,
 };
 
 pub mod api;

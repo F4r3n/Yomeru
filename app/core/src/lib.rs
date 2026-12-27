@@ -37,3 +37,4 @@ pub mod studied;
 pub mod sync;
 pub mod types;
 pub mod word_groups;
+pub mod word_patterns;

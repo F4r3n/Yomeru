@@ -55,6 +55,10 @@ JMDICT_BIN=~/.cache/yomeru-sentence/jmdict-full.bin cargo test --release -p sent
 # typo dataset as jwtd-test.jsonl; both kept out of git)
 cargo xtask prepare
 
+# Which particles each JLPT verb takes in the Tanaka corpus, to choose the
+# patterns of data/word-particles.tsv from; writes target/word-particles.tsv
+JMDICT_BIN=~/.cache/yomeru-sentence/jmdict-full.bin cargo test --release -p jmdict-core --test word_particles -- --ignored
+
 # Train answers' typo check: `real_typos` counts what it catches, `tanaka` the
 # right answers it asks about
 JMDICT_BIN=extension/data/jmdict.bin cargo test --release -p yomeru-core --test roles -- --ignored --nocapture

@@ -1,0 +1,215 @@
+# The particle a word takes, in a short pattern, for the back of its review
+# card: only words whose particle an English speaker wouldn't guess, or that
+# changes the meaning. Written by hand, chosen from the report of
+# crates/jmdict-core/tests/word_particles.rs.
+#
+# Columns: the JMdict entry id; the word; the pattern, its particles in {},
+# "/" between two that both fit; the meaning. A word's patterns are in order,
+# three at most.
+1284600	合格	試験{に}合格する	pass an exam
+1302090	参加	会議{に}参加する	take part in a meeting
+1339460	出席	授業{に}出席する	attend a class
+1357980	触る	手{に/を}触る	touch a hand
+1355120	乗る	電車{に}乗る	get on a train
+1346150	勝つ	相手{に}勝つ	beat an opponent
+1346150	勝つ	試合{に}勝つ	win a match
+1497980	負ける	相手{に}負ける	lose to an opponent
+1497980	負ける	試合{に}負ける	lose a match
+1314600	似る	母{に/と}似ている	look like one's mother
+1591330	気づく	間違い{に}気づく	notice a mistake
+1212670	慣れる	仕事{に}慣れる	get used to a job
+1335210	従う	規則{に}従う	follow a rule
+1589040	遅れる	電車{に}遅れる	be late for a train
+1449540	答える	質問{に}答える	answer a question
+1480670	反対	計画{に}反対する	oppose a plan
+1254790	結婚	彼女{と}結婚する	marry her
+1405890	卒業	大学{を}卒業する	graduate from university
+1550840	離れる	日本{を}離れる	leave Japan
+1550840	離れる	海{から}離れている	be far from the sea
+1198180	会う	友達{に}会う	meet, run into a friend
+1198180	会う	友達{と}会う	meet up with a friend
+1401210	相談	医者{に}相談する	ask a doctor for advice
+1401210	相談	友達{と}相談する	talk it over with a friend
+1548370	頼む	友達{に}助け{を}頼む	ask a friend for help
+1304200	賛成	計画{に}賛成する	agree with a plan
+1215260	間に合う	電車{に}間に合う	be in time for a train
+1334040	住む	東京{に}住んでいる	live in Tokyo
+1291800	座る	椅子{に}座る	sit on a chair
+1474850	泊まる	ホテル{に}泊まる	stay at a hotel
+1240825	勤める	銀行{に}勤めている	work for a bank
+1432850	通う	学校{に}通う	go to school (regularly)
+1422970	着く	駅{に}着く	arrive at the station
+1238680	驚く	知らせ{に}驚く	be surprised at the news
+1212570	感動	話{に}感動する	be moved by a story
+1212380	感謝	親切{に}感謝する	be grateful for someone's kindness
+1526860	満足	結果{に}満足する	be satisfied with the result
+1597200	頼る	親{に}頼る	rely on one's parents
+1323010	謝る	先生{に}謝る	apologize to the teacher
+1443840	電話	友達{に}電話する	phone a friend
+1559900	連絡	警察{に}連絡する	contact the police
+1151120	挨拶	先生{に}挨拶する	greet the teacher
+1426530	注意	車{に}注意する	watch out for cars
+1320140	失敗	試験{に}失敗する	fail an exam
+1548550	落ちる	木{から}落ちる	fall from a tree
+1548550	落ちる	試験{に}落ちる	fail an exam
+1588810	追いつく	彼{に}追いつく	catch up with him
+1606590	別れる	彼女{と}別れる	break up with her
+1257040	喧嘩	友達{と}喧嘩する	fight with a friend
+1158880	違う	私の考え{と}違う	be different from my idea
+1483540	比べる	去年{と/に}比べる	compare with last year
+1338240	出る	家{を}出る	leave the house
+1338240	出る	会議{に}出る	attend a meeting
+1338240	出る	電話{に}出る	answer the phone
+1589500	降りる	バス{を/から}降りる	get off a bus
+1303620	散歩	公園{を}散歩する	take a walk in the park
+1239730	曲がる	角{を}曲がる	turn at the corner
+1239730	曲がる	右{に/へ}曲がる	turn right
+1323560	借りる	友達{から/に}お金{を}借りる	borrow money from a friend
+1375610	なる	医者{に}なる	become a doctor
+1606560	わかる	日本語{が}わかる	understand Japanese
+1340450	できる	日本語{が}できる	be able to speak Japanese
+1546640	要る	お金{が}要る	need money
+1259140	見える	山{が}見える	be able to see a mountain
+1591150	聞こえる	声{が}聞こえる	hear a voice
+1578850	行く	学校{に/へ}行く	go to school
+1221270	帰る	家{に/へ}帰る	go home
+1465590	入る	部屋{に}入る	enter a room
+1591110	聞く	先生{に}聞く	ask the teacher
+1591110	聞く	音楽{を}聞く	listen to music
+1266440	呼ぶ	彼{を}ケン{と}呼ぶ	call him Ken
+1535910	もらう	友達{から/に}プレゼント{を}もらう	get a present from a friend
+1333070	習う	先生{から/に}英語{を}習う	learn English from a teacher
+1514320	歩く	道{を}歩く	walk along the street
+1402540	走る	通り{を}走る	run along the street
+1429700	飛ぶ	空{を}飛ぶ	fly in the sky
+1433030	通る	道{を}通る	go along a road
+1433030	通る	試験{に}通る	pass an exam
+1352570	上る	階段{を}上る	go up the stairs
+1352570	上る	山{に}登る	climb a mountain
+1508380	並ぶ	列{に}並ぶ	stand in line
+1289590	困る	お金{に}困る	be short of money
+1307500	始まる	四月{に/から}始まる	start in April
+1320760	質問	先生{に}質問する	ask the teacher a question
+1369940	尋ねる	先生{に}道{を}尋ねる	ask the teacher the way
+1340000	出発	東京{を}出発する	leave Tokyo
+1340000	出発	東京{に/へ}出発する	leave for Tokyo
+1328190	手伝う	宿題{を}手伝う	help with homework
+1254180	決める	これ{に}決める	decide on this one
+1254180	決める	日{を}決める	set a date
+1284430	合う	好み{に}合う	suit one's taste
+1445690	怒る	彼{に}怒る	be angry with him
+1218760	喜ぶ	成功{を}喜ぶ	be happy about the success
+1351360	笑う	冗談{に}笑う	laugh at a joke
+1351360	笑う	失敗{を}笑う	laugh at someone's mistake
+1510790	変わる	青{に}変わる	turn green
+1219680	寄る	郵便局{に}寄る	stop by the post office
+1538130	約束	友達{に/と}約束する	promise a friend
+1226360	びっくり	知らせ{に}びっくりする	be surprised at the news
+1173660	影響	健康{に}影響する	affect one's health
+1467150	任せる	彼{に}仕事{を}任せる	leave the work to him
+1410930	滞在	ホテル{に}滞在する	stay at a hotel
+1449870	到着	駅{に}到着する	arrive at the station
+1552740	留学	アメリカ{に/へ}留学する	study in America
+1604800	向かう	駅{に/へ}向かう	head for the station
+1244960	備える	将来{に}備える	prepare for the future
+1357990	触れる	問題{に}触れる	touch on a problem
+1375690	成功	事業{に}成功する	succeed in business
+1478620	判断	外見{で/から}判断する	judge by appearances
+1314680	似合う	彼女{に}似合う	suit her
+1157510	異なる	事実{と}異なる	differ from the facts
+1598530	出会う	彼女{に/と}出会う	meet her
+1596960	戦う	敵{と}戦う	fight an enemy
+1416230	達する	結論{に}達する	reach a conclusion
+1244350	苦しむ	借金{に}苦しむ	suffer from debt
+1448810	当たる	宝くじ{に}当たる	win the lottery
+1514110	捕まる	警察{に}捕まる	be caught by the police
+1600270	乗せる	友達{を}車{に}乗せる	give a friend a ride
+1457200	届く	天井{に}届く	reach the ceiling
+1277080	向く	仕事{に}向いている	be suited to a job
+1331530	就く	仕事{に}就く	get a job
+1253920	欠ける	常識{に}欠ける	lack common sense
+1252360	警告	彼{に}警告する	warn him
+1196970	我慢	騒音{を/に}我慢する	put up with noise
+1597790	付き合う	彼{と}付き合う	go out with him
+1497430	浮かぶ	心{に}浮かぶ	come to mind
+2657130	とどまる	家{に}とどまる	stay at home
+1240820	努める	説得{に}努める	try hard to persuade
+1167610	あふれる	活気{に}あふれる	be full of life
+1611980	恵まれる	才能{に}恵まれる	be blessed with talent
+1011180	ぶつかる	木{に}ぶつかる	run into a tree
+2649690	載る	新聞{に}載る	be in the newspaper
+1589880	関わる	命{に}関わる	be a matter of life and death
+1538350	訳す	英語{に}訳す	translate into English
+1224080	飢える	愛情{に}飢える	hunger for love
+1533400	面する	海{に}面している	face the sea
+1453810	憧れる	都会の生活{に}憧れる	long for city life
+1365450	診る	医者{に}診てもらう	see a doctor
+1515580	呆れる	彼{に}呆れる	be appalled at him
+1573400	つまずく	石{に}つまずく	trip over a stone
+1288350	腰掛ける	ベンチ{に}腰掛ける	sit down on a bench
+1564380	もたれる	壁{に}もたれる	lean against a wall
+1169350	引っかかる	木{に}引っかかる	get caught in a tree
+1359850	侵入	家{に}侵入する	break into a house
+1531090	矛盾	事実{と}矛盾する	contradict the facts
+1543910	余る	手{に}余る	be more than one can handle
+1426140	忠告	彼{に}忠告する	advise him
+1580230	助言	彼{に}助言する	advise him
+1451850	同意	提案{に}同意する	agree to a proposal
+1242170	近づく	駅{に}近づく	approach the station
+1211310	耐える	痛み{に}耐える	endure pain
+1238380	興奮	試合{に}興奮する	be excited by a match
+1538090	役立つ	仕事{に}役立つ	be useful for work
+1551300	立ち寄る	本屋{に}立ち寄る	drop by a bookshop
+1603910	勝る	富{に}勝る	be better than wealth
+1431540	直面	問題{に}直面する	face a problem
+1531790	名付ける	犬{を}ポチ{と}名付ける	name a dog Pochi
+1609040	値する	尊敬{に}値する	deserve respect
+1410070	対処	問題{に}対処する	deal with a problem
+1452720	同情	彼女{に}同情する	sympathize with her
+1335320	従事	研究{に}従事する	be engaged in research
+1496740	富む	資源{に}富む	be rich in resources
+1278860	抗議	計画{に}抗議する	protest against a plan
+1447230	投資	株{に}投資する	invest in stocks
+1329580	受かる	試験{に}受かる	pass an exam
+1326820	取り組む	問題{に}取り組む	tackle a problem
+1176700	沿う	川{に}沿う	run along a river
+1444840	賭ける	馬{に}お金{を}賭ける	bet money on a horse
+1423280	着陸	月{に}着陸する	land on the moon
+1416680	たどり着く	家{に}たどり着く	finally reach home
+1575870	依存	親{に}依存する	depend on one's parents
+1428240	挑戦	世界記録{に}挑戦する	try for a world record
+1449860	到達	頂上{に}到達する	reach the summit
+1480080	反する	意志{に}反する	go against one's will
+1337950	出くわす	彼{に}出くわす	bump into him
+1606870	割り込む	話{に}割り込む	cut into a conversation
+1180030	応募	仕事{に}応募する	apply for a job
+1212050	干渉	問題{に}干渉する	interfere in a matter
+1304760	仕える	主人{に}仕える	serve a master
+1004480	こだわる	伝統{に}こだわる	insist on tradition
+1338290	出演	テレビ{に}出演する	appear on TV
+1557390	励む	勉強{に}励む	work hard at one's studies
+1515950	奉仕	社会{に}奉仕する	serve society
+1423060	着手	仕事{に}着手する	start on a job
+1250660	携わる	研究{に}携わる	be involved in research
+1216050	関与	事件{に}関与する	be involved in a case
+1606110	よりかかる	壁{に}よりかかる	lean against a wall
+1472680	背く	命令{に}背く	disobey an order
+1200510	なつく	先生{に}なつく	become attached to the teacher
+1352050	障る	気{に}障る	offend, get on one's nerves
+1236410	ねだる	父{に}お金{を}ねだる	pester one's father for money
+1535960	問い合わせる	会社{に}問い合わせる	ask a company (for information)
+1241070	勤務	銀行{に}勤務する	work at a bank
+1277450	好き	猫{が}好き	like cats
+1257240	嫌い	猫{が}嫌い	dislike cats
+1547330	欲しい	車{が}欲しい	want a car
+1353320	上手	料理{が}上手	be good at cooking
+1185200	下手	歌{が}下手	be bad at singing
+1454510	得意	数学{が}得意	be good at maths
+1244470	苦手	数学{が}苦手	be bad at maths
+1487660	必要	お金{が}必要	need money
+1529500	夢中	サッカー{に}夢中	be crazy about football
+1365250	親切	人{に}親切	be kind to people
+1351730	詳しい	歴史{に}詳しい	know a lot about history
+1262530	厳しい	子供{に}厳しい	be strict with children
+1242130	近い	駅{に/から}近い	near the station
+1451750	同じ	これ{と}同じ	the same as this

@@ -1,6 +1,7 @@
-//! Turns `data/kanji-groups.tsv`, `data/jlpt-words.tsv` and
-//! `data/word-families.tsv` into static tables for `kanji_groups`,
-//! `word_groups` and `grammar::politeness`. A malformed line fails the build,
+//! Turns `data/kanji-groups.tsv`, `data/jlpt-words.tsv`,
+//! `data/word-families.tsv` and `data/word-particles.tsv` into static tables
+//! for `kanji_groups`, `word_groups`, `grammar::politeness` and
+//! `word_patterns`. A malformed line fails the build,
 //! naming the file and line, instead of being skipped at runtime.
 
 // A build script reports a broken input by panicking: cargo shows the message.
@@ -53,6 +54,10 @@ fn main() {
     write(
         &out.join("word_families.rs"),
         &word_families(&data.join("word-families.tsv")),
+    );
+    write(
+        &out.join("word_patterns.rs"),
+        &word_patterns(&data.join("word-particles.tsv")),
     );
 }
 
@@ -177,6 +182,66 @@ fn word_groups(path: &Path) -> String {
     }
     code += "];\n";
     code += &format!("const BY_USE: &[u32] = &{by_use:?};\n");
+    code
+}
+
+/// Particles a pattern can mark.
+const PARTICLES: [&str; 7] = ["に", "を", "と", "へ", "から", "が", "で"];
+/// Patterns a word can have: they all show on its card.
+const MAX_PATTERNS: usize = 3;
+
+/// The `WordPattern`s of each entry, sorted by entry.
+fn word_patterns(path: &Path) -> String {
+    let mut words: std::collections::BTreeMap<u32, Vec<String>> = Default::default();
+    let mut last = None;
+    for (n, line) in data_lines(path) {
+        let fail = |what: &str| -> ! { panic!("{}:{n}: {what}: {line:?}", path.display()) };
+        let cols: Vec<&str> = line.split('\t').collect();
+        let [seq, _word, pattern, meaning] = cols[..] else {
+            fail("expected 4 tab-separated columns")
+        };
+        let Ok(seq) = seq.parse::<u32>() else {
+            fail("the entry id isn't a number")
+        };
+        if last != Some(seq) && words.contains_key(&seq) {
+            fail("the word's lines must be together");
+        }
+        last = Some(seq);
+        // 試験{に}合格する: text, then each {particles}text.
+        let mut pieces = pattern.split('{');
+        let noun = pieces.next().unwrap_or_default();
+        if noun.is_empty() || noun.contains('}') || meaning.is_empty() {
+            fail("expected a noun first, and a meaning");
+        }
+        let mut parts = format!("Part::Text({noun:?})");
+        let mut marked = false;
+        for piece in pieces {
+            let Some((particles, text)) = piece.split_once('}') else {
+                fail("unclosed {")
+            };
+            let particles: Vec<&str> = particles.split('/').collect();
+            if text.is_empty() || !particles.iter().all(|p| PARTICLES.contains(p)) {
+                fail("unknown particle, or no text after it");
+            }
+            parts += &format!(", Part::Particles(&{particles:?}), Part::Text({text:?})");
+            marked = true;
+        }
+        if !marked {
+            fail("no {particle}");
+        }
+        let list = words.entry(seq).or_default();
+        if list.len() == MAX_PATTERNS {
+            fail("too many patterns for one word");
+        }
+        list.push(format!(
+            "WordPattern {{ parts: &[{parts}], meaning: {meaning:?} }}"
+        ));
+    }
+    let mut code = String::from("const PATTERNS: &[(u32, &[WordPattern])] = &[\n");
+    for (seq, list) in &words {
+        code += &format!("    ({seq}, &[{}]),\n", list.join(", "));
+    }
+    code += "];\n";
     code
 }
 

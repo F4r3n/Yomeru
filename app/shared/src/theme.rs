@@ -1693,6 +1693,12 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .kanji-back .used-word-info .reading { color: var(--text); font-size: 14px; }
 .review-card .face .kanji-sub { color: var(--subtext); font-size: 22px; font-weight: 500; margin-top: 6px; letter-spacing: 1px; }
 .review-card .face .reading { color: var(--subtext); font-size: 16px; margin-top: 6px; }
+/* The particles the word takes, under it, and in its examples. */
+.word-patterns { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 14px; }
+.word-pattern { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 12px; }
+.word-pattern .jp { font-size: 18px; font-weight: 500; }
+.word-pattern .en { color: var(--subtext); font-size: 13px; }
+.review-card .particle { color: var(--accent); font-weight: 700; }
 .review-card .face .recall-glosses { font-size: 16px; }
 .review-card .face .recall-glosses .num { color: var(--subtext); margin-right: 4px; }
 
