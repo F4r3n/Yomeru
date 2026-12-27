@@ -4,13 +4,29 @@ use jmdict_types::label::WordLabel;
 use jmdict_types::{ArchivedWordEntry, WordEntry};
 use once_cell::sync::OnceCell;
 use postcard::from_bytes;
+use std::ops::Range;
+use std::sync::Arc;
 
 static DICT: OnceCell<DictionaryInner> = OnceCell::new();
 
+/// A part of the dictionary file, read where it lies in the file's buffer.
+/// Copying the parts out would hold the whole file twice, for good in WASM,
+/// whose memory never shrinks.
+pub(crate) struct Part {
+    file: Arc<Vec<u8>>,
+    range: Range<usize>,
+}
+
+impl AsRef<[u8]> for Part {
+    fn as_ref(&self) -> &[u8] {
+        self.file.get(self.range.clone()).unwrap_or_default()
+    }
+}
+
 pub(crate) struct DictionaryInner {
-    pub(crate) fst: Map<Vec<u8>>,
+    pub(crate) fst: Map<Part>,
     pub(crate) lookup_table: Vec<Vec<u32>>,
-    pub(crate) entries_bytes: Vec<u8>,
+    pub(crate) entries_bytes: Part,
     /// (ent_seq, byte_offset) sorted by ent_seq, for binary-search lookup.
     pub(crate) seq_index: Vec<(u32, u32)>,
 }
@@ -20,6 +36,14 @@ pub(crate) struct DictionaryInner {
 /// first set — if you ever need a reload API, migrate `DICT` to `arc-swap` or
 /// `Mutex<Option<…>>`.
 pub fn init(bytes: &[u8]) -> anyhow::Result<()> {
+    if DICT.get().is_some() {
+        return Ok(());
+    }
+    init_owned(bytes.to_vec())
+}
+
+/// [`init`] for a caller done with `bytes`: they are kept, not copied.
+pub fn init_owned(bytes: Vec<u8>) -> anyhow::Result<()> {
     if DICT.get().is_some() {
         return Ok(());
     }
@@ -112,7 +136,7 @@ pub(crate) fn get_entry_group(group_idx: u64) -> Option<&'static [u32]> {
 /// that, once set, lives for the rest of the process and is never mutated.
 pub(crate) fn get_entry(idx: u32) -> Option<&'static ArchivedWordEntry> {
     let dict = DICT.get()?;
-    let bytes: &'static [u8] = dict.entries_bytes.as_slice();
+    let bytes: &'static [u8] = dict.entries_bytes.as_ref();
     let pos = idx as usize;
     let len_end = pos.checked_add(4)?;
     let len_bytes = bytes.get(pos..len_end)?;
@@ -170,7 +194,13 @@ pub fn is_loaded() -> bool {
     DICT.get().is_some()
 }
 
-fn parse_binary<'a>(bytes: &'a [u8]) -> anyhow::Result<DictionaryInner> {
+fn parse_binary(file: Vec<u8>) -> anyhow::Result<DictionaryInner> {
+    let file = Arc::new(file);
+    let bytes = file.as_slice();
+    let part = |start: usize, len: usize| Part {
+        file: Arc::clone(&file),
+        range: start..start + len,
+    };
     if bytes.len() < 9 {
         bail!("Dictionary binary too short");
     }
@@ -191,39 +221,38 @@ fn parse_binary<'a>(bytes: &'a [u8]) -> anyhow::Result<DictionaryInner> {
             .with_context(|| format!("dictionary binary truncated reading length at {pos}"))?;
         Ok(u32::from_le_bytes(raw.try_into()?) as usize)
     };
-    let read_slice =
-        |bytes: &'a [u8], pos: usize, len: usize, what: &str| -> anyhow::Result<&'a [u8]> {
-            bytes.get(pos..pos + len).with_context(|| {
-                format!("dictionary binary truncated reading {what} ({len} bytes at {pos})")
-            })
-        };
+    let read_slice = |pos: usize, len: usize, what: &str| -> anyhow::Result<&[u8]> {
+        bytes.get(pos..pos + len).with_context(|| {
+            format!("dictionary binary truncated reading {what} ({len} bytes at {pos})")
+        })
+    };
 
     let fst_len = read_u32(bytes, pos)?;
     pos += 4;
-    let fst_bytes = read_slice(bytes, pos, fst_len, "fst")?.to_vec();
+    read_slice(pos, fst_len, "fst")?;
+    let fst = Map::new(part(pos, fst_len))?;
     pos += fst_len;
 
     let lt_len = read_u32(bytes, pos)?;
     pos += 4;
-    let lookup_table: Vec<Vec<u32>> = from_bytes(read_slice(bytes, pos, lt_len, "lookup table")?)?;
+    let lookup_table: Vec<Vec<u32>> = from_bytes(read_slice(pos, lt_len, "lookup table")?)?;
     pos += lt_len;
 
     let entries_len = read_u32(bytes, pos)?;
     pos += 4;
-    let entries_bytes = read_slice(bytes, pos, entries_len, "entries")?.to_vec();
+    let entries = read_slice(pos, entries_len, "entries")?;
+    let entries_bytes = part(pos, entries_len);
     pos += entries_len;
 
     let seq_len = read_u32(bytes, pos)?;
     pos += 4;
-    let seq_index: Vec<(u32, u32)> = from_bytes(read_slice(bytes, pos, seq_len, "seq index")?)?;
+    let seq_index: Vec<(u32, u32)> = from_bytes(read_slice(pos, seq_len, "seq index")?)?;
 
     // Validate every archived entry once, up front. This turns a corrupt blob —
     // or a `jmdict-types/full` feature mismatch between builder and reader — into
     // a loud init error instead of silent garbage, and lets `get_entry` use the
     // unchecked (zero-cost) access on the hot path.
-    validate_entries(&entries_bytes)?;
-
-    let fst = Map::new(fst_bytes)?;
+    validate_entries(entries)?;
 
     Ok(DictionaryInner {
         fst,

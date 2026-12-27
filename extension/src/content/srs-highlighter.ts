@@ -1,19 +1,11 @@
 import type * as JmDictWasm from "../../_generated/jmdict-wasm/jmdict_wasm.js";
 import { CARDS_BACKUP_KEY, knownWords } from "../shared/types.ts";
 import { debug } from "../shared/debug.ts";
+import { JAPANESE_RE, SKIP_TAGS } from "../shared/japanese.ts";
 
 type Dictionary = InstanceType<typeof JmDictWasm.Dictionary>;
 
 const HL_NAME = "jp-srs-match";
-const SKIP_TAGS = new Set([
-  "SCRIPT",
-  "STYLE",
-  "NOSCRIPT",
-  "TEXTAREA",
-  "INPUT",
-  "SELECT",
-]);
-
 let dict: Dictionary | null = null;
 let srsSequences = new Set<number>();
 /** Words marked as already known: in the deck, but not underlined. */
@@ -23,13 +15,6 @@ let observer: MutationObserver | null = null;
 let storageListenerAdded = false;
 /** False while lookups are switched off, so no rebuild repaints underlines. */
 let active = true;
-
-/**
- * Matches any character `japanese_utils::is_japanese` accepts. Text nodes
- * without one can never contain a known word, so they skip the WASM call.
- */
-const JAPANESE_RE =
-  /[\u3000-\u30FF\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF01-\uFF9F\uFFE0-\uFFEF\u{20000}-\u{2B81F}]/u;
 
 type Match = [start: number, len: number];
 

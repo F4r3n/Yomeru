@@ -41,8 +41,10 @@ pub struct Dictionary {
 #[wasm_bindgen]
 impl Dictionary {
     #[wasm_bindgen(constructor)]
-    pub fn new(dict_bytes: &[u8]) -> Result<Dictionary, JsError> {
-        jmdict_core::init(dict_bytes)
+    /// Takes the bytes by value: the copy made into WASM memory is the one
+    /// the dictionary keeps.
+    pub fn new(dict_bytes: Vec<u8>) -> Result<Dictionary, JsError> {
+        jmdict_core::init_owned(dict_bytes)
             .map_err(|e| JsError::new(&format!("Failed to load dictionary: {e}")))?;
         Ok(Dictionary {
             known: HashSet::new(),

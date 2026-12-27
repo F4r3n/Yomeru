@@ -104,7 +104,7 @@ impl Part {
             Self::Words => {
                 let bytes = steps.time("read", || read(source, DictFile::Jmdict))?;
                 steps
-                    .time("init", || jmdict_core::init(&bytes))
+                    .time("init", || jmdict_core::init_owned(bytes))
                     .map_err(init_err)
             }
             Self::Kanji => {

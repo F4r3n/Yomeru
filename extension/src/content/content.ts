@@ -10,6 +10,7 @@ import {
   disableSrsHighlighter,
   enableSrsHighlighter,
 } from "./srs-highlighter";
+import { whenJapanese } from "./japanese-watch.ts";
 import { debug } from "../shared/debug.ts";
 
 // ── Types from wasm-pack generated declarations ───────────────────────────────
@@ -189,19 +190,20 @@ let enabled = true;
 
 browser.storage.local.get("enabled").then((res) => {
   enabled = (res as { enabled?: boolean }).enabled ?? true;
-  if (enabled) ensureDictionaries();
+  if (enabled) loadWhenNeeded();
 });
 
 browser.storage.onChanged.addListener((changes, area) => {
   if (area !== "local" || !("enabled" in changes)) return;
   enabled = changes.enabled.newValue ?? true;
   if (!enabled) {
+    stopWaiting?.();
     popupStore.forceHide();
     clearHighlight();
     lastLookedUp = null;
     disableSrsHighlighter();
   } else {
-    ensureDictionaries();
+    loadWhenNeeded();
     enableSrsHighlighter();
   }
 });
@@ -407,13 +409,16 @@ function lookupGrammar(
 // ── Selection lookup ──────────────────────────────────────────────────────────
 
 document.addEventListener("mouseup", async (e) => {
-  if (!enabled || !dictionary) return;
+  if (!enabled) return;
   const sel = window.getSelection();
   if (!sel || sel.isCollapsed) return;
   const text = sel.toString().trim();
   if (!text || text.length > 50 || ![...text].some((c) => isJpChar(c))) return;
 
   try {
+    // Not loaded yet, or the Japanese is where the page isn't watched.
+    if (!dictionary) await ensureDictionaries();
+    if (!enabled || !dictionary) return;
     const allEntries = dictionary.lookup(text) as WordEntry[];
     // Keep only entries where the selected text is the primary kanji or reading form.
     // This avoids showing unrelated entries that merely list the selected kanji as
@@ -457,7 +462,7 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
-// ── Lazy init (triggered on first hover / selection) ─────────────────────────
+// ── Lazy init (once the page shows Japanese, or on a selection) ──────────────
 
 let dictPromise: Promise<void> | null = null;
 let kanjiPromise: Promise<void> | null = null;
@@ -474,4 +479,18 @@ function ensureDictionaries(): Promise<void> {
     });
   }
   return dictPromise;
+}
+
+let stopWaiting: (() => void) | null = null;
+
+/**
+ * Loads the dictionaries once the page shows Japanese text. Each page holds
+ * its own copy, tens of megabytes, which most pages would never use.
+ */
+function loadWhenNeeded(): void {
+  stopWaiting?.();
+  stopWaiting = whenJapanese(() => {
+    // Logged where it failed; a selection tries again.
+    ensureDictionaries().catch(() => {});
+  });
 }
