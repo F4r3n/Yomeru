@@ -76,6 +76,7 @@ ENDPOINTS=(
     'lookup|POST|/api/lookup|{"words":["食べる","食べ","食","日本語","日本","日"]}'
     'lookup-by-sequence|POST|/api/lookup-by-sequence|{"sequences":[1358280,1464530,1582710]}'
     'lookup-prefix|POST|/api/lookup-prefix|{"text":"たべ","max":30}'
+    'search|POST|/api/search|{"texts":["たべる","タベル"],"max":30,"grammar_max":10}'
     'kanji|POST|/api/kanji|{"word":"日本語"}'
     'kanji-parts|POST|/api/kanji-parts|'
     'kanji-by-parts|POST|/api/kanji-by-parts|{"parts":"口木","max":100}'

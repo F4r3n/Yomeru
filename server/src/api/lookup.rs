@@ -12,7 +12,7 @@ use std::time::Instant;
 
 use axum::{
     body::Bytes,
-    extract::{ConnectInfo, Json, State},
+    extract::{ConnectInfo, Json, Query, State},
     http::{HeaderMap, HeaderValue, header::CONTENT_TYPE},
     response::IntoResponse,
 };
@@ -41,6 +41,8 @@ const MAX_LOOKUP_WORDS: usize = 1_000;
 const MAX_LOOKUP_SEQUENCES: usize = 20_000;
 
 const MAX_QUERY_CHARS: usize = 256;
+/// Spellings per search; clients send two at most (hiragana and katakana).
+const MAX_SEARCH_TEXTS: usize = 4;
 /// The longest production answer checked: a sentence, not a text. The
 /// check looks up words at every char, so it grows faster than the answer.
 const MAX_ANSWER_CHARS: usize = 100;
@@ -68,6 +70,57 @@ pub struct LookupBody {
 #[derive(Serialize)]
 pub struct LookupResponse {
     pub results: Vec<Vec<&'static ArchivedWordEntry>>,
+}
+
+/// A search's options, as JSON.
+#[derive(Deserialize)]
+pub struct SearchBody {
+    /// The spellings of what was typed (たべる and タベル for "taberu").
+    pub texts: Vec<String>,
+    /// Words per prefix.
+    #[serde(default = "default_prefix_max")]
+    pub max: u8,
+    #[serde(default = "default_grammar_max")]
+    pub grammar_max: u8,
+}
+
+/// [`SearchBody`] in a URL: `?texts=たべる,タベル&max=30&grammar_max=10`.
+#[derive(Deserialize)]
+pub struct SearchQuery {
+    /// Separated by commas.
+    pub texts: String,
+    #[serde(default = "default_prefix_max")]
+    pub max: u8,
+    #[serde(default = "default_grammar_max")]
+    pub grammar_max: u8,
+}
+
+impl From<SearchQuery> for SearchBody {
+    fn from(q: SearchQuery) -> Self {
+        Self {
+            texts: q
+                .texts
+                .split(',')
+                .map(str::trim)
+                .filter(|t| !t.is_empty())
+                .map(str::to_owned)
+                .collect(),
+            max: q.max,
+            grammar_max: q.grammar_max,
+        }
+    }
+}
+
+#[derive(Serialize)]
+pub struct SearchResponse {
+    /// The words spelled as typed, aligned with `texts`.
+    pub exact: Vec<Vec<&'static ArchivedWordEntry>>,
+    /// The words `texts` may be conjugated from.
+    pub conjugated: Vec<&'static ArchivedWordEntry>,
+    /// The words starting with each text, aligned with `texts`.
+    pub prefix: Vec<Vec<&'static ArchivedWordEntry>>,
+    /// The grammar points for the first text.
+    pub grammar: Vec<std::sync::Arc<grammar_core::GrammarEntry>>,
 }
 
 #[derive(Deserialize)]
@@ -264,6 +317,60 @@ pub async fn lookup_handler(
     })
     .await?;
     Ok(Json(LookupResponse { results }))
+}
+
+pub async fn search_url_handler(
+    state: State<AppState>,
+    addr: ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Query(query): Query<SearchQuery>,
+) -> Result<impl IntoResponse, ApiError> {
+    search_json_handler(state, addr, headers, Json(query.into())).await
+}
+
+/// All the search box shows, in one request: what [`lookup_handler`],
+/// [`lookup_prefix_handler`] and [`grammar_handler`] answer apart.
+pub async fn search_json_handler(
+    State(state): State<AppState>,
+    ConnectInfo(addr): ConnectInfo<SocketAddr>,
+    headers: HeaderMap,
+    Json(body): Json<SearchBody>,
+) -> Result<impl IntoResponse, ApiError> {
+    rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
+    let SearchBody {
+        texts,
+        max,
+        grammar_max,
+    } = body;
+    if texts.len() > MAX_SEARCH_TEXTS {
+        return Err(too_large("texts", texts.len(), MAX_SEARCH_TEXTS));
+    }
+    for t in &texts {
+        let n = t.chars().count();
+        if n > MAX_QUERY_CHARS {
+            return Err(too_large("text", n, MAX_QUERY_CHARS));
+        }
+    }
+    let found = run_blocking("search", move || {
+        Ok(SearchResponse {
+            exact: texts.iter().map(|t| jmdict_core::lookup(t)).collect(),
+            conjugated: deinflect::base_forms(&texts)
+                .iter()
+                .flat_map(|t| jmdict_core::lookup(t))
+                .collect(),
+            prefix: texts
+                .iter()
+                .map(|t| jmdict_core::lookup_prefix(t, max))
+                .collect(),
+            grammar: texts
+                .first()
+                .zip(crate::dicts::grammar())
+                .map(|(t, d)| d.search(t, usize::from(grammar_max)))
+                .unwrap_or_default(),
+        })
+    })
+    .await?;
+    Ok(Json(found))
 }
 
 pub async fn lookup_by_sequence_handler(

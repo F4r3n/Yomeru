@@ -5,6 +5,18 @@ mod suffix_trie;
 pub use reason::{Reason, Reasons};
 use rules::RULES;
 
+/// Every form `texts` may be conjugated from, once each and without `texts`
+/// themselves: what a search looks up besides the words as typed.
+pub fn base_forms(texts: &[String]) -> Vec<String> {
+    let mut seen: std::collections::HashSet<String> = texts.iter().cloned().collect();
+    texts
+        .iter()
+        .flat_map(|t| deinflect(t))
+        .filter(|d| seen.insert(d.text.clone()))
+        .map(|d| d.text)
+        .collect()
+}
+
 /// Result of deinflecting a word.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Deinflected {

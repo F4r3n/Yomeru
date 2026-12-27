@@ -63,6 +63,43 @@ pub trait DictClient: Send + Sync {
         Ok(None)
     }
     async fn lookup_prefix(&self, text: &str, max: u8) -> Result<Vec<WordEntry>, String>;
+    /// All the search box shows for `texts`, the spellings of what was typed
+    /// (たべる and タベル for "taberu"): at most `max` words per prefix and
+    /// `grammar_max` grammar points. Over HTTP this is one request.
+    async fn search(
+        &self,
+        texts: &[String],
+        max: u8,
+        grammar_max: u8,
+    ) -> Result<WordSearch, String> {
+        let bases = deinflect::base_forms(texts);
+        let words: Vec<String> = texts.iter().chain(&bases).cloned().collect();
+        let mut exact = self.lookup_many(&words).await?;
+        let conjugated = exact.split_off(exact.len().min(texts.len()));
+        let mut prefix = Vec::with_capacity(texts.len());
+        for t in texts {
+            prefix.push(self.lookup_prefix(t, max).await.unwrap_or_else(|e| {
+                tracing::warn!("prefix search: {e}");
+                Vec::new()
+            }));
+        }
+        let grammar = match texts.first() {
+            Some(t) => self
+                .grammar_search(t, grammar_max)
+                .await
+                .unwrap_or_else(|e| {
+                    tracing::warn!("grammar search: {e}");
+                    Vec::new()
+                }),
+            None => Vec::new(),
+        };
+        Ok(WordSearch {
+            exact,
+            conjugated: conjugated.into_iter().flatten().collect(),
+            prefix,
+            grammar,
+        })
+    }
     async fn kanji_for(&self, word: &str) -> Result<Vec<KanjiEntry>, String>;
     async fn examples_for(&self, word: &str, max: u8) -> Result<Vec<ExampleEntry>, String>;
     /// The strokes of `kanji` in writing order, from KanjiVG; `None` for one
@@ -100,6 +137,20 @@ pub trait DictClient: Send + Sync {
     async fn sentence_breakdown(&self, _sentence: &str) -> Result<SentenceBreakdown, String> {
         Err("sentence breakdown isn't available here".to_owned())
     }
+}
+
+/// What a search finds (see [`DictClient::search`]).
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Default)]
+pub struct WordSearch {
+    /// The words spelled as typed, aligned with the texts.
+    pub exact: Vec<Vec<WordEntry>>,
+    /// The words the texts may be conjugated from, whatever their class.
+    pub conjugated: Vec<WordEntry>,
+    /// The words starting with each text, aligned with the texts.
+    pub prefix: Vec<Vec<WordEntry>>,
+    /// The grammar points for the first text: patterns are kana, and seldom
+    /// katakana.
+    pub grammar: Vec<GrammarEntry>,
 }
 
 /// A sentence read into words and grammar.

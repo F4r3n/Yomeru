@@ -6050,6 +6050,7 @@ version = "0.40.0"
 dependencies = [
  "anyhow",
  "axum",
+ "deinflect",
  "dotenvy",
  "examples-core",
  "examples-types",
@@ -8267,6 +8268,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "chrono",
+ "deinflect",
  "examples-core",
  "examples-types",
  "fastrand",
@@ -8321,9 +8323,9 @@ name = "yomeru-shared"
 version = "0.40.0"
 dependencies = [
  "chrono",
- "deinflect",
  "dioxus",
  "examples-types",
+ "futures-util",
  "gloo-events",
  "jmdict-types",
  "js-sys",

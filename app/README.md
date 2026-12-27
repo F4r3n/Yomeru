@@ -17,7 +17,8 @@ are intentionally omitted — there's no host page on a website.
 ## Dictionary lookup
 
 Lookups go over HTTP to the yomeru-server on the same origin:
-`/api/lookup` (batched), `/api/lookup-prefix`, `/api/kanji`,
+`/api/search` (the search box, in one request), `/api/lookup`
+(batched), `/api/lookup-prefix`, `/api/kanji`,
 `/api/examples`. No dict bytes are bundled with the website.
 
 For local dev, run the server alongside `dx serve` and point the

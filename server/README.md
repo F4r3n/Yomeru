@@ -10,6 +10,9 @@ Small Axum + SQLite service that backs the Yomeru extension and website:
   the apps' privacy page
 - Dict lookup (`/api/lookup`, `/api/lookup-prefix`, `/api/kanji`, `/api/examples`) — reads
   JMdict / KANJIDIC / Tatoeba blobs into memory at startup; no auth required
+- Search (`/api/search`) — words as typed, their base forms, words starting so, and grammar,
+  in one answer. Options in the URL (`GET /api/search?texts=たべる,タベル&max=30&grammar_max=10`)
+  or as JSON (`POST {"texts": ["たべる", "タベル"], "max": 30, "grammar_max": 10}`)
 
 OTPs are sent over SMTP. Sessions are 30-day bearer tokens. Per-IP rate limiting is applied to every endpoint.
 

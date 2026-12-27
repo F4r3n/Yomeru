@@ -22,7 +22,8 @@ pub use lookup::{
     dict_version_handler, examples_handler, grammar_by_sequence_handler, grammar_check_handler,
     grammar_handler, grammar_level_handler, kanji_by_parts_handler, kanji_handler,
     kanji_parts_handler, kanji_strokes_handler, lookup_by_sequence_handler, lookup_handler,
-    lookup_prefix_handler, sentence_breakdown_handler, sentence_words_handler, word_labels_handler,
+    lookup_prefix_handler, search_json_handler, search_url_handler, sentence_breakdown_handler,
+    sentence_words_handler, word_labels_handler,
 };
 pub use stats::activity_handler;
 pub use sync::sync_handler;
@@ -63,6 +64,11 @@ pub fn router(state: AppState) -> Router {
         // helper only speaks POST.
         .route("/api/privacy", get(privacy_handler).post(privacy_handler))
         .route("/api/lookup", post(lookup_handler))
+        // The same options either way: in the URL, or as JSON.
+        .route(
+            "/api/search",
+            get(search_url_handler).post(search_json_handler),
+        )
         .route("/api/lookup-by-sequence", post(lookup_by_sequence_handler))
         .route("/api/word-labels", post(word_labels_handler))
         .route("/api/dict-version", post(dict_version_handler))

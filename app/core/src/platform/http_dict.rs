@@ -7,7 +7,7 @@ use jmdict_types::label::WordLabel;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 use serde::{Deserialize, Serialize};
 
-use super::{DictClient, SentenceBreakdown, SentenceWord};
+use super::{DictClient, SentenceBreakdown, SentenceWord, WordSearch};
 use crate::rt;
 use crate::settings::default_server_url;
 use async_trait::async_trait;
@@ -29,6 +29,12 @@ struct LookupBody<'a> {
 #[derive(Deserialize)]
 struct LookupResponse {
     results: Vec<Vec<WordEntry>>,
+}
+#[derive(Serialize)]
+struct SearchBody<'a> {
+    texts: &'a [String],
+    max: u8,
+    grammar_max: u8,
 }
 #[derive(Serialize)]
 struct LookupPrefixBody<'a> {
@@ -179,6 +185,22 @@ impl DictClient for HttpDict {
         let parsed: LookupPrefixResponse =
             post_json("/api/lookup-prefix", &LookupPrefixBody { text, max }).await?;
         Ok(parsed.results)
+    }
+
+    /// As JSON rather than in the URL, which servers log: what someone looks
+    /// up is theirs.
+    async fn search(
+        &self,
+        texts: &[String],
+        max: u8,
+        grammar_max: u8,
+    ) -> Result<WordSearch, String> {
+        let body = SearchBody {
+            texts,
+            max,
+            grammar_max,
+        };
+        post_json("/api/search", &body).await
     }
 
     async fn kanji_for(&self, word: &str) -> Result<Vec<KanjiEntry>, String> {

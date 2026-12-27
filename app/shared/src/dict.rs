@@ -19,16 +19,11 @@ use yomeru_core::grammar::{Example, GrammarEntry, GrammarSummary, Jlpt, Verdict}
 
 pub use yomeru_core::dict::*;
 
-use crate::platform::{Platform, SentenceBreakdown, SentenceWord};
+use crate::platform::{Platform, SentenceBreakdown, SentenceWord, WordSearch};
 
 /// Exact lookup of a single headword/reading.
 pub async fn lookup(word: &str) -> Result<Vec<WordEntry>, String> {
     consume_context::<Platform>().dict.lookup(word).await
-}
-
-/// Batched exact lookup. One round-trip per call regardless of words.len().
-pub async fn lookup_many(words: &[String]) -> Result<Vec<Vec<WordEntry>>, String> {
-    consume_context::<Platform>().dict.lookup_many(words).await
 }
 
 /// Look up entries by JMdict ent_seq. Returns one slot per requested
@@ -47,10 +42,12 @@ pub async fn word_labels(sequences: &[u32]) -> Result<HashMap<u32, WordLabel>, S
     yomeru_core::labels::word_labels(&consume_context::<Platform>(), sequences).await
 }
 
-pub async fn lookup_prefix(text: &str, max: u8) -> Result<Vec<WordEntry>, String> {
+/// All the search box shows for `texts`; see
+/// [`yomeru_core::platform::DictClient::search`].
+pub async fn search(texts: &[String], max: u8, grammar_max: u8) -> Result<WordSearch, String> {
     consume_context::<Platform>()
         .dict
-        .lookup_prefix(text, max)
+        .search(texts, max, grammar_max)
         .await
 }
 
@@ -83,14 +80,6 @@ pub async fn examples_for(word: &str, max: u8) -> Result<Vec<ExampleEntry>, Stri
     consume_context::<Platform>()
         .dict
         .examples_for(word, max)
-        .await
-}
-
-/// The grammar points a search box shows for `text`, at most `max`.
-pub async fn grammar_search(text: &str, max: u8) -> Result<Vec<GrammarEntry>, String> {
-    consume_context::<Platform>()
-        .dict
-        .grammar_search(text, max)
         .await
 }
 

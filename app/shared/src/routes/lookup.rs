@@ -10,6 +10,7 @@ use crate::example_words::TappableExample;
 use crate::grammar::GrammarEntry;
 use crate::icons::{Icon, IconName};
 use crate::idb::{bump_priority, get_cards_of, get_cards_of_each, put_cards, reset_card};
+use crate::platform::WordSearch;
 use crate::romaji::{hiragana_to_katakana, is_romaji, romaji_to_hiragana};
 use crate::routes::lookup_grammar::GrammarResults;
 use crate::srs::now_ms;
@@ -40,6 +41,8 @@ pub fn back_on_lookup(route: Route, label: &'static str) {
 const HISTORY_MAX: usize = 10;
 /// Grammar points shown for one search.
 const GRAMMAR_MAX: u8 = 10;
+/// Words a search shows.
+const RESULTS_MAX: u8 = 30;
 
 /// Word tiers on the results: spelled as typed, a conjugation of it, or
 /// starting with it.
@@ -121,16 +124,6 @@ fn is_inflectable(e: &WordEntry) -> bool {
 /// Dictionary-form candidates for `targets` (the inputs themselves
 /// excluded). The deinflector's する→"" rule takes 勉強した down to the
 /// `vs` noun 勉強.
-fn deinflect_candidates(targets: &[String]) -> Vec<String> {
-    let mut seen: HashSet<String> = targets.iter().cloned().collect();
-    targets
-        .iter()
-        .flat_map(|t| deinflect::deinflect(t))
-        .filter(|d| seen.insert(d.text.clone()))
-        .map(|d| d.text)
-        .collect()
-}
-
 fn push_history(mut h: Vec<String>, term: &str) -> Vec<String> {
     h.retain(|x| x != term);
     h.insert(0, term.to_owned());
@@ -358,65 +351,51 @@ fn LookupListPane() -> Element {
             .then(|| hiragana_to_katakana(&target))
             .filter(|k| *k != target);
         let targets: Vec<String> = std::iter::once(target).chain(katakana).collect();
-        let candidates = deinflect_candidates(&targets);
         searching.set(true);
         let nav = nav;
         spawn(async move {
-            // One batch: the typed spellings, then every deinflected candidate.
-            let words: Vec<String> = targets
-                .iter()
-                .cloned()
-                .chain(candidates.iter().cloned())
-                .collect();
-            let mut per_target = dict::lookup_many(&words).await.unwrap_or_else(|e| {
-                load_err.set(Some(e));
-                Vec::new()
-            });
-            let per_candidate = per_target.split_off(per_target.len().min(targets.len()));
+            let WordSearch {
+                exact,
+                conjugated,
+                prefix,
+                grammar,
+            } = dict::search(&targets, RESULTS_MAX, GRAMMAR_MAX)
+                .await
+                .unwrap_or_else(|e| {
+                    load_err.set(Some(e));
+                    WordSearch::default()
+                });
             // History and "Reading as" use the first spelling that actually matched.
             let mut matched = targets
                 .iter()
-                .zip(&per_target)
+                .zip(&exact)
                 .find(|(_, r)| !r.is_empty())
                 .map(|(t, _)| t.clone());
             // Exact hits first, then deinflected hits, then prefix hits —
             // prefix always, since a partial reading can itself be a word
             // (ちぢ → 千々 must not hide 縮む).
-            let deinflected: Vec<Vec<WordEntry>> = per_candidate
-                .into_iter()
-                .map(|hits| hits.into_iter().filter(is_inflectable).collect())
-                .collect();
-            if matched.is_none() && deinflected.iter().any(|h| !h.is_empty()) {
+            let conjugated: Vec<WordEntry> =
+                conjugated.into_iter().filter(is_inflectable).collect();
+            if matched.is_none() && !conjugated.is_empty() {
                 matched = targets.first().cloned();
             }
             let mut tiers: HashMap<u32, u8> = HashMap::new();
-            for (tier, group) in [(TIER_EXACT, &per_target), (TIER_CONJUGATED, &deinflected)] {
-                for e in group.iter().flatten() {
-                    tiers.entry(e.sequence).or_insert(tier);
-                }
+            for e in exact.iter().flatten() {
+                tiers.entry(e.sequence).or_insert(TIER_EXACT);
             }
-            let mut groups = per_target;
-            groups.extend(deinflected);
-            for t in &targets {
-                let r = dict::lookup_prefix(t, 30).await.unwrap_or_default();
+            for e in &conjugated {
+                tiers.entry(e.sequence).or_insert(TIER_CONJUGATED);
+            }
+            let mut groups = exact;
+            groups.push(conjugated);
+            for (t, r) in targets.iter().zip(prefix) {
                 if matched.is_none() && !r.is_empty() {
                     matched = Some(t.clone());
                 }
                 groups.push(r);
             }
             let mut results = dedup_by_sequence(groups);
-            results.truncate(30);
-            // Grammar is searched as typed (kana for romaji): its patterns
-            // are kana and seldom katakana.
-            let grammar = match targets.first() {
-                Some(t) => dict::grammar_search(t, GRAMMAR_MAX)
-                    .await
-                    .unwrap_or_else(|e| {
-                        warn!("grammar search: {e}");
-                        Vec::new()
-                    }),
-                None => Vec::new(),
-            };
+            results.truncate(usize::from(RESULTS_MAX));
             if matched.is_none() && !grammar.is_empty() {
                 matched = targets.first().cloned();
             }

@@ -138,6 +138,16 @@ impl Harness {
                 format!("Bearer {t}").parse().unwrap(),
             );
         }
+        self.send(req).await
+    }
+
+    /// Gets `path`, already percent-encoded.
+    pub(super) async fn get(&self, path: &str) -> (StatusCode, Value) {
+        self.send(Request::get(path).body(Body::empty()).unwrap())
+            .await
+    }
+
+    async fn send(&self, mut req: Request<Body>) -> (StatusCode, Value) {
         // `oneshot` bypasses the connect-info layer that `axum::serve` installs,
         // so the extractor the handler uses for its rate-limit key has to be
         // populated by hand.

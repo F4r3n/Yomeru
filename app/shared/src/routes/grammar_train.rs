@@ -10,6 +10,7 @@
 use std::collections::{HashMap, HashSet};
 
 use dioxus::prelude::*;
+use futures_util::future::join_all;
 use serde::{Deserialize, Serialize};
 
 use crate::app::Route;
@@ -254,8 +255,8 @@ pub fn GrammarTrain() -> Element {
     use_hook(move || {
         spawn(async move {
             let mut all = Vec::new();
-            for l in Jlpt::ALL {
-                match grammar_level(l).await {
+            for points in join_all(Jlpt::ALL.map(grammar_level)).await {
+                match points {
                     Ok(p) => all.extend(p),
                     Err(e) => {
                         err.set(Some(e));

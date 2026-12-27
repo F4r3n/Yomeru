@@ -6,6 +6,7 @@
 use std::collections::{HashMap, HashSet};
 
 use dioxus::prelude::*;
+use futures_util::future::join_all;
 
 use crate::app::Route;
 use crate::dict::{grammar_by_seq, grammar_level};
@@ -156,8 +157,8 @@ pub fn GrammarCoverage() -> Element {
     use_hook(move || {
         spawn(async move {
             let mut all = Vec::new();
-            for l in Jlpt::ALL {
-                match grammar_level(l).await {
+            for points in join_all(Jlpt::ALL.map(grammar_level)).await {
+                match points {
                     Ok(p) => all.extend(p),
                     Err(e) => {
                         err.set(Some(e));

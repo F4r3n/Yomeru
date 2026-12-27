@@ -35,6 +35,7 @@ kanjidic-core  = { path = "../crates/kanjidic-core" }
 examples-core  = { path = "../crates/examples-core" }
 grammar-core   = { path = "../crates/grammar-core", features = ["jmdict"] }
 sentence-core  = { path = "../crates/sentence-core" }
+deinflect      = { path = "../crates/deinflect" }
 sha2 = "0.11.3"
 # FSRS-7 optimizer; the clients schedule with the same model through
 # srs-core, whose WEIGHT_COUNT the fitted weights must match.

@@ -241,6 +241,83 @@ async fn lookup_prefix_puts_the_exact_match_first() {
     assert_eq!(body["results"][0]["sequence"], 5);
 }
 
+/// `text` as a URL holds it.
+fn encoded(text: &str) -> String {
+    text.bytes().map(|b| format!("%{b:02X}")).collect()
+}
+
+#[tokio::test]
+async fn search_answers_all_the_search_box_shows() {
+    let h = harness().await;
+    let (status, body) = h
+        .post("/api/search", None, &json!({ "texts": ["たべる", "はし"] }))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(sequences(&body["exact"][0]), [1]);
+    assert_eq!(sequences(&body["exact"][1]), [3, 4]);
+    assert_eq!(sequences(&body["prefix"][0]), [1]);
+    assert_eq!(sequences(&body["prefix"][1]), [3, 4]);
+
+    let (_, body) = h
+        .post("/api/search", None, &json!({ "texts": ["たべた"] }))
+        .await;
+    assert_eq!(body["exact"], json!([[]]), "a miss keeps its place");
+    assert_eq!(sequences(&body["conjugated"]), [1]);
+
+    let (_, body) = h
+        .post("/api/search", None, &json!({ "texts": ["てもいい"] }))
+        .await;
+    assert_eq!(body["grammar"][0]["id"], "te-mo-ii");
+}
+
+#[tokio::test]
+async fn search_takes_its_options_in_the_url_too() {
+    let h = harness().await;
+    let texts = format!("{},%20{}", encoded("かな"), encoded("てもいい"));
+    let (status, by_url) = h
+        .get(&format!("/api/search?texts={texts}&max=3&grammar_max=0"))
+        .await;
+    assert_eq!(status, StatusCode::OK, "{by_url}");
+    let options = json!({ "texts": ["かな", "てもいい"], "max": 3, "grammar_max": 0 });
+    let (_, by_json) = h.post("/api/search", None, &options).await;
+    assert_eq!(by_url, by_json);
+    assert_eq!(by_url["prefix"][0].as_array().expect("words").len(), 3);
+
+    // Both have the same defaults.
+    let (_, by_url) = h
+        .get(&format!("/api/search?texts={}", encoded("かな")))
+        .await;
+    let (_, by_json) = h
+        .post("/api/search", None, &json!({ "texts": ["かな"] }))
+        .await;
+    assert_eq!(by_url, by_json);
+    assert_eq!(by_url["prefix"][0].as_array().expect("words").len(), 30);
+
+    let (status, _) = h.get("/api/search").await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "no texts");
+}
+
+#[tokio::test]
+async fn search_bounds_its_texts() {
+    let h = harness().await;
+    assert_limit(
+        &h,
+        "/api/search",
+        json!({ "texts": vec!["食"; 4] }),
+        json!({ "texts": vec!["食"; 5] }),
+        "texts too large: 5 (max 4)",
+    )
+    .await;
+    assert_limit(
+        &h,
+        "/api/search",
+        json!({ "texts": [kana(256)] }),
+        json!({ "texts": [kana(257)] }),
+        "text too large: 257 (max 256)",
+    )
+    .await;
+}
+
 #[tokio::test]
 async fn kanji_lists_the_kanji_of_a_word_and_skips_the_kana() {
     let h = harness().await;
@@ -588,6 +665,7 @@ async fn the_lookup_routes_share_one_rate_limit() {
         ("/api/word-labels", json!({ "sequences": [1] })),
         ("/api/dict-version", json!({})),
         ("/api/lookup-prefix", json!({ "text": "たべ" })),
+        ("/api/search", json!({ "texts": ["たべ"] })),
         ("/api/kanji", json!({ "word": "食" })),
         ("/api/kanji-parts", json!({})),
         ("/api/kanji-strokes", json!({ "kanji": "人" })),

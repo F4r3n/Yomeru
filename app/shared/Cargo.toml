@@ -17,12 +17,12 @@ jmdict-types     = { path = "../../crates/jmdict-types" }
 kanjidic-types   = { path = "../../crates/kanjidic-types" }
 examples-types   = { path = "../../crates/examples-types" }
 srs-core         = { path = "../../crates/srs-core" }
-# Pure suffix rules, no deps — runs client-side for the search toggle.
-deinflect        = { path = "../../crates/deinflect" }
 
 serde         = { version = "1", features = ["derive"] }
 serde_json    = "1"
 log           = "0.4"
+# Requests that don't wait for each other.
+futures-util  = { version = "0.3", default-features = false, features = ["alloc"] }
 
 
 # Browser glue: the website and the extension (wasm32).
