@@ -8300,6 +8300,7 @@ dependencies = [
  "examples-core",
  "examples-types",
  "fastrand",
+ "futures-channel",
  "gloo-net 0.8.0",
  "gloo-storage",
  "gloo-timers 0.4.1",

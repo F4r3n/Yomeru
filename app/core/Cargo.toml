@@ -44,6 +44,8 @@ gloo-net     = { version = "0.8", features = ["http"] }
 gloo-storage = "0.4"
 gloo-timers  = { version = "0.4", features = ["futures"] }
 idb          = "0.6"
+# Hands a store operation's result back to its caller (`idb::whole`).
+futures-channel = "0.3"
 serde-wasm-bindgen = "0.6"
 
 # Native glue: Android and host tests. See `src/rt.rs` and `src/native/`.

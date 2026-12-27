@@ -6,13 +6,12 @@
 pub use crate::store_common::*;
 use crate::sync::SyncCursor;
 use crate::types::{CardDirection, CardItem, ReviewLog, SrsCard, card_id};
+use futures_channel::oneshot;
 use idb::{
     Database, DatabaseEvent, Factory, IndexParams, KeyPath, ObjectStoreParams, Query,
     TransactionMode,
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
-use std::cell::RefCell;
-use std::rc::Rc;
 use wasm_bindgen::JsValue;
 
 const DB_NAME: &str = "yomeru-db";
@@ -168,19 +167,13 @@ async fn open() -> Result<Database, idb::Error> {
 async fn whole<T: 'static>(
     op: impl Future<Output = Result<T, String>> + 'static,
 ) -> Result<T, String> {
-    let out = Rc::new(RefCell::new(None));
-    let slot = Rc::clone(&out);
-    let done = wasm_bindgen_futures::future_to_promise(async move {
-        let result = op.await;
-        *slot.borrow_mut() = Some(result);
-        Ok(JsValue::UNDEFINED)
+    let (tx, rx) = oneshot::channel();
+    wasm_bindgen_futures::spawn_local(async move {
+        // Fails only when the caller is gone: nobody wants the result then.
+        let _ = tx.send(op.await);
     });
-    // Unlike a request's callbacks, a `JsFuture`'s outlive it.
-    wasm_bindgen_futures::JsFuture::from(done)
-        .await
-        .map_err(|e| format!("{e:?}"))?;
-    let result = out.borrow_mut().take();
-    result.unwrap_or_else(|| Err("the store operation gave no result".to_owned()))
+    rx.await
+        .unwrap_or_else(|_| Err("the store operation gave no result".to_owned()))
 }
 
 fn to_value<S: Serialize>(card: &S) -> Result<JsValue, serde_wasm_bindgen::Error> {
