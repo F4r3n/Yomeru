@@ -14,18 +14,15 @@ use serde::{Deserialize, Serialize};
 
 use crate::app::Route;
 use crate::components::Stepper;
-use crate::dict::{grammar_by_seq, grammar_check, grammar_level, sentence_words};
+use crate::dict::{grammar_by_seq, grammar_level, judge, judge_whole, sentence_words};
 use crate::drill_log;
-use crate::grammar::blank::{
-    Blank, BlankVerdict, BlankWord, Slip, WordSlip, blank_verdict, form_slip,
-};
+use crate::grammar::blank::{Blank, BlankVerdict, BlankWord, Slip, WordSlip};
 use crate::grammar::train::{
     AnswerWith, Candidate, MAX_NEW, SessionSize, Step, TrainCard, TrainInput, TrainMode,
     TrainPoint, TrainSession, pick_practice,
 };
 use crate::grammar::{
-    AnswerCheck, Example, Gaps, GrammarEntry, GrammarSummary, Jlpt, Verdict, WordHint, hint_words,
-    plain, sentence_diff, sentence_gaps, stray,
+    AnswerCheck, Example, Gaps, GrammarEntry, GrammarSummary, Jlpt, WordHint, hint_words, plain,
 };
 use crate::icons::{Icon, IconName};
 use crate::idb::{get_all_cards, put_cards};
@@ -152,172 +149,6 @@ struct Turn {
     revealed: bool,
     /// Whether the point was known; `None` until the check or the user says.
     right: Option<bool>,
-}
-
-/// Checks `answer` in the blank of `example`: the answer as the blank takes
-/// it, and what it is worth.
-async fn judge(point: &GrammarEntry, example: &Example, answer: &str) -> (String, BlankVerdict) {
-    let Some(blank) = Blank::of(example) else {
-        return (answer.to_owned(), BlankVerdict::Unchecked);
-    };
-    match BlankWord::of(example) {
-        Some(word) => judge_word(point, example, &blank, &word, answer).await,
-        None => judge_in(point, example, &blank, answer).await,
-    }
-}
-
-/// Checks an answer that holds the word before the point too: the word, in
-/// the form the point goes after, then the rest as if it alone were asked.
-async fn judge_word(
-    point: &GrammarEntry,
-    example: &Example,
-    narrow: &Blank,
-    word: &BlankWord,
-    answer: &str,
-) -> (String, BlankVerdict) {
-    let typed = word.blank.fit(answer);
-    if word.blank.matches(&typed, example) {
-        return (typed, BlankVerdict::Right);
-    }
-    let has_point = |v: &BlankVerdict| {
-        !matches!(
-            v,
-            BlankVerdict::Wrong(_) | BlankVerdict::Close(_) | BlankVerdict::Unchecked
-        )
-    };
-    let words = sentence_words(&word.base).await.unwrap_or_default();
-    // Before the stem: 高いすぎる starts with the 高 of 高すぎる too.
-    if let Some(after) = word.after_base(&typed, &words) {
-        let (_, verdict) = judge_in(point, example, narrow, after).await;
-        if has_point(&verdict) {
-            let verdict = if word.takes_base() {
-                verdict
-            } else {
-                BlankVerdict::Word(WordSlip::Form)
-            };
-            return (typed, verdict);
-        }
-    }
-    if let Some(rest) = word.rest(&typed, &words) {
-        let (_, verdict) = judge_in(point, example, narrow, rest).await;
-        return (typed, verdict);
-    }
-    if !word.has_word(&typed, &words) {
-        // The point alone, or after another word: only the word is asked.
-        let (_, alone) = judge_in(point, example, narrow, &typed).await;
-        if has_point(&alone) {
-            return (typed, BlankVerdict::Word(WordSlip::Missing));
-        }
-    } else if word.ends_with_point(&typed) {
-        return (typed, BlankVerdict::Word(WordSlip::Form));
-    }
-    judge_in(point, example, &word.blank, &typed).await
-}
-
-/// Checks `answer` in `blank`, one of `example`.
-async fn judge_in(
-    point: &GrammarEntry,
-    example: &Example,
-    blank: &Blank,
-    answer: &str,
-) -> (String, BlankVerdict) {
-    let fitted = blank.fit(answer);
-    if blank.matches(&fitted, example) {
-        return (fitted, BlankVerdict::Right);
-    }
-    let filled = blank.fill(&fitted);
-    let reference = plain(&example.ja);
-    // まえに for 前に: the same words, compared by their readings.
-    if let (Ok(a), Ok(b)) = (
-        sentence_words(&filled).await,
-        sentence_words(&reference).await,
-    ) && sentence_diff(&filled, Some(&a), &reference, Some(&b), false).marks() == 0
-    {
-        return (fitted, BlankVerdict::Right);
-    }
-    let id = point.id.as_str();
-    let verdict = match (
-        grammar_check(id, &filled).await,
-        grammar_check(id, &blank.fill("")).await,
-    ) {
-        (Ok(found), Ok(empty)) => match blank_verdict(found, &empty) {
-            // The rest of the sentence isn't the answer's.
-            BlankVerdict::RightPoint | BlankVerdict::Misused(..) => {
-                if let Some(slip) = form_slip(&point.pattern, &blank.mark, &fitted) {
-                    BlankVerdict::Slip(slip)
-                } else if let Some(s) = blank.extra_kana(&fitted) {
-                    BlankVerdict::Stray(s)
-                } else {
-                    stray_in(example, &filled).await
-                }
-            }
-            v => v,
-        },
-        (Err(e), _) | (_, Err(e)) => {
-            warn!("grammar_check({id}) failed: {e}");
-            BlankVerdict::Unchecked
-        }
-    };
-    (fitted, verdict)
-}
-
-/// Checks `answer` as the whole sentence of `example`: the point has to be
-/// there, then the reference's words, in their roles ([`sentence_gaps`]).
-async fn judge_whole(point: &GrammarEntry, example: &Example, answer: &str) -> BlankVerdict {
-    let reference = plain(&example.ja);
-    let same = |s: &str| sentence_diff(answer, None, s, None, false).marks() == 0;
-    if same(&reference) || example.also.iter().any(|a| same(a)) {
-        return BlankVerdict::Right;
-    }
-    match grammar_check(point.id.as_str(), answer).await {
-        Ok(v) => match blank_verdict(v, &Verdict::NotFound) {
-            BlankVerdict::RightPoint => match whole_gaps(example, answer).await {
-                Some(g) if !g.is_empty() => BlankVerdict::Differs(g),
-                _ => stray_in(example, answer).await,
-            },
-            v => v,
-        },
-        Err(e) => {
-            warn!("grammar_check({}) failed: {e}", point.id);
-            BlankVerdict::Unchecked
-        }
-    }
-}
-
-/// The verdict on `answer`, which has the point: right, unless a typing slip
-/// shows against the sentence of `example` and each of its `also`.
-async fn stray_in(example: &Example, answer: &str) -> BlankVerdict {
-    let Ok(theirs) = sentence_words(answer).await else {
-        return BlankVerdict::RightPoint;
-    };
-    let mut found = None;
-    for s in std::iter::once(plain(&example.ja)).chain(example.also.iter().cloned()) {
-        let Ok(ours) = sentence_words(&s).await else {
-            return BlankVerdict::RightPoint;
-        };
-        match stray(answer, &theirs, &s, &ours) {
-            Some(left) => found = Some(left),
-            None => return BlankVerdict::RightPoint,
-        }
-    }
-    found.map_or(BlankVerdict::RightPoint, BlankVerdict::Stray)
-}
-
-/// What `answer` lacks of the reference; `None` when its words can't be had.
-async fn whole_gaps(example: &Example, answer: &str) -> Option<Gaps> {
-    let sentences = [answer.to_owned(), plain(&example.ja)]
-        .into_iter()
-        .chain(example.also.iter().cloned());
-    let mut words = HashMap::new();
-    for s in sentences {
-        match sentence_words(&s).await {
-            Ok(w) => {
-                words.insert(s, w);
-            }
-            Err(e) => warn!("sentence_words failed: {e}"),
-        }
-    }
-    sentence_gaps(answer, example, |s| words.get(s).map(Vec::as_slice))
 }
 
 /// What differs, in a few words: the reference's 今日は → the answer's 今日です.
@@ -1073,35 +904,18 @@ fn Question(
                         return;
                     }
                     // The same answer again: the user stands by it.
-                    let verdict = match verdict {
-                        BlankVerdict::Slip(_)
-                        | BlankVerdict::Stray(_)
-                        | BlankVerdict::Misused(..)
-                            if t.verdict.as_ref() == Some(&verdict) && t.fitted == fitted =>
-                        {
-                            BlankVerdict::RightPoint
-                        }
-                        v => v,
+                    let again = t.verdict.as_ref() == Some(&verdict) && t.fitted == fitted;
+                    let verdict = if again && verdict.can_be_kept() {
+                        BlankVerdict::RightPoint
+                    } else {
+                        verdict
                     };
                     t.right = match verdict {
                         BlankVerdict::Right | BlankVerdict::RightPoint => Some(true),
                         BlankVerdict::Wrong(_) => Some(false),
-                        BlankVerdict::Close(_)
-                        | BlankVerdict::Slip(_)
-                        | BlankVerdict::Stray(_)
-                        | BlankVerdict::Misused(..)
-                        | BlankVerdict::Word(_)
-                        | BlankVerdict::Differs(_)
-                        | BlankVerdict::Unchecked => None,
+                        _ => None,
                     };
-                    t.revealed = !matches!(
-                        verdict,
-                        BlankVerdict::Close(_)
-                            | BlankVerdict::Slip(_)
-                            | BlankVerdict::Stray(_)
-                            | BlankVerdict::Misused(..)
-                            | BlankVerdict::Word(_)
-                    );
+                    t.revealed = !verdict.asks_again();
                     // What was checked, whatever was typed meanwhile.
                     if t.revealed {
                         t.answer = checked;
@@ -1223,12 +1037,14 @@ fn Question(
                     div { class: "grammar-verdict close", role: "status",
                         match slip {
                             WordSlip::Missing => "The blank holds ",
+                            WordSlip::Other => "The sentence says it with ",
                             WordSlip::Form => "Right point, but ",
                         }
                         span { lang: "ja", "{example.word}" }
                         match slip {
                             WordSlip::Missing => " too: write it before the point, in the right form.",
-                            WordSlip::Form => " isn\u{2019}t in the right form before it. Try again.",
+                            WordSlip::Other => ". Use that word, or check again to keep yours.",
+                            WordSlip::Form => " isn\u{2019}t in the right form before it. Fix it, or check again to keep it.",
                         }
                     }
                 }

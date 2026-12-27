@@ -19,13 +19,23 @@ const GODAN: [(char, &str); 9] = [
 fn stems(word: &str) -> Vec<String> {
     let with = |root: &str, ends: &[&str]| ends.iter().map(|e| format!("{root}{e}")).collect();
     if let Some(root) = word.strip_suffix("する") {
-        return with(root, &["し", "せ", "さ", "す", "すれ"]);
+        let mut stems: Vec<String> = with(root, &["し", "せ", "さ", "す", "すれ"]);
+        // こする is a verb of its own, けがする isn't: the spelling is the same.
+        if ends_in_kana(root) {
+            stems.extend(regular_stems(word));
+        }
+        return stems;
     }
     if let Some(root) = word.strip_suffix("来る") {
         return with(root, &["来", "来れ"]);
     }
     if let Some(root) = word.strip_suffix("くる") {
-        return with(root, &["き", "こ", "く", "くれ"]);
+        let mut stems: Vec<String> = with(root, &["き", "こ", "く", "くれ"]);
+        // つくる, おくる, not 持ってくる.
+        if ends_in_kana(root) {
+            stems.extend(regular_stems(word));
+        }
+        return stems;
     }
     if word == "いい" {
         return with("", &["よ", "よく", "よけれ", "よかっ"]);
@@ -33,6 +43,17 @@ fn stems(word: &str) -> Vec<String> {
     if let Some(root) = word.strip_suffix('い') {
         return with(root, &["", "く", "けれ", "かっ"]);
     }
+    regular_stems(word)
+}
+
+fn ends_in_kana(s: &str) -> bool {
+    s.chars()
+        .next_back()
+        .is_some_and(|c| ('ぁ'..='ん').contains(&c))
+}
+
+/// The stems of `word` read as a godan or ichidan verb.
+fn regular_stems(word: &str) -> Vec<String> {
     let mut chars = word.chars();
     let last = chars.next_back();
     let root = chars.as_str();
@@ -78,6 +99,10 @@ mod tests {
             ("くる", "学校にこ", Some("こ")),
             ("来る", "早く来", Some("来")),
             ("買う", "弟に買って", Some("買って")),
+            ("つくる", "ケーキをつくり", Some("つくり")),
+            ("つくる", "ケーキをつくっ", Some("つくっ")),
+            ("こする", "目をこすっ", Some("こすっ")),
+            ("けがする", "足をけがし", Some("けがし")),
             ("飲む", "昨日は食べ", None),
             ("飲む", "昨日は飲む", None),
             ("静か", "静か", None),

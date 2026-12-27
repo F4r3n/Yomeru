@@ -13,7 +13,9 @@ use dioxus::prelude::consume_context;
 use examples_types::ExampleEntry;
 use jmdict_types::WordEntry;
 use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
-use yomeru_core::grammar::{GrammarEntry, GrammarSummary, Jlpt, Verdict};
+use yomeru_core::grammar::blank::BlankVerdict;
+use yomeru_core::grammar::judge::Judge;
+use yomeru_core::grammar::{Example, GrammarEntry, GrammarSummary, Jlpt, Verdict};
 
 pub use yomeru_core::dict::*;
 
@@ -134,4 +136,33 @@ pub async fn grammar_check(id: &str, answer: &str) -> Result<Verdict, String> {
         .dict
         .grammar_check(id, answer)
         .await
+}
+
+/// Checks a training answer typed in the blank of `example`
+/// (`yomeru_core::grammar::judge`).
+pub async fn judge(
+    point: &GrammarEntry,
+    example: &Example,
+    answer: &str,
+) -> (String, BlankVerdict) {
+    let dict = &*consume_context::<Platform>().dict;
+    Judge {
+        dict,
+        point,
+        example,
+    }
+    .blank(answer)
+    .await
+}
+
+/// [`judge`] for the whole sentence of `example`.
+pub async fn judge_whole(point: &GrammarEntry, example: &Example, answer: &str) -> BlankVerdict {
+    let dict = &*consume_context::<Platform>().dict;
+    Judge {
+        dict,
+        point,
+        example,
+    }
+    .sentence(answer)
+    .await
 }

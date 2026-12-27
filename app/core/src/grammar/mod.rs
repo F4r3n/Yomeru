@@ -12,6 +12,7 @@ pub use grammar_core::{
 pub mod blank;
 mod compare;
 mod hints;
+pub mod judge;
 mod politeness;
 mod reading;
 mod roles;

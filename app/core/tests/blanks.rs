@@ -68,7 +68,8 @@ fn the_sentences_own_words_pass() {
             continue;
         };
         assert_eq!(word.blank.fill(&word.blank.mark), blank.fill(&blank.mark));
-        assert_eq!(word.rest(&word.blank.mark, &[]), Some(blank.mark.as_str()));
+        let ways = word.spellings(&[], &[]);
+        assert_eq!(word.rests(&word.blank.mark, &ways), [blank.mark.as_str()]);
         assert_eq!(word.blank.fit(&word.blank.mark), word.blank.mark);
     }
     println!("{counts:?}");

@@ -19701,7 +19701,7 @@ examples = [
   { source = "yomeru", id = "y2", ja = "この雨では、彼はもう来る{まい}。", en = "In this rain, he probably won't come now." },
   { tatoeba = "241095_173376", ja = "行く{まいと}決めた。", en = "I decided not to go." },
   { source = "yomeru", id = "y3", ja = "こんな簡単な問題なら、間違える人はいる{まい}。", en = "With a question this easy, probably nobody will get it wrong." },
-  { source = "yomeru", id = "y4", ja = "忘れ{まいとして}、手に書いた。", en = "I wrote it on my hand so as not to forget." },
+  { source = "yomeru", id = "y4", ja = "忘れ{まいとして}、手に書いた。", word = "忘れる", en = "I wrote it on my hand so as not to forget." },
 ]
 after = ["verb-plain", "masu-stem"]
 

@@ -46,6 +46,8 @@ const ENDINGS: [Ending; 8] = [
             "でなかった",
             "てない",
             "でない",
+            "てま",
+            "でま",
             "とった",
             "どった",
             "とって",
@@ -166,6 +168,11 @@ fn ending_in(text: &Text<'_>, w: &Word, form: &Ending) -> Option<(usize, usize, 
         .iter()
         .find_map(|e| spelled.rfind(e).map(|b| (b, *e)))?;
     let start = w.start + spelled.get(..byte)?.chars().count();
+    // The とっ of とっちゃってた is the verb's own.
+    if ending.starts_with(['と', 'ど']) && reason == Reason::Progressive && start < w.start + w.stem
+    {
+        return None;
+    }
     if form.to_end {
         return Some((start, w.end() - start, id));
     }
@@ -252,6 +259,24 @@ mod tests {
             ending("読んでない", &w, form(Reason::Progressive)),
             Some((2, 3, PointId::TeIru))
         );
+    }
+
+    #[test]
+    fn the_verbs_own_toru_is_not_western() {
+        let polite = [Reason::Progressive, Reason::Polite];
+        let w = |sentence: &str, stem, reasons: &[Reason]| Word {
+            stem,
+            ..word(0, sentence.chars().count(), reasons)
+        };
+        for (sentence, stem, found) in [
+            ("もどってます", 2, Some((3, 2, PointId::TeIru))),
+            ("とらえてます", 3, Some((3, 2, PointId::TeIru))),
+            ("もどっとる", 2, Some((3, 2, PointId::TeToru))),
+        ] {
+            assert_eq!(ending(sentence, &w(sentence, stem, &polite), 1), found);
+        }
+        // とって of とって, with no ending spelled after it.
+        assert_eq!(ending("とって", &w("とって", 1, &polite), 1), None);
     }
 
     #[test]
