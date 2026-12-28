@@ -49,7 +49,7 @@ ZIP=~/.cache/yomeru-grammar/bee.zip
    least one** example, aimed at a gap from step 4: Tatoeba first (`python3 -I $S/grammar-points/tatoeba.py
    '<regex>' --count 10`, copied exactly), else our own
    (`source = "yomeru"`, next `y<n>`, never a removed number). Never base
-   one on a sentence you read in bee. An entry holds 5–8 examples: at 8,
+   one on a sentence you read in bee. An entry holds 5–10 examples: at 10,
    replace the weakest instead (its key is retired). A replaced sentence
    gets a new key. A new form the examples use (a past
    〜てもよかった) goes in `forms`, or production reviews reject it; a

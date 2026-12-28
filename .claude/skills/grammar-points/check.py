@@ -176,8 +176,8 @@ def validate(points):
         if not isinstance(p.get("rank"), int) or p.get("rank") < 1:
             errors.append(f"{name}: rank must be a positive number (Bunpro's order)")
         examples = p.get("examples", [])
-        if not 2 <= len(examples) <= 8:
-            errors.append(f"{name}: wants 5–8 examples (2–3 until extended), has {len(examples)}")
+        if not 2 <= len(examples) <= 10:
+            errors.append(f"{name}: wants 5–10 examples (2–3 until extended), has {len(examples)}")
         keys = set()
         for ex in examples:
             ja = ex.get("ja", "")
