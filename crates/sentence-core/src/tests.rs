@@ -764,6 +764,24 @@ fn a_phrase_jmdict_lists_whole_shows_as_its_words() {
 }
 
 #[test]
+fn a_phrase_read_as_its_words_is_still_found() {
+    // 雨|が|降った as the split itself may read it: the phrase lies over it.
+    let over = |s: &str| -> Vec<(usize, usize, String)> {
+        let b = Analyzer::new(dict()).analyze(s);
+        let chars: Vec<char> = s.chars().collect();
+        jmdict_core::segment::phrases_over(&chars, &b.words)
+            .into_iter()
+            .map(|w| (w.start, w.len, w.base))
+            .collect()
+    };
+    assert_eq!(over("雨が降った。"), [(0, 5, "雨が降る".to_owned())]);
+    assert!(over("本が高い。").is_empty());
+    // Found once, whichever way it was read.
+    let b = Analyzer::new(dict()).analyze("雨が降った。");
+    assert_eq!(b.phrases.len(), 1);
+}
+
+#[test]
 fn an_affix_point_is_found_inside_the_word_it_ends_or_opens() {
     let has = |sentence: &str, id: &str| {
         grammar(sentence)

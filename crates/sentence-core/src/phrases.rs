@@ -74,6 +74,18 @@ pub(crate) fn split_phrases(
             None => out.push(w),
         }
     }
+    // One the lattice read as its words (気|が|散る) is an expression too.
+    if expressions.is_some() {
+        for p in segment::phrases_over(chars, &out) {
+            if !phrases
+                .iter()
+                .any(|q| q.start <= p.start && p.end() <= q.end())
+            {
+                phrases.push(p);
+            }
+        }
+        phrases.sort_by_key(|p| (p.start, std::cmp::Reverse(p.len)));
+    }
     join_no_way(chars, &mut out, &mut phrases);
     (out, phrases)
 }

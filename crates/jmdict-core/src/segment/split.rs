@@ -1,5 +1,7 @@
 //! The words of a phrase or expression the lattice reads whole.
 
+use crate::dictionary::FstWalk;
+
 use super::*;
 
 /// A cost no reading pays to stay whole: the lattice splits it if it can.
@@ -130,6 +132,52 @@ pub fn split_expression(surface: &str, after: &str) -> Option<Vec<Word>> {
         })
     };
     words.iter().all(likely).then_some(words)
+}
+
+/// The phrases JMdict lists ([`Word::phrase`]) that `words` already spell
+/// out: 気が散る where [`segment`] read 気|が|散る. Each opens on a word
+/// with kanji and its particle, and ends where a word does, conjugated as
+/// that word is; the longest from each start.
+pub fn phrases_over(chars: &[char], words: &[Word]) -> Vec<Word> {
+    let costs = Costs::default();
+    let mut walk = FstWalk::default();
+    let mut deinflector = deinflect::Deinflector::default();
+    let mut out: Vec<Word> = Vec::new();
+    for (i, pair) in words.windows(2).enumerate() {
+        let [first, particle] = pair else { continue };
+        let kanji = chars
+            .get(first.start..first.end())
+            .is_some_and(|c| c.iter().copied().any(japanese_utils::is_kanji));
+        if !kanji || particle.class != Class::Particle || particle.start != first.end() {
+            continue;
+        }
+        let run = word_run(chars.get(first.start..).unwrap_or_default());
+        let rest = words.get(i + 2..).unwrap_or_default();
+        let fits = |n: &Node| {
+            let end = first.start + n.len;
+            rest.iter()
+                .take_while(|w| w.end() <= end)
+                .find(|w| w.end() == end)
+                .is_some_and(|w| ends_as(n, w))
+        };
+        let longest = candidates(&costs, run, &mut walk, &mut deinflector)
+            .into_iter()
+            .filter(|n| n.phrase && fits(n))
+            .min_by_key(|n| (std::cmp::Reverse(n.len), n.cost));
+        if let Some(n) = longest {
+            out.push(word_of(chars, first.start, &n));
+        }
+    }
+    out
+}
+
+/// Whether the phrase `n` ends in the word `last` as `last` is read: the
+/// same word, conjugated alike, or its ます-stem read as a noun (張り of
+/// 気を張り|っぱなし).
+fn ends_as(n: &Node, last: &Word) -> bool {
+    let stem_noun =
+        last.reasons.is_empty() && n.reasons == Reasons::of(&[deinflect::Reason::MasuStem]);
+    stem_noun || n.base.ends_with(&last.base) && last.reasons.contains_all(n.reasons)
 }
 
 /// The words of `surface` (followed by `after`) at `costs`, when they tile
