@@ -239,6 +239,8 @@ impl Around<'_> {
                 .is_some_and(|w| w.class == Class::Adverb),
             PointId::KotoDaAdvice => self.advice(spot),
             // 亡くなった, 重なった, 単なる: なる inside another word.
+            // 元気な|よう: なる's volitional is なろう.
+            PointId::Naru if spelled == "なよう" => false,
             PointId::Naru => !self.text.word_around(start).is_some_and(|w| {
                 w.class == Class::Prenominal
                     || ["亡くなる", "重なる", "連なる", "異なる", "生る"].contains(&w.base.as_str())
@@ -258,6 +260,11 @@ impl Around<'_> {
                     }))
             }
             PointId::HodoNai => !self.in_ba_hodo(start, end),
+            // やっとって: やる's.
+            PointId::Yatto => !self
+                .text
+                .word_starting(start)
+                .is_some_and(|w| w.end() > end && !w.reasons.is_empty()),
             PointId::Aida | PointId::AidaNi => self.during(spot, particle),
             PointId::Ageru => !self
                 .text

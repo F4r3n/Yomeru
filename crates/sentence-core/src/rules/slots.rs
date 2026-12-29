@@ -31,6 +31,8 @@ impl Analyzer<'_> {
             !(m.entries.is_empty()
                 || on_double_particle(text, m)
                 || wo_of_another_verb(text, m)
+                // どれほど〜か分からない asks "how much": nothing is compared.
+                || (m.has(PointId::HodoNai) && text.before_is(m.start, "どれ"))
                 || joins_clauses(text, m)
                 || (m.is_only(PointId::ToShiteNai) && !counts_one(text, m)))
         });

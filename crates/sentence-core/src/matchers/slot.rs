@@ -95,7 +95,20 @@ impl Analyzer<'_> {
                     && o.shares_point(m)
             })
         };
-        let keep: Vec<bool> = found.iter().map(|m| !inner(m)).collect();
+        // Nor is one shown twice from the same place, by two of its keys
+        // (ほど〜ない, ほど〜はない): the longest, or the first.
+        let again = |i: usize, m: &GrammarMatch| {
+            found.iter().enumerate().any(|(j, o)| {
+                o.start == m.start
+                    && o.shares_point(m)
+                    && (o.len > m.len || (o.len == m.len && j < i))
+            })
+        };
+        let keep: Vec<bool> = found
+            .iter()
+            .enumerate()
+            .map(|(i, m)| !inner(m) && !again(i, m))
+            .collect();
         found
             .into_iter()
             .zip(keep)

@@ -337,6 +337,7 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         }
         let run = word_run(rest);
         let mut here = candidates(costs, run, &mut walk, &mut deinflector);
+        here.retain(|n| !runs_on(rest, n.len));
         mid_imperative(costs, &mut here, rest);
         if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'て' | 'で')) {
             after_te(costs, &mut here);
@@ -355,6 +356,33 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         nodes.push(here);
     }
     nodes
+}
+
+/// Whether the first `len` chars of `rest`, read as one word, run into
+/// what follows a word that ends inside them:
+/// - もっと|って言われた, やっと|って感じ: not 持っとって, やっとって, which
+///   aren't said;
+/// - 雨だ|そうで, 雨だ|そうだ: not 出す's だそう (but 声をだそうではないか);
+/// - 行くの|では|遅い: not the のでは that asks.
+fn runs_on(rest: &[char], len: usize) -> bool {
+    let (Some(word), Some(next)) = (rest.get(..len), rest.get(len..)) else {
+        return false;
+    };
+    match word {
+        ['も' | 'や', 'っ', 'と', 'っ', 'て'] => matches!(
+            next,
+            ['言' | '思', ..] | ['い', 'う' | 'っ' | 'わ', ..] | ['感', 'じ', ..]
+        ),
+        // The expression "isn't it?" ends its clause or goes on to ない:
+        // 行く|の|では|遅い.
+        ['の', 'で', 'は'] => next
+            .first()
+            .is_some_and(|&c| wordy(c) && !matches!(c, 'な' | 'あ' | 'と' | 'っ')),
+        ['だ', 'そ', 'う'] => {
+            matches!(next, ['だ' | 'で', ..]) && !matches!(next, ['で', 'は', ..])
+        }
+        _ => false,
+    }
 }
 
 /// Whether `surface` is a kanji word then a katakana one, each a word of
@@ -402,6 +430,17 @@ mod tests {
         };
         let alone = lattice_nodes(&['た', 'い'], &costs);
         assert_eq!(fish(&nodes, 4) - fish(&alone, 0), costs.kana_noun);
+    }
+
+    #[test]
+    fn a_word_doesnt_run_into_what_reports_it() {
+        let quoted = |s: &str, len: usize| runs_on(&s.chars().collect::<Vec<_>>(), len);
+        assert!(quoted("もっとって言われた", 5));
+        assert!(quoted("やっとって感じだ", 5));
+        assert!(!quoted("やっとってください", 5));
+        assert!(!quoted("もっとって言われた", 3));
+        assert!(quoted("だそうで、", 3) && quoted("だそうです", 3));
+        assert!(!quoted("だそうではないか", 3) && !quoted("だそうと", 3));
     }
 
     #[test]

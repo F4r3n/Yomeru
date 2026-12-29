@@ -230,7 +230,16 @@ fn bare_no(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, PointId)> {
             .any(|&r| prev.reasons == Reasons::of(&[r]));
         if !noun_made && head_before(text, w.start).is(After::Predicate) {
             let after = |t: &str| text.starts_at(w.end(), t);
-            return if GUESSES.iter().any(|g| after(g)) {
+            // 行くのでは遅い: "if one goes", not のではない.
+            let topic = next.is_some_and(|n| {
+                text.word(n) == "では"
+                    && text.chars.get(n.end()).is_some_and(|&c| {
+                        japanese_utils::is_japanese(c) && !"なあとっ。、？！」』".contains(c)
+                    })
+            });
+            return if topic {
+                Some(PointId::NoNominalizer)
+            } else if GUESSES.iter().any(|g| after(g)) {
                 Some(PointId::NDesu)
             } else {
                 next.is_some_and(|n| ["と", "も", "とは", "って"].contains(&text.word(n)))

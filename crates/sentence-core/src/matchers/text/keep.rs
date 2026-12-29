@@ -72,6 +72,7 @@ impl PatternStart<'_> {
             || self.copula_in_deru(e, matched)
             || self.negative_stem(e, end)
             || self.even_if(e, end)
+            || self.across_words(e, end)
             || !self.affix(e, len)
         {
             return false;
@@ -288,6 +289,24 @@ impl PatternStart<'_> {
                 .text
                 .word_at(end)
                 .is_none_or(|w| w.start < end || w.len == 1)
+    }
+
+    /// Two words that only spell a point together: the ので of 行くの|では|
+    /// 遅い, the くなって of 行く|な|って (not of 大きくなる, one word).
+    fn across_words(&self, e: &GrammarEntry, end: usize) -> bool {
+        let text = self.text;
+        match e.id {
+            PointId::Node => text
+                .word_around(end)
+                .is_some_and(|w| text.word(w) == "では"),
+            PointId::Naru => {
+                text.starts_at(self.pos, "く")
+                    && text.word_around(self.pos).is_some_and(|w| {
+                        w.class == Class::Verb && w.reasons.is_empty() && w.end() == self.pos + 1
+                    })
+            }
+            _ => false,
+        }
     }
 
     /// A godan verb's negative stem before its own ない is no point: やら of

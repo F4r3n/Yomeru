@@ -55,6 +55,7 @@ pub(crate) fn split_phrases(
                 matches!(w.class, Class::Noun | Class::NaAdjective)
                     .then(|| segment::split_no_compound(&surface))
                     .flatten()
+                    .or_else(|| segment::split_hodo(&surface))
                     .map(placed)
             })
         };
@@ -163,7 +164,12 @@ fn hand_words(w: &Word, hand: &[Word]) -> Option<Vec<Word>> {
         parts.push(h.clone());
     }
     let tiles = parts.last().is_some_and(|h| h.start + h.len == end);
+    // A noun holds no conjugated word but a ます-stem (もめ|ごと):
+    // みずぼうそう isn't みず (見る) and ぼうそう.
+    let stem = Reasons::of(&[Reason::MasuStem]);
+    let noun = w.class == Class::Noun && w.reasons.is_empty();
     (tiles
+        && !(noun && parts.iter().any(|h| !stem.contains_all(h.reasons)))
         && w.class != Class::Unknown
         && parts.len() >= 2
         && parts.iter().all(|h| h.entry.is_some())

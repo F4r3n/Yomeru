@@ -118,10 +118,16 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(101, "", "よく", vec![P::Adverb], "often, well"),
             word(102, "仕方がない", "しかたがない", vec![P::Expression, P::Adjective], "it can't be helped"),
             word(103, "仕方", "しかた", vec![P::Noun], "way"),
+            word(104, "", "って", vec![P::Particle], "quote"),
+            word(105, "", "ほど", vec![P::Particle], "extent"),
+            word(106, "", "それ", vec![P::Pronoun], "that"),
+            word(107, "", "どれ", vec![P::Pronoun], "which"),
+            word(108, "", "それほど", vec![P::Adverb], "to that extent"),
+            word(109, "", "どれほど", vec![P::Adverb], "how much"),
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 59\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 61\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("demo", 53, "でも", "誰{でも}。", ""),
             point("ko-so-a-do", 54, "そう", "{そう}。", ""),
@@ -261,6 +267,8 @@ pub(crate) fn dict() -> &'static GrammarDict {
             point("te-form-sequence", 47, "て", "食べ{て}走る。", "reads = [\"te-form\"]"),
             point("no-nominalizer", 48, "のは", "食べる{のは}いい。", ""),
             point("desu", 50, "です", "本{です}。", "forms = [\"でない\", \"だった\"]"),
+            point("hodo-extent", 59, "ほど", "食べる{ほど}高い。", "after = [\"predicate\"]"),
+            point("hodo-nai", 60, "ほど〜ない", "本{ほど高くない}。", ""),
             point("ta-form", 49, "た", "食べ{た}。", "check = { inflection = [\"past\"] }"),
         );
         GrammarDict::from_bytes(&grammar_core::compile(&toml).unwrap().bytes).unwrap()
@@ -1244,4 +1252,35 @@ fn the_words_at_and_around_a_position() {
         assert_eq!(bases(text.words_over(0, 3)), ["本", "を"]);
         assert!(text.words_over(2, 3).is_empty());
     });
+}
+
+#[test]
+fn hodo_after_a_demonstrative_is_the_extent() {
+    let ids = |s: &str| -> Vec<(String, String)> {
+        grammar(s)
+            .into_iter()
+            .filter(|(t, _, _)| t.starts_with("ほど"))
+            .map(|(t, ids, _)| (t, ids.join(",")))
+            .collect()
+    };
+    let is = |t: &str, id: &str| vec![(t.to_owned(), id.to_owned())];
+    // それほど is one word in the dictionary: its ほど shows.
+    assert_eq!(ids("それほど食べる。"), is("ほど", "hodo-extent"));
+    assert_eq!(ids("それほど高くない。"), is("ほど高くない", "hodo-nai"));
+    // どれほど asks: no comparison.
+    assert_eq!(ids("どれほど高くない。"), is("ほど", "hodo-extent"));
+    // A plain noun takes only the comparison.
+    assert_eq!(ids("本ほど食べる。"), []);
+}
+
+#[test]
+fn a_quoted_na_after_a_verb_isnt_naru() {
+    let found = grammar("行くなって言う。");
+    let has = |id: &str| found.iter().any(|(_, ids, _)| ids.contains(&id.to_owned()));
+    assert!(has("na-prohibition") && !has("naru"), "{found:?}");
+    assert!(
+        grammar("高くなって言う。")
+            .iter()
+            .any(|(_, ids, _)| ids.contains(&"naru".to_owned()))
+    );
 }

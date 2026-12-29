@@ -6465,7 +6465,7 @@ suffix = true
 id = "you-da"
 seq = 166
 pattern = "ようだ"
-forms = ["ようです", "ようだった", "ようでした"]
+forms = ["ようです", "ようだった", "ようでした", "ようで"]
 jlpt = "N4"
 rank = 178
 meaning = "seems, appears (my judgement); is like"
@@ -24680,6 +24680,7 @@ formation = [
   "［な］Adjective + な + ほど   (意外なほど)",
   "Verb / ［い］Adjective + ほどの + Noun   (泣くほどのこと)",
   "Verb / ［い］Adjective + ほどだ   (泣きたいほどだ)",
+  "これ / それ / あれ / どれ + ほど   (それほど)",
   "Noun + ほど, in a few set phrases   (山ほど)",
 ]
 explanation = """
@@ -31874,6 +31875,7 @@ examples = [
 ]
 after = ["noun-or-demonstrative"]
 suffix = true
+inside_glosses = ["whole", "entire"]
 
 [[point]]
 id = "omoi"

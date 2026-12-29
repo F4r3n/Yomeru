@@ -58,6 +58,7 @@ impl Around<'_> {
             || self.trying(m, spot)
             || self.ni_suru(m, spot)
             || self.looks_like(m, spot)
+            || self.i_hear(m, spot)
             || self.thats_so(m, spot, added)
             || self.partly_because(m, spot, added)
             || self.was_once(m, spot)
@@ -162,6 +163,22 @@ impl Around<'_> {
             && spot.spelled == "そう"
             && self.on_a_stem(spot.start)
             && m.read_as(self.dict, PointId::SouDaAppearance)
+    }
+
+    /// 雨だそうで、, 降るそうで: the hearsay そうだ joining clauses. Not
+    /// 高いそうではない.
+    fn i_hear(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        m.has(PointId::KoSoADo)
+            && spot.spelled == "そう"
+            && self.char_is(spot.end, 'で')
+            && !self.char_is(spot.end + 1, 'は')
+            && self.text.word_ending(spot.start).is_some_and(|w| {
+                let t = self.text.word(w);
+                t == "だ"
+                    || (matches!(w.class, Class::Verb | Class::Adjective)
+                        && (w.base == t || w.reasons.contains(Reason::Past) || t.ends_with("ない")))
+            })
+            && m.read_as(self.dict, PointId::SouDaHearsay)
     }
 
     /// 絶対そうだ, 私もそうだ: そう "so" and the copula. The hearsay そうだ
@@ -349,7 +366,7 @@ impl Around<'_> {
             && self
                 .text
                 .word_starting(spot.end)
-                .is_some_and(|w| ["で", "ね", "さ", "よ"].contains(&self.text.word(w)))
+                .is_some_and(|w| ["で", "でも", "ね", "さ", "よ"].contains(&self.text.word(w)))
         {
             return m.read_as(self.dict, PointId::YouDa);
         }
@@ -388,7 +405,11 @@ impl Around<'_> {
         {
             return false;
         }
-        if let Some(e) = self.entry(PointId::TeKudasai) {
+        // してよ is found as する's command and as ている: its て once.
+        let there = added
+            .iter()
+            .any(|a| a.start == spot.end - 2 && a.has(PointId::TeKudasai));
+        if !there && let Some(e) = self.entry(PointId::TeKudasai) {
             added.push(GrammarMatch::new(spot.end - 2, 1, vec![e], MatchKind::Text));
         }
         m.entries.clear();

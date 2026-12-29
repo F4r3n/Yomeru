@@ -353,6 +353,9 @@ pub(crate) fn fits_after(e: &GrammarEntry, head: &Head<'_>, matched: &str) -> bo
     }
     e.after.is_empty()
         || e.after.iter().any(|&k| head.is(k))
+        // The few nouns ほど "to the extent" takes: 山ほど, どれほど.
+        || (e.id == PointId::HodoExtent
+            && matches!(head, Head::Word { text: "これ" | "それ" | "あれ" | "どれ" | "山", .. }))
         // The copula a noun takes before a predicate's ending (休みなの,
         // 雨だから, 学生ですから), or opening a sentence (だから、…); not
         // a dialect point (Kansai で of おい|で).

@@ -180,6 +180,10 @@ pub(super) fn conjugates(
     {
         return false;
     }
+    // The classical たる has no たい form: たたく is 叩く.
+    if base == "たる" && class != Class::Verb && reasons.contains(Reason::Desiderative) {
+        return false;
+    }
     match class {
         // A copula that is no kind of verb (です) has only a past and a て
         // form (でした, でして): でそう isn't its volitional.
@@ -347,6 +351,15 @@ mod tests {
             suru,
             "美しい",
             "美しいした"
+        ));
+        // The classical たる isn't conjugated as たい: たたく is 叩く.
+        let want = Reasons::of(&[Reason::Desiderative]);
+        assert!(!conjugates(
+            Class::Auxiliary,
+            test_entry("有る"),
+            want,
+            "たる",
+            "たたく"
         ));
         // A verb of state has no potential.
         let can = Reasons::of(&[Reason::Potential]);

@@ -109,6 +109,52 @@ impl Lattice {
             .any(|n| n.len == len && n.class == Class::Verb && n.reasons.is_empty())
     }
 
+    /// Whether `node`, at char `at`, never follows the word `step` read:
+    /// - 巻いて after a plain verb: 行く|まい|て, まい and the old-fashioned
+    ///   て that ends a sentence;
+    /// - なって after a finished clause: 会いたい|な|って, いい|な|って,
+    ///   行く|な|って quote it, なる takes に or く;
+    /// - は after the reason ので: 行く|の|では|遅い.
+    fn never_after(&self, step: Step, at: usize, node: &Node) -> bool {
+        match self.chars.get(at..at + node.len) {
+            Some(['ま', 'い', 'て']) => self.plain_verb(step),
+            Some(['な', 'っ', 'て']) => self.ends_clause(step),
+            Some(['は']) => {
+                matches!(step, Step::Node(i) if self.node(&self.infos[i]).base.ends_with("ので"))
+            }
+            _ => false,
+        }
+    }
+
+    /// Whether `step` read a word that can be a verb, adjective or copula
+    /// as a clause ends on it (plain, past, or in ない or たい), however it
+    /// was read (いい as a suffix). Not そう or a kana く that may be an
+    /// adverb (そうなって, なくなって).
+    fn ends_clause(&self, step: Step) -> bool {
+        let Step::Node(i) = step else {
+            return false;
+        };
+        let info = &self.infos[i];
+        let len = self.node(info).len;
+        let text = &self.chars[info.start..info.start + len];
+        let last = text[len - 1];
+        let kana = text.iter().copied().all(japanese_utils::is_kana);
+        self.nodes[info.start]
+            .iter()
+            .filter(|n| n.len == len)
+            .any(|n| {
+                let plain = n.reasons.is_empty() || n.reasons.contains(Reason::Past);
+                let in_i = last == 'い' && !n.reasons.contains(Reason::MasuStem);
+                match n.class {
+                    Class::Verb if kana && matches!(last, 'く' | 'う') => false,
+                    Class::Verb => plain || in_i,
+                    Class::Adjective => (plain && last != 'く') || in_i,
+                    Class::Auxiliary => matches!(last, 'だ' | 'た' | 'い'),
+                    _ => false,
+                }
+            })
+    }
+
     /// Whether `i` meets `bounds`: no word edge where one is forbidden, no
     /// required boundary inside it.
     pub(super) fn allowed(i: &Info, len: usize, bounds: &[Boundary]) -> bool {
@@ -185,7 +231,6 @@ impl Lattice {
                 if bounds.is_some_and(|b| !Self::allowed(info, node.len, b)) {
                     continue;
                 }
-                let maite = self.chars[at..at + node.len] == ['ま', 'い', 'て'];
                 let mut best: Option<Best> = None;
                 for (wi, way) in ways[at].iter().enumerate() {
                     let hand_prev = if way.prev.state == AFTER_NUMBER {
@@ -198,9 +243,7 @@ impl Lattice {
                         pair_features(way.prev, info, |f| keys.push(f.key()));
                         keys.iter().map(|k| m.weight(*k)).sum()
                     });
-                    // 行く|まい|て, まい and the old-fashioned て that ends a
-                    // sentence: 巻いて never follows a plain verb.
-                    let stray = if maite && self.plain_verb(way.step) {
+                    let stray = if self.never_after(way.step, at, node) {
                         NEVER
                     } else {
                         0.0
@@ -419,6 +462,52 @@ mod tests {
         };
         assert_eq!(words(word(Class::Verb, "いく", 2)), 3);
         assert_eq!(words(word(Class::Adverb, "いく", 2)), 2);
+    }
+
+    #[test]
+    fn natte_follows_no_finished_clause() {
+        let word = |class, base: &str, len| Node {
+            class,
+            base: base.into(),
+            ..unknown(&['本'; 3], len, 100)
+        };
+        let words = |sentence: &str, first: Node| {
+            let mut nodes = vec![vec![first]];
+            nodes.resize_with(sentence.chars().count(), Vec::new);
+            nodes[2] = vec![word(Class::Verb, "なる", 3), word(Class::Particle, "な", 1)];
+            nodes[3] = vec![word(Class::Particle, "って", 2)];
+            Lattice::from_nodes(chars(sentence), nodes)
+                .hand_words(&Costs::default())
+                .len()
+        };
+        assert_eq!(words("いいなって", word(Class::Adjective, "いい", 2)), 3);
+        assert_eq!(words("行くなって", word(Class::Verb, "行く", 2)), 3);
+        // そうなって, 高くなって: なる.
+        assert_eq!(words("そうなって", word(Class::Auxiliary, "そう", 2)), 2);
+        let high = Node {
+            reasons: Reasons::of(&[Reason::Adverbial]),
+            ..word(Class::Adjective, "高い", 2)
+        };
+        assert_eq!(words("高くなって", high), 2);
+    }
+
+    #[test]
+    fn wa_never_follows_the_reason_node() {
+        let word = |class, base: &str, len| Node {
+            class,
+            base: base.into(),
+            ..unknown(&['本'; 3], len, 100)
+        };
+        let nodes = vec![
+            vec![
+                word(Class::Particle, "ので", 2),
+                word(Class::Particle, "の", 1),
+            ],
+            vec![word(Class::Conjunction, "では", 2)],
+            vec![word(Class::Particle, "は", 1)],
+        ];
+        let words = Lattice::from_nodes(chars("のでは"), nodes).hand_words(&Costs::default());
+        assert_eq!(words[0].base, "の");
     }
 
     #[test]
