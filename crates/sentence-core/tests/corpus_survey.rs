@@ -20,9 +20,6 @@
     clippy::cast_precision_loss
 )]
 
-#[allow(dead_code)] // Only `load_dicts`.
-mod common;
-
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
 use std::hash::{DefaultHasher, Hash, Hasher};
@@ -209,7 +206,7 @@ fn section(
 #[test]
 #[ignore = "needs CORPUS and JMDICT_BIN, a full jmdict.bin"]
 fn corpus_survey() {
-    let dict = common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
+    let dict = sentence_testkit::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
     let path = std::env::var("CORPUS").expect("set CORPUS to a text file, a sentence per line");
     let want = std::env::var("CORPUS_SAMPLE")
         .ok()

@@ -20,8 +20,6 @@
     clippy::print_stderr
 )]
 
-mod common;
-
 use jmdict_core::segment::Word;
 use sentence_core::{Analyzer, Breakdown};
 use std::fmt::Write as _;
@@ -82,12 +80,12 @@ fn dump(out: &mut String, sentence: &str, b: &Breakdown) {
 #[test]
 #[ignore = "needs JMDICT_BIN, a full jmdict.bin"]
 fn breakdown_matches_snapshot() {
-    let dict = common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
+    let dict = sentence_testkit::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
     let analyzer = Analyzer::new(&dict);
-    let mut sentences = common::tanaka(TANAKA_STEP, usize::MAX);
+    let mut sentences = sentence_testkit::tanaka(TANAKA_STEP, usize::MAX);
     assert!(!sentences.is_empty(), "no examples.utf at the repo root");
-    sentences.extend(common::marked("grammar-"));
-    sentences.extend(common::paragraphs(150));
+    sentences.extend(sentence_testkit::marked("grammar-"));
+    sentences.extend(sentence_testkit::paragraphs(150));
 
     let mut out = String::new();
     for s in &sentences {

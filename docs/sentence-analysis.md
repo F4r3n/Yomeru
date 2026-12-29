@@ -408,7 +408,9 @@ JMDICT_BIN=… cargo test --release -p sentence-core --test answer_vs_breakdown 
 
 The corpus split is a convention as much as a truth (ですか as one
 token, 私{私の}). The scripts in `.claude/skills/sentence-split/`
-(`split.sh`, `score.sh`, `compare.sh`, `corpus.sh`, `probe.sh`) wrap these tests. They
+(`split.sh`, `score.sh`, `compare.sh`, `corpus.sh`,
+`compare-corpus.sh`, `at-commit.sh`,
+`compare-analyzers.sh`, `probe.sh`) wrap these tests. They
 report scores both raw and with those conventions set aside, and diff two
 runs. `probe.sh at=文:3` shows the cost of every candidate at a char,
 which is the first step when a split goes wrong. That skill also has the

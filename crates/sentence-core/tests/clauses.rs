@@ -7,9 +7,6 @@
 //! ```
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stderr)]
-#![allow(dead_code)]
-
-mod common;
 
 use grammar_core::{JmdictVocabulary, PointId, Verdict};
 
@@ -61,7 +58,7 @@ const CUTS: [(&str, &str); 14] = [
 #[test]
 #[ignore = "needs JMDICT_BIN"]
 fn sentences_are_cut_into_clauses() {
-    let dict = common::load_dicts().expect("set JMDICT_BIN");
+    let dict = sentence_testkit::load_dicts().expect("set JMDICT_BIN");
     let analyzer = sentence_core::Analyzer::new(&dict);
     let mut failures = Vec::new();
     for (sentence, want) in CUTS {

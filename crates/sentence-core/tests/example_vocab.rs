@@ -13,9 +13,6 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stderr)]
 
-#[allow(dead_code)] // Only `load_dicts`.
-mod common;
-
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
@@ -82,7 +79,7 @@ const QUIRKS: &[(&str, usize)] = &[
 #[test]
 #[ignore = "needs JMDICT_BIN, a full jmdict.bin"]
 fn example_vocab() {
-    let dict = common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
+    let dict = sentence_testkit::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
     let levels = jlpt_words();
     let analyzer = Analyzer::new(&dict);
 

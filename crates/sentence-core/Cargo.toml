@@ -18,10 +18,10 @@ deinflect      = { path = "../deinflect" }
 japanese-utils = { path = "../japanese-utils" }
 
 [dev-dependencies]
-grammar-core = { path = "../grammar-core", features = ["build", "jmdict"] }
-jmdict-core  = { path = "../jmdict-core", features = ["test-utils"] }
-# Tests read a `full` jmdict.bin (see jmdict-core/tests/real_dict.rs).
-jmdict-types = { path = "../jmdict-types", features = ["full"] }
+sentence-testkit = { path = "../sentence-testkit" }
+jmdict-types     = { path = "../jmdict-types", features = ["full"] }
+grammar-core     = { path = "../grammar-core", features = ["build", "jmdict"] }
+jmdict-core      = { path = "../jmdict-core", features = ["test-utils"] }
 criterion    = { version = "0.8", features = ["html_reports"] }
 
 [[bench]]

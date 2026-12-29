@@ -5939,6 +5939,16 @@ dependencies = [
  "japanese-utils",
  "jmdict-core",
  "jmdict-types",
+ "sentence-testkit",
+]
+
+[[package]]
+name = "sentence-testkit"
+version = "0.41.0"
+dependencies = [
+ "grammar-core",
+ "jmdict-core",
+ "jmdict-types",
 ]
 
 [[package]]

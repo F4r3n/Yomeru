@@ -12,9 +12,6 @@
     clippy::print_stdout,
     clippy::print_stderr
 )]
-#![allow(dead_code)]
-
-mod common;
 
 use grammar_core::types::plain;
 use grammar_core::{JmdictVocabulary, Verdict};
@@ -22,9 +19,9 @@ use grammar_core::{JmdictVocabulary, Verdict};
 #[test]
 #[ignore = "needs JMDICT_BIN and examples.utf"]
 fn rules_see_what_breaks_them_only() {
-    let dict = common::load_dicts().expect("set JMDICT_BIN");
+    let dict = sentence_testkit::load_dicts().expect("set JMDICT_BIN");
     let analyzer = sentence_core::Analyzer::new(&dict);
-    let tanaka = common::tanaka(1, usize::MAX);
+    let tanaka = sentence_testkit::tanaka(1, usize::MAX);
     let mut failures = Vec::new();
     for e in dict.entries().filter(|e| e.second_half.is_some()) {
         let misused = |s: &str| {

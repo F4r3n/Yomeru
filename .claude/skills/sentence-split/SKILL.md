@@ -36,13 +36,20 @@ Everything uses the full dictionary at `~/.cache/yomeru-sentence/jmdict-full.bin
 - `compare.sh OLD NEW [N]`: what moved between two runs: corpus words newly
   wrong (`>`) and newly right (`<`), counted, then the grammar examples that
   changed. The scores say *whether*, this says *what*.
-- `corpus.sh [COMMIT] [N]`: the breakdown of 15,000 Tanaka sentences (the
-  held-out tenth) in the working copy against COMMIT's (`main` by default):
-  the grammar points gained (`+`) and lost (`-`), counted, with N sentences
-  each, then the words split otherwise. `score.sh` can't see a point lost
-  where nothing is marked: run both. The breakdowns are kept in
-  `~/.cache/yomeru-sentence/breakdowns/` by a hash of the code, so only
-  code never seen before is run; delete the `.out` files when they pile up.
+- `corpus.sh TAG`: the breakdown of 15,000 Tanaka sentences (the held-out
+  tenth), kept as `corpus-TAG.out`; `compare-corpus.sh OLD NEW [N]`: the
+  grammar points gained (`+`) and lost (`-`) between two, counted, with N
+  sentences each, then the words split otherwise. `score.sh` can't see a point
+  lost where nothing is marked: run both.
+- `at-commit.sh COMMIT COMMAND…`: runs a command in a checkout of a commit, for
+  a baseline not taken in time: `at-commit.sh main .claude/skills/sentence-split/corpus.sh base`.
+- `compare-analyzers.sh [gsd|pud]`: whether tapping a content word gives its
+  JMdict entry, ours against MeCab's and Sudachi's, on UD Japanese corpora
+  labelled apart from Tanaka. Where words split is a convention and isn't
+  scored; a longer word JMdict lists counts, apart. Each word's readings are
+  in `~/.cache/yomeru-sentence/analyzers/{gsd,pud}/report.tsv` (ours, MeCab,
+  Sudachi): sort ours by count to find the next bug (あり read as 蟻). Tune on
+  gsd only: pud is the final check.
 - `probe.sh words=… at=… sentences=… costs=…`:
   - `words=とき,時`: entries with that spelling, frequency rank (`pri`, 0 is
     the commonest) and classes;
@@ -52,8 +59,8 @@ Everything uses the full dictionary at `~/.cache/yomeru-sentence/jmdict-full.bin
 
 The scripts run `cargo test --release`, on every core: once built, about 15 s
 for `score.sh` and a few seconds for `split.sh` on thousands of sentences.
-Building after a change adds about a minute, and `corpus.sh` builds an old
-commit it has no breakdown of (minutes the first time).
+Building after a change adds about a minute; the first `at-commit.sh` builds
+everything.
 
 ## Workflow
 
@@ -70,15 +77,15 @@ commit it has no breakdown of (minutes the first time).
    it shows and what it should, and a guess at the cause. **Ask which to fix**
    before editing (the user wants to discuss first), and commit between
    categories when they say so (commit-with-jj skill).
-3. **Baseline**: `score.sh base` before any change.
+3. **Baseline**: `score.sh base` and `corpus.sh base` before any change.
 4. **Per issue**: diagnose → change → measure → keep or revert.
    - Diagnose with `probe.sh`: compare the costs of the wrong path and the
      right one (`at=` at each word start). Each word's node cost plus the
      connection costs (`Costs::connection`) decides; ties go either way.
    - Change the smallest thing that explains the issue (see **Where fixes
      go**).
-   - Measure: `score.sh <tag>`, then `compare.sh base <tag>` and
-     `corpus.sh`, and re-run
+   - Measure: `score.sh <tag>`, then `compare.sh base <tag>`, the same with
+     `corpus.sh` and `compare-corpus.sh`, and re-run
      `split.sh` (or a `BREAKDOWN` of the one sentence) to see it fixed.
    - **Keep** a change only when the sentence is fixed and the corpus isn't
      worse: F1, exact split and grammar exact within 0.1 of the baseline,

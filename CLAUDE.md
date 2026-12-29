@@ -84,6 +84,7 @@ cd extension && npm install && npm run build
 | `grammar-core` | Yomeru's own `data/grammar.toml` → `grammar.bin` (`compile`, feature `build`), and `GrammarDict` (`lookup`, `by_id`, `lookup_longest_match`, `hover_match`, `search`, `lookup_prefix`). Shipped like JMdict |
 | `grammar-wasm` | WASM wrapper over `grammar-core` + `sentence-core` for the extension background (`GrammarDictionary` JS class). Also exports `jmdict-wasm`'s `Dictionary`: the answer check needs JMdict in the same memory, so the background loads it from here; content scripts use the smaller `jmdict-wasm` |
 | `answer-check` | How a typed grammar answer compares with its example (`blank`, word roles, politeness, `train` session). Pure: callers look the words up; `yomeru-core`'s `grammar::judge` does it with the app's `DictClient` |
+| `sentence-testkit` | What `sentence-core`'s tests, reports and bench share: loading the full dictionaries, the corpus sentences, `on_all_cores` |
 | `srs-core` | Stateless FSRS-7 (via `fsrs` 7, with rs-fsrs-style learning steps): `new_card`, `review_card` (+ `_with_retention` / `_with` for custom retention or weights), `default_weights`, `valid_weights`, `filter_due` |
 | `srs-wasm` | WASM wrapper for srs-core |
 | `yomeru-api` | The JSON of the dictionary endpoints (`/api/*`), shared by the server, the app's `HttpDict` and the extension's messages. Generic over the entries: the server serializes archived ones uncopied, clients read owned ones. The sync types are not here (see `testdata/sync/`) |

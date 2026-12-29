@@ -1,5 +1,11 @@
-//! What the golden test and the bench share: the dictionaries and the
-//! sentences they read.
+//! What sentence-core's tests, reports and bench share: the dictionaries,
+//! the sentences they read, and helpers to work them out and print them.
+
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::print_stderr)]
+
+use std::fmt::{Display, Write as _};
+use std::sync::OnceLock;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use grammar_core::{GrammarDict, compile};
 
@@ -80,28 +86,62 @@ pub fn paragraphs(min_chars: usize) -> Vec<String> {
     out
 }
 
-#[allow(dead_code)] // the golden test and the bench need only sentences
 /// `f` of each item, worked out on every core, in the items' order.
-pub fn on_all_cores<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+pub fn on_all_cores<T: Sync, R: Send + Sync>(items: &[T], f: impl Fn(&T) -> R + Sync) -> Vec<R> {
+    let mut done = Vec::new();
+    done.resize_with(items.len(), OnceLock::new);
+    let next = AtomicUsize::new(0);
+    let work = || {
+        while let Some((item, slot)) = {
+            let i = next.fetch_add(1, Ordering::Relaxed);
+            items.get(i).zip(done.get(i))
+        } {
+            // Each index is handed out once.
+            let _ = slot.set(f(item));
+        }
+    };
     let threads = std::thread::available_parallelism().map_or(4, |n| n.get());
-    let next = std::sync::atomic::AtomicUsize::new(0);
-    let mut done: Vec<(usize, R)> = std::thread::scope(|s| {
-        let work = || {
-            let mut mine = Vec::new();
-            loop {
-                let i = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-                let Some(item) = items.get(i) else {
-                    return mine;
-                };
-                mine.push((i, f(item)));
-            }
-        };
-        let handles: Vec<_> = (0..threads).map(|_| s.spawn(work)).collect();
-        handles
-            .into_iter()
-            .flat_map(|h| h.join().expect("a worker thread panicked"))
-            .collect()
+    std::thread::scope(|s| {
+        for _ in 0..threads {
+            s.spawn(work);
+        }
     });
-    done.sort_by_key(|(i, _)| *i);
-    done.into_iter().map(|(_, r)| r).collect()
+    done.into_iter().filter_map(OnceLock::into_inner).collect()
+}
+
+/// `len` chars of `text` from char `start`.
+pub fn cut(text: &str, start: usize, len: usize) -> &str {
+    let byte = |s: &str, chars: usize| s.char_indices().nth(chars).map_or(s.len(), |(i, _)| i);
+    let rest = text.get(byte(text, start)..).unwrap_or_default();
+    rest.get(..byte(rest, len)).unwrap_or_default()
+}
+
+/// `items` with `separator` between them.
+pub fn joined(items: impl IntoIterator<Item = impl Display>, separator: &str) -> String {
+    let mut out = String::new();
+    for (i, item) in items.into_iter().enumerate() {
+        let _ = write!(out, "{}{item}", if i == 0 { "" } else { separator });
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_work_comes_back_in_order() {
+        let items: Vec<usize> = (0..1000).collect();
+        let doubled = on_all_cores(&items, |n| n * 2);
+        assert!(doubled.iter().enumerate().all(|(i, &d)| d == i * 2));
+        assert_eq!(doubled.len(), items.len());
+    }
+
+    #[test]
+    fn text_is_cut_by_chars() {
+        assert_eq!(cut("急な資料", 1, 2), "な資");
+        assert_eq!(cut("急な資料", 3, 9), "料");
+        assert_eq!(cut("急な", 5, 1), "");
+        assert_eq!(joined(["急", "な"], "|"), "急|な");
+    }
 }

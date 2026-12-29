@@ -19,9 +19,6 @@
     clippy::print_stderr
 )]
 
-#[path = "../tests/common/mod.rs"]
-mod common;
-
 use criterion::{BatchSize, Bencher, Criterion, Throughput, criterion_group, criterion_main};
 use grammar_core::GrammarDict;
 use jmdict_core::segment;
@@ -68,7 +65,7 @@ fn cold<T>(b: &mut Bencher<'_>, sentences: &[String], mut f: impl FnMut(usize, &
 
 fn dict() -> Option<&'static GrammarDict> {
     static DICT: OnceLock<Option<GrammarDict>> = OnceLock::new();
-    DICT.get_or_init(common::load_dicts).as_ref()
+    DICT.get_or_init(sentence_testkit::load_dicts).as_ref()
 }
 
 fn bench_set(c: &mut Criterion, analyzer: &Analyzer<'_>, name: &str, sentences: &[String]) {
@@ -137,7 +134,7 @@ fn bench_analyze(c: &mut Criterion) {
         eprintln!("skipping analyze_bench: set JMDICT_BIN to a full jmdict.bin");
         return;
     };
-    let short = common::tanaka(STEP, COUNT);
+    let short = sentence_testkit::tanaka(STEP, COUNT);
     if short.is_empty() {
         eprintln!("skipping analyze_bench: no examples.utf at the repo root");
         return;
@@ -164,7 +161,7 @@ fn bench_analyze(c: &mut Criterion) {
         })
     });
     g.finish();
-    let long = common::paragraphs(PARAGRAPH_CHARS);
+    let long = sentence_testkit::paragraphs(PARAGRAPH_CHARS);
     if long.is_empty() {
         eprintln!("skipping the long set: no data/grammar-news*.txt");
         return;

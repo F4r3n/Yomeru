@@ -41,9 +41,7 @@ use std::fmt::Write as _;
 
 use grammar_core::GrammarDict;
 use sentence_core::{Analyzer, GrammarMatch};
-
-#[allow(dead_code)] // each test uses its part
-mod common;
+use sentence_testkit::{cut, joined, on_all_cores};
 
 const GOLD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/grammar-real.txt");
 
@@ -116,7 +114,7 @@ fn shares(m: &GrammarMatch, p: &Point) -> bool {
 }
 
 fn analyzer_dict() -> GrammarDict {
-    common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin")
+    sentence_testkit::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin")
 }
 
 /// Recall and noise on `data/grammar-real.txt` (or `GRAMMAR_REAL_FILE`).
@@ -144,7 +142,7 @@ fn grammar_on_real_sentences() {
         return;
     };
     let sets: Vec<&str> = sets.split(',').collect();
-    let scores = common::on_all_cores(&sets, |set| {
+    let scores = on_all_cores(&sets, |set| {
         let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
         score(&dict, &format!("{data}/grammar-{set}.txt"))
     });
@@ -173,7 +171,6 @@ fn score(dict: &GrammarDict, file: &str) -> (String, String) {
     let mut missed_by_id: BTreeMap<String, usize> = BTreeMap::new();
     let mut noise_by_id: BTreeMap<String, usize> = BTreeMap::new();
     let mut report = String::new();
-    let cut = |s: &str, a: usize, n: usize| -> String { s.chars().skip(a).take(n).collect() };
     for s in &gold {
         let b = analyzer.analyze(&s.text);
         for p in &s.points {
@@ -203,14 +200,14 @@ fn score(dict: &GrammarDict, file: &str) -> (String, String) {
             if s.points.iter().any(|p| shares(m, p)) {
                 right += 1;
             } else {
-                let names: Vec<&str> = m.entries.iter().map(|e| e.id.as_str()).collect();
-                *noise_by_id.entry(names.join("/")).or_default() += 1;
+                let names = joined(m.entries.iter().map(|e| e.id), "/");
+                *noise_by_id.entry(names.clone()).or_default() += 1;
                 let _ = writeln!(
                     report,
                     "noise\t{}\t{}\t{}\t{}",
                     s.id,
                     cut(&s.text, m.start, m.len),
-                    names.join("/"),
+                    names,
                     s.text
                 );
             }
@@ -262,23 +259,17 @@ fn grammar_real_candidates() {
             continue;
         };
         let b = analyzer.analyze(text);
-        let words: Vec<String> = b
-            .words
-            .iter()
-            .map(|w| text.chars().skip(w.start).take(w.len).collect())
-            .collect();
-        let _ = writeln!(out, "{id}\twords\t{}", words.join("|"));
+        let words = b.words.iter().map(|w| cut(text, w.start, w.len));
+        let _ = writeln!(out, "{id}\twords\t{}", joined(words, "|"));
         for m in &b.grammar {
-            let ids: Vec<&str> = m.entries.iter().map(|e| e.id.as_str()).collect();
-            let pats: Vec<&str> = m.entries.iter().map(|e| e.pattern.as_str()).collect();
             let _ = writeln!(
                 out,
                 "{id}\t{}\t{}\t{}\t{}\t{}",
                 m.start,
                 m.len,
-                text.chars().skip(m.start).take(m.len).collect::<String>(),
-                ids.join("/"),
-                pats.join("/")
+                cut(text, m.start, m.len),
+                joined(m.entries.iter().map(|e| e.id), "/"),
+                joined(m.entries.iter().map(|e| &e.pattern), "/")
             );
         }
     }

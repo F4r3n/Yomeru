@@ -30,9 +30,7 @@ use std::fmt::Write as _;
 
 use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Jlpt, Span};
 use sentence_core::{Analyzer, GrammarMatch, MatchKind};
-
-#[allow(dead_code)] // each test uses its part
-mod common;
+use sentence_testkit::{cut, joined, load_dicts, on_all_cores};
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Outcome {
@@ -81,9 +79,14 @@ fn convention(
     if m.kind == MatchKind::Slots {
         return true;
     }
-    let t: String = text.chars().skip(m.start).take(m.len).collect();
-    dict.lookup_longest_match(&t, m.len)
+    dict.lookup_longest_match(cut(text, m.start, m.len), m.len)
         .is_some_and(|(es, n)| n == m.len && es.iter().any(|e| e.id.as_str() == id))
+}
+
+/// The text of `m` and the points found there: `のに=noni-purpose/noni`.
+fn found_as(text: &str, m: &GrammarMatch) -> String {
+    let ids = joined(m.entries.iter().map(|e| e.id), "/");
+    format!("{}={ids}", cut(text, m.start, m.len))
 }
 
 fn has(m: &GrammarMatch, id: &str) -> bool {
@@ -125,7 +128,7 @@ impl Tally {
 #[test]
 #[ignore = "needs JMDICT_BIN (a `full` build); a report: run with --ignored --nocapture"]
 fn grammar_found_on_the_words() {
-    let dict = common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
+    let dict = load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
     let analyzer = Analyzer::new(&dict);
 
     let mut all = Tally::default();
@@ -174,8 +177,8 @@ fn grammar_found_on_the_words() {
                     }
                     let prev = b.words.iter().rfind(|w| w.start < m.start);
                     let what = prev.map_or("start".to_owned(), |w| {
-                        let r: Vec<String> = w.reasons.iter().map(|r| format!("{r:?}")).collect();
-                        format!("{:?} {}", w.class, r.join("+"))
+                        let reasons = w.reasons.iter().map(|r| format!("{r:?}"));
+                        format!("{:?} {}", w.class, joined(reasons, "+"))
                     });
                     let marked = id == e.id.as_str() && overlaps(m, start, len);
                     let slot = before.entry((id.clone(), marked, what)).or_default();
@@ -188,10 +191,8 @@ fn grammar_found_on_the_words() {
                     continue;
                 }
                 other_matches += 1;
-                let t: String = text.chars().skip(m.start).take(m.len).collect();
-                let ids: Vec<&str> = m.entries.iter().map(|x| x.id.as_str()).collect();
                 let slot = noise
-                    .entry(format!("{t}={}", ids.join("/")))
+                    .entry(found_as(&text, m))
                     .or_insert_with(|| (0, text.clone()));
                 slot.0 += 1;
                 *by_match_kind
@@ -213,30 +214,19 @@ fn grammar_found_on_the_words() {
             let slot = per_entry.entry(e.id.to_string()).or_default();
             slot.0.add(o);
             if o != Outcome::Exact && !forgiven {
-                let mark: String = text.chars().skip(start).take(len).collect();
-                let shown: Vec<String> = b
-                    .grammar
-                    .iter()
-                    .filter(|m| overlaps(m, start, len))
-                    .map(|m| {
-                        let t: String = text.chars().skip(m.start).take(m.len).collect();
-                        let ids: Vec<&str> = m.entries.iter().map(|x| x.id.as_str()).collect();
-                        format!("{t}={}", ids.join("/"))
-                    })
-                    .collect();
-                let words: Vec<String> = b
-                    .words
-                    .iter()
-                    .map(|w| text.chars().skip(w.start).take(w.len).collect())
-                    .collect();
+                let shown = joined(
+                    b.grammar
+                        .iter()
+                        .filter(|m| overlaps(m, start, len))
+                        .map(|m| found_as(&text, m)),
+                    ", ",
+                );
+                let words = b.words.iter().map(|w| cut(&text, w.start, w.len));
                 let line = format!(
-                    "{o:?}: {{{mark}}} in {text}  — words: {}  — found: {}",
-                    words.join("|"),
-                    if shown.is_empty() {
-                        "nothing".to_owned()
-                    } else {
-                        shown.join(", ")
-                    }
+                    "{o:?}: {{{}}} in {text}  — words: {}  — found: {}",
+                    cut(&text, start, len),
+                    joined(words, "|"),
+                    if shown.is_empty() { "nothing" } else { &shown }
                 );
                 writeln!(report, "{}\t{line}", e.id).unwrap();
                 if slot.1.is_none() {
@@ -322,7 +312,7 @@ fn grammar_found_on_the_words() {
 #[test]
 #[ignore = "debug: BREAKDOWN=… JMDICT_BIN=… cargo test … breakdown_of -- --ignored --nocapture"]
 fn breakdown_of() {
-    let dict = common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
+    let dict = load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
     let uncovered: Vec<String> = std::env::var("UNCOVERED")
         .unwrap_or_default()
         .split(',')
@@ -338,7 +328,7 @@ fn breakdown_of() {
             .map(str::to_owned)
             .collect(),
     };
-    let shown = common::on_all_cores(&list, |s| breakdown(&Analyzer::new(&dict), s, &uncovered));
+    let shown = on_all_cores(&list, |s| breakdown(&Analyzer::new(&dict), s, &uncovered));
     eprint!("{}", shown.concat());
 }
 
@@ -355,73 +345,60 @@ fn sentences_of(text: &str) -> Vec<String> {
 
 /// What [`breakdown_of`] prints of `s`.
 fn breakdown(analyzer: &Analyzer<'_>, s: &str, uncovered: &[String]) -> String {
-    let cut =
-        |s: &str, start: usize, len: usize| -> String { s.chars().skip(start).take(len).collect() };
-    let mut out = String::new();
     let b = analyzer.analyze(s);
-    let words: Vec<String> = b
-        .words
-        .iter()
-        .map(|w| {
-            let reasons: Vec<String> = w.reasons.iter().map(|r| format!("{r:?}")).collect();
-            if reasons.is_empty() {
-                cut(s, w.start, w.len)
-            } else {
-                format!(
-                    "{}({} {})",
-                    cut(s, w.start, w.len),
-                    w.base,
-                    reasons.join("+")
-                )
-            }
-        })
-        .collect();
-    let _ = writeln!(out, "\n{s}\n  words:   {}", words.join(" | "));
-    for w in &b.phrases {
-        let inside: Vec<String> = b
+    let words = b.words.iter().map(|w| {
+        let word = cut(s, w.start, w.len);
+        if w.reasons.is_empty() {
+            return word.to_owned();
+        }
+        let reasons = w.reasons.iter().map(|r| format!("{r:?}"));
+        format!("{word}({} {})", w.base, joined(reasons, "+"))
+    });
+    let mut out = format!("\n{s}\n  words:   {}\n", joined(words, " | "));
+    for p in &b.phrases {
+        let inside = b
             .words
             .iter()
-            .filter(|x| w.start <= x.start && x.start < w.start + w.len)
-            .map(|x| cut(s, x.start, x.len))
-            .collect();
+            .filter(|w| p.start <= w.start && w.start < p.start + p.len)
+            .map(|w| cut(s, w.start, w.len));
         let _ = writeln!(
             out,
             "  phrase:  {} ({}) = {}",
-            cut(s, w.start, w.len),
-            w.base,
-            inside.join("|")
+            cut(s, p.start, p.len),
+            p.base,
+            joined(inside, "|")
         );
     }
     for m in &b.grammar {
-        let ids: Vec<&str> = m.entries.iter().map(|e| e.id.as_str()).collect();
         let _ = writeln!(
             out,
             "  grammar: {:<14} {:?} {}",
             cut(s, m.start, m.len),
             m.kind,
-            ids.join(", ")
+            joined(m.entries.iter().map(|e| e.id), ", ")
         );
     }
     for (i, w) in b.words.iter().enumerate() {
+        let word = cut(s, w.start, w.len);
         let held = |m: &GrammarMatch| {
             m.pieces
                 .iter()
                 .any(|&(at, n)| at < w.start + w.len && w.start < at + n)
         };
-        if uncovered.contains(&cut(s, w.start, w.len)) && !b.grammar.iter().any(held) {
-            let near = |i: Option<usize>| {
-                i.and_then(|i| b.words.get(i)).map_or(String::new(), |w| {
-                    format!("{}:{:?}", cut(s, w.start, w.len), w.class)
-                })
-            };
-            let _ = writeln!(
-                out,
-                "  bare: {} [{}] {}",
-                near(i.checked_sub(1)),
-                cut(s, w.start, w.len),
-                near(Some(i + 1))
-            );
+        if !uncovered.iter().any(|u| u == word) || b.grammar.iter().any(held) {
+            continue;
         }
+        let near = |i: Option<usize>| {
+            i.and_then(|i| b.words.get(i)).map_or(String::new(), |w| {
+                format!("{}:{:?}", cut(s, w.start, w.len), w.class)
+            })
+        };
+        let _ = writeln!(
+            out,
+            "  bare: {} [{word}] {}",
+            near(i.checked_sub(1)),
+            near(Some(i + 1))
+        );
     }
     out
 }
