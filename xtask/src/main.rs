@@ -965,8 +965,24 @@ fn build_dict(root: &Path, input: &Path, output: &Path) -> Result<()> {
     Ok(())
 }
 
+/// `cmd` without what `cargo run` tells xtask of its own package. `ring`'s
+/// build script watches those variables: a cargo started with them builds it
+/// and all above it (rustls, the server) again, and so does the next `cargo
+/// xtask`, without them.
+fn without_own_env(cmd: &mut Command) -> &mut Command {
+    for (name, _) in std::env::vars_os() {
+        let own = name
+            .to_str()
+            .is_some_and(|n| n.starts_with("CARGO_PKG_") || n.starts_with("CARGO_MANIFEST_"));
+        if own {
+            cmd.env_remove(name);
+        }
+    }
+    cmd
+}
+
 fn run(cmd: &mut Command) -> Result<()> {
-    let status = cmd.status()?;
+    let status = without_own_env(cmd).status()?;
     if !status.success() {
         bail!("Command failed: {:?}", cmd);
     }
