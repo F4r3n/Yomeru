@@ -9,5 +9,5 @@ f=$(realpath "$f")
 cd "$(dirname "$0")/../../.."
 [ -f "$c/jmdict-full.bin" ] || { echo "no $c/jmdict-full.bin: run setup.sh"; exit 1; }
 JMDICT_BIN=$c/jmdict-full.bin BREAKDOWN_FILE="$f" \
-  cargo test -q --release -p sentence-core --test grammar_breakdown breakdown_of -- --ignored --nocapture 2>&1 \
+  cargo test -q --profile measure -p sentence-core --test grammar_breakdown breakdown_of -- --ignored --nocapture 2>&1 \
   | grep -vE "^running|^test |^$|test result"

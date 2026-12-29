@@ -111,6 +111,15 @@ opt-level = 3
 [profile.release.package.xtask]
 opt-level = 3
 
+# The reports of `.claude/skills/sentence-split` (scores, breakdowns): as fast
+# to run as `release`, but 5 s to build after a change instead of 108.
+[profile.measure]
+inherits = "release"
+opt-level = 2
+lto = false
+codegen-units = 16
+incremental = true
+
 [profile.bench]
 inherits = "release"
 opt-level = 3

@@ -57,10 +57,10 @@ Everything uses the full dictionary at `~/.cache/yomeru-sentence/jmdict-full.bin
     (the node cost only; connections come on top);
   - `sentences=文`: the lattice's split with each word's class.
 
-The scripts run `cargo test --release`, on every core: once built, about 15 s
-for `score.sh` and a few seconds for `split.sh` on thousands of sentences.
-Building after a change adds about a minute; the first `at-commit.sh` builds
-everything.
+The scripts run `cargo test --profile measure`, on every core: `cargo fmt`
+first, then about 5 s to build after a change, 15 s for `score.sh` and a few
+seconds for `split.sh` on thousands of sentences. The first `at-commit.sh`
+builds everything.
 
 ## Workflow
 

@@ -17,5 +17,5 @@ for a in "$@"; do
   esac
 done
 JMDICT_BIN=$c/jmdict-full.bin \
-  cargo test -q --release -p jmdict-core --test segmentation seg_debug -- --ignored --nocapture 2>&1 \
+  cargo test -q --profile measure -p jmdict-core --test segmentation seg_debug -- --ignored --nocapture 2>&1 \
   | grep -vE "^running|^test |^$|test result"

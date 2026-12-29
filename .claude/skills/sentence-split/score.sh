@@ -15,11 +15,11 @@ sets=real,casual,casual2,casual3,$(printf 'fresh%s,' '' {2..13})$(printf 'news%s
 sets=${sets%,}
 
 # Built first: the four parts then only run, side by side.
-cargo test -q --release -p jmdict-core --test segmentation --no-run
-cargo test -q --release -p sentence-core --test grammar_breakdown --test grammar_real --no-run
+cargo test -q --profile measure -p jmdict-core --test segmentation --no-run
+cargo test -q --profile measure -p sentence-core --test grammar_breakdown --test grammar_real --no-run
 
 report() { # CRATE TEST-FILE TEST
-  cargo test -q --release -p "$1" --test "$2" "$3" -- --ignored --nocapture 2>&1
+  cargo test -q --profile measure -p "$1" --test "$2" "$3" -- --ignored --nocapture 2>&1
 }
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
