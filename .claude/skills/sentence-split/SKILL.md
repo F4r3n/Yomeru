@@ -122,6 +122,13 @@ Segmentation (`segment.rs`):
   - a corpus convention the learner shouldn't copy goes in `convention()`
     (tests/segmentation.rs), which training leaves free: an adjective's
     さ noun (大きい{大き} さ) is one.
+- **The right split, the wrong entry at the same cost** (いる as 要る): a pair
+  in `segment/ties.rs`, `(entry that loses, entry that wins)`, for exact ties
+  only. Tanaka is slanted (23% of it starts with 彼) and only 3% of its labels
+  were checked by hand, so a pair needs more than its word: right in general,
+  and not contradicted by a corpus labelled apart from it (UD Japanese GSD;
+  PUD, 1000 sentences, is kept for the final check and must not be tuned on).
+  JMdict's frequency tags were tried instead: four times more broken than fixed.
 - **No candidate** for the right word (書か before ざる, 通ってる): candidate
   generation: `extra_forms` (stems the deinflector doesn't give), or a
   rule in `crates/deinflect/src/rules.rs`. A deinflect rule applies

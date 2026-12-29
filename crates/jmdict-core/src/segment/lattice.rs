@@ -92,6 +92,11 @@ impl Lattice {
         }
     }
 
+    /// The infos starting at char `at`.
+    pub(super) fn starting_at(&self, at: usize) -> std::ops::Range<usize> {
+        self.first[at]..self.first[at + 1]
+    }
+
     pub(super) fn node(&self, i: &Info) -> &Node {
         &self.nodes[i.start][i.idx]
     }

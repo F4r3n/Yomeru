@@ -136,7 +136,8 @@ impl Model {
             bounds[info.start] = Boundary::Required;
             bounds[end] = Boundary::Required;
         }
-        let path = lattice.decode(None, costs, Some(&bounds)).unwrap_or(path);
+        let mut path = lattice.decode(None, costs, Some(&bounds)).unwrap_or(path);
+        lattice.settle_ties(costs, &mut path);
         let words = join_lone_kanji(&lattice.chars, lattice.words(&path));
         join_numbers(&lattice.chars, words)
     }
