@@ -286,6 +286,14 @@ since: てしまう, ておく, てみる inside a passive or causative (殴ら�
 揃っていないか. Left there: こと "thing" shown as koto-nominalizer, 他のを,
 ことってあった, 妙に before a noun, よって云った.
 
+Third draw (`data/grammar-casual3.txt`, seed 2412, 2026-12-29), the first one
+marked before seeing the output (mark blind, compare, then correct only the
+marks' own slips: do the next sets so too). First contact: found 97.9%, right
+96.8%, 9 missed, 14 noise. The errors: 間違ってた|って read as たって "even if";
+見たがっている split 見た|がっている; てしまい、 read as し and まい; なかなか before
+a positive; てくれ as てくる; やってやる across どうやってやる; じゃ after an amount;
+a request's bare て (教えて。); 悪くって; ガイジン split by `split_phrases`.
+
 Still open: 行っちまえ is one word, its てしまう not found; だって needs a が
 before it (日本人だって知ってた shows nothing); じゃ of ノンアルじゃ、; でも
 of 日本でも、; 連絡するようにね; 見てろってのか.

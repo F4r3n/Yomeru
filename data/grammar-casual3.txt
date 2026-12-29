@@ -1,0 +1,736 @@
+# A third held-out check in casual Japanese: 100 more Tatoeba sentences
+# (CC BY 2.0 FR, https://tatoeba.org; the number after # is the sentence's
+# id), drawn as grammar-casual.txt's were (draw_casual.py, seed 2412).
+# Unlike the first two, marked before seeing what the analyzer finds; then
+# each difference was judged, and only the marks' own slips corrected (a
+# wrong place, a point overlooked, a word JMdict lists whole: 彼ら).
+# score.sh reports it as "casual3".
+
+# 3875311
+なんでトムに会いたいの？
+なんで doushite
+に ni-particle
+たい tai
+の no-ending
+
+# 9431991
+折角ここまで歩いてきたのに、お店閉まってた。
+折角 sekkaku
+ここ ko-so-a-do
+まで kara-made
+てきた te-kuru
+のに noni
+てた te-ita
+
+# 9176959
+俺、パイが好きなんだよ。
+が ga-particle
+なんだ n-desu
+よ yo
+
+# 2400702
+トムは穏やかな生活を送っている。
+は wa-particle
+な na-adjective
+を wo-particle
+ている te-iru
+
+# 11459441
+トムはやるの？それともやらないの？
+は wa-particle
+の no-ending
+それとも soretomo
+ない nai-form
+の@2 no-ending
+
+# 9540477
+トムって魚釣りが好きなんだよね？
+って tte
+が ga-particle
+なんだ n-desu
+よね yo-ne
+
+# 9997327
+この石動かすの手伝って。
+この ko-so-a-do
+の@2 no-nominalizer
+て te-kudasai
+
+# 10068177
+日本はアルジェリアよりかなり涼しいよ。
+は wa-particle
+より yori-hou-ga
+かなり kanari
+よ@2 yo
+
+# 8834130
+私が間違ってたって言うの？
+が ga-particle
+てた te-ita
+って@2 tte/to-quote
+の no-ending
+
+# 2844414
+アラビア語は難しい言語じゃない。
+は wa-particle
+じゃない desu
+
+# 1083366
+このホラー映画はとても怖くて、見た後はもう寝られなくなってしまった。
+この ko-so-a-do
+は wa-particle
+くて te-form-sequence/kute
+後 ta-ato-de
+は@2 wa-particle
+もう mou
+られなく potential-form
+なくなって naku-naru
+てしまった te-shimau
+
+# 3589994
+その携帯いつから使ってるの？
+その ko-so-a-do
+から kara-from
+てる te-iru
+の@2 no-ending
+
+# 2179198
+君の時間を無駄にしたくないんだ。
+の no-particle
+を wo-particle
+にし ni-suru
+たくない tai
+んだ n-desu
+
+# 10587763
+本当に、一緒に来なくていいの？
+なくていい nakute-mo-ii/te-mo-ii
+の no-ending
+
+# 3322154
+最近一日24時間じゃ足りないって思うようになってきた。
+じゃ de-particle
+ない nai-form
+って tte/to-quote
+ようになって you-ni-naru
+てきた te-kuru
+
+# 11572960
+僕も同じ経験をしたことがあるよ。
+も mo-particle
+を wo-particle
+たことがある ta-koto-ga-aru
+よ yo
+
+# 3605361
+なんでいつもいつも英語で話しかけてくるの？ 私がガイジンだから？
+なんで doushite
+で@2 de-particle
+てくる te-kuru
+の no-ending
+が ga-particle
+だから kara-reason
+
+# 11001569
+来店ポイントサービスあるけど、誰も利用してない。
+けど kedo
+誰も ka-mo-question-words
+てない te-iru
+
+# 4562256
+こんなになってきて悪い。
+こんなに sonnani/ko-so-a-do
+になって naru
+てきて te-kuru
+
+# 1529770
+二人の男たちは互いに罪をなすりつけあっていた。
+の no-particle
+たち tachi
+は wa-particle
+を wo-particle
+ていた te-ita
+あっていた au
+
+# 2948368
+ミラー先生の教え方、あんまり好きじゃないんだよね。
+の no-particle
+方 kata
+あんまり amari-nai
+じゃない desu
+んだ n-desu
+よね yo-ne
+
+# 1483594
+今は判断しなくてもいいんだ。
+は wa-particle
+なくてもいい nakute-mo-ii
+んだ n-desu
+
+# 11238503
+僕に勝たせてよ。
+に ni-particle
+せて causative
+て@1 te-kudasai
+よ yo
+
+# 8856839
+私たちの出会いは夢でしかなかったのかな？
+たち tachi
+の no-particle
+は wa-particle
+かな@2 kana
+でしかなかった de-shika-nai
+の@2 no-ending
+
+# 3507493
+どうやってやるのか教えて。
+どうやって dou-yatte
+のか noka
+て@2 te-kudasai
+
+# 4562226
+ほっといてよ！
+よ yo
+
+# 9061966
+これは遊びじゃないんだから。
+これ ko-so-a-do
+は wa-particle
+じゃないんだから ja-aru-mai-shi
+
+# 9677224
+今渋滞にハマっちゃって困ってるんだ。
+に ni-particle
+ちゃって te-shimau
+てる te-iru
+んだ n-desu
+
+# 4561560
+警察が来てる。
+が ga-particle
+てる te-iru
+
+# 13479104
+咳も出てるし熱っぽいみたいだけど、本当に平気？
+も mo-particle
+てる te-iru
+し shi
+っぽい ppoi
+みたい mitai
+けど kedo
+
+# 1734123
+ごめん。１０分ほど遅れるわ。
+ほど hodo-about
+わ wa-final
+
+# 7838830
+今日、それをやるんだよね？
+それ ko-so-a-do
+を wo-particle
+んだ n-desu
+よね yo-ne
+
+# 2113385
+カッターマシンがサーモンを切っていた。
+が ga-particle
+を wo-particle
+ていた te-ita
+
+# 13056464
+長時間同じ姿勢で座っていたせいで、腰が痛くなってきてしまい、少し動かないとつらい。
+で de-particle
+ていた te-ita
+せいで sei-de
+が ga-particle
+くなって naru
+てきて te-kuru
+てしまい te-shimau
+ないと nai-to
+
+# 992004
+君は何を学んでるの。
+は wa-particle
+を wo-particle
+でる te-iru
+の no-ending
+
+# 13479047
+その話は置いといて、次の予定を決めよう。
+は wa-particle
+といて te-oku
+の@2 no-particle
+を wo-particle
+よう volitional
+その ko-so-a-do
+
+# 11046679
+トム、なかなかカッコいいね？
+ね ne
+
+# 8322766
+死んじゃったの？
+んじゃった te-shimau
+の no-ending
+
+# 5033078
+君みたいによく冒険してたけど、ある時矢で膝を怪我したんだ。
+みたいに mitai
+てた te-ita
+けど kedo
+で de-particle
+を wo-particle
+んだ n-desu
+時 toki
+した ta-form
+
+# 1053425
+彼は君に会えるのを期待して来たんだ。
+は wa-particle
+に ni-particle
+える potential-form
+の no-nominalizer
+んだ n-desu
+て来た te-kuru
+
+# 540075
+とにかく、君のことは、もうすべて許したんだ。
+とにかく tonikaku
+の no-particle
+もう mou
+んだ n-desu
+ことは koto-nominalizer
+した ta-form
+
+# 5191500
+君の英語は上達したね。
+の no-particle
+は wa-particle
+ね ne
+した ta-form
+
+# 1130773
+もっとのびのびとした感じを求めてるんかな？
+を wo-particle
+てる te-iru
+かな kana
+
+# 3507385
+ついてないや。
+てない te-iru
+
+# 13706089
+そんなことするな！
+そんな ko-so-a-do
+な@2 na-prohibition
+
+# 11256116
+強く願って努力すれば、夢は叶うよ。
+強く ku-adverb
+ば ba
+は wa-particle
+よ yo
+て te-form-sequence
+
+# 11001547
+そんな度胸があったらこんなことになってない。
+そんな ko-so-a-do
+があった ga-aru
+たら tara
+こんな ko-so-a-do
+ことになって koto-ni-naru
+てない te-iru
+
+# 1112907
+彼女にプロポーズするんだ。
+に ni-particle
+んだ n-desu
+
+# 10908722
+あなたが待ってるのは私だと思う。
+が ga-particle
+てる te-iru
+のは no-wa-da
+と思う to-omou
+のは no-nominalizer
+だ desu
+
+# 518606
+全然変だと思わないんだけど。
+全然 zenzen
+と思わない to-omou
+んだけど n-desu-ga
+だ desu
+
+# 11236559
+結婚の話なんて早すぎじゃない？まだ付き合い始めたばかりでしょ？
+の no-particle
+なんて nado/nante
+すぎ sugiru
+じゃない ja-nai-ka
+まだ mada
+始めた hajimeru
+たばかり ta-bakari
+でしょ deshou
+
+# 724636
+僕は落ちるのが怖い。
+は wa-particle
+の no-nominalizer
+
+# 7560852
+あのドレスを着ると君は太っているように見えるよ。
+あの ko-so-a-do
+を wo-particle
+と to-conditional
+は wa-particle
+ように見える ni-mieru
+ている te-iru
+よ@2 yo
+
+# 10671952
+トムって、忙しそうだね。
+って tte
+そう sou-da-appearance
+ね ne
+
+# 13176119
+放課後の教室に残って、先生と話をした。
+の no-particle
+に ni-particle
+って te-form-sequence
+と to-particle
+を wo-particle
+した ta-form
+
+# 2976160
+緑のシャツ、持ってる。
+の no-particle
+てる te-iru
+
+# 11045457
+そろそろ落ち着くと思ってたのにまだ続いてる。
+と思って to-omou
+てた te-ita
+のに noni
+まだ mada
+てる te-iru
+
+# 4212060
+変えたければ変えられるよ。
+たけれ tai
+ば ba
+られる potential-form
+よ yo
+
+# 7610682
+ゴルフクラブをどこで買ったの？
+を wo-particle
+で de-particle
+った ta-form
+の no-ending
+どこ ko-so-a-do
+
+# 13492127
+今日の美術の授業では油絵に取り組んだ。
+の no-particle
+の@2 no-particle
+で de-particle
+は wa-particle
+に ni-particle
+んだ ta-form
+
+# 4898171
+メアリーはこれまでに会った女性の中でもダントツにきれいだよ。
+は wa-particle
+までに made-ni
+った ta-form
+だ desu
+よ yo
+これ ko-so-a-do
+の no-particle
+に@2 ni-particle
+
+# 11171028
+いや、キツネじゃないよ。なんで聞くの？
+じゃない desu
+よ yo
+なんで doushite
+の no-ending
+
+# 1457484
+放っといて。
+
+# 11014042
+魅力がなく、愛らしくもなかった。でも、僕は買った。
+もなかった i-adjective-forms
+でも demo
+は wa-particle
+った@2 ta-form
+がなく ga-aru
+らしく rashii-typical
+も mo-particle
+
+# 8074916
+トムは僕らに良いアドバイスをくれた。
+は wa-particle
+に ni-particle
+を wo-particle
+くれた kureru
+
+# 7838802
+なんでボストンに戻るの？
+なんで doushite
+に ni-particle
+の no-ending
+
+# 10621265
+あの人背が高いね。
+あの ko-so-a-do
+が ga-particle
+ね ne
+
+# 10588263
+連絡を怠るな。
+を wo-particle
+な na-prohibition
+
+# 13769442
+俺はモハメドだ。
+は wa-particle
+だ desu
+
+# 3458975
+俺はあいつらのようにはなりたくない。
+は wa-particle
+のように no-you-na
+は@2 wa-particle
+たくない tai
+なりたくない naru
+
+# 389773
+トムは「詰めてくれ」と言って強引に割り込んで座った。
+は wa-particle
+てくれ te-kureru/te-kudasai
+込んで komu
+てくれ command-form
+と to-quote
+て@2 te-form-sequence
+強引に ku-adverb
+った ta-form
+
+# 4780260
+科学の発達にともなって、生活が便利になる。
+の no-particle
+にともなって ni-tomonatte
+が ga-particle
+になる naru
+
+# 10673574
+トムは、どんなものを食べて病気になったの？
+は wa-particle
+どんな ko-so-a-do
+を wo-particle
+になった naru
+の@2 no-ending
+て te-form-sequence
+
+# 403366
+おまえはケツの穴の小さい男だな。
+は wa-particle
+だ desu
+な naa
+の@2 no-particle
+
+# 780927
+行くんじゃない。
+んじゃない n-ja-nai
+
+# 12379640
+トムは自転車に乗って学校に行った。
+は wa-particle
+に ni-particle
+に@2 ni-particle/ni-iku
+った ta-form
+て te-form-sequence
+
+# 10066326
+そんなに難しいことではないよ。
+そんなに sonnani/ko-so-a-do
+ではない desu
+よ yo
+こと koto-nominalizer
+
+# 10917157
+それをやって後悔してる？
+それ ko-so-a-do
+を wo-particle
+てる te-iru
+て te-form-sequence
+
+# 1370415
+あんたは本当にうるさいなあ。
+は wa-particle
+なあ naa
+
+# 3179670
+口に物入れたまましゃべるんじゃないよ！
+に ni-particle
+たまま mama
+んじゃない n-ja-nai
+よ yo
+
+# 1803002
+私達は皆、あなたに幸せでいて欲しいんだ。
+は wa-particle
+に ni-particle
+て欲しい te-hoshii
+んだ n-desu
+でいて te-iru
+
+# 3401001
+我らがあの謎の真相を突き止められることを私は願っている。
+が ga-particle
+あの ko-so-a-do
+られる potential-form
+こと koto-nominalizer
+を wo-particle
+は wa-particle
+ている te-iru
+の@2 no-particle
+
+# 8967770
+僕は今それを説明できない。
+は wa-particle
+それ ko-so-a-do
+を wo-particle
+できない potential-form
+
+# 3474643
+彼らは私の依頼に応じてサンプルを送ってくれた。
+は wa-particle
+の no-particle
+に応じて ni-oujite
+を wo-particle
+てくれた te-kureru
+
+# 9677287
+トムはお酒を飲むといつも泣き上戸になるんだ。
+は wa-particle
+を wo-particle
+と to-conditional
+になる naru
+んだ n-desu
+
+# 1771931
+警察に連絡した方がいいぞ。
+に ni-particle
+た方がいい ta-hou-ga-ii
+ぞ zo
+
+# 4772275
+あなたのフランス語が上手だね？
+の no-particle
+が ga-particle
+だ desu
+ね ne
+
+# 10587993
+冗談の通じないやつだな。
+の no-particle
+ない nai-form
+だ desu
+な@2 naa
+
+# 8218485
+プールに石を投げるな。
+に ni-particle
+を wo-particle
+な na-prohibition
+
+# 1215253
+全くオトコッケがないと夜なんぞは何だか気味が悪くってね。
+ないと nai-to
+は wa-particle
+が@2 ga-particle
+って te-form-sequence
+ね ne
+全くオトコッケがない mattaku
+全く mattaku
+がない ga-aru
+悪く ku-adverb
+
+# 11256162
+平和が良いったら、良いんだ。
+が ga-particle
+ったら ttara
+んだ n-desu
+
+# 2462169
+日本語の勉強、応援するよ。
+の no-particle
+よ yo
+
+# 10740779
+青い車を持っている。
+を wo-particle
+ている te-iru
+
+# 589712
+百姓にとっては花より果が大切である。
+にとって ni-totte
+より yori-hou-ga
+が ga-particle
+である de-aru
+
+# 9840919
+メアリーの絵はどれもトムの買いたいものじゃないって思ってたよ。
+の no-particle
+は wa-particle
+たい tai
+じゃない desu
+って tte/to-quote
+てた te-ita
+よ yo
+どれ ko-so-a-do
+も mo-particle
+の@2 no-particle
+
+# 4778524
+あなたたちはどうかしたんじゃないの。
+たち tachi
+は wa-particle
+んじゃない n-ja-nai
+した ta-form
+
+# 1443534
+嵌められた気がしてならないな。
+られた passive
+てならない te-naranai
+気がして you-na-ki-ga-suru
+な@3 naa
+
+# 6828209
+赤ちゃんが寝た。
+が ga-particle
+た ta-form
+
+# 11187842
+トムは引き出しに何が入っているか見たがっている。
+は wa-particle
+に ni-particle
+が ga-particle
+か question-ka/ka-particle
+ている te-iru
+たがって garu/tagaru
+ている@2 te-iru
+
+# 2113099
+彼女が正しく行動したとは、私は言わないよ。
+が ga-particle
+正しく ku-adverb
+は@2 wa-particle
+ない nai-form
+よ yo
+した ta-form
