@@ -341,6 +341,9 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         if let Some(&before) = at.checked_sub(1).and_then(|p| chars.get(p)) {
             verb_stems(&mut here, before, rest);
         }
+        if carries_out(chars.get(..at).unwrap_or_default(), rest) {
+            here.retain(|n| n.base != "行く");
+        }
         mid_imperative(costs, &mut here, rest);
         if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'て' | 'で')) {
             after_te(costs, &mut here);
@@ -386,6 +389,44 @@ fn runs_on(rest: &[char], len: usize) -> bool {
         }
         _ => false,
     }
+}
+
+/// Whether the 行っ that opens `rest` is 行う "to carry out", not 行く: it
+/// has an object (調査を|行った), and not a way to go along (道を|行った,
+/// 先を|行って, 部屋の中を|行ったり|来たり).
+///
+/// UD Japanese GSD has 行う in all 46; Tanaka 行く in 20 of 54, 19 of them a
+/// way.
+fn carries_out(before: &[char], rest: &[char]) -> bool {
+    const BACK_AND_FORTH: [&str; 3] = ["行ったり来", "行ったりき", "行ったり戻"];
+    const WAYS: [&str; 14] = [
+        "廊下",
+        "階段",
+        "先端",
+        "道",
+        "路",
+        "街",
+        "坂",
+        "橋",
+        "先",
+        "中",
+        "通り",
+        "距離",
+        "コース",
+        "ホーム",
+    ];
+    let Some((object, ['を'])) = before.split_last_chunk::<1>() else {
+        return false;
+    };
+    rest.starts_with(&['行', 'っ'])
+        && !BACK_AND_FORTH
+            .iter()
+            .any(|b| b.chars().eq(rest.iter().copied().take(5)))
+        && !WAYS.iter().any(|way| {
+            let mut way = way.chars().rev();
+            let mut object = object.iter().rev();
+            way.all(|c| object.next() == Some(&c))
+        })
 }
 
 /// Drops the noun readings of a verb's stem that links two clauses:
@@ -477,6 +518,21 @@ mod tests {
         assert!(!quoted("もっとって言われた", 3));
         assert!(quoted("だそうで、", 3) && quoted("だそうです", 3));
         assert!(!quoted("だそうではないか", 3) && !quoted("だそうと", 3));
+    }
+
+    #[test]
+    fn with_an_object_itta_is_okonau() {
+        let okonau = |s: &str| {
+            let chars: Vec<char> = s.chars().collect();
+            let at = chars.iter().position(|&c| c == '行').unwrap();
+            carries_out(&chars[..at], &chars[at..])
+        };
+        assert!(okonau("調査を行った") && okonau("デモを行っている"));
+        assert!(!okonau("左の道を行った") && !okonau("ホームを行ったり"));
+        assert!(!okonau("ずっと先を行っていた") && !okonau("廊下を行ったり来たり"));
+        // Nor without its object, or where the kana tell: 行く, 行う.
+        assert!(!okonau("学校に行った") && !okonau("行った"));
+        assert!(!okonau("調査を行う"));
     }
 
     #[test]
