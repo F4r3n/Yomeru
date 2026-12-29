@@ -338,6 +338,9 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         let run = word_run(rest);
         let mut here = candidates(costs, run, &mut walk, &mut deinflector);
         here.retain(|n| !runs_on(rest, n.len));
+        if let Some(&before) = at.checked_sub(1).and_then(|p| chars.get(p)) {
+            verb_stems(&mut here, before, rest);
+        }
         mid_imperative(costs, &mut here, rest);
         if at > 0 && chars.get(at - 1).is_some_and(|c| matches!(c, 'て' | 'で')) {
             after_te(costs, &mut here);
@@ -383,6 +386,39 @@ fn runs_on(rest: &[char], len: usize) -> bool {
         }
         _ => false,
     }
+}
+
+/// Drops the noun readings of a verb's stem that links two clauses:
+/// - 支援を|受け、 and 店に|入り、: not the nouns 受け "popularity" and 入り
+///   "entrance";
+/// - 機会が|あり、 and メニューも|あり|定期的: not 蟻 "ant" nor 在り, which
+///   ありが, ありの may be.
+fn verb_stems(here: &mut Vec<Node>, before: char, rest: &[char]) {
+    let is_stem =
+        |n: &Node| n.class == Class::Verb && n.reasons == Reasons::of(&[Reason::MasuStem]);
+    let links = |len: usize| {
+        let next = rest.get(len);
+        let ari = rest.starts_with(&['あ', 'り'])
+            && len == 2
+            && "がもにはで".contains(before)
+            && next.is_none_or(|&c| !"がをはのにもとで".contains(c));
+        ari || ("をに".contains(before) && next.is_some_and(|&c| "、,，".contains(c)))
+    };
+    // One length at most: a comma ends the word.
+    let Some(len) = here
+        .iter()
+        .find(|n| is_stem(n) && links(n.len))
+        .map(|n| n.len)
+    else {
+        return;
+    };
+    here.retain(|n| {
+        n.len != len
+            || is_stem(n)
+            // 在り is a verb of its own to JMdict, listed in あり.
+            || !(matches!(n.class, Class::Noun | Class::NaAdjective | Class::Interjection)
+                || (n.class == Class::Verb && n.reasons.is_empty()))
+    });
 }
 
 /// Whether `surface` is a kanji word then a katakana one, each a word of
@@ -441,6 +477,36 @@ mod tests {
         assert!(!quoted("もっとって言われた", 3));
         assert!(quoted("だそうで、", 3) && quoted("だそうです", 3));
         assert!(!quoted("だそうではないか", 3) && !quoted("だそうと", 3));
+    }
+
+    #[test]
+    fn a_stem_that_links_clauses_is_the_verb() {
+        let node = |class, reasons: &[Reason]| Node {
+            class,
+            reasons: Reasons::of(reasons),
+            ..unknown(&['受', 'け'], 2, 0)
+        };
+        let noun = || node(Class::Noun, &[]);
+        let stem = || node(Class::Verb, &[Reason::MasuStem]);
+        // How many of the readings are left, the stem last.
+        let left = |before: char, rest: &str, mut here: Vec<Node>| {
+            verb_stems(&mut here, before, &rest.chars().collect::<Vec<_>>());
+            here.len()
+        };
+        assert_eq!(left('を', "受け、また", vec![noun(), stem()]), 1);
+        // 受けがいい, and a noun no verb spells.
+        assert_eq!(left('の', "受け、また", vec![noun(), stem()]), 2);
+        assert_eq!(left('を', "受けと", vec![noun(), stem()]), 2);
+        assert_eq!(left('に', "受け、また", vec![noun()]), 1);
+        assert_eq!(left('が', "あり、また", vec![noun(), stem()]), 1);
+        assert_eq!(left('も', "あり定期的", vec![noun(), stem()]), 1);
+        // 在り, a verb JMdict lists in that form.
+        assert_eq!(
+            left('が', "あり、また", vec![node(Class::Verb, &[]), stem()]),
+            1
+        );
+        // 巣にありがいる: an ant.
+        assert_eq!(left('に', "ありがいる", vec![noun(), stem()]), 2);
     }
 
     #[test]

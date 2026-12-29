@@ -88,6 +88,13 @@ impl<'a> Around<'a> {
         at > 0 && self.char_is(at - 1, c)
     }
 
+    /// Whether the に at `at` is the one of 間に合う, 間に合わせる.
+    pub(super) fn in_time(&self, at: usize) -> bool {
+        self.text
+            .word_around(at)
+            .is_some_and(|w| w.base.starts_with("間に合"))
+    }
+
     /// Whether `at` is inside a dictionary word that isn't conjugated.
     pub(super) fn inside_word(&self, at: usize) -> bool {
         self.text

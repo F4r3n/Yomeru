@@ -124,10 +124,13 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(107, "", "どれ", vec![P::Pronoun], "which"),
             word(108, "", "それほど", vec![P::Adverb], "to that extent"),
             word(109, "", "どれほど", vec![P::Adverb], "how much"),
+            word(110, "間に合う", "まにあう", vec![P::VerbGodanU], "to be in time"),
+            word(111, "", "のに", vec![P::Particle], "although; in order to"),
+            word(2_089_020, "", "だ", vec![P::Copula], "be, is"),
         ]))
         .unwrap();
         let toml = format!(
-            "next_seq = 61\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
+            "next_seq = 64\n{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}{}",
             point("te-mo-ii", 1, "てもいい", "食べ{てもいい}。", ""),
             point("demo", 53, "でも", "誰{でも}。", ""),
             point("ko-so-a-do", 54, "そう", "{そう}。", ""),
@@ -269,6 +272,9 @@ pub(crate) fn dict() -> &'static GrammarDict {
             point("desu", 50, "です", "本{です}。", "forms = [\"でない\", \"だった\"]"),
             point("hodo-extent", 59, "ほど", "食べる{ほど}高い。", "after = [\"predicate\"]"),
             point("hodo-nai", 60, "ほど〜ない", "本{ほど高くない}。", ""),
+            point("ni-awasete", 61, "に合わせて", "本{に合わせて}食べる。", "forms = [\"に合った\"]"),
+            point("noni", 62, "のに", "食べた{のに}高い。", "homographs = [\"noni-purpose\"]"),
+            point("noni-purpose", 63, "のに", "食べる{のに}いい。", "homographs = [\"noni\"]"),
             point("ta-form", 49, "た", "食べ{た}。", "check = { inflection = [\"past\"] }"),
         );
         GrammarDict::from_bytes(&grammar_core::compile(&toml).unwrap().bytes).unwrap()
@@ -278,6 +284,7 @@ pub(crate) fn dict() -> &'static GrammarDict {
 /// The reading of a test pattern with kanji, which compile requires.
 fn reading_of(pattern: &str) -> &'static str {
     match pattern {
+        "に合わせて" => "にあわせて",
         "ても差し支えない" => "てもさしつかえない",
         "に行く" => "にいく",
         "中" => "じゅう・ちゅう",
@@ -1283,4 +1290,43 @@ fn a_quoted_na_after_a_verb_isnt_naru() {
             .iter()
             .any(|(_, ids, _)| ids.contains(&"naru".to_owned()))
     );
+}
+
+#[test]
+fn the_ni_of_ma_ni_au_is_no_point() {
+    let found = grammar("間に合った。");
+    assert!(
+        found.iter().all(|(t, _, _)| !t.starts_with('に')),
+        "{found:?}"
+    );
+}
+
+#[test]
+fn a_noni_says_what_for_only_after_a_plain_verb() {
+    let ids = |s: &str| -> Vec<String> {
+        grammar(s)
+            .into_iter()
+            .filter(|(t, _, _)| t == "のに")
+            .flat_map(|(_, ids, _)| ids)
+            .collect()
+    };
+    assert_eq!(ids("食べたのに高い。"), ["noni"]);
+    assert_eq!(ids("高いのに食べる。"), ["noni"]);
+    assert_eq!(ids("食べるのに高い。").len(), 2);
+    assert_eq!(ids("勉強するのに高い。").len(), 2);
+}
+
+#[test]
+fn the_na_that_links_a_word_is_the_copulas() {
+    let na = |s: &str| {
+        Analyzer::new(dict())
+            .analyze(s)
+            .words
+            .into_iter()
+            .find(|w| w.len == 1 && s.chars().nth(w.start) == Some('な'))
+            .map(|w| w.base)
+    };
+    assert_eq!(na("静かな本。").as_deref(), Some("だ"));
+    // The one that ends a clause: "don't".
+    assert_eq!(na("行くな。").as_deref(), Some("な"));
 }

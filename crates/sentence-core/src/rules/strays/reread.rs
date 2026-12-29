@@ -59,6 +59,7 @@ impl Around<'_> {
             || self.ni_suru(m, spot)
             || self.looks_like(m, spot)
             || self.i_hear(m, spot)
+            || self.although(m, spot)
             || self.thats_so(m, spot, added)
             || self.partly_because(m, spot, added)
             || self.was_once(m, spot)
@@ -179,6 +180,24 @@ impl Around<'_> {
                         && (w.base == t || w.reasons.contains(Reason::Past) || t.ends_with("ない")))
             })
             && m.read_as(self.dict, PointId::SouDaHearsay)
+    }
+
+    /// 帰るつもりだったのに, 安いのに, 行ったのに: "although". Only after a
+    /// verb's dictionary form may のに say what for (切るのに使う).
+    fn although(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        m.has(PointId::Noni)
+            && m.has(PointId::NoniPurpose)
+            && self.text.word_ending(spot.start).is_some_and(|w| {
+                // ことができる|のに; not だった, an expression too.
+                let plain = match w.class {
+                    Class::Verb => true,
+                    Class::Expression => !w.base.ends_with(['た', 'だ', 'い']),
+                    _ => false,
+                };
+                // 旅行する is a noun with its する.
+                !(plain && w.reasons.is_empty() || self.text.word(w).ends_with("する"))
+            })
+            && m.read_as(self.dict, PointId::Noni)
     }
 
     /// 絶対そうだ, 私もそうだ: そう "so" and the copula. The hearsay そうだ
@@ -432,7 +451,10 @@ impl Around<'_> {
         {
             return false;
         }
-        if let Some(e) = self.entry(PointId::NiParticle) {
+        // 間に合った has no に of its own.
+        if !self.in_time(spot.start)
+            && let Some(e) = self.entry(PointId::NiParticle)
+        {
             added.push(GrammarMatch::new(spot.start, 1, vec![e], MatchKind::Text));
         }
         m.entries.clear();

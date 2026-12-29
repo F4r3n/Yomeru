@@ -28,7 +28,7 @@ pub use train::{Epoch, Example, Settings};
 
 use std::collections::HashMap;
 
-use super::{Class, Costs, Lattice, Weights, Word, join_lone_kanji, join_numbers};
+use super::{Class, Costs, Lattice, Weights, Word, join_katakana, join_lone_kanji, join_numbers};
 
 /// The learned weights.
 #[derive(Default)]
@@ -139,6 +139,7 @@ impl Model {
         let mut path = lattice.decode(None, costs, Some(&bounds)).unwrap_or(path);
         lattice.settle_ties(costs, &mut path);
         let words = join_lone_kanji(&lattice.chars, lattice.words(&path));
+        let words = join_katakana(&lattice.chars, words);
         join_numbers(&lattice.chars, words)
     }
 }

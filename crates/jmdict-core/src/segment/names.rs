@@ -1,4 +1,4 @@
-//! Lone kanji in a row, joined into a name.
+//! Lone kanji in a row, or katakana cut into scraps, joined into a name.
 
 use super::*;
 
@@ -55,6 +55,57 @@ pub(super) fn join_lone_kanji(chars: &[char], words: Vec<Word>) -> Vec<Word> {
     out
 }
 
+/// A katakana run cut into words of which one has a char or two is a name
+/// the dictionary lacks: スター|リン, ブルック|リン, スコー|タイ. Longer
+/// words stay apart (スポーツ|クラブ), and so do those a short one often
+/// opens (ミニ|ハウス, フル|アルバム).
+///
+/// On UD Japanese GSD, runs cut so were a name 128 times and words 76; with
+/// no piece under three chars, a name 34 times and words 464.
+pub(super) fn join_katakana(chars: &[char], words: Vec<Word>) -> Vec<Word> {
+    const OPENERS: [&str; 8] = [
+        "ミニ", "フル", "エコ", "ハイ", "エア", "バス", "ガス", "デジ",
+    ];
+    // The dot of バイク・バス parts words.
+    let katakana = |i: usize| {
+        chars
+            .get(i)
+            .is_some_and(|&c| c != '・' && japanese_utils::is_katakana(c))
+    };
+    let inside = |w: &Word| (w.start..w.end()).all(katakana);
+    let opener = |w: &Word| {
+        chars
+            .get(w.start..w.end())
+            .is_some_and(|s| OPENERS.iter().any(|o| o.chars().eq(s.iter().copied())))
+    };
+    let mut out: Vec<Word> = Vec::with_capacity(words.len());
+    let mut run: Vec<Word> = Vec::new();
+    let flush = |out: &mut Vec<Word>, run: &mut Vec<Word>| {
+        if let [first, .., last] = run.as_slice() {
+            // A run a word enters or leaves half-way isn't only these.
+            let whole = !first.start.checked_sub(1).is_some_and(katakana) && !katakana(last.end());
+            let scrap = |w: &Word| w.len <= 2 && !(w.start == first.start && opener(w));
+            if whole && run.iter().any(scrap) {
+                out.push(name(chars, first.start, last.end()));
+                run.clear();
+            }
+        }
+        out.append(run);
+    };
+    for w in words {
+        if !inside(&w) || run.last().is_some_and(|p| p.end() != w.start) {
+            flush(&mut out, &mut run);
+        }
+        if inside(&w) {
+            run.push(w);
+        } else {
+            out.push(w);
+        }
+    }
+    flush(&mut out, &mut run);
+    out
+}
+
 /// The word of `chars[start..end]` read as one: its entry when it has one
 /// the model split (匹|敵), else a name no entry covers.
 fn name(chars: &[char], start: usize, end: usize) -> Word {
@@ -75,27 +126,43 @@ fn name(chars: &[char], start: usize, end: usize) -> Word {
 mod tests {
     use super::*;
 
+    /// `split` once `join` has read it, each `|`-separated part a word of no
+    /// entry.
+    fn after(join: fn(&[char], Vec<Word>) -> Vec<Word>, split: &str) -> String {
+        let text: Vec<char> = split.chars().filter(|&c| c != '|').collect();
+        let mut at = 0;
+        let words = split
+            .split('|')
+            .map(|w| {
+                let len = w.chars().count();
+                let word = word_of(&text, at, &unknown(&text[at..], len, 0));
+                at += len;
+                word
+            })
+            .collect();
+        join(&text, words)
+            .iter()
+            .map(|w| text[w.start..w.end()].iter().collect::<String>())
+            .collect::<Vec<_>>()
+            .join("|")
+    }
+
+    #[test]
+    fn a_katakana_run_cut_into_scraps_reads_as_one_name() {
+        crate::tests::ensure_test_dict();
+        let joined = |split: &str| after(join_katakana, split);
+        assert_eq!(joined("スター|リン|は"), "スターリン|は");
+        assert_eq!(joined("ガーディアン|ズ"), "ガーディアンズ");
+        assert_eq!(joined("スポーツ|クラブ|で"), "スポーツ|クラブ|で");
+        assert_eq!(joined("ミニ|ハウス"), "ミニ|ハウス");
+        // Not across a mark, and one word stays.
+        assert_eq!(joined("バイク|・|バス"), "バイク|・|バス");
+        assert_eq!(joined("この|ドア|が"), "この|ドア|が");
+    }
+
     #[test]
     fn lone_kanji_in_a_row_read_as_one_name() {
-        // Each `|`-separated part a word of no entry.
-        let joined = |split: &str| {
-            let text: Vec<char> = split.chars().filter(|&c| c != '|').collect();
-            let mut at = 0;
-            let words = split
-                .split('|')
-                .map(|w| {
-                    let len = w.chars().count();
-                    let word = word_of(&text, at, &unknown(&text[at..], len, 0));
-                    at += len;
-                    word
-                })
-                .collect();
-            join_lone_kanji(&text, words)
-                .iter()
-                .map(|w| text[w.start..w.end()].iter().collect::<String>())
-                .collect::<Vec<_>>()
-                .join("|")
-        };
+        let joined = |split: &str| after(join_lone_kanji, split);
         assert_eq!(joined("加|野|容疑者|が"), "加野|容疑者|が");
         assert_eq!(joined("御|前|崎|で"), "御前崎|で");
         // A place or title kanji at the end stays apart; one alone stays.

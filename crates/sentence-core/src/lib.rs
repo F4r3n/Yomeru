@@ -246,10 +246,40 @@ impl<'a> Analyzer<'a> {
         self.merge_reads(&text, &mut grammar);
         self.apply_rules(&text, &mut grammar);
         grammar.sort_by_key(|m| (m.start, std::cmp::Reverse(m.len)));
+        let mut words = words;
+        copula_na(&chars, &mut words);
         Breakdown {
             words,
             grammar,
             phrases,
+        }
+    }
+}
+
+/// The な that links a word to what it describes (急な資料) is the copula's:
+/// its entry is だ. JMdict's な is only the one that ends a clause, "don't".
+/// The rules read な as a particle, so this comes after them.
+fn copula_na(chars: &[char], words: &mut [Word]) {
+    /// だ "be, is".
+    const DA: u32 = 2_089_020;
+    for i in 1..words.len() {
+        let (Some(prev), Some(w)) = (words.get(i - 1), words.get(i)) else {
+            continue;
+        };
+        let links = w.len == 1
+            && chars.get(w.start) == Some(&'な')
+            && w.class == Class::Particle
+            && prev.start + prev.len == w.start
+            && matches!(prev.class, Class::NaAdjective | Class::Noun)
+            && words
+                .get(i + 1)
+                .is_some_and(|n| n.start == w.start + 1 && n.class != Class::Particle);
+        if let Some(w) = words.get_mut(i).filter(|_| links)
+            && let Some(da) = jmdict_core::lookup_by_sequence(DA)
+        {
+            w.entry = Some(da);
+            "だ".clone_into(&mut w.base);
+            w.class = Class::Auxiliary;
         }
     }
 }

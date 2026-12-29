@@ -86,7 +86,8 @@ impl Around<'_> {
             PointId::SaParticle => !self.inside_word(start) && !self.sa_noun_ends_at(end),
             PointId::NaiTo | PointId::NiIku | PointId::ToConditional => !self.inside_word(start),
             // 自由に: the adverb's.
-            PointId::NiParticle => !self.in_adverb(start, end),
+            // 間に合った: one verb.
+            PointId::NiParticle => !self.in_adverb(start, end) && !self.in_time(start),
             // かも of あたかも, 何も of 何もかも.
             PointId::Kamoshirenai | PointId::KaMoQuestionWords => {
                 self.text.word_around(start).is_none() && self.text.word_around(end).is_none()
@@ -260,6 +261,16 @@ impl Around<'_> {
                     }))
             }
             PointId::HodoNai => !self.in_ba_hodo(start, end),
+            // なんとか, 何|とか: "somehow".
+            PointId::Toka => {
+                !self.after_char(start, '何')
+                    && !self
+                        .text
+                        .word_around(start)
+                        .is_some_and(|w| w.class != Class::Particle)
+            }
+            // 間に合わせる: not に合わせる "to match".
+            PointId::NiAwasete => !self.in_time(start),
             // やっとって: やる's.
             PointId::Yatto => !self
                 .text
