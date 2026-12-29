@@ -397,6 +397,7 @@
 ことを koto-nominalizer
 で de-particle
 た ta-form
+ら tachi
 
 # 19377
 距離が判断できません。

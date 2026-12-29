@@ -480,6 +480,7 @@
 に ni-particle
 を wo-particle
 くれた kureru
+ら tachi
 
 # 7838802
 なんでボストンに戻るの？
@@ -510,6 +511,7 @@
 は@2 wa-particle
 たくない tai
 なりたくない naru
+ら tachi
 
 # 389773
 トムは「詰めてくれ」と言って強引に割り込んで座った。
@@ -590,6 +592,7 @@
 て欲しい te-hoshii
 んだ n-desu
 でいて te-iru
+達 tachi
 
 # 3401001
 我らがあの謎の真相を突き止められることを私は願っている。
@@ -601,6 +604,7 @@
 は wa-particle
 ている te-iru
 の@2 no-particle
+ら tachi
 
 # 8967770
 僕は今それを説明できない。
@@ -616,6 +620,7 @@
 に応じて ni-oujite
 を wo-particle
 てくれた te-kureru
+ら tachi
 
 # 9677287
 トムはお酒を飲むといつも泣き上戸になるんだ。

@@ -184,6 +184,7 @@
 その ko-so-a-do
 を wo-particle
 した ta-form
+ら tachi
 
 # 22031
 外が寒いからといって家の中にいてはいけない。
@@ -290,6 +291,7 @@
 の no-particle
 に気付いていた ni-ki-ga-tsuku
 ていた te-ita
+ら tachi
 
 # 38208
 どこでＣＤが買えますか。
@@ -440,6 +442,7 @@
 は wa-particle
 ました masu
 か ka-particle/question-ka
+ら tachi
 
 # 46726
 その授業には規則正しく出席することが必要だ。
@@ -519,6 +522,7 @@
 どれぐらい kurai
 か ka-particle/question-ka
 た ta-form
+ら tachi
 
 # 302140
 彼は南北戦争の歴史書を書いた。

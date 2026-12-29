@@ -21,6 +21,7 @@
 と to-quote
 れている passive
 ている te-iru
+ら tachi
 
 # 22102
 皆さんに１人ずつお会いしましょう。
@@ -89,6 +90,7 @@
 は wa-particle
 ていた te-ita
 を wo-particle
+ら tachi
 
 # 310107
 彼女は１度英国へ行ったことがある。
@@ -204,6 +206,7 @@
 ようになり you-ni-naru
 合う au
 した ta-form
+ら tachi
 
 # 21753
 各自運転するときは気をつけなければいけない。
@@ -323,6 +326,7 @@
 の no-particle
 を wo-particle
 した ta-form
+達 tachi
 
 # 284467
 彼と私の考えは一致しない。

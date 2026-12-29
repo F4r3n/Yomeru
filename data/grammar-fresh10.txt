@@ -405,6 +405,7 @@
 を wo-particle
 というのは to-iu-no-wa
 だ desu
+達 tachi
 
 # 61204
 このキップはこのバスでつかえますか。
@@ -547,6 +548,7 @@
 的に teki
 を wo-particle
 てくれた te-kureru
+ら tachi
 
 # 60601
 このビルは何階建てですか。

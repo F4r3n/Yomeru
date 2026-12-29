@@ -81,6 +81,7 @@
 に ni-particle
 を wo-particle
 った ta-form
+ら tachi
 
 # 49942
 そのフロッピー、念の為書きこみ禁止にしておいて。
@@ -578,6 +579,7 @@
 なければならなかった nakereba-naranai
 な na-adjective
 に ni-particle
+ら tachi
 
 # 238838
 月は優しい光を投げかけた。
@@ -714,6 +716,7 @@
 は wa-particle
 での particle-plus-no
 だった desu
+ら tachi
 
 # 245289
 仕官は兵士達に前進を命じた。

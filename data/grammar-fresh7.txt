@@ -196,6 +196,7 @@
 を wo-particle
 に ni-particle
 んだ ta-form
+ら tachi
 
 # 255787
 私はもう着替えました。
@@ -246,6 +247,7 @@
 から kara-from
 を wo-particle
 した ta-form
+ら tachi
 
 # 317747
 悲しい出来事は忘れなさい。
@@ -270,6 +272,7 @@
 と to-particle
 を wo-particle
 た ta-form
+ら tachi
 
 # 304734
 彼は両親の知らない内に家出をした。
@@ -436,6 +439,7 @@
 こと koto-nominalizer
 に ni-particle
 った ta-form
+ら tachi
 
 # 301568
 彼は駐車違反で罰金をとられた。
@@ -540,6 +544,7 @@
 だ desu
 と思っていた to-omou
 ていた te-ita
+ら tachi
 
 # 38228
 どこかへ飲みに行きましょうか。

@@ -22,6 +22,7 @@
 ないように you-ni-purpose
 早く ku-adverb
 来た ta-form
+ら tachi
 
 # 45831
 その赤ん坊は誰に似ていますか。
@@ -212,6 +213,7 @@
 と思った to-omou
 ことを koto-nominalizer
 た@2 ta-form
+達 tachi
 
 # 310577
 彼女はおしゃべりが一番好きです。
@@ -436,6 +438,7 @@
 を wo-particle
 ている te-iru
 ているところだ te-iru-tokoro
+ら tachi
 
 # 267821
 少女がビニール袋に物を詰めて運んでいた。
@@ -699,6 +702,7 @@
 は wa-particle
 に ni-particle
 だ desu
+ら tachi
 
 # 311845
 彼女はどんな苦難にも耐えられる人だ。

@@ -458,6 +458,7 @@
 の no-particle
 を wo-particle
 ていった te-iku
+達 tachi
 
 # 66925
 あんなに長所が多いのに彼女は誇らなかった。
@@ -488,6 +489,7 @@
 は wa-particle
 のを no-nominalizer
 た ta-form
+ら tachi
 
 # 289925
 彼はこの世で一番の幸せ者だ。

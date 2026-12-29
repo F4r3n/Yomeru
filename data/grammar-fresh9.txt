@@ -87,6 +87,7 @@
 を wo-particle
 と to-particle
 ます masu
+ら tachi
 
 # 285879
 彼の丘の上の別荘は、海を見渡している。
@@ -128,6 +129,7 @@
 の中を naka-wo
 ています te-iru
 ます masu
+ら tachi
 
 # 12271251
 雪崩で道路がふさがった。
@@ -332,6 +334,7 @@
 を恩人として wo-to-suru
 として to-shite
 ている te-iru
+ら tachi
 
 # 302965
 彼は肥満とはいえないが、大柄の人だった。
@@ -750,3 +753,4 @@
 が ga-particle
 かどうか ka-dou-ka
 ている te-iru
+ら tachi

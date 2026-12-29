@@ -25,3 +25,10 @@ later. Add to this list batch by batch; remove an item once it's settled.
   bee files both at N3. (N4 batch 5)
 - **`gai` (甲斐)**: N4 per the plan; bee's only Bunpro row for かい is the
   question particle かい, a different point. (N4 batch 5)
+
+## Sentence breakdown
+
+- **`demo` (でも) in の中でも**: "even" is right for 雨の中でも走る, but in
+  女性の中でもダントツにきれいだ it is で "among" and も, "especially". Before a
+  word that singles out (特に, 一番, ダントツ, 際立った), it could show those two,
+  as 果物の中でも特に does already. The user is undecided. (2026-12-29)

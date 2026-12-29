@@ -255,6 +255,7 @@
 から kara-from
 を wo-particle
 った ta-form
+達 tachi
 
 # 256133
 私は雨が降り始めたのだと思った。
@@ -629,6 +630,7 @@
 その ko-so-a-do
 を wo-particle
 た ta-form
+ら tachi
 
 # 51135
 そうです。原因だってわかってますよ。
@@ -848,6 +850,7 @@
 を wo-particle
 てくれた te-kureru
 ように you-ni-iu
+達 tachi
 
 # 242352
 今度の秘書は１分間に７０ワードもタイプが打てる。
@@ -1387,6 +1390,7 @@
 彼ら２人とも年老いてるとは思われなかった。
 てる te-iru
 なかった ta-form
+ら tachi
 
 # 53391
 しばらくあなたは通院する必要があります。
@@ -1486,6 +1490,7 @@
 に ni-particle
 った ta-form
 った@2 ta-form
+ら tachi
 
 # 391893
 産科・婦人科の計６１床も満床で、受け入れは不可能と答えたという。
@@ -1567,6 +1572,7 @@
 に@3 ni-particle
 した ta-form
 に@4 ni-particle
+達 tachi
 
 # 627359
 いつまでもあなたのことを覚えているでしょう。
@@ -1890,6 +1896,7 @@
 まで kara-made
 で@2 de-particle
 んだ ta-form
+ら tachi
 
 # 264595
 自分でも解ってる。
@@ -2202,6 +2209,7 @@
 は wa-particle
 を wo-particle
 んだ ta-form
+ら tachi
 
 # 36469
 なぜあんな人にお金を貸したの。
@@ -2327,6 +2335,7 @@
 は wa-particle
 てる te-iru
 よ yo
+ら tachi
 
 # 67445
 あら、あなたのところの娘のはるちゃんはとても陽気ですね。

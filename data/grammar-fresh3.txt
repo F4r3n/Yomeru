@@ -425,6 +425,7 @@
 の no-particle
 を wo-particle
 した ta-form
+ら tachi
 
 # 20023
 議会が最初に生まれたのはいつだか知っていますか。
@@ -734,3 +735,4 @@
 の no-particle
 まで kara-made
 った ta-form
+達 tachi

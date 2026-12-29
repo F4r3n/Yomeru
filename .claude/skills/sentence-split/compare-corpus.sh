@@ -6,6 +6,7 @@ set -e
 usage="usage: compare-corpus.sh OLD_TAG NEW_TAG [N]"
 c=$HOME/.cache/yomeru-sentence
 gawk -v examples="${3:-14}" '
+  BEGIN { split("", resplit) }
   FNR == 1 { run++ }
 
   # A sentence, then its words and points, indented.

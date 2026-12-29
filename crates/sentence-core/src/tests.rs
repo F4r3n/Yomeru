@@ -125,6 +125,8 @@ pub(crate) fn dict() -> &'static GrammarDict {
             word(108, "", "それほど", vec![P::Adverb], "to that extent"),
             word(109, "", "どれほど", vec![P::Adverb], "how much"),
             word(110, "間に合う", "まにあう", vec![P::VerbGodanU], "to be in time"),
+            word(112, "彼ら", "かれら", vec![P::Pronoun], "they"),
+            word(113, "友達", "ともだち", vec![P::Noun], "friend"),
             word(111, "", "のに", vec![P::Particle], "although; in order to"),
             word(2_089_020, "", "だ", vec![P::Copula], "be, is"),
         ]))
@@ -138,7 +140,7 @@ pub(crate) fn dict() -> &'static GrammarDict {
             point("volitional", 56, "よう", "食べ{よう}。", ""),
             point("you-ni-purpose", 57, "ように", "食べる{ように}。", ""),
             point("you-ni-iu", 58, "ように言う", "食べる{ように言う}。", ""),
-            point("tachi", 2, "ら", "彼{ら}。", ""),
+            point("tachi", 2, "ら", "彼{ら}。", "forms = [\"達\"]\ninside_glosses = [\"=they\"]"),
             point("shika-nai", 3, "しか〜ない", "本{しか食べない}。", ""),
             // A pattern no text holds: only the word's deinflection finds
             // it.
@@ -360,8 +362,8 @@ fn a_pattern_starts_in_a_conjugated_ending() {
 
 #[test]
 fn a_pattern_doesnt_start_inside_a_word() {
-    // ら is the last char of the word 彼ら, not the suffix.
-    let found = grammar("彼らは本を食べない。");
+    // 達 is the last char of the word 友達, not the suffix.
+    let found = grammar("友達は本を食べない。");
     assert!(
         !found
             .iter()
@@ -1329,4 +1331,15 @@ fn the_na_that_links_a_word_is_the_copulas() {
     assert_eq!(na("静かな本。").as_deref(), Some("だ"));
     // The one that ends a clause: "don't".
     assert_eq!(na("行くな。").as_deref(), Some("な"));
+}
+
+#[test]
+fn a_word_listed_as_several_people_shows_its_plural() {
+    let tachi = |s: &str| {
+        grammar(s)
+            .into_iter()
+            .find(|(_, ids, _)| ids.contains(&"tachi".to_owned()))
+            .map(|(t, _, _)| t)
+    };
+    assert_eq!(tachi("彼らは食べる。").as_deref(), Some("ら"));
 }

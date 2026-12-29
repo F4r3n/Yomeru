@@ -17,6 +17,7 @@
 の no-particle
 は@2 wa-particle
 ていた te-ita
+ら tachi
 
 # 286446
 彼の姉は医者になった。
@@ -40,6 +41,7 @@
 が ga-particle
 になった naru
 な na-adjective
+ら tachi
 
 # 51724
 人は平等にできている。
@@ -158,6 +160,7 @@
 を wo-particle
 ないわけにはいかない wake-ni-wa-ikanai
 った ta-form
+達 tachi
 
 # 256091
 私は一日おきにふろに入ります。
@@ -177,6 +180,7 @@
 彼らはお互いに仲良く暮らした。
 は wa-particle
 した ta-form
+ら tachi
 
 # 304909
 彼も人なり我も人なり。
@@ -627,6 +631,7 @@
 は wa-particle
 のように no-you-na
 いた ta-form
+ら tachi
 
 # 309993
 彼女は、石を拾い上げた。
@@ -693,6 +698,7 @@
 は wa-particle
 何時間も nan-mo
 続けた tsuzukeru
+ら tachi
 
 # 51523
 スミス先生は私に英語を教えてくれます。

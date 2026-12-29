@@ -202,6 +202,7 @@
 に@2 ni-particle
 ていい te-mo-ii
 よ yo
+ら tachi
 
 # 539513
 近道がわかるぞ。
@@ -243,6 +244,7 @@
 に ni-particle
 ていい te-mo-ii
 よ yo
+ら tachi
 
 # 3622683
 それ笑顔で言うことじゃないよ。

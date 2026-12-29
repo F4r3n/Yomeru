@@ -365,6 +365,7 @@
 の@3 no-particle
 せいだ sei-de
 た ta-form
+ら tachi
 
 # 311825
 彼女はトムに二度電話を入れた。
@@ -616,6 +617,7 @@
 は wa-particle
 るところだった tokoro-datta
 った ta-form
+達 tachi
 
 # 257408
 私は行かないことを忠告する。
@@ -689,6 +691,7 @@
 ろう volitional
 うとして you-to-suru
 った ta-form
+ら tachi
 
 # 70430
 あなたの瞳に、吸い込まれそう！

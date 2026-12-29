@@ -60,6 +60,9 @@ impl Analyzer<'_> {
         particle.extend(bare_no(text, grammar));
         particle.extend(bare_ni(text, grammar));
         particle.extend(asking_te(text, grammar));
+        if let Some(e) = around.entry(PointId::Tachi) {
+            particle.extend(plural_ending(text, grammar, &e));
+        }
         if let Some(e) = around.entry(PointId::Demo) {
             added.extend(
                 any_demo(text, grammar)
@@ -196,6 +199,26 @@ fn bare_ni(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, PointId)> {
                     .any(|m| m.start <= w.start && w.start < m.end())
         })
         .map(|w| (w.start, PointId::NiParticle))
+        .collect()
+}
+
+/// The ら or 達 of a word JMdict lists whole as more than one person (彼ら,
+/// 僕ら, 私達), by its gloss: not 友達 "friend", nor これら, things.
+fn plural_ending(
+    text: &Text<'_>,
+    grammar: &[GrammarMatch],
+    tachi: &GrammarEntry,
+) -> Vec<(usize, PointId)> {
+    text.words
+        .iter()
+        .filter(|w| {
+            let last = w.end() - 1;
+            w.len >= 2
+                && text.word(w).ends_with(['ら', '達'])
+                && w.entry.is_some_and(|entry| said_inside(tachi, entry))
+                && !grammar.iter().any(|m| m.start <= last && last < m.end())
+        })
+        .map(|w| (w.end() - 1, PointId::Tachi))
         .collect()
 }
 
