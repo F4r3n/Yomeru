@@ -36,6 +36,13 @@ Everything uses the full dictionary at `~/.cache/yomeru-sentence/jmdict-full.bin
 - `compare.sh OLD NEW [N]`: what moved between two runs: corpus words newly
   wrong (`>`) and newly right (`<`), counted, then the grammar examples that
   changed. The scores say *whether*, this says *what*.
+- `corpus.sh [COMMIT] [N]`: the breakdown of 15,000 Tanaka sentences (the
+  held-out tenth) in the working copy against COMMIT's (`main` by default):
+  the grammar points gained (`+`) and lost (`-`), counted, with N sentences
+  each, then the words split otherwise. `score.sh` can't see a point lost
+  where nothing is marked: run both. The breakdowns are kept in
+  `~/.cache/yomeru-sentence/breakdowns/` by a hash of the code, so only
+  code never seen before is run; delete the `.out` files when they pile up.
 - `probe.sh words=… at=… sentences=… costs=…`:
   - `words=とき,時`: entries with that spelling, frequency rank (`pri`, 0 is
     the commonest) and classes;
@@ -43,8 +50,10 @@ Everything uses the full dictionary at `~/.cache/yomeru-sentence/jmdict-full.bin
     (the node cost only; connections come on top);
   - `sentences=文`: the lattice's split with each word's class.
 
-The scripts run `cargo test --release`: about 1–2 min for `score.sh`. Run
-long ones with a generous timeout.
+The scripts run `cargo test --release`, on every core: once built, about 15 s
+for `score.sh` and a few seconds for `split.sh` on thousands of sentences.
+Building after a change adds about a minute, and `corpus.sh` builds an old
+commit it has no breakdown of (minutes the first time).
 
 ## Workflow
 
@@ -68,7 +77,8 @@ long ones with a generous timeout.
      connection costs (`Costs::connection`) decides; ties go either way.
    - Change the smallest thing that explains the issue (see **Where fixes
      go**).
-   - Measure: `score.sh <tag>`, then `compare.sh base <tag>`, and re-run
+   - Measure: `score.sh <tag>`, then `compare.sh base <tag>` and
+     `corpus.sh`, and re-run
      `split.sh` (or a `BREAKDOWN` of the one sentence) to see it fixed.
    - **Keep** a change only when the sentence is fixed and the corpus isn't
      worse: F1, exact split and grammar exact within 0.1 of the baseline,

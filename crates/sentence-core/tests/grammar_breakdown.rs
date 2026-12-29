@@ -17,6 +17,7 @@
 
 #![allow(
     clippy::unwrap_used,
+    clippy::expect_used,
     clippy::print_stderr,
     clippy::panic,
     clippy::indexing_slicing,
@@ -27,8 +28,11 @@
 use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 
-use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Jlpt, Span, compile};
+use grammar_core::{AnswerCheck, GrammarDict, GrammarEntry, Jlpt, Span};
 use sentence_core::{Analyzer, GrammarMatch, MatchKind};
+
+#[allow(dead_code)] // each test uses its part
+mod common;
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Outcome {
@@ -121,12 +125,7 @@ impl Tally {
 #[test]
 #[ignore = "needs JMDICT_BIN (a `full` build); a report: run with --ignored --nocapture"]
 fn grammar_found_on_the_words() {
-    let path = std::env::var("JMDICT_BIN").expect("set JMDICT_BIN to a full jmdict.bin");
-    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("can't read {path}: {e}"));
-    jmdict_core::init(&bytes).expect("init: is JMDICT_BIN a `full` build?");
-    let toml = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/grammar.toml");
-    let compiled = compile(&std::fs::read_to_string(toml).unwrap()).unwrap();
-    let dict = GrammarDict::from_bytes(&compiled.bytes).unwrap();
+    let dict = common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
     let analyzer = Analyzer::new(&dict);
 
     let mut all = Tally::default();
@@ -316,87 +315,113 @@ fn grammar_found_on_the_words() {
     }
 }
 
-/// Prints the breakdown of each of `BREAKDOWN=文。,文。`, for a look at
-/// one sentence. With `UNCOVERED=に,が`, also those words no point holds,
-/// each with its neighbours.
+/// Prints the breakdown of each of `BREAKDOWN=文。,文。`, or of each sentence
+/// of the text file `BREAKDOWN_FILE`, worked out on every core. With
+/// `UNCOVERED=に,が`, also those words no point holds, each with its
+/// neighbours.
 #[test]
 #[ignore = "debug: BREAKDOWN=… JMDICT_BIN=… cargo test … breakdown_of -- --ignored --nocapture"]
 fn breakdown_of() {
-    let path = std::env::var("JMDICT_BIN").expect("set JMDICT_BIN to a full jmdict.bin");
-    jmdict_core::init(&std::fs::read(&path).unwrap()).unwrap();
-    let toml = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/grammar.toml");
-    let compiled = compile(&std::fs::read_to_string(toml).unwrap()).unwrap();
-    let dict = GrammarDict::from_bytes(&compiled.bytes).unwrap();
-    let analyzer = Analyzer::new(&dict);
-    let cut =
-        |s: &str, start: usize, len: usize| -> String { s.chars().skip(start).take(len).collect() };
+    let dict = common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin");
     let uncovered: Vec<String> = std::env::var("UNCOVERED")
         .unwrap_or_default()
         .split(',')
         .map(str::to_owned)
         .collect();
-    for s in std::env::var("BREAKDOWN").unwrap_or_default().split(',') {
-        let b = analyzer.analyze(s);
-        let words: Vec<String> = b
+    let list: Vec<String> = match std::env::var("BREAKDOWN_FILE") {
+        Ok(path) => sentences_of(
+            &std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("can't read {path}: {e}")),
+        ),
+        Err(_) => std::env::var("BREAKDOWN")
+            .unwrap_or_default()
+            .split(',')
+            .map(str::to_owned)
+            .collect(),
+    };
+    let shown = common::on_all_cores(&list, |s| breakdown(&Analyzer::new(&dict), s, &uncovered));
+    eprint!("{}", shown.concat());
+}
+
+/// The sentences of `text`, each ending at 。！？ or a newline.
+fn sentences_of(text: &str) -> Vec<String> {
+    text.lines()
+        .flat_map(|l| l.split_inclusive(['。', '！', '？', '!', '?']))
+        .map(str::trim)
+        // The marks left of ！？ are no sentence.
+        .filter(|s| s.chars().any(|c| !"。！？!?".contains(c)))
+        .map(|s| s.replace(',', "、"))
+        .collect()
+}
+
+/// What [`breakdown_of`] prints of `s`.
+fn breakdown(analyzer: &Analyzer<'_>, s: &str, uncovered: &[String]) -> String {
+    let cut =
+        |s: &str, start: usize, len: usize| -> String { s.chars().skip(start).take(len).collect() };
+    let mut out = String::new();
+    let b = analyzer.analyze(s);
+    let words: Vec<String> = b
+        .words
+        .iter()
+        .map(|w| {
+            let reasons: Vec<String> = w.reasons.iter().map(|r| format!("{r:?}")).collect();
+            if reasons.is_empty() {
+                cut(s, w.start, w.len)
+            } else {
+                format!(
+                    "{}({} {})",
+                    cut(s, w.start, w.len),
+                    w.base,
+                    reasons.join("+")
+                )
+            }
+        })
+        .collect();
+    let _ = writeln!(out, "\n{s}\n  words:   {}", words.join(" | "));
+    for w in &b.phrases {
+        let inside: Vec<String> = b
             .words
             .iter()
-            .map(|w| {
-                let reasons: Vec<String> = w.reasons.iter().map(|r| format!("{r:?}")).collect();
-                if reasons.is_empty() {
-                    cut(s, w.start, w.len)
-                } else {
-                    format!(
-                        "{}({} {})",
-                        cut(s, w.start, w.len),
-                        w.base,
-                        reasons.join("+")
-                    )
-                }
-            })
+            .filter(|x| w.start <= x.start && x.start < w.start + w.len)
+            .map(|x| cut(s, x.start, x.len))
             .collect();
-        eprintln!("\n{s}\n  words:   {}", words.join(" | "));
-        for w in &b.phrases {
-            let inside: Vec<String> = b
-                .words
+        let _ = writeln!(
+            out,
+            "  phrase:  {} ({}) = {}",
+            cut(s, w.start, w.len),
+            w.base,
+            inside.join("|")
+        );
+    }
+    for m in &b.grammar {
+        let ids: Vec<&str> = m.entries.iter().map(|e| e.id.as_str()).collect();
+        let _ = writeln!(
+            out,
+            "  grammar: {:<14} {:?} {}",
+            cut(s, m.start, m.len),
+            m.kind,
+            ids.join(", ")
+        );
+    }
+    for (i, w) in b.words.iter().enumerate() {
+        let held = |m: &GrammarMatch| {
+            m.pieces
                 .iter()
-                .filter(|x| w.start <= x.start && x.start < w.start + w.len)
-                .map(|x| cut(s, x.start, x.len))
-                .collect();
-            eprintln!(
-                "  phrase:  {} ({}) = {}",
-                cut(s, w.start, w.len),
-                w.base,
-                inside.join("|")
-            );
-        }
-        for m in &b.grammar {
-            let ids: Vec<&str> = m.entries.iter().map(|e| e.id.as_str()).collect();
-            eprintln!(
-                "  grammar: {:<14} {:?} {}",
-                cut(s, m.start, m.len),
-                m.kind,
-                ids.join(", ")
-            );
-        }
-        for (i, w) in b.words.iter().enumerate() {
-            let held = |m: &GrammarMatch| {
-                m.pieces
-                    .iter()
-                    .any(|&(at, n)| at < w.start + w.len && w.start < at + n)
+                .any(|&(at, n)| at < w.start + w.len && w.start < at + n)
+        };
+        if uncovered.contains(&cut(s, w.start, w.len)) && !b.grammar.iter().any(held) {
+            let near = |i: Option<usize>| {
+                i.and_then(|i| b.words.get(i)).map_or(String::new(), |w| {
+                    format!("{}:{:?}", cut(s, w.start, w.len), w.class)
+                })
             };
-            if uncovered.contains(&cut(s, w.start, w.len)) && !b.grammar.iter().any(held) {
-                let near = |i: Option<usize>| {
-                    i.and_then(|i| b.words.get(i)).map_or(String::new(), |w| {
-                        format!("{}:{:?}", cut(s, w.start, w.len), w.class)
-                    })
-                };
-                eprintln!(
-                    "  bare: {} [{}] {}",
-                    near(i.checked_sub(1)),
-                    cut(s, w.start, w.len),
-                    near(Some(i + 1))
-                );
-            }
+            let _ = writeln!(
+                out,
+                "  bare: {} [{}] {}",
+                near(i.checked_sub(1)),
+                cut(s, w.start, w.len),
+                near(Some(i + 1))
+            );
         }
     }
+    out
 }

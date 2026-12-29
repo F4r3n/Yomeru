@@ -39,8 +39,11 @@
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
 
-use grammar_core::{GrammarDict, compile};
+use grammar_core::GrammarDict;
 use sentence_core::{Analyzer, GrammarMatch};
+
+#[allow(dead_code)] // each test uses its part
+mod common;
 
 const GOLD: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/grammar-real.txt");
 
@@ -113,25 +116,51 @@ fn shares(m: &GrammarMatch, p: &Point) -> bool {
 }
 
 fn analyzer_dict() -> GrammarDict {
-    let path = std::env::var("JMDICT_BIN").expect("set JMDICT_BIN to a full jmdict.bin");
-    let bytes = std::fs::read(&path).unwrap_or_else(|e| panic!("can't read {path}: {e}"));
-    jmdict_core::init(&bytes).expect("init: is JMDICT_BIN a `full` build?");
-    let toml = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/grammar.toml");
-    let compiled = compile(&std::fs::read_to_string(toml).unwrap()).unwrap();
-    GrammarDict::from_bytes(&compiled.bytes).unwrap()
+    common::load_dicts().expect("set JMDICT_BIN to a full jmdict.bin")
 }
 
 /// Recall and noise on `data/grammar-real.txt` (or `GRAMMAR_REAL_FILE`).
 /// `GRAMMAR_REAL_REPORT=path` writes each missed point and each noise
 /// match.
+///
+/// `GRAMMAR_REAL_SETS=real,news,news2` scores `data/grammar-<set>.txt` of
+/// each instead, all at once, its lines after the set's name; a `{}` in
+/// `GRAMMAR_REAL_REPORT` is the set's name.
 #[test]
 #[ignore = "needs JMDICT_BIN (a `full` build); a report: run with --ignored --nocapture"]
 fn grammar_on_real_sentences() {
     let dict = analyzer_dict();
-    let analyzer = Analyzer::new(&dict);
+    let write = |set: &str, report: &str| {
+        if let Ok(path) = std::env::var("GRAMMAR_REAL_REPORT") {
+            std::fs::write(path.replace("{}", set), report).unwrap();
+        }
+    };
+    let Ok(sets) = std::env::var("GRAMMAR_REAL_SETS") else {
+        // GRAMMAR_REAL_FILE: another file in the same format, to score a part.
+        let file = std::env::var("GRAMMAR_REAL_FILE").unwrap_or_else(|_| GOLD.to_owned());
+        let (summary, report) = score(&dict, &file);
+        eprint!("{summary}");
+        write("real", &report);
+        return;
+    };
+    let sets: Vec<&str> = sets.split(',').collect();
+    let scores = common::on_all_cores(&sets, |set| {
+        let data = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data");
+        score(&dict, &format!("{data}/grammar-{set}.txt"))
+    });
+    for (set, (summary, report)) in sets.iter().zip(&scores) {
+        for line in summary.lines() {
+            eprintln!("{set}: {line}");
+        }
+        write(set, report);
+    }
+}
+
+/// The scores on the gold sentences of `file`, and the report of each
+/// missed point and noise match.
+fn score(dict: &GrammarDict, file: &str) -> (String, String) {
+    let analyzer = Analyzer::new(dict);
     let ids: Vec<String> = dict.entries().map(|e| e.id.to_string()).collect();
-    // GRAMMAR_REAL_FILE: another file in the same format, to score a part.
-    let file = std::env::var("GRAMMAR_REAL_FILE").unwrap_or_else(|_| GOLD.to_owned());
     let gold = parse(&std::fs::read_to_string(file).unwrap());
     for s in &gold {
         for p in &s.points {
@@ -187,15 +216,18 @@ fn grammar_on_real_sentences() {
             }
         }
     }
+    let mut summary = String::new();
     let pct = |a: usize, b: usize| a as f64 * 100.0 / b.max(1) as f64;
-    eprintln!(
+    let _ = writeln!(
+        summary,
         "{} sentences, {points} points: found {:.1}% (exact span {:.1}%), missed {}",
         gold.len(),
         pct(found, points),
         pct(exact, points),
         points - found
     );
-    eprintln!(
+    let _ = writeln!(
+        summary,
         "{matches} matches: right {:.1}%, noise {} ({:.2} per sentence)",
         pct(right, matches),
         matches - right,
@@ -210,11 +242,9 @@ fn grammar_on_real_sentences() {
             .collect::<Vec<_>>()
             .join(", ")
     };
-    eprintln!("most missed: {}", top(&missed_by_id));
-    eprintln!("most noise:  {}", top(&noise_by_id));
-    if let Ok(path) = std::env::var("GRAMMAR_REAL_REPORT") {
-        std::fs::write(path, report).unwrap();
-    }
+    let _ = writeln!(summary, "most missed: {}", top(&missed_by_id));
+    let _ = writeln!(summary, "most noise:  {}", top(&noise_by_id));
+    (summary, report)
 }
 
 /// Every match on each sentence of `GRAMMAR_REAL_INPUT` (`id\tsentence`

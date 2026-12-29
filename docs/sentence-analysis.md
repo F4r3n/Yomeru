@@ -400,6 +400,7 @@ JMDICT_BIN=… cargo test --release -p sentence-core --test grammar_breakdown --
 # with every point marked by hand (recall, and noise against a full gold set)
 JMDICT_BIN=… cargo test --release -p sentence-core --test grammar_real -- --ignored --nocapture
 #   GRAMMAR_REAL_REPORT=path.tsv    every missed point and wrong match
+#   GRAMMAR_REAL_SETS=real,news     data/grammar-<set>.txt of each, all at once
 
 # Answer check: breakdown vs plain search
 JMDICT_BIN=… cargo test --release -p sentence-core --test answer_vs_breakdown -- --ignored --nocapture
@@ -407,7 +408,7 @@ JMDICT_BIN=… cargo test --release -p sentence-core --test answer_vs_breakdown 
 
 The corpus split is a convention as much as a truth (ですか as one
 token, 私{私の}). The scripts in `.claude/skills/sentence-split/`
-(`split.sh`, `score.sh`, `compare.sh`, `probe.sh`) wrap these tests. They
+(`split.sh`, `score.sh`, `compare.sh`, `corpus.sh`, `probe.sh`) wrap these tests. They
 report scores both raw and with those conventions set aside, and diff two
 runs. `probe.sh at=文:3` shows the cost of every candidate at a char,
 which is the first step when a split goes wrong. That skill also has the

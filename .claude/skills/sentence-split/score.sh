@@ -1,28 +1,51 @@
-#!/bin/sh
+#!/bin/bash
 # Corpus scores of the segmenter (on the held-out tenth the shipped weights
 # never trained on) and the grammar breakdown (grammar.toml's examples, then
-# data/grammar-real.txt, then the held-out data/grammar-fresh*.txt). SEG_HAND=1 in the environment scores the hand costs
-# alone.
-# Usage: score.sh TAG [SEG_COSTS]  → reports in ~/.cache/yomeru-sentence/{seg,entry,gram,real}-TAG.tsv
+# data/grammar-real.txt, then the held-out data/grammar-fresh*.txt and the
+# like). SEG_HAND=1 in the environment scores the hand costs alone.
+# Usage: score.sh TAG [SEG_COSTS]  → reports in ~/.cache/yomeru-sentence/{seg,entry,gram,real,…}-TAG.tsv
 set -e
 tag=${1:?usage: score.sh TAG [costs]}
+costs=${2:-}
 c=$HOME/.cache/yomeru-sentence
 cd "$(dirname "$0")/../../.."
 [ -f "$c/jmdict-full.bin" ] || { echo "no $c/jmdict-full.bin: run setup.sh"; exit 1; }
-JMDICT_BIN=$c/jmdict-full.bin SEG_SPLIT=test SEG_COSTS=${2:-} SEG_REPORT=$c/seg-$tag.tsv \
-  cargo test -q --release -p jmdict-core --test segmentation segmentation_against_the_corpus -- --ignored --nocapture 2>&1 \
-  | grep -iE "f1|exact|boundar|panicked|^error" | head -6
-JMDICT_BIN=$c/jmdict-full.bin SEG_SPLIT=test SEG_ENTRY_REPORT=$c/entry-$tag.tsv \
-  cargo test -q --release -p jmdict-core --test segmentation implausible_entries -- --ignored --nocapture 2>&1 \
-  | grep -E "implausible words|panicked|^error"
-JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REPORT=$c/gram-$tag.tsv \
-  cargo test -q --release -p sentence-core --test grammar_breakdown grammar_found -- --ignored --nocapture 2>&1 \
-  | grep -E "^all|^conventions|other matches per|panicked|^error"
-JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REAL_REPORT=$c/real-$tag.tsv \
-  cargo test -q --release -p sentence-core --test grammar_real grammar_on_real_sentences -- --ignored --nocapture 2>&1 \
-  | grep -E "sentences|matches:|panicked|^error"
-for f in casual casual2 fresh fresh2 fresh3 fresh4 fresh5 fresh6 fresh7 fresh8 fresh9 fresh10 fresh11 fresh12 fresh13 news news2 news3 news4 news5 news6 news7 news8 news9 news10 news11 news12 news13 news14; do
-JMDICT_BIN=$c/jmdict-full.bin GRAMMAR_REAL_FILE=$PWD/data/grammar-$f.txt GRAMMAR_REAL_REPORT=$c/$f-$tag.tsv \
-  cargo test -q --release -p sentence-core --test grammar_real grammar_on_real_sentences -- --ignored --nocapture 2>&1 \
-  | grep -E "sentences|matches:|panicked|^error" | sed "s/^/$f: /"
-done
+export JMDICT_BIN=$c/jmdict-full.bin
+sets=real,casual,casual2,$(printf 'fresh%s,' '' {2..13})$(printf 'news%s,' '' {2..14})
+sets=${sets%,}
+
+# Built first: the four parts then only run, side by side.
+cargo test -q --release -p jmdict-core --test segmentation --no-run
+cargo test -q --release -p sentence-core --test grammar_breakdown --test grammar_real --no-run
+
+report() { # CRATE TEST-FILE TEST
+  cargo test -q --release -p "$1" --test "$2" "$3" -- --ignored --nocapture 2>&1
+}
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+SEG_SPLIT=test SEG_COSTS=$costs SEG_REPORT=$c/seg-$tag.tsv \
+  report jmdict-core segmentation segmentation_against_the_corpus > "$out/seg" &
+seg=$!
+SEG_SPLIT=test SEG_ENTRY_REPORT=$c/entry-$tag.tsv \
+  report jmdict-core segmentation implausible_entries > "$out/entry" &
+entry=$!
+GRAMMAR_REPORT=$c/gram-$tag.tsv \
+  report sentence-core grammar_breakdown grammar_found > "$out/gram" &
+gram=$!
+GRAMMAR_REAL_SETS=$sets GRAMMAR_REAL_REPORT="$c/{}-$tag.tsv" \
+  report sentence-core grammar_real grammar_on_real_sentences > "$out/real" &
+real=$!
+
+failed=
+check() { # NAME PID
+  wait "$2" || { failed=1; echo "$1 failed:"; tail -20 "$out/$1"; : > "$out/$1"; }
+}
+check seg $seg
+check entry $entry
+check gram $gram
+check real $real
+grep -iE "f1|exact|boundar" "$out/seg" | head -6 || true
+grep "implausible words" "$out/entry" || true
+grep -E "^all|^conventions|other matches per" "$out/gram" || true
+grep -E " sentences, | matches:" "$out/real" | sed 's/^real: //' || true
+[ -z "$failed" ]
