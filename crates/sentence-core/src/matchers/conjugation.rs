@@ -188,8 +188,10 @@ fn ending_start(chars: &[char], w: &Word, lexical: Option<usize>) -> usize {
         let after = w.start + shared;
         return (after + usize::from(a_row_at(after))).min(last);
     }
-    // する and 来る change whole (しろ, 来い, させる).
-    let whole = ["する", "為る", "くる", "来る"].contains(&w.base.as_str());
+    // する and 来る change whole (しろ, 来い, させる), and くれ is くれる's
+    // command whole.
+    let whole = ["する", "為る", "くる", "来る"].contains(&w.base.as_str())
+        || (w.base == "くれる" && w.reasons.contains(Reason::Imperative));
     let offset = if whole {
         0
     } else if a_row_at(w.start + w.stem) {

@@ -289,10 +289,11 @@ since: てしまう, ておく, てみる inside a passive or causative (殴ら�
 Third draw (`data/grammar-casual3.txt`, seed 2412, 2026-12-29), the first one
 marked before seeing the output (mark blind, compare, then correct only the
 marks' own slips: do the next sets so too). First contact: found 97.9%, right
-96.8%, 9 missed, 14 noise. The errors: 間違ってた|って read as たって "even if";
+96.8%, 9 missed, 14 noise; tuned on since the same day (99.1 / 98.4). The errors: 間違ってた|って read as たって "even if";
 見たがっている split 見た|がっている; てしまい、 read as し and まい; なかなか before
-a positive; てくれ as てくる; やってやる across どうやってやる; じゃ after an amount;
-a request's bare て (教えて。); 悪くって; ガイジン split by `split_phrases`.
+a positive; てくれ as てくる (every one, in all sets); やってやる across
+どうやってやる; a request's bare て (教えて。); ガイジン split by `split_phrases`.
+Left: じゃ after an amount, 悪くって, 気味が悪い as 〜気味, みたいだけど.
 
 Still open: 行っちまえ is one word, its てしまう not found; だって needs a が
 before it (日本人だって知ってた shows nothing); じゃ of ノンアルじゃ、; でも

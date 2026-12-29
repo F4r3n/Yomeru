@@ -59,6 +59,7 @@ impl Analyzer<'_> {
         particle.extend(split_demo(text, grammar));
         particle.extend(bare_no(text, grammar));
         particle.extend(bare_ni(text, grammar));
+        particle.extend(asking_te(text, grammar));
         if let Some(e) = around.entry(PointId::Demo) {
             added.extend(
                 any_demo(text, grammar)
@@ -195,6 +196,40 @@ fn bare_ni(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, PointId)> {
                     .any(|m| m.start <= w.start && w.start < m.end())
         })
         .map(|w| (w.start, PointId::NiParticle))
+        .collect()
+}
+
+/// The て of a plain verb that ends a sentence asks for it: 教えて。,
+/// 電話して！ Not one that gives a reason or trails off: ごめん、遅れて。,
+/// 遅れちゃって。, と思って。, 見たりして。.
+fn asking_te(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, PointId)> {
+    let plain = Reasons::of(&[Reason::TeForm, Reason::SuruStem, Reason::Causative]);
+    let excuse = ["ごめん", "すまん", "すみません"]
+        .iter()
+        .any(|sorry| text.starts_at(0, sorry));
+    text.words
+        .iter()
+        .filter(|w| {
+            let word = text.word(w);
+            let asks = w.reasons.contains(Reason::TeForm)
+                && plain.contains_all(w.reasons)
+                && matches!(w.class, Class::Verb | Class::Noun)
+                && word.ends_with(['て', 'で'])
+                && !["思う", "ちゃう", "じゃう", "やがる", "いる"].contains(&w.base.as_str());
+            let trails = text
+                .word_ending(w.start)
+                .is_some_and(|p| p.reasons.contains(Reason::Tari) || text.word(p) == "ばかり");
+            asks && !excuse
+                && !trails
+                && text
+                    .chars
+                    .get(w.end())
+                    .is_none_or(|c| "。！!」』".contains(*c))
+                && !grammar
+                    .iter()
+                    .any(|m| m.start < w.end() && w.end() <= m.end())
+        })
+        .map(|w| (w.end() - 1, PointId::TeKudasai))
         .collect()
 }
 

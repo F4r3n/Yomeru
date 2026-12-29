@@ -168,7 +168,11 @@ fn hand_words(w: &Word, hand: &[Word]) -> Option<Vec<Word>> {
     // みずぼうそう isn't みず (見る) and ぼうそう.
     let stem = Reasons::of(&[Reason::MasuStem]);
     let noun = w.class == Class::Noun && w.reasons.is_empty();
+    // Nor is a katakana one made of scraps: ガイジン isn't ガイ and ジン.
+    let scraps =
+        w.base.chars().all(japanese_utils::is_katakana) && parts.iter().any(|h| h.len <= 2);
     (tiles
+        && !(noun && scraps)
         && !(noun && parts.iter().any(|h| !stem.contains_all(h.reasons)))
         && w.class != Class::Unknown
         && parts.len() >= 2

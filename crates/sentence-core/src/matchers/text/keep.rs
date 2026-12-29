@@ -292,13 +292,20 @@ impl PatternStart<'_> {
     }
 
     /// Two words that only spell a point together: the ので of 行くの|では|
-    /// 遅い, the くなって of 行く|な|って (not of 大きくなる, one word).
+    /// 遅い, the たって of 間違ってた|って|言う, the くなって of 行く|な|って
+    /// (not of 大きくなる, one word).
     fn across_words(&self, e: &GrammarEntry, end: usize) -> bool {
         let text = self.text;
         match e.id {
             PointId::Node => text
                 .word_around(end)
                 .is_some_and(|w| text.word(w) == "では"),
+            // 参加し|たがっていた: たがる, not したがって "therefore".
+            PointId::Shitagatte => text.starts_at(self.pos, "し") && !text.soft(self.pos + 1),
+            // 間違ってた|って言う, 食べた|って聞いた: a quote.
+            PointId::Tatte => ["言", "思", "聞", "認", "こと"]
+                .iter()
+                .any(|report| text.starts_at(end, report)),
             PointId::Naru => {
                 text.starts_at(self.pos, "く")
                     && text.word_around(self.pos).is_some_and(|w| {

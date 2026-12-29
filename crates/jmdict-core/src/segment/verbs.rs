@@ -165,6 +165,13 @@ pub(super) fn conjugates(
     {
         return false;
     }
+    // Nor its imperative, 来い: くれ, and the てくれ of 詰めてくれ, are くれる's.
+    if reasons.contains(Reason::Imperative)
+        && surface.ends_with("くれ")
+        && (["くる", "来る"].contains(&base) || reasons.contains(Reason::TeKuru))
+    {
+        return false;
+    }
     // A verb's imperative doesn't take する: おかけした is お|かけ|した,
     // not 掻く's かけ + した. (勉強しろ, a noun's する in the imperative, is
     // the noun branch below.)

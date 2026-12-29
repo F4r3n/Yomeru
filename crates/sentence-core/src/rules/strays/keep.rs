@@ -261,6 +261,13 @@ impl Around<'_> {
                     }))
             }
             PointId::HodoNai => !self.in_ba_hodo(start, end),
+            // どうやって|やる: "how", not やってやる "do for".
+            PointId::TeYaru => !["どうやっ", "こうやっ", "そうやっ"].iter().any(|how| {
+                start
+                    .checked_sub(4)
+                    .and_then(|at| self.text.slice(at, start))
+                    .is_some_and(|before| before == *how)
+            }),
             // なんとか, 何|とか: "somehow".
             PointId::Toka => {
                 !self.after_char(start, '何')

@@ -340,7 +340,14 @@ pub(super) fn lattice_nodes(chars: &[char], costs: &Costs) -> Vec<Vec<Node>> {
         here.retain(|n| !runs_on(rest, n.len));
         if let Some(&before) = at.checked_sub(1).and_then(|p| chars.get(p)) {
             verb_stems(&mut here, before, rest);
+            if "てで".contains(before) {
+                kure_asks(&mut here, rest);
+            }
+            if reports_a_past(before, rest) {
+                here.retain(|n| n.len != 3);
+            }
         }
+        here.retain(|n| !(n.reasons.contains(Reason::Past) && wants_to(rest, n.len)));
         if carries_out(chars.get(..at).unwrap_or_default(), rest) {
             here.retain(|n| n.base != "行く");
         }
@@ -389,6 +396,43 @@ fn runs_on(rest: &[char], len: usize) -> bool {
         }
         _ => false,
     }
+}
+
+/// The くれ of 聞いて|くれ is くれる's command, spelled as its ます-stem;
+/// the stem itself links to what a comma sets off (教えて|くれ、…).
+fn kure_asks(here: &mut [Node], rest: &[char]) {
+    let comma = rest.get(2).is_some_and(|c| "、,，".contains(*c));
+    if !rest.starts_with(&['く', 'れ']) || comma {
+        return;
+    }
+    let stem = Reasons::of(&[Reason::MasuStem]);
+    for n in here {
+        if n.len == 2 && n.base == "くれる" && n.reasons == stem {
+            n.reasons = Reasons::of(&[Reason::Imperative]);
+        }
+    }
+}
+
+/// Whether the たって that opens `rest` after a て is た and って, a quote:
+/// 間違ってた|って|言う, not たって "even if" (生きてたって無駄だ).
+fn reports_a_past(before: char, rest: &[char]) -> bool {
+    const REPORTS: [&str; 6] = ["言", "思", "聞", "認", "こと", "どうして"];
+    "てで".contains(before)
+        && rest.strip_prefix(&['た', 'っ', 'て']).is_some_and(|next| {
+            REPORTS
+                .iter()
+                .any(|r| r.chars().eq(next.iter().copied().take(r.chars().count())))
+        })
+}
+
+/// Whether the た that ends the first `len` chars of `rest` opens たがる:
+/// 見|たがっている, not 見た and がる.
+fn wants_to(rest: &[char], len: usize) -> bool {
+    rest.get(..len).is_some_and(|w| w.ends_with(&['た']))
+        && matches!(
+            rest.get(len..),
+            Some(['が', 'る', ..] | ['が', 'っ', 'て' | 'た', ..] | ['が', 'ら', 'な' | 'れ', ..])
+        )
 }
 
 /// Whether the 行っ that opens `rest` is 行う "to carry out", not 行く: it
@@ -518,6 +562,33 @@ mod tests {
         assert!(!quoted("もっとって言われた", 3));
         assert!(quoted("だそうで、", 3) && quoted("だそうです", 3));
         assert!(!quoted("だそうではないか", 3) && !quoted("だそうと", 3));
+    }
+
+    #[test]
+    fn a_ta_goes_with_what_follows_it() {
+        let chars = |s: &str| s.chars().collect::<Vec<_>>();
+        assert!(reports_a_past('て', &chars("たって言うの")));
+        assert!(!reports_a_past('て', &chars("たって無駄だ")));
+        assert!(!reports_a_past('べ', &chars("たって言う")));
+        assert!(wants_to(&chars("見たがっている"), 2) && wants_to(&chars("出たがらない"), 2));
+        // 見たが、, 見た|がっかり: the past.
+        assert!(!wants_to(&chars("見たが、"), 2) && !wants_to(&chars("見たがっかりだ"), 2));
+    }
+
+    #[test]
+    fn kure_after_te_is_a_command() {
+        let reasons = |rest: &str| {
+            let mut here = vec![Node {
+                class: Class::Verb,
+                base: "くれる".into(),
+                reasons: Reasons::of(&[Reason::MasuStem]),
+                ..unknown(&['く', 'れ'], 2, 0)
+            }];
+            kure_asks(&mut here, &rest.chars().collect::<Vec<_>>());
+            here[0].reasons
+        };
+        assert_eq!(reasons("くれ。"), Reasons::of(&[Reason::Imperative]));
+        assert_eq!(reasons("くれ、それで"), Reasons::of(&[Reason::MasuStem]));
     }
 
     #[test]
