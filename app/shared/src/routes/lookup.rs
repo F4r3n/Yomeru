@@ -607,17 +607,11 @@ fn LookupListPane() -> Element {
     rsx! {
         div {
             crate::routes::kanji_finder::LookupModeTabs { mode: crate::routes::kanji_finder::LookupMode::Words }
-            if result_count > 0 {
-                div { class: "page-header",
-                    span { class: "pill", "{result_label}" }
-                }
-            }
-
             if let Some(err) = load_err.read().clone() {
                 div { class: "card error", "Lookup error: {err}" }
             }
 
-            div { class: "hero-search", style: "margin-bottom: var(--space-3);",
+            div { class: "hero-search", style: "margin-bottom: var(--space-2);",
                 for (generation, seed) in std::iter::once(input_seed.read().clone()) {
                     input {
                         key: "{generation}",
@@ -630,8 +624,13 @@ fn LookupListPane() -> Element {
                 }
             }
             div { class: "row lookup-under",
+                if result_count > 0 {
+                    span { class: "muted", "{result_label}" }
+                }
                 if show_converted {
-                    span { class: "muted", style: "font-size: var(--text-xs);", "Reading as" }
+                    span { class: "muted",
+                        if result_count > 0 { "for" } else { "Reading as" }
+                    }
                     span { class: "pill", "{target}" }
                 }
                 BreakDownButton {

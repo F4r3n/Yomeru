@@ -1220,10 +1220,12 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .grammar-front-example { margin-top: var(--space-4); font-size: var(--text-lg); line-height: 1.5; }
 .grammar-back { margin-top: var(--space-3); }
 .grammar-back-meaning { font-size: var(--text-lg); margin-bottom: var(--space-2); }
-/* Under the search box: what romaji is read as, the way to the Sentence tab. */
-.lookup-under { gap: var(--space-2); margin-bottom: var(--space-4); }
+/* Under the search box: how many results, what romaji is read as, the way to
+   the Sentence tab. */
+.lookup-under { min-height: 24px; gap: var(--space-1); margin-bottom: var(--space-3); font-size: var(--text-xs); }
 .lookup-under:empty { display: none; }
-.lookup-break-down { margin-left: auto; }
+/* As tall as a phone needs to tap, without making the row that tall. */
+.lookup-break-down { margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) auto; }
 .lookup-back { font-size: var(--text-sm); margin-bottom: var(--space-3); }
 .grammar-back .link { margin-top: var(--space-3); font-size: var(--text-sm); }
 /* Grammar review start: one button per mode, each starts a session. */
