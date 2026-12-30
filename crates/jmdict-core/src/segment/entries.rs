@@ -28,7 +28,8 @@ pub fn transitive(e: &ArchivedWordEntry) -> bool {
         .any(|p| matches!(p, P::VerbTransitive))
 }
 
-/// The kinds of verb `e`'s senses are.
+/// The kinds of verb an entry's senses are; more than one for a few, like
+/// 愛す, godan and an old する verb.
 #[derive(Clone, Copy, Default)]
 pub(super) struct VerbKind {
     pub(super) godan: bool,
