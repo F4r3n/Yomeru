@@ -55,25 +55,35 @@ fn stroke_class(issue: Option<Issue>) -> &'static str {
 /// Draws `strokes` with mouse, pen or finger until `revealed`; then shows
 /// them under `reference` (the kanji's strokes, if KanjiVG has it),
 /// replaying its stroke order, each drawn stroke marked by `check`, the
-/// missing ones in red, with the faults listed. With `guide`, the reference shows faintly under the
-/// drawing all along, to trace. With `on_play`, a ▶ in the corner plays the
-/// stroke order. The caller clears `strokes` for each card.
+/// missing ones in red, with the faults listed. The caller clears `strokes`
+/// for each card.
+///
+/// The bar above has the help on the left, ▶ for the stroke order and an eye
+/// for the guide, and the corrections on the right, undo and clear. Under the
+/// pad come the caller's button (`children`), then the faults, so the button
+/// stays in place.
 #[component]
 pub(crate) fn DrawPad(
     strokes: Signal<Vec<Vec<Point>>>,
     revealed: bool,
     reference: Option<Vec<Stroke>>,
-    #[props(default)] guide: bool,
+    /// Whether the guide is on: the reference faintly under the drawing, to
+    /// trace.
+    guide: bool,
+    /// Whether the eye that turns the guide on and off shows.
+    can_guide: bool,
+    on_guide: EventHandler<()>,
     #[props(default)] check: Option<StrokeCheck>,
     /// Called when a revealed pad is touched: the caller starts a new try
     /// (clearing `strokes`), and the touch begins its first stroke. Without
     /// it a revealed pad can't be drawn on.
     #[props(default)]
     on_restart: Option<EventHandler<()>>,
-    /// Called by the corner ▶, which the caller answers by revealing the
-    /// pad; it then stands in for the Replay link.
+    /// Called by the ▶ of a pad not revealed, which the caller answers by
+    /// revealing it. Without it the ▶ shows on a revealed pad only.
     #[props(default)]
     on_play: Option<EventHandler<()>>,
+    children: Element,
 ) -> Element {
     let mut drawing = use_signal(|| false);
     // Bumped to restart the replay.
@@ -96,18 +106,44 @@ pub(crate) fn DrawPad(
 
     rsx! {
         div { class: "draw-pad-wrap",
-            // The ▶ sits above the pad's corner, off the drawing area.
             div { class: "draw-pad-box",
-                if let (Some(play), false) = (on_play, reference.is_empty()) {
-                    button {
-                        class: "draw-pad-play",
-                        title: "Play the stroke order",
-                        "aria-label": "Play the stroke order",
-                        onclick: move |_| {
-                            replay += 1;
-                            play.call(());
-                        },
-                        Icon { name: IconName::Play, size: 16 }
+                div { class: "draw-pad-bar",
+                    if !reference.is_empty() && (revealed || on_play.is_some()) {
+                        PadTool {
+                            icon: IconName::Play,
+                            label: "Play the stroke order",
+                            onclick: move |_| {
+                                replay += 1;
+                                if let Some(play) = on_play {
+                                    play.call(());
+                                }
+                            },
+                        }
+                    }
+                    if can_guide && !reference.is_empty() {
+                        PadTool {
+                            icon: if guide { IconName::Eye } else { IconName::EyeOff },
+                            label: "Show guide",
+                            pressed: guide,
+                            onclick: move |_| on_guide.call(()),
+                        }
+                    }
+                    span { class: "draw-pad-gap" }
+                    if !revealed {
+                        PadTool {
+                            icon: IconName::Undo,
+                            label: "Undo stroke",
+                            disabled: drawn.is_empty(),
+                            onclick: move |_| {
+                                strokes.write().pop();
+                            },
+                        }
+                        PadTool {
+                            icon: IconName::Eraser,
+                            label: "Clear",
+                            disabled: drawn.is_empty(),
+                            onclick: move |_| strokes.write().clear(),
+                        }
                     }
                 }
                 div {
@@ -188,31 +224,32 @@ pub(crate) fn DrawPad(
                     }
                 }
             }
+            {children}
             if let (Some(c), true) = (&check, revealed) {
                 CheckResult { messages: c.messages() }
             }
-            div { class: "row draw-pad-actions",
-                if revealed {
-                    if !reference.is_empty() && on_play.is_none() {
-                        button { class: "link", onclick: move |_| replay += 1, "Replay stroke order" }
-                    }
-                } else {
-                    button {
-                        class: "link",
-                        disabled: drawn.is_empty(),
-                        onclick: move |_| {
-                            strokes.write().pop();
-                        },
-                        "Undo stroke"
-                    }
-                    button {
-                        class: "link",
-                        disabled: drawn.is_empty(),
-                        onclick: move |_| strokes.write().clear(),
-                        "Clear"
-                    }
-                }
-            }
+        }
+    }
+}
+
+/// An icon button of the pad's bar; `pressed` for one that stays on.
+#[component]
+fn PadTool(
+    icon: IconName,
+    label: &'static str,
+    #[props(default)] pressed: Option<bool>,
+    #[props(default)] disabled: bool,
+    onclick: EventHandler<()>,
+) -> Element {
+    rsx! {
+        button {
+            class: "draw-pad-tool",
+            title: label,
+            "aria-label": label,
+            "aria-pressed": pressed,
+            disabled,
+            onclick: move |_| onclick.call(()),
+            Icon { name: icon, size: 20 }
         }
     }
 }
@@ -229,30 +266,6 @@ fn CheckResult(messages: Vec<String>) -> Element {
                     div { class: "check-fault", "{m}" }
                 }
             }
-        }
-    }
-}
-
-/// The buttons under a pad being drawn on: the faint guide to trace (when
-/// there are strokes to show), shown pressed while `guide_on`, and Check.
-#[component]
-pub(crate) fn CheckControls(
-    guide_on: bool,
-    #[props(default = true)] can_guide: bool,
-    on_guide: EventHandler<()>,
-    on_check: EventHandler<()>,
-) -> Element {
-    rsx! {
-        div { class: "row draw-pad-actions",
-            if can_guide {
-                button {
-                    class: if guide_on { "outline active" } else { "outline" },
-                    "aria-pressed": guide_on,
-                    onclick: move |_| on_guide.call(()),
-                    "Show guide"
-                }
-            }
-            button { class: "primary", onclick: move |_| on_check.call(()), "Check" }
         }
     }
 }
@@ -298,32 +311,24 @@ pub(crate) fn DrawPractice(kanji: char, guide_on: bool) -> Element {
                 strokes,
                 revealed: is_checked || *order.read(),
                 reference,
-                guide: *guide.read(),
+                // The stroke order shows as the guide on; the eye turns both off.
+                guide: guide() || order(),
+                can_guide: !is_checked,
+                on_guide: move |_| {
+                    if order() {
+                        order.set(false);
+                        guide.set(false);
+                    } else {
+                        guide.toggle();
+                    }
+                },
                 check: result,
                 on_restart: move |_| restart(),
                 on_play: move |_| order.set(true),
-            }
-            if is_checked {
-                div { class: "row draw-pad-actions",
-                    button {
-                        class: "primary",
-                        onclick: move |_| restart(),
-                        "Again"
-                    }
-                }
-            } else {
-                // The stroke order shows as the guide pressed; pressing turns both off.
-                CheckControls {
-                    guide_on: guide() || order(),
-                    on_guide: move |_| {
-                        if order() {
-                            order.set(false);
-                            guide.set(false);
-                        } else {
-                            guide.toggle();
-                        }
-                    },
-                    on_check: move |_| checked.set(true),
+                button {
+                    class: "primary draw-pad-main",
+                    onclick: move |_| if is_checked { restart() } else { checked.set(true) },
+                    if is_checked { "Again" } else { "Check" }
                 }
             }
         }

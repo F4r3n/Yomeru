@@ -9,7 +9,7 @@ use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 
 use crate::app::Route;
 use crate::dict::kanji_for;
-use crate::draw_pad::{CheckControls, DrawPad, DrawPractice, Point, check_drawing, load_strokes};
+use crate::draw_pad::{DrawPad, DrawPractice, Point, check_drawing, load_strokes};
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
 use crate::idb::{Deck, KanjiMode, count_due_kanji, get_due_kanji_cards};
@@ -324,7 +324,6 @@ pub(crate) fn KanjiReview() -> Element {
     };
     // Draws the card again: the answer hidden, the pad empty (the guide can
     // be turned on), checked again on Check.
-    let can_guide = reference.is_some();
     let mut retry = move || {
         if !*retried.peek() {
             first_rating.set(this_rating);
@@ -359,20 +358,23 @@ pub(crate) fn KanjiReview() -> Element {
                     strokes: drawn,
                     revealed: answer_shown,
                     reference: reference.clone(),
-                    guide: retrying_v && *guide.read(),
+                    guide: guide(),
+                    can_guide: retrying_v,
+                    on_guide: move |_| guide.toggle(),
                     check: stroke_check.clone(),
                     on_restart: move |_| retry(),
-                }
-                if retrying_v {
-                    CheckControls {
-                        guide_on: guide(),
-                        can_guide,
-                        on_guide: move |_| guide.toggle(),
-                        on_check: move |_| retrying.set(false),
-                    }
-                } else if answer_shown {
-                    div { class: "row draw-pad-actions",
-                        button { class: "outline", onclick: move |_| retry(), "Try again" }
+                    if retrying_v {
+                        button {
+                            class: "primary draw-pad-main",
+                            onclick: move |_| retrying.set(false),
+                            "Check"
+                        }
+                    } else if answer_shown {
+                        button {
+                            class: "outline draw-pad-main",
+                            onclick: move |_| retry(),
+                            "Try again"
+                        }
                     }
                 }
                 if answer_shown && reference.is_none() {

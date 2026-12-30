@@ -32,6 +32,8 @@ pub enum IconName {
     X,
     ChevronDown,
     Volume,
+    Undo,
+    Eraser,
 }
 
 impl IconName {
@@ -81,6 +83,11 @@ impl IconName {
                 r#"<path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/>"#,
                 r#"<path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/>"#,
                 r#"<path d="m2 2 20 20"/>"#,
+            ),
+            Self::Undo => r#"<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>"#,
+            Self::Eraser => concat!(
+                r#"<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/>"#,
+                r#"<path d="M22 21H7"/><path d="m5 11 9 9"/>"#,
             ),
             Self::Loader => r#"<path d="M21 12a9 9 0 1 1-6.219-8.56"/>"#,
             Self::X => r#"<path d="M18 6 6 18"/><path d="m6 6 12 12"/>"#,
