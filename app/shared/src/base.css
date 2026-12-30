@@ -798,6 +798,16 @@ details.info ul { margin: 6px 0 4px 18px; display: flex; flex-direction: column;
     font-size: 18px;
     line-height: 1.5;
 }
+/* Clears the box, in its corner; the text keeps clear of it. */
+.sentence-box { position: relative; }
+.sentence-box .sentence-input { display: block; padding-right: 44px; }
+.sentence-clear {
+    position: absolute; top: 4px; right: 4px;
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; padding: 0;
+    background: transparent; color: var(--subtext);
+}
+.sentence-clear:hover:not(:disabled) { color: var(--text); opacity: 1; }
 .sentence-text {
     font-size: 22px;
     line-height: 2.1;
@@ -1178,6 +1188,10 @@ button.palette-option.active .palette-name { color: var(--accent); }
 .grammar-front-example { margin-top: 14px; font-size: 18px; line-height: 1.5; }
 .grammar-back { margin-top: 12px; }
 .grammar-back-meaning { font-size: 17px; margin-bottom: 8px; }
+/* Under the search box: what romaji is read as, the way to the Sentence tab. */
+.lookup-under { gap: 6px; margin-bottom: 14px; }
+.lookup-under:empty { display: none; }
+.lookup-break-down { margin-left: auto; }
 .lookup-back { font-size: 13px; margin-bottom: 10px; }
 .grammar-back .link { margin-top: 12px; font-size: 13px; }
 /* Grammar review start: one button per mode, each starts a session. */

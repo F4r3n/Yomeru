@@ -8368,6 +8368,7 @@ dependencies = [
  "examples-types",
  "futures-util",
  "gloo-events",
+ "japanese-utils",
  "jmdict-types",
  "js-sys",
  "kanjidic-types",

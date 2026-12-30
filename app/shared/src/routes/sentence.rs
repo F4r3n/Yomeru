@@ -13,6 +13,7 @@
 //! selected.
 
 use std::collections::{HashMap, HashSet};
+use std::rc::Rc;
 
 use dioxus::prelude::*;
 
@@ -48,9 +49,32 @@ pub fn available() -> bool {
     consume_context::<Platform>().dict.has_sentence_breakdown()
 }
 
+/// Opens the Sentence tab on `text`, in place of the sentence it held.
+/// Nothing where sentences aren't read, or for a text with no Japanese.
+#[component]
+pub fn BreakDownButton(text: String, class: &'static str, label: &'static str) -> Element {
+    let nav = use_navigator();
+    let japanese = |c| japanese_utils::is_kana(c) || japanese_utils::is_kanji(c);
+    if !available() || !text.chars().any(japanese) {
+        return rsx! {};
+    }
+    rsx! {
+        button {
+            class,
+            onclick: move |_| {
+                *SENTENCE.write() = text.clone();
+                nav.push(Route::Sentence {});
+            },
+            "{label}"
+        }
+    }
+}
+
 #[component]
 pub fn SentenceBreakdownPage() -> Element {
     let nav = use_navigator();
+    // The text box, to type in again once cleared.
+    let mut input = use_signal(|| Option::<Rc<MountedData>>::None);
     let mut error = use_signal(|| Option::<String>::None);
     let mut reading = use_signal(|| false);
     // The grammar point selected, by its place in the breakdown's list.
@@ -229,7 +253,7 @@ pub fn SentenceBreakdownPage() -> Element {
             if let Some(err) = error.read().clone() {
                 div { class: "card error", "Couldn't read the sentence: {err}" }
             }
-            div { class: "hero-search", style: "margin-bottom: 14px;",
+            div { class: "hero-search sentence-box", style: "margin-bottom: 14px;",
                 textarea {
                     class: "sentence-input",
                     lang: "ja",
@@ -238,6 +262,24 @@ pub fn SentenceBreakdownPage() -> Element {
                     autofocus: true,
                     value: "{SENTENCE}",
                     oninput: move |e| *SENTENCE.write() = e.value(),
+                    onmounted: move |e| input.set(Some(e.data())),
+                }
+                if !SENTENCE.read().is_empty() {
+                    button {
+                        class: "sentence-clear",
+                        title: "Clear",
+                        "aria-label": "Clear",
+                        onclick: move |_| async move {
+                            SENTENCE.write().clear();
+                            let input = input.peek().clone();
+                            if let Some(input) = input
+                                && let Err(e) = input.set_focus(true).await
+                            {
+                                warn!("focusing the sentence box failed: {e}");
+                            }
+                        },
+                        Icon { name: IconName::X, size: 18 }
+                    }
                 }
             }
             match breakdown {

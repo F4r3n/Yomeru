@@ -13,6 +13,7 @@ manganis = "0.7.10"
 yomeru-core      = { path = "../core" }
 # Dates on the Stats tab's review heatmap; the features match yomeru-core's.
 chrono           = { version = "0.4", default-features = false, features = ["clock", "std", "wasmbind"] }
+japanese-utils   = { path = "../../crates/japanese-utils" }
 jmdict-types     = { path = "../../crates/jmdict-types" }
 kanjidic-types   = { path = "../../crates/kanjidic-types" }
 examples-types   = { path = "../../crates/examples-types" }

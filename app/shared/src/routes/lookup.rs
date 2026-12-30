@@ -13,6 +13,7 @@ use crate::idb::{bump_priority, get_cards_of, get_cards_of_each, put_cards, rese
 use crate::platform::WordSearch;
 use crate::romaji::{hiragana_to_katakana, is_romaji, romaji_to_hiragana};
 use crate::routes::lookup_grammar::GrammarResults;
+use crate::routes::sentence::BreakDownButton;
 use crate::srs::now_ms;
 use crate::sync::schedule_sync;
 use crate::types::{CardItem, CardStatus, SrsCard};
@@ -505,6 +506,12 @@ fn LookupListPane() -> Element {
 
     let q_trim = query.read().trim().to_string();
     let target = last_target.read().clone();
+    // The search as the Sentence tab would read it.
+    let sentence = if is_romaji(&q_trim) {
+        romaji_to_hiragana(&q_trim)
+    } else {
+        q_trim.clone()
+    };
     let show_converted = is_romaji(&q_trim) && !target.is_empty() && target != q_trim;
     let result_count = entries.read().len();
     // The results in tiers, words and grammar interleaved: what the search
@@ -622,10 +629,15 @@ fn LookupListPane() -> Element {
                     }
                 }
             }
-            if show_converted {
-                div { class: "row", style: "gap: 6px; margin-bottom: 14px;",
+            div { class: "row lookup-under",
+                if show_converted {
                     span { class: "muted", style: "font-size: 12px;", "Reading as" }
                     span { class: "pill", "{target}" }
+                }
+                BreakDownButton {
+                    text: sentence.clone(),
+                    class: "link lookup-break-down",
+                    label: "Break down sentence →",
                 }
             }
 
@@ -654,6 +666,11 @@ fn LookupListPane() -> Element {
                             div { class: "glyph", Icon { name: IconName::Search, size: 44 } }
                             div { class: "headline", "No entry found for 「{label}」" }
                             div { class: "helper", "Try a different spelling or check the romaji conversion." }
+                            BreakDownButton {
+                                text: sentence,
+                                class: "outline",
+                                label: "Break down as a sentence",
+                            }
                         }
                     }
                 }
