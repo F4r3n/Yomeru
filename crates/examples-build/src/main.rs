@@ -26,6 +26,9 @@ const LENGTH_WEIGHT: f32 = 0.6;
 const COMMA_PENALTY: f32 = 3.0;
 const EXTRA_SENTENCE_PENALTY: f32 = 6.0;
 const PARTICLE_BONUS: f32 = 4.0;
+/// For a pair someone checked as a good example of the word (`~`), in its
+/// first sense: a rarer one (黒 "guilty") isn't what to show first.
+const CHECKED_BONUS: f32 = 4.0;
 /// The corpus opens with thousands of 彼は… sentences; nudge them down so
 /// subjects vary.
 const KARE_PENALTY: f32 = 1.0;
@@ -109,6 +112,8 @@ struct Parsed {
     tokens: Vec<String>,
     /// Where each token sits in `japanese`, as `(start, len)` in chars.
     marks: Vec<Option<(u16, u16)>>,
+    /// Whether the pair is a checked example of each token, see `CHECKED_BONUS`.
+    checked: Vec<bool>,
 }
 
 /// One sentence considered as an example for one headword.
@@ -128,6 +133,7 @@ struct Token<'a> {
     head: &'a str,
     reading: Option<&'a str>,
     surface: Option<&'a str>,
+    checked: bool,
 }
 
 fn between(t: &str, open: char, close: char) -> Option<&str> {
@@ -141,6 +147,7 @@ fn parse_token(t: &str) -> Token<'_> {
         head: t.get(..end).unwrap_or(t),
         reading: between(t, '(', ')'),
         surface: between(t, '{', '}'),
+        checked: t.ends_with('~') && between(t, '[', ']').is_none_or(|sense| sense == "01"),
     }
 }
 
@@ -182,6 +189,7 @@ fn parse_pair(a_line: &str, b_line: &str) -> Option<Parsed> {
     let marks = locate_tokens(&japanese, &raw);
     Some(Parsed {
         tokens: raw.iter().map(|t| t.head.to_string()).collect(),
+        checked: raw.iter().map(|t| t.checked).collect(),
         japanese,
         english,
         marks,
@@ -232,9 +240,11 @@ fn build(content: &str, entries: &[WordEntry]) -> Result<BuildOutput> {
                 continue;
             }
             let (base, pattern) = score_for(&s.tokens, pos, &doc_freq);
+            let checked = s.checked.get(pos).copied().unwrap_or(false);
+            let bonus = if checked { CHECKED_BONUS } else { 0.0 };
             candidates.entry(hw.clone()).or_default().push(Candidate {
                 sentence: idx,
-                base: base - shared,
+                base: base + bonus - shared,
                 pattern,
                 mark: s.marks.get(pos).copied().flatten().unwrap_or((0, 0)),
             });
@@ -696,6 +706,23 @@ mod tests {
             jp.first().map(String::as_str),
             Some("りんごを食べています。")
         );
+    }
+
+    /// A checked example goes first, but not one of a rarer sense.
+    #[test]
+    fn checked_examples_of_the_first_sense_go_first() {
+        let first_of = |mark: &str| {
+            let input = format!(
+                "A: 私は黒が好きだよ。\tI like black.#ID=1\nB: 私 は 黒 が 好き だ よ\n\
+                 A: 彼がクロだ。\tHe is guilty.#ID=2\nB: 彼 が 黒{mark} だ\n"
+            );
+            let (index, _, _) = build(&input, &[]).unwrap();
+            let refs = index.get("黒").unwrap();
+            assert_eq!(refs.len(), 2);
+            refs[0].offset
+        };
+        assert_eq!(first_of(""), first_of("[02]{クロ}~"));
+        assert_ne!(first_of("[01]{クロ}~"), first_of("[02]{クロ}~"));
     }
 
     /// The `~` "good example" marker is part of the token, not the headword.
