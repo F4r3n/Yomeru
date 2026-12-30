@@ -228,7 +228,7 @@ const SUMI: Palette = Palette {
 };
 
 /// Every palette, the default first. `app/web/index.html` repeats each one's
-/// `bg` and `text` for its loading screen.
+/// `bg`, `text` and `accent` for its loading screen.
 pub const PALETTES: &[Palette] = &[
     SUMI,
     Palette {
@@ -372,18 +372,21 @@ mod tests {
         }
     }
 
-    /// The web app's loading screen repeats each palette's background and
-    /// text colours; a palette added or changed here must be there too.
+    /// The web app's loading screen repeats each palette's background, text
+    /// and accent colours; a palette added or changed here must be there too.
     #[test]
     fn web_loading_screen_matches_palettes() {
         let html = include_str!("../../web/index.html");
         for p in PALETTES {
             for mode in [Mode::Dark, Mode::Light] {
                 let c = p.colors(mode);
-                let pair = format!("background: {}; color: {};", c.bg, c.text);
+                let colors = format!(
+                    "background: {}; color: {}; --accent: {};",
+                    c.bg, c.text, c.accent
+                );
                 assert!(
-                    html.contains(&pair),
-                    "index.html lacks {} {:?}: {pair}",
+                    html.contains(&colors),
+                    "index.html lacks {} {:?}: {colors}",
                     p.id,
                     mode
                 );

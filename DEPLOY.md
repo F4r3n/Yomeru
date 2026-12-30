@@ -259,6 +259,13 @@ server {
     add_header X-Content-Type-Options nosniff;
     add_header Referrer-Policy strict-origin-when-cross-origin;
 
+    # The container build leaves `.br` copies of the wasm and its JS, 29%
+    # smaller than gzip; browsers that don't take them get the gzip below.
+    # Uncomment once its module is installed
+    # (`apt install libnginx-mod-http-brotli-static`): without it nginx
+    # refuses the whole config.
+    # brotli_static on;
+
     # Compress on the fly: `dx bundle` writes no `.gz` files, so
     # `gzip_static` would find nothing to serve. The wasm is the big win
     # (~1.3 MB, cached for a year so compressed about once per visitor per
@@ -285,6 +292,12 @@ Check it after a reload:
 curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' -H 'content-type: application/json' \
   -d '{}' https://yomeru.example.com/api/kanji-parts | grep -i content-encoding
 # → content-encoding: gzip
+
+# The wasm, with `brotli_static on`:
+wasm=$(ls /srv/yomeru/web/assets/*.wasm | xargs -n1 basename)
+curl -s -o /dev/null -D - -H 'Accept-Encoding: br, gzip' \
+  "https://yomeru.example.com/assets/$wasm" | grep -i content-encoding
+# → content-encoding: br
 ```
 
 Enable + reload:

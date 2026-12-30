@@ -15,30 +15,127 @@
                 if (typeof palette === "string") document.documentElement.dataset.palette = palette;
             } catch (e) {}
         </script>
+        <script>
+            // The loading circle: how much of the wasm has arrived.
+            {
+                // The wasm's size, uncompressed, written in by app/web/Dockerfile:
+                // a server compressing on the fly doesn't say. At 0, and with no
+                // usable Content-Length, the circle turns without filling.
+                const WASM_BYTES = 0;
+                const KEY = "yomeru.wasm";
+                const plainFetch = window.fetch;
+                window.fetch = async (input, init) => {
+                    const url = String(input?.url ?? input);
+                    if (!url.endsWith(".wasm")) return plainFetch(input, init);
+                    window.fetch = plainFetch;
+                    const res = await plainFetch(input, init);
+                    // Counted only when new (its name changes with its content):
+                    // the browser keeps the compiled wasm for its own response,
+                    // not for one built here.
+                    let seen = null;
+                    try { seen = localStorage.getItem(KEY); } catch (e) {}
+                    if (!res.ok || !res.body || seen === url) return res;
+                    const length = res.headers.has("Content-Encoding") ? 0 : Number(res.headers.get("Content-Length"));
+                    const total = WASM_BYTES || length;
+                    const circle = document.getElementById("loading-circle");
+                    const percent = document.getElementById("loading-percent");
+                    const show = (loaded) => {
+                        const n = Math.floor(loaded * 100);
+                        circle.style.setProperty("--loaded", `${n}%`);
+                        circle.setAttribute("aria-valuenow", n);
+                        percent.textContent = `${n}%`;
+                    };
+                    let got = 0;
+                    const counted = res.body.pipeThrough(new TransformStream({
+                        transform(chunk, out) {
+                            got += chunk.length;
+                            if (total) show(Math.min(got / total, 1));
+                            out.enqueue(chunk);
+                        },
+                        flush() {
+                            try { localStorage.setItem(KEY, url); } catch (e) {}
+                        },
+                    }));
+                    return new Response(counted, { headers: { "Content-Type": "application/wasm" } });
+                };
+                // A script or wasm that didn't load, before the app shows.
+                const failed = () => {
+                    document.getElementById("loading")?.classList.add("failed");
+                };
+                addEventListener("unhandledrejection", failed);
+                addEventListener("error", (e) => {
+                    if (e.target instanceof HTMLScriptElement) failed();
+                }, true);
+            }
+        </script>
         <style>
             /* Loading shell: painted while the wasm downloads, hidden as soon
                as Dioxus renders into #main. Colours match PALETTES in
-               theme.rs (bg and text). */
-            html { background: #141312; color: #ebe6dd; }
-            html[data-theme="light"] { background: #f4f1ea; color: #2b2723; }
-            html[data-palette="catppuccin"] { background: #181825; color: #cdd6f4; }
-            html[data-palette="catppuccin"][data-theme="light"] { background: #eff1f5; color: #4c4f69; }
-            html[data-palette="zinc"] { background: #111113; color: #e4e4e7; }
-            html[data-palette="zinc"][data-theme="light"] { background: #f4f4f5; color: #27272a; }
-            html[data-palette="graphite"] { background: #101114; color: #e3e6eb; }
-            html[data-palette="graphite"][data-theme="light"] { background: #f2f4f7; color: #1f2430; }
+               theme.rs (bg, text and accent). */
+            html { background: #141312; color: #ebe6dd; --accent: #ec6f4c; }
+            html[data-theme="light"] { background: #f4f1ea; color: #2b2723; --accent: #c2412a; }
+            html[data-palette="catppuccin"] { background: #181825; color: #cdd6f4; --accent: #cba6f7; }
+            html[data-palette="catppuccin"][data-theme="light"] { background: #eff1f5; color: #4c4f69; --accent: #8839ef; }
+            html[data-palette="zinc"] { background: #111113; color: #e4e4e7; --accent: #2dd4bf; }
+            html[data-palette="zinc"][data-theme="light"] { background: #f4f4f5; color: #27272a; --accent: #0f766e; }
+            html[data-palette="graphite"] { background: #101114; color: #e3e6eb; --accent: #79a7dc; }
+            html[data-palette="graphite"][data-theme="light"] { background: #f2f4f7; color: #1f2430; --accent: #2f5d9a; }
             body { margin: 0; }
             #loading {
                 position: fixed; inset: 0;
-                display: flex; align-items: center; justify-content: center;
-                font: 600 2rem "Segoe UI", system-ui, sans-serif;
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                gap: 1rem;
+                font: 600 1.6rem "Segoe UI", system-ui, sans-serif;
                 letter-spacing: 0.02em;
             }
+            /* Around the name, an outer circle that turns whatever happens, to show
+               the page is alive, and a ring that fills as the wasm arrives. Not at
+               once: from the cache the app shows before they would. */
+            #loading-circle {
+                position: relative; width: 160px; height: 160px;
+                display: flex; flex-direction: column; align-items: center; justify-content: center;
+                gap: 0.4rem; line-height: 1.2;
+            }
+            #loading-circle::before, #loading-circle::after { content: ""; position: absolute; border-radius: 50%; }
+            #loading-circle::before {
+                inset: 0; border: 2px solid transparent; border-top-color: currentColor;
+                animation: appear 0.2s 0.3s backwards, turn 1.2s linear infinite;
+            }
+            #loading-circle::after {
+                inset: 8px;
+                background: conic-gradient(var(--accent) var(--loaded, 0%), color-mix(in srgb, currentColor 15%, transparent) 0);
+                mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+                animation: appear 0.2s 0.3s backwards;
+            }
+            /* Keeps its line without a number, so the name stays in place. */
+            #loading-percent {
+                min-height: 1em; font-size: 0.95rem; font-weight: 400; line-height: 1; opacity: 0.75;
+                font-variant-numeric: tabular-nums;
+                animation: appear 0.2s 0.3s backwards;
+            }
+            @keyframes appear { from { opacity: 0; } }
+            @keyframes turn { to { transform: rotate(1turn); } }
+            @media (prefers-reduced-motion: reduce) { #loading-circle::before { animation: none; border-color: transparent; } }
+            #loading-failed { display: none; font-size: 1rem; font-weight: 400; text-align: center; }
+            #loading-failed button { font: inherit; margin-top: 0.75rem; padding: 0.5rem 1rem; cursor: pointer; }
+            #loading.failed #loading-circle { height: auto; }
+            #loading.failed #loading-circle::before, #loading.failed #loading-circle::after,
+            #loading.failed #loading-percent { display: none; }
+            #loading.failed #loading-failed { display: block; }
             #main:not(:empty) + #loading { display: none; }
         </style>
     </head>
     <body>
         <div id="main"></div>
-        <div id="loading">Yomeru</div>
+        <div id="loading">
+            <div id="loading-circle" role="progressbar" aria-label="Loading">
+                Yomeru
+                <div id="loading-percent"></div>
+            </div>
+            <div id="loading-failed" role="alert">
+                Couldn't load Yomeru.<br>
+                <button onclick="location.reload()">Reload</button>
+            </div>
+        </div>
     </body>
 </html>
