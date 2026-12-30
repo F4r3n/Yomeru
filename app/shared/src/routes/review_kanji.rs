@@ -328,8 +328,8 @@ pub(crate) fn KanjiReview() -> Element {
     } else {
         this_rating
     };
-    // Draws the card again: the answer hidden but for its strokes, traced
-    // (the guide can be turned off), checked again on Check.
+    // Draws the card again: the answer hidden, the pad empty (the guide can
+    // be turned on), checked again on Check.
     let can_guide = reference.is_some();
     let mut retry = move || {
         if !*retried.peek() {
@@ -337,7 +337,7 @@ pub(crate) fn KanjiReview() -> Element {
             retried.set(true);
         }
         drawn.write().clear();
-        guide.set(can_guide);
+        guide.set(false);
         retrying.set(true);
     };
 
@@ -482,7 +482,7 @@ fn kanji_facts(k: &KanjiEntry) -> String {
 }
 
 /// A kanji opened in a list: its details ([`KanjiBack`]), or a pad to
-/// practise drawing it ([`DrawPractice`]).
+/// practise drawing it ([`DrawPractice`]), its guide shown except in review.
 #[component]
 pub(crate) fn KanjiDetail(
     kanji: char,
@@ -507,7 +507,7 @@ pub(crate) fn KanjiDetail(
             }
         }
         if d {
-            DrawPractice { kanji }
+            DrawPractice { kanji, guide_on: lookup_from.is_some() }
         } else {
             KanjiBack { info, used_in }
             if let Some((route, label)) = lookup_from {

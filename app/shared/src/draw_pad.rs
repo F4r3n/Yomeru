@@ -259,13 +259,14 @@ pub(crate) fn CheckControls(
 
 /// Practice outside review: draw `kanji`, then Check shows its strokes over
 /// the drawing, marked, and Again clears it. Nothing is graded or scheduled.
+/// `guide_on` is whether the guide starts shown.
 #[component]
-pub(crate) fn DrawPractice(kanji: char) -> Element {
+pub(crate) fn DrawPractice(kanji: char, guide_on: bool) -> Element {
     let mut strokes = use_signal(Vec::<Vec<Point>>::new);
     let mut checked = use_signal(|| false);
     // The stroke order shown by the ▶, nothing checked.
     let mut order = use_signal(|| false);
-    let mut guide = use_signal(|| false);
+    let mut guide = use_signal(|| guide_on);
     let reference = use_resource(move || async move {
         match crate::dict::kanji_strokes(kanji).await {
             Ok(s) => s,
