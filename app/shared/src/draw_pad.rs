@@ -257,6 +257,15 @@ pub(crate) fn CheckControls(
     }
 }
 
+/// The strokes of `kanji` to draw it against; `None` if KanjiVG lacks it or
+/// the lookup failed (logged).
+pub(crate) async fn load_strokes(kanji: char) -> Option<Vec<Stroke>> {
+    crate::dict::kanji_strokes(kanji).await.unwrap_or_else(|e| {
+        log::warn!("[yomeru] kanji_strokes({kanji}) failed: {e}");
+        None
+    })
+}
+
 /// Practice outside review: draw `kanji`, then Check shows its strokes over
 /// the drawing, marked, and Again clears it. Nothing is graded or scheduled.
 /// `guide_on` is whether the guide starts shown.
@@ -267,21 +276,18 @@ pub(crate) fn DrawPractice(kanji: char, guide_on: bool) -> Element {
     // The stroke order shown by the ▶, nothing checked.
     let mut order = use_signal(|| false);
     let mut guide = use_signal(|| guide_on);
-    let reference = use_resource(move || async move {
-        match crate::dict::kanji_strokes(kanji).await {
-            Ok(s) => s,
-            Err(e) => {
-                log::warn!("[yomeru] kanji_strokes({kanji}) failed: {e}");
-                None
-            }
-        }
-    });
+    let reference = use_resource(move || load_strokes(kanji));
     let Some(reference) = reference.read().clone() else {
         return rsx! { div { class: "loading", "Loading strokes…" } };
     };
     if reference.is_none() {
         return rsx! { div { class: "muted", "No stroke data for {kanji}." } };
     }
+    let mut restart = move || {
+        strokes.write().clear();
+        checked.set(false);
+        order.set(false);
+    };
     let is_checked = *checked.read();
     let result = is_checked
         .then(|| check_drawing(&strokes.read(), reference.as_deref()))
@@ -294,22 +300,14 @@ pub(crate) fn DrawPractice(kanji: char, guide_on: bool) -> Element {
                 reference,
                 guide: *guide.read(),
                 check: result,
-                on_restart: move |_| {
-                    strokes.write().clear();
-                    checked.set(false);
-                    order.set(false);
-                },
+                on_restart: move |_| restart(),
                 on_play: move |_| order.set(true),
             }
             if is_checked {
                 div { class: "row draw-pad-actions",
                     button {
                         class: "primary",
-                        onclick: move |_| {
-                            strokes.write().clear();
-                            checked.set(false);
-                            order.set(false);
-                        },
+                        onclick: move |_| restart(),
                         "Again"
                     }
                 }

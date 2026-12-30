@@ -8,8 +8,8 @@ use dioxus::prelude::*;
 use kanjidic_types::{KanjiEntry, KanjiPart, part_meanings};
 
 use crate::app::Route;
-use crate::dict::{kanji_for, kanji_strokes};
-use crate::draw_pad::{CheckControls, DrawPad, DrawPractice, Point, check_drawing};
+use crate::dict::kanji_for;
+use crate::draw_pad::{CheckControls, DrawPad, DrawPractice, Point, check_drawing, load_strokes};
 use crate::drill_log;
 use crate::icons::{Icon, IconName};
 use crate::idb::{Deck, KanjiMode, count_due_kanji, get_due_kanji_cards};
@@ -180,13 +180,7 @@ pub(crate) fn KanjiReview() -> Element {
             return None;
         }
         let kanji = card.kanji_char()?;
-        match kanji_strokes(kanji).await {
-            Ok(s) => s.map(|s| (kanji, s)),
-            Err(e) => {
-                warn!("kanji_strokes({kanji}) failed: {e}");
-                None
-            }
-        }
+        load_strokes(kanji).await.map(|s| (kanji, s))
     });
 
     // What the user drew on the writing card on screen; blank for each card.
