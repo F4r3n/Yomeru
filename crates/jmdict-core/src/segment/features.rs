@@ -70,20 +70,41 @@ fn hash_str(s: &str) -> u64 {
     })
 }
 
-/// The script of a surface: 0 kana only, 1 katakana only, 2 kanji only, 3
-/// mixed.
-fn script(chars: &[char]) -> u64 {
+/// The script of a surface. The numbers are part of the feature keys:
+/// changing one needs the weights trained again.
+#[derive(Clone, Copy)]
+#[repr(u64)]
+pub(super) enum Script {
+    /// Hiragana, or both kana.
+    Kana = 0,
+    Katakana = 1,
+    Kanji = 2,
+    Mixed = 3,
+}
+
+impl Script {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Kana => "kana",
+            Self::Katakana => "katakana",
+            Self::Kanji => "kanji",
+            Self::Mixed => "mixed",
+        }
+    }
+}
+
+fn script(chars: &[char]) -> Script {
     if chars
         .iter()
         .all(|&c| japanese_utils::is_katakana(c) || c == 'ー')
     {
-        1
+        Script::Katakana
     } else if chars.iter().all(|&c| japanese_utils::is_kana(c)) {
-        0
+        Script::Kana
     } else if chars.iter().all(|&c| japanese_utils::is_kanji(c)) {
-        2
+        Script::Kanji
     } else {
-        3
+        Script::Mixed
     }
 }
 
@@ -129,7 +150,7 @@ pub(super) struct Info {
     /// Its function word's key, if it is one: its own last feature, and
     /// what its pairs read.
     pub(super) lex: Option<u64>,
-    script: u64,
+    script: Script,
     /// Its length, up to 4.
     len: u64,
     conjugated: bool,
@@ -167,7 +188,7 @@ fn flags(node: &Node) -> [bool; 7] {
 #[derive(Clone, Copy)]
 pub(super) enum Feat {
     Class(usize),
-    Script(usize, u64),
+    Script(usize, Script),
     Len(usize, u64),
     Conj(usize, bool),
     Freq(usize, u64),
@@ -186,7 +207,7 @@ impl Feat {
         let s = |s: usize| s as u64;
         match self {
             Self::Class(c) => key(T_CLASS, &[s(c)]),
-            Self::Script(c, v) => key(T_SCRIPT, &[s(c), v]),
+            Self::Script(c, v) => key(T_SCRIPT, &[s(c), v as u64]),
             Self::Len(c, v) => key(T_LEN, &[s(c), v]),
             Self::Conj(c, v) => key(T_CONJ, &[s(c), u64::from(v)]),
             Self::Freq(c, v) => key(T_FREQ, &[s(c), v]),
@@ -205,11 +226,7 @@ impl Feat {
     pub(super) fn name(self, word: impl Fn(u64) -> String) -> String {
         match self {
             Self::Class(c) => format!("class {}", state_name(c)),
-            Self::Script(c, v) => format!(
-                "{} script {}",
-                state_name(c),
-                ["kana", "katakana", "kanji", "mixed"][v as usize]
-            ),
+            Self::Script(c, v) => format!("{} script {}", state_name(c), v.name()),
             Self::Len(c, v) => format!("{} len {v}", state_name(c)),
             Self::Conj(c, v) => format!("{} conjugated {v}", state_name(c)),
             Self::Freq(c, v) => format!("{} freq band {v}", state_name(c)),
