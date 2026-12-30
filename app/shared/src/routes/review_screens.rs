@@ -312,8 +312,8 @@ pub(crate) fn TroubleList(
         total.min(DRILL_BATCH)
     };
     rsx! {
-        div { class: "card", style: "margin-top: 16px;",
-            div { class: "row", style: "justify-content: space-between; margin-bottom: 8px;",
+        div { class: "card", style: "margin-top: var(--space-4);",
+            div { class: "row", style: "justify-content: space-between; margin-bottom: var(--space-2);",
                 div { class: "section-title", style: "margin-bottom: 0;", "Trouble {many} · {total}" }
                 button { class: "outline", onclick: move |_| on_drill.call(()),
                     Icon { name: IconName::Play, size: 14 }
@@ -341,7 +341,7 @@ pub(crate) fn TroubleList(
                 }
             }
             if total > DRILL_BATCH {
-                div { style: "text-align: center; margin-top: 8px;",
+                div { style: "text-align: center; margin-top: var(--space-2);",
                     button { class: "link",
                         onclick: move |_| on_toggle_all.call(()),
                         if show_all { "Show less" } else { "Show all ({total})" }
@@ -408,7 +408,7 @@ pub(crate) fn recap(
                 }
             }
         }
-        div { class: "row", style: "justify-content: center; gap: 8px; margin-top: 16px;",
+        div { class: "row", style: "justify-content: center; gap: var(--space-2); margin-top: var(--space-4);",
             if session.can_undo() {
                 UndoButton { disabled: *session.saving.read(), on_undo: move |_| undo() }
             }
@@ -429,7 +429,7 @@ fn RecapList(
         div { class: "card",
             div { class: "{title_class}", "{title}" }
             if results.is_empty() {
-                div { class: "muted", style: "font-size: 13px;", "{empty}" }
+                div { class: "muted", style: "font-size: var(--text-sm);", "{empty}" }
             } else {
                 div { class: "word-rows",
                     for r in results {

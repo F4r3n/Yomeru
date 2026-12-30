@@ -148,7 +148,7 @@ pub fn ReviewTab() -> Element {
     };
     rsx! {
         div {
-            div { class: "subtabs", style: "margin-bottom: 14px;",
+            div { class: "subtabs", style: "margin-bottom: var(--space-4);",
                 TabButton { active: current == ReviewKind::Words, onclick: move |_| select(ReviewKind::Words), label: label("Words", words) }
                 TabButton { active: current == ReviewKind::Kanji, onclick: move |_| select(ReviewKind::Kanji), label: label("Kanji", kanji) }
                 TabButton { active: current == ReviewKind::Grammar, onclick: move |_| select(ReviewKind::Grammar), label: label("Grammar", grammar) }
@@ -538,7 +538,7 @@ fn WordReview() -> Element {
                                             div { class: "muted", "No definition available." }
                                         } else {
                                             for (gi, g) in recall_glosses.iter().enumerate() {
-                                                div { style: "margin: 4px 0;",
+                                                div { style: "margin: var(--space-1) 0;",
                                                     span { class: "num", "{gi + 1}." }
                                                     "{g}"
                                                 }
@@ -571,7 +571,7 @@ fn WordReview() -> Element {
                                 }
                             }
 
-                            div { style: "margin-top: 16px;",
+                            div { style: "margin-top: var(--space-4);",
                                 if !show_back_v {
                                     ShowAnswerButton { on_reveal: move |_| reveal_answer() }
                                 } else {
@@ -702,7 +702,7 @@ fn BackContent(
                                     rsx! { div {} }
                                 } else {
                                     rsx! {
-                                        div { style: "margin: 8px 0;",
+                                        div { style: "margin: var(--space-2) 0;",
                                             if !sense.pos.is_empty() {
                                                 div { class: "pos", "{pos_list(&sense.pos)}" }
                                             }

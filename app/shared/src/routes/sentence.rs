@@ -253,7 +253,7 @@ pub fn SentenceBreakdownPage() -> Element {
             if let Some(err) = error.read().clone() {
                 div { class: "card error", "Couldn't read the sentence: {err}" }
             }
-            div { class: "hero-search sentence-box", style: "margin-bottom: 14px;",
+            div { class: "hero-search sentence-box", style: "margin-bottom: var(--space-4);",
                 textarea {
                     class: "sentence-input",
                     lang: "ja",
@@ -784,7 +784,7 @@ fn GrammarList(
     let mut unfolded = use_signal(|| false);
     if grammar.is_empty() {
         return rsx! {
-            div { class: "muted", style: "font-size: 13px;", "No grammar point found in this sentence." }
+            div { class: "muted", style: "font-size: var(--text-sm);", "No grammar point found in this sentence." }
         };
     }
     let on_sentence: Vec<(usize, usize)> = blocks(&chars, &words, &grammar)

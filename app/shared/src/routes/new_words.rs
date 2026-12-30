@@ -345,7 +345,7 @@ fn EntryDetail(seq: u32) -> Element {
                             for gloss in sense.glosses.iter() {
                                 div { class: "gloss",
                                     if sense_count > 1 {
-                                        span { class: "muted", style: "margin-right: 4px;", "{si + 1}." }
+                                        span { class: "muted", style: "margin-right: var(--space-1);", "{si + 1}." }
                                     }
                                     "{gloss.text}"
                                 }

@@ -395,7 +395,7 @@ pub(crate) fn KanjiReview() -> Element {
                     KanjiDetail { key: "{kanji}", kanji, info: entry, used_in }
                 }
             }
-            div { style: "margin-top: 16px;",
+            div { style: "margin-top: var(--space-4);",
                 if !show_back_v {
                     ShowAnswerButton { on_reveal: move |_| reveal() }
                 } else if !retrying_v {

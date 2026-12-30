@@ -48,7 +48,7 @@ pub fn SettingsTab() -> Element {
     let current = *section.read();
     rsx! {
         div {
-            div { class: "subtabs", style: "margin-bottom: 14px;",
+            div { class: "subtabs", style: "margin-bottom: var(--space-4);",
                 for s in SettingsSection::ALL {
                     TabButton {
                         active: current == s,
@@ -387,17 +387,17 @@ fn SyncSettings() -> Element {
             // Sync
             div { class: "card",
                 div { class: "section-title", "Sync" }
-                h3 { style: "margin-bottom: 4px;",
+                h3 { style: "margin-bottom: var(--space-1);",
                     "Sync server "
                     if has_token && health.session_expired() {
-                        span { class: "badge fail", style: "margin-left: 8px;", "Session expired" }
+                        span { class: "badge fail", style: "margin-left: var(--space-2);", "Session expired" }
                     } else if has_token {
-                        span { class: "badge active", style: "margin-left: 8px;", "Connected" }
+                        span { class: "badge active", style: "margin-left: var(--space-2);", "Connected" }
                     } else {
-                        span { class: "badge", style: "margin-left: 8px;", "Not connected" }
+                        span { class: "badge", style: "margin-left: var(--space-2);", "Not connected" }
                     }
                 }
-                p { class: "muted", style: "font-size: 13px; margin-bottom: 14px;",
+                p { class: "muted", style: "font-size: var(--text-sm); margin-bottom: var(--space-4);",
                     "Enter the server URL and email. A one-time code is emailed for auth. "
                     Link { to: Route::Privacy {}, class: "link", "Privacy policy" }
                 }
@@ -420,7 +420,7 @@ fn SyncSettings() -> Element {
                 }
 
                 if !*otp_sent.read() {
-                    div { class: "row", style: "gap: 8px;",
+                    div { class: "row", style: "gap: var(--space-2);",
                         button { class: "outline",
                             onclick: request_otp,
                             disabled: *sync_busy.read(),
@@ -436,7 +436,7 @@ fn SyncSettings() -> Element {
                 } else {
                     div { class: "form-row",
                         label { "Verification code" }
-                        div { class: "row", style: "gap: 8px;",
+                        div { class: "row", style: "gap: var(--space-2);",
                             input {
                                 r#type: "text", inputmode: "numeric", maxlength: "6",
                                 placeholder: "000000",
@@ -451,7 +451,7 @@ fn SyncSettings() -> Element {
                                 if *sync_busy.read() { "Verifying…" } else { "Verify" }
                             }
                         }
-                        div { class: "row", style: "gap: 8px; align-items: baseline;",
+                        div { class: "row", style: "gap: var(--space-2); align-items: baseline;",
                             span { class: "hint", "Check your email for the 6-digit code." }
                             button {
                                 class: "link",
@@ -466,13 +466,13 @@ fn SyncSettings() -> Element {
                     }
                 }
                 if let Some((msg, err)) = sync_status.read().clone() {
-                    div { style: "margin-top: 10px;",
+                    div { style: "margin-top: var(--space-3);",
                         span { class: if err { "error" } else { "ok" }, "{msg}" }
                     }
                 }
                 if consent_missing {
                     hr { class: "divider" }
-                    div { class: "row", style: "gap: 12px; align-items: center; flex-wrap: wrap;",
+                    div { class: "row", style: "gap: var(--space-3); align-items: center; flex-wrap: wrap;",
                         span { class: "error",
                             "Sync is paused: Yomeru needs your permission to send your email and sign-in data to the server."
                         }
@@ -484,11 +484,11 @@ fn SyncSettings() -> Element {
             // Backup
             div { class: "card",
                 div { class: "section-title", "Backup" }
-                h3 { style: "margin-bottom: 4px;", "Backup & restore" }
-                p { class: "muted", style: "font-size: 13px; margin-bottom: 14px;",
+                h3 { style: "margin-bottom: var(--space-1);", "Backup & restore" }
+                p { class: "muted", style: "font-size: var(--text-sm); margin-bottom: var(--space-4);",
                     "Export cards as JSON. Import merges; existing cards are kept."
                 }
-                div { class: "row", style: "gap: 12px; flex-wrap: wrap;",
+                div { class: "row", style: "gap: var(--space-3); flex-wrap: wrap;",
                     button { onclick: export_json, "↓ Export JSON" }
                     input {
                         r#type: "file", accept: "application/json,.json",
@@ -497,7 +497,7 @@ fn SyncSettings() -> Element {
                     }
                 }
                 if let Some((msg, err)) = backup_status.read().clone() {
-                    div { style: "margin-top: 10px;",
+                    div { style: "margin-top: var(--space-3);",
                         span { class: if err { "error" } else { "ok" }, "{msg}" }
                     }
                 }
@@ -507,15 +507,15 @@ fn SyncSettings() -> Element {
             if has_token || delete_status.read().is_some() {
                 div { class: "card",
                     div { class: "section-title", "Account" }
-                    h3 { style: "margin-bottom: 4px;", "Delete account" }
-                    p { class: "muted", style: "font-size: 13px; margin-bottom: 14px;",
+                    h3 { style: "margin-bottom: var(--space-1);", "Delete account" }
+                    p { class: "muted", style: "font-size: var(--text-sm); margin-bottom: var(--space-4);",
                         "Erases your cards, review history and settings from the sync server, for every device, after a code sent by email. The cards on this device are kept."
                     }
                     if has_token {
                         if *delete_pending.read() {
                             div { class: "form-row",
                                 label { "Deletion code" }
-                                div { class: "row", style: "gap: 8px; flex-wrap: wrap;",
+                                div { class: "row", style: "gap: var(--space-2); flex-wrap: wrap;",
                                     input {
                                         r#type: "text", inputmode: "numeric", maxlength: "6",
                                         placeholder: "000000",
@@ -548,7 +548,7 @@ fn SyncSettings() -> Element {
                         }
                     }
                     if let Some((msg, err)) = delete_status.read().clone() {
-                        div { style: "margin-top: 10px;",
+                        div { style: "margin-top: var(--space-3);",
                             span { class: if err { "error" } else { "ok" }, "{msg}" }
                         }
                     }
@@ -657,8 +657,8 @@ fn ReviewSettings() -> Element {
         // Scheduler
         div { class: "card",
             div { class: "section-title", "Scheduler" }
-            h3 { style: "margin-bottom: 4px;", "Review tuning" }
-            p { class: "muted", style: "font-size: 13px; margin-bottom: 14px;",
+            h3 { style: "margin-bottom: var(--space-1);", "Review tuning" }
+            p { class: "muted", style: "font-size: var(--text-sm); margin-bottom: var(--space-4);",
                 "FSRS knobs that affect how often cards reappear."
             }
 
@@ -673,7 +673,7 @@ fn ReviewSettings() -> Element {
                 span { class: "hint",
                     "0 = never graduate (recommended) · e.g. 365 = 1 year. A graduated card is never tested again."
                 }
-                div { class: "row", style: "gap: 8px;",
+                div { class: "row", style: "gap: var(--space-2);",
                     button { class: "link", onclick: on_reactivate, "Return graduated cards to review" }
                     if let Some((msg, err)) = graduated_status.read().clone() {
                         span { class: if err { "error" } else { "ok" }, "{msg}" }
@@ -718,7 +718,7 @@ fn ReviewSettings() -> Element {
                     }
                     "Optimizing fits the model to how you remember. Needs a sync account and a few weeks of reviews."
                 }
-                div { class: "row", style: "gap: 8px;",
+                div { class: "row", style: "gap: var(--space-2);",
                     button { class: "outline",
                         disabled: !has_token || *fsrs_busy.read(),
                         onclick: on_optimize,
@@ -734,7 +734,7 @@ fn ReviewSettings() -> Element {
                     span { class: if err { "error" } else { "ok" }, "{msg}" }
                 }
             }
-            div { class: "row", style: "margin-top: 6px;",
+            div { class: "row", style: "margin-top: var(--space-2);",
                 button { class: "primary", onclick: save_settings, "Save changes" }
                 if saved_flag {
                     span { class: "ok", "✓ Saved" }

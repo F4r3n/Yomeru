@@ -617,7 +617,7 @@ fn LookupListPane() -> Element {
                 div { class: "card error", "Lookup error: {err}" }
             }
 
-            div { class: "hero-search", style: "margin-bottom: 10px;",
+            div { class: "hero-search", style: "margin-bottom: var(--space-3);",
                 for (generation, seed) in std::iter::once(input_seed.read().clone()) {
                     input {
                         key: "{generation}",
@@ -631,7 +631,7 @@ fn LookupListPane() -> Element {
             }
             div { class: "row lookup-under",
                 if show_converted {
-                    span { class: "muted", style: "font-size: 12px;", "Reading as" }
+                    span { class: "muted", style: "font-size: var(--text-xs);", "Reading as" }
                     span { class: "pill", "{target}" }
                 }
                 BreakDownButton {
@@ -676,7 +676,7 @@ fn LookupListPane() -> Element {
                 }
             } else if !history.read().is_empty() {
                 div { class: "card",
-                    div { class: "row", style: "justify-content: space-between; margin-bottom: 10px;",
+                    div { class: "row", style: "justify-content: space-between; margin-bottom: var(--space-3);",
                         span { class: "section-title", style: "margin: 0;", "Recent searches" }
                         button { onclick: on_clear_history, "Clear" }
                     }

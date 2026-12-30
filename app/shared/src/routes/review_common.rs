@@ -210,7 +210,7 @@ pub(crate) fn RateButtons(
 ) -> Element {
     rsx! {
         if failed {
-            div { class: "error", role: "alert", style: "margin-bottom: 8px;",
+            div { class: "error", role: "alert", style: "margin-bottom: var(--space-2);",
                 "Couldn't save your answer. Rate the card again to retry."
             }
         }

@@ -31,8 +31,8 @@ pub fn PrivacyPage() -> Element {
         div { class: "privacy",
             div { class: "card",
                 div { class: "section-title", "Privacy policy" }
-                h3 { style: "margin-bottom: 4px;", "Your data in Yomeru" }
-                p { class: "muted", style: "font-size: 13px;", "Last updated {UPDATED}." }
+                h3 { style: "margin-bottom: var(--space-1);", "Your data in Yomeru" }
+                p { class: "muted", style: "font-size: var(--text-sm);", "Last updated {UPDATED}." }
 
                 h4 { "Who is responsible" }
                 if server_url.is_empty() {

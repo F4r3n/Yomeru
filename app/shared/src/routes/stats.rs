@@ -235,7 +235,7 @@ pub fn StatsTab() -> Element {
 
     rsx! {
         div {
-            div { class: "subtabs", style: "margin-bottom: 14px;",
+            div { class: "subtabs", style: "margin-bottom: var(--space-4);",
                 TabButton { active: shown.is_none(), onclick: move |_| kind.set(None), label: "All" }
                 TabButton { active: shown == Some(CardKind::Word), onclick: move |_| kind.set(Some(CardKind::Word)), label: "Words" }
                 TabButton { active: shown == Some(CardKind::Kanji), onclick: move |_| kind.set(Some(CardKind::Kanji)), label: "Kanji" }

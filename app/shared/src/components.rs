@@ -21,7 +21,7 @@ pub fn ShowMore(more: usize, onclick: EventHandler<MouseEvent>) -> Element {
         return rsx! {};
     }
     rsx! {
-        div { style: "text-align: center; margin-top: 8px;",
+        div { style: "text-align: center; margin-top: var(--space-2);",
             button { class: "link", onclick: move |e| onclick.call(e), "Show {more.min(PAGE)} more" }
         }
     }
@@ -220,9 +220,9 @@ pub fn EntryCard(
                     s.call(());
                 }
             },
-            div { class: "row", style: "justify-content: space-between; align-items: baseline; margin-bottom: 10px;",
+            div { class: "row", style: "justify-content: space-between; align-items: baseline; margin-bottom: var(--space-3);",
                 div {
-                    div { class: "row", style: "align-items: baseline; gap: 8px;",
+                    div { class: "row", style: "align-items: baseline; gap: var(--space-2);",
                         div { class: "headword", "{title}" }
                         if let Some(k) = sub_kanji {
                             div { class: "kanji-sub", "{k}" }
@@ -235,7 +235,7 @@ pub fn EntryCard(
                         div { class: "reading", "{reading}" }
                     }
                 }
-                div { class: "row", style: "gap: 8px; align-items: baseline;",
+                div { class: "row", style: "gap: var(--space-2); align-items: baseline;",
                 if let Some(known) = known_handler {
                     button {
                         class: "outline",
@@ -352,7 +352,7 @@ pub fn EntryCard(
                             for gloss in sense.glosses.iter() {
                                 div { class: "gloss",
                                     if sense_count > 1 {
-                                        span { class: "muted", style: "margin-right: 4px;", "{si + 1}." }
+                                        span { class: "muted", style: "margin-right: var(--space-1);", "{si + 1}." }
                                     }
                                     "{gloss.text}"
                                 }

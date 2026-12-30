@@ -272,7 +272,7 @@ fn Settings(train: Train, s: Setup, total: usize, offered: Vec<Offered>) -> Elem
                     }
                 }
                 if s.discover && s.size == SessionSize::All {
-                    div { class: "muted", style: "font-size: 13px; margin-top: 6px;",
+                    div { class: "muted", style: "font-size: var(--text-sm); margin-top: var(--space-2);",
                         "At most {MAX_NEW} new points at once."
                     }
                 }
@@ -295,7 +295,7 @@ fn Settings(train: Train, s: Setup, total: usize, offered: Vec<Offered>) -> Elem
                             }
                         }
                     }
-                    div { class: "muted", style: "font-size: 13px; margin-top: 6px;",
+                    div { class: "muted", style: "font-size: var(--text-sm); margin-top: var(--space-2);",
                         match s.with {
                             AnswerWith::Blank => "Fill in the point, in its sentence.",
                             AnswerWith::StepUp => "Fill a point's blank; once it's right, write a whole sentence with it.",
@@ -329,7 +329,7 @@ fn PointPicker(train: Train, offered: Vec<Offered>) -> Element {
     let offered_seqs: Vec<u32> = offered.iter().map(|(_, p, _)| p.seq).collect();
     let none_ticked = offered_seqs.iter().all(|q| skipped.read().contains(q));
     rsx! {
-                div { class: "row", style: "gap: 16px;",
+                div { class: "row", style: "gap: var(--space-4);",
                     button { class: "link",
                         "aria-expanded": *train.show_points.read(),
                         onclick: move |_| show_points.toggle(),

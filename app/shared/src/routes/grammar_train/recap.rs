@@ -107,7 +107,7 @@ pub(super) fn Recap(
         if !asked.is_empty() {
             div { class: "card",
                 if choosing {
-                    div { class: "muted", style: "font-size: 13px;", "Tick the points to keep in your deck." }
+                    div { class: "muted", style: "font-size: var(--text-sm);", "Tick the points to keep in your deck." }
                 }
                 div { class: "word-rows",
                     for p in asked.clone() {
@@ -141,13 +141,13 @@ pub(super) fn Recap(
             div { class: "card error", "Couldn't add the points: {e}" }
         }
         if let Some(n) = *staged.read() {
-            div { class: "helper", style: "text-align: center; margin-top: 12px;",
+            div { class: "helper", style: "text-align: center; margin-top: var(--space-3);",
                 "{n} staged. Accept them in "
                 Link { to: Route::NewGrammar {}, "Staged" }
                 " to start reviewing."
             }
         }
-        div { class: "row", style: "justify-content: center; gap: 8px; margin-top: 16px; flex-wrap: wrap;",
+        div { class: "row", style: "justify-content: center; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap;",
             if !missed.is_empty() && !choosing {
                 button { class: "outline",
                     onclick: move |_| on_retry.call(missed.clone()),
