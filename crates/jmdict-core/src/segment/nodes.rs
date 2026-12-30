@@ -510,16 +510,16 @@ fn verb_stems(here: &mut Vec<Node>, before: char, rest: &[char]) {
 /// its own (新型|インフルエンザ, 小型|トラック): the learner reads them
 /// apart, and 型 is a grammar point.
 fn mixed_compound(surface: &str) -> bool {
-    let chars: Vec<char> = surface.chars().collect();
-    let Some(cut) = chars.windows(2).position(
-        |w| matches!(w, [a, b] if japanese_utils::is_kanji(*a) && japanese_utils::is_katakana(*b)),
-    ) else {
+    let Some((head, tail)) = surface
+        .find(japanese_utils::is_katakana)
+        .and_then(|cut| surface.split_at_checked(cut))
+    else {
         return false;
     };
-    let (head, tail) = chars.split_at(cut + 1);
-    let word = |cs: &[char]| !crate::lookup(&cs.iter().collect::<String>()).is_empty();
-    head.iter().all(|&c| japanese_utils::is_kanji(c))
-        && tail.iter().all(|&c| japanese_utils::is_katakana(c))
+    let word = |s: &str| !crate::lookup(s).is_empty();
+    !head.is_empty()
+        && head.chars().all(japanese_utils::is_kanji)
+        && tail.chars().all(japanese_utils::is_katakana)
         && word(head)
         && word(tail)
 }

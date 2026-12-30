@@ -31,7 +31,7 @@ fn shared_len(a: &str, b: &str) -> usize {
 /// A ます-stem after お: kanji then at most three kana, or two or three
 /// kana alone (before する, see the caller), the last an i- or e-row sound (待ち, 出かけ, かけ).
 fn is_verb_stem(stem: &str) -> bool {
-    let kana: String = stem.chars().skip_while(|&c| is_kanji(c)).collect();
+    let kana = stem.trim_start_matches(is_kanji);
     let head = stem.chars().count() - kana.chars().count();
     // A stem written in kana (おかけする) has 2 or 3 kana; the caller
     // takes it only before する or いたす.

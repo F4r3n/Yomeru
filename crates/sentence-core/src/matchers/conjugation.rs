@@ -129,12 +129,11 @@ fn has_object(text: &Text<'_>, w: &Word) -> bool {
 /// Whether a command ending at `end` ends its sentence or is quoted
 /// (自作せよと, 来いよ): 含め、 and 刺され、 mid-sentence are stems.
 fn ends_command(chars: &[char], end: usize) -> bool {
-    // Two chars hold the longest of the quote's words (って).
-    let next: String = chars.iter().skip(end).take(2).collect();
     ends_sentence(chars, end)
-        || ["と", "って", "よ", "や", "ね"]
-            .iter()
-            .any(|k| next.starts_with(k))
+        || matches!(
+            chars.get(end..),
+            Some(['と' | 'よ' | 'や' | 'ね', ..] | ['っ', 'て', ..])
+        )
 }
 
 /// The forms `w` shows: its deinflection's, with a lexical causative's
@@ -262,10 +261,10 @@ impl Analyzer<'_> {
                         && c.end() <= m.end()
                         && (m.start, m.len) != (c.start, c.len)
                         && {
-                            let t: String = text.chars.iter().skip(m.start).take(m.len).collect();
+                            let t = text.slice(m.start, m.end()).unwrap_or_default();
                             !t.ends_with("くれ")
                                 && (self.dict
-                            .lookup(&t)
+                            .lookup(t)
                             .iter()
                             .any(|e| m.entries.iter().any(|x| x.id == e.id))
                             // Or conjugated itself: the いけなかった of

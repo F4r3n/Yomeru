@@ -184,16 +184,15 @@ pub struct Candidate {
 /// tuning the costs.
 #[doc(hidden)]
 pub fn candidates_at(sentence: &str, at: usize, costs: &Costs) -> Vec<Candidate> {
-    let chars: Vec<char> = sentence.chars().collect();
-    let rest = chars.get(at..).unwrap_or_default();
-    let run = word_run(rest);
+    let rest: Vec<char> = sentence.chars().skip(at).collect();
+    let run = word_run(&rest);
     if run.is_empty() {
         return Vec::new();
     }
     let mut walk = FstWalk::default();
     let mut deinflector = deinflect::Deinflector::default();
     let mut found = candidates(costs, run, &mut walk, &mut deinflector);
-    mid_imperative(costs, &mut found, rest);
+    mid_imperative(costs, &mut found, &rest);
     found
         .into_iter()
         .map(|n| {

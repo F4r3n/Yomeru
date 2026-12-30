@@ -127,10 +127,11 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
             // An い adjective's tail leaves no stray kana: やや|こしい isn't 腰 + い.
             let i_adjective = w.class == Class::Adjective && w.base.ends_with('い');
             let tail_reads = |n: usize| {
-                let rest = tail.chars().skip(n).collect::<Vec<_>>();
-                rest.is_empty()
-                    || rest.len() >= 2
-                    || rest.iter().any(|&c| japanese_utils::is_kanji(c))
+                let mut rest = tail.chars().skip(n);
+                match (rest.next(), rest.next()) {
+                    (Some(lone), None) => japanese_utils::is_kanji(lone),
+                    _ => true,
+                }
             };
             if whole_head
                 && tail_match()
@@ -412,13 +413,10 @@ impl<'s> Text<'s> {
         }
         // A conjugation rewrites the ending only: the text starts like the
         // piece less its last char.
-        let head: String = {
-            let mut c: Vec<char> = piece.chars().collect();
-            c.pop();
-            c.into_iter().collect()
-        };
+        let mut head = piece.chars();
+        head.next_back();
         let rest = self.from(p)?;
-        if !rest.starts_with(&head) {
+        if !rest.starts_with(head.as_str()) {
             return None;
         }
         let mut deinflector = deinflect::Deinflector::default();

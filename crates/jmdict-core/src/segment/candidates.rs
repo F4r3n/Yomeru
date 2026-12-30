@@ -28,14 +28,11 @@ pub(super) fn candidates(
     let mut out = Vec::new();
     // `surface` + る for the conjugated-stem reading, one buffer for all.
     let mut stem_form = String::new();
-    // Byte offset past each prefix of the window, by its length in chars.
-    let ends: Vec<usize> = window
-        .text
-        .char_indices()
-        .map(|(i, c)| i + c.len_utf8())
-        .collect();
-    for (i, &byte_end) in ends.iter().enumerate().rev() {
-        let len = i + 1;
+    // Each prefix of the window, longest first: its length in chars, its
+    // last char and that char's byte offset.
+    let lens = (1..=window.text.chars().count()).rev();
+    for (len, (at, last)) in lens.zip(window.text.char_indices().rev()) {
+        let byte_end = at + last.len_utf8();
         let Some(surface) = window.text.get(..byte_end) else {
             continue;
         };
@@ -45,7 +42,7 @@ pub(super) fn candidates(
         }
         // After the plain readings, which win for the same entry (止まれ is
         // 止まる's imperative before the stem of its potential).
-        if surface.chars().next_back().is_some_and(ends_verb_stem) {
+        if ends_verb_stem(last) {
             window.stem_nodes(deinflector, &mut stem_form, surface, len, &mut out);
         }
         window.contracted_te_nodes(deinflector, surface, len, &mut out);
@@ -249,10 +246,9 @@ impl Window<'_> {
         len: usize,
         out: &mut Vec<Node>,
     ) {
-        let next: String = self.run.iter().skip(len).take(2).collect();
         let te = match surface.chars().next_back() {
-            Some('っ' | 'い') if CONTRACTED_TE.contains(&next.as_str()) => 'て',
-            Some('ん' | 'い') if CONTRACTED_DE.contains(&next.as_str()) => 'で',
+            Some('っ' | 'い') if goes_on_with(self.run, len, &CONTRACTED_TE) => 'て',
+            Some('ん' | 'い') if goes_on_with(self.run, len, &CONTRACTED_DE) => 'で',
             _ => return,
         };
         let te_form = format!("{surface}{te}");
@@ -274,8 +270,7 @@ impl Window<'_> {
     /// An い adjective's stem before すぎる or そう (難し|すぎる,
     /// 楽し|そう), which JMdict lists for only a few (高すぎる).
     fn adjective_stem_nodes(&self, surface: &str, len: usize, out: &mut Vec<Node>) {
-        let next: String = self.run.iter().skip(len).take(2).collect();
-        if !ADJECTIVE_STEM_BEFORE.contains(&next.as_str()) {
+        if !goes_on_with(self.run, len, &ADJECTIVE_STEM_BEFORE) {
             return;
         }
         let form = format!("{surface}い");
@@ -340,6 +335,15 @@ fn everyday_first(read: &mut [Node]) {
             read.swap(i, i + 1 + k);
         }
     }
+}
+
+/// Whether one of `words` is at char `at` of `run`.
+fn goes_on_with(run: &[char], at: usize, words: &[&str]) -> bool {
+    let rest = run.get(at..).unwrap_or_default();
+    words.iter().any(|w| {
+        let mut rest = rest.iter();
+        w.chars().all(|c| rest.next() == Some(&c))
+    })
 }
 
 /// What follows an い adjective's stem, without its い.
@@ -462,16 +466,13 @@ fn unknown_nodes(costs: &Costs, run: &[char], out: &mut Vec<Node>) {
         {
             break;
         }
-        let rest: String = run.iter().skip(len).take(3).collect();
         // Past two kanji, not when a common word of two or more opens it
         // (午後|田中さん); one kanji can't tell 夜|加藤 from 加奈子.
         let common_head = len > 2
             && out
                 .iter()
                 .any(|n| (2..len).contains(&n.len) && n.entry.is_some() && n.cost <= costs.word);
-        if HONORIFICS.iter().any(|h| rest.starts_with(h))
-            && !common_head
-            && !out.iter().any(|n| n.len == len)
+        if goes_on_with(run, len, &HONORIFICS) && !common_head && !out.iter().any(|n| n.len == len)
         {
             out.push(unknown(run, len, costs.unknown_name));
         }

@@ -85,10 +85,12 @@ fn masen_ka_asks(text: &Text<'_>, at: usize) -> bool {
 /// ね, よ or くれ.
 fn request_ends(chars: &[char], after: usize) -> bool {
     let ends = |at: usize| ends_sentence(chars, at);
-    let tail: String = chars.iter().skip(after).take(2).collect();
     ends(after)
-        || (["ね", "よ"].iter().any(|t| tail.starts_with(t)) && ends(after + 1))
-        || (tail == "くれ" && ends(after + 2))
+        || match chars.get(after..) {
+            Some(['ね' | 'よ', ..]) => ends(after + 1),
+            Some(['く', 'れ', ..]) => ends(after + 2),
+            _ => false,
+        }
 }
 
 #[cfg(test)]
