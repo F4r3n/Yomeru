@@ -20,6 +20,10 @@ use crate::types::{CardItem, CardStatus, SrsCard};
 
 const HISTORY_KEY: &str = "lookup_history";
 
+/// The search box's text, kept while the user goes to another page and comes
+/// back, like the Sentence tab's.
+static QUERY: GlobalSignal<String> = Signal::global(String::new);
+
 /// A word another page wants searched as the lookup page opens (the
 /// kanji finder's tray). Taken once, on mount. A process-wide static, not a
 /// thread-local: on Android, Dioxus runs the app from more than one thread,
@@ -262,12 +266,15 @@ fn LookupListPane() -> Element {
     };
     let on_detail_at_render = selected_word.is_some();
 
-    let query = use_signal(|| {
-        SEARCH_ON_OPEN
+    let query = use_hook(|| {
+        let asked = SEARCH_ON_OPEN
             .lock()
             .unwrap_or_else(|e| e.into_inner())
-            .take()
-            .unwrap_or_default()
+            .take();
+        if let Some(word) = asked {
+            *QUERY.write() = word;
+        }
+        QUERY.signal()
     });
     // What the search box shows when it mounts. The box is uncontrolled
     // (`initial_value`, no `value`): echoing `query` back into it on every
@@ -444,12 +451,15 @@ fn LookupListPane() -> Element {
 
     // 100ms debounce on the search input. `use_resource` cancels the prior
     // future (drops it at the sleep await) whenever `query` changes, so only
-    // the last keystroke's lookup actually fires.
+    // the last keystroke's lookup actually fires. Text the box was given, not
+    // typed (the search kept from last time), has nothing to wait for.
     let _debounced = use_resource(move || {
         let q = query.read().clone();
         let mut run_lookup = run_lookup;
         async move {
-            crate::rt::sleep_ms(300).await;
+            if q != input_seed.peek().1 {
+                crate::rt::sleep_ms(300).await;
+            }
             run_lookup(q);
         }
     });
