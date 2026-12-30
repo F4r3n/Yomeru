@@ -571,7 +571,7 @@ fn WordReview() -> Element {
                                 }
                             }
 
-                            div { style: "margin-top: var(--space-4);",
+                            div { class: "review-actions",
                                 if !show_back_v {
                                     ShowAnswerButton { on_reveal: move |_| reveal_answer() }
                                 } else {

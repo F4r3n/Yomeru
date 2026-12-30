@@ -458,7 +458,7 @@ pub(crate) fn GrammarReview() -> Element {
                             on_reveal: move |_| reveal(),
                         }
                     } else {
-                        div { style: "margin-top: var(--space-4);",
+                        div { class: "review-actions",
                             ShowAnswerButton { on_reveal: move |_| reveal() }
                         }
                     }
@@ -487,7 +487,7 @@ pub(crate) fn GrammarReview() -> Element {
                             }
                         }
                     }
-                    div { style: "margin-top: var(--space-4);",
+                    div { class: "review-actions",
                         RateButtons { disabled: in_flight, max: cap, failed, on_rate: rate }
                     }
                 }
@@ -556,7 +556,7 @@ pub(crate) fn GrammarReview() -> Element {
                     }
                 }
             }
-            div { style: "margin-top: var(--space-4);",
+            div { class: "review-actions",
                 if !show_back_v {
                     ShowAnswerButton { on_reveal: move |_| reveal() }
                 } else {
