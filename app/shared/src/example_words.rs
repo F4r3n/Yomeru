@@ -1,12 +1,14 @@
 //! An example sentence whose words open their card in place. The first tap
 //! reads the sentence; the word tapped then shows, under the example, the
-//! grammar points it is part of and its dictionary card. Nothing leaves the
+//! grammar points and expressions (意表をつく) it is part of and its
+//! dictionary card. Nothing leaves the
 //! page, so a review in progress goes on.
 
 use std::collections::{HashMap, HashSet};
 
 use dioxus::logger::tracing::warn;
 use dioxus::prelude::*;
+use jmdict_types::WordEntry;
 
 use crate::audio::AudioButton;
 use crate::components::EntryCard;
@@ -38,12 +40,25 @@ struct Run {
 }
 
 /// What a tap on char `at` opens: the chars it covers (`start`, `len`), the
-/// word there when it has an entry, and the grammar points over it.
+/// word there when it has an entry, and the expressions and grammar points
+/// over it.
 struct Opened {
     start: usize,
     len: usize,
     word: Option<BreakdownWord>,
+    phrases: Vec<BreakdownWord>,
     points: Vec<GrammarEntry>,
+}
+
+impl Opened {
+    /// The entries of the dictionary cards it shows.
+    fn sequences(&self) -> Vec<u32> {
+        self.phrases
+            .iter()
+            .chain(&self.word)
+            .filter_map(|w| Some(w.entry.as_ref()?.sequence))
+            .collect()
+    }
 }
 
 fn opened_at(b: &SentenceBreakdown, at: usize) -> Option<Opened> {
@@ -81,10 +96,18 @@ fn opened_at(b: &SentenceBreakdown, at: usize) -> Option<Opened> {
             .find(|&(s, n)| covers(s, n, at))
             .unwrap_or((at, 1)),
     };
+    // The expressions the word is in, but one that is the word itself.
+    let phrases = b
+        .phrases
+        .iter()
+        .filter(|p| p.start <= start && start + len <= p.start + p.len && len < p.len)
+        .cloned()
+        .collect();
     Some(Opened {
         start,
         len,
         word,
+        phrases,
         points,
     })
 }
@@ -149,7 +172,7 @@ pub fn TappableExample(
     let mut failed = use_signal(|| Option::<String>::None);
     let card_status = use_signal(HashMap::<u32, CardStatus>::new);
     let card_priority = use_signal(HashMap::<u32, u32>::new);
-    let mut locked = use_signal(HashSet::<u32>::new);
+    let locked = use_signal(HashSet::<u32>::new);
 
     let on_tap = use_callback({
         let text = text.clone();
@@ -169,11 +192,10 @@ pub fn TappableExample(
                 spawn(async move {
                     match dict::sentence_breakdown(&text).await {
                         Ok(b) => {
-                            let seq =
-                                opened_at(&b, at).and_then(|o| o.word?.entry.map(|e| e.sequence));
+                            let seqs = opened_at(&b, at).map(|o| o.sequences());
                             breakdown.set(Some((text.clone(), b)));
                             tapped.set(Some((text.clone(), at)));
-                            if let Some(seq) = seq {
+                            for seq in seqs.unwrap_or_default() {
                                 load_status(seq, card_status, card_priority).await;
                             }
                         }
@@ -199,9 +221,9 @@ pub fn TappableExample(
                 tapped.set(None);
                 return;
             }
-            let seq = opened_at(&b, at).and_then(|o| o.word?.entry.map(|e| e.sequence));
+            let seqs = opened_at(&b, at).map(|o| o.sequences());
             tapped.set(Some((text, at)));
-            if let Some(seq) = seq {
+            for seq in seqs.unwrap_or_default() {
                 spawn(load_status(seq, card_status, card_priority));
             }
         }
@@ -311,24 +333,16 @@ pub fn TappableExample(
         }
         if let Some(o) = open {
             div { class: "example-panel",
-                if let Some(w) = o.word.clone() {
-                    {
-                        let surface: String = chars.iter().skip(w.start).take(w.len).collect();
-                        let how: Vec<String> = w.reasons.iter().map(|r| reason_label(r)).collect();
-                        let conjugated = w.base != surface || !how.is_empty();
-                        rsx! {
-                            if conjugated {
-                                div { class: "sentence-form",
-                                    span { lang: "ja", "{surface}" }
-                                    span { class: "muted", " → " }
-                                    span { lang: "ja", "{w.base}" }
-                                    if !how.is_empty() {
-                                        span { class: "sentence-how", {how.join(" · ")} }
-                                    }
-                                }
-                            }
+                for w in o.phrases.iter().cloned() {
+                    div { key: "p{w.start}-{w.len}", class: "example-panel-point",
+                        WordForm { chars: chars.clone(), word: w.clone() }
+                        if let Some(entry) = w.entry {
+                            WordCard { entry, base: w.base, card_status, card_priority, locked }
                         }
                     }
+                }
+                if let Some(word) = o.word.clone() {
+                    WordForm { chars: chars.clone(), word }
                 }
                 for entry in o.points.iter().cloned() {
                     div { key: "{entry.id}", class: "example-panel-point",
@@ -342,48 +356,131 @@ pub fn TappableExample(
                         GrammarEntryCard { entry, on_search }
                     }
                 }
-                if let Some(entry) = o.word.and_then(|w| w.entry.map(|e| (w.base, e))) {
-                    {
-                        let (base, entry) = entry;
-                        let seq = entry.sequence;
-                        rsx! {
-                            EntryCard {
-                                key: "{seq}",
-                                entry,
-                                spelling: Some(base),
-                                on_add: Some(EventHandler::new(move |seq: u32| {
-                                    locked.with_mut(|s| {
-                                        s.insert(seq);
-                                    });
-                                    spawn(add_or_bump(seq, card_status, card_priority));
-                                })),
-                                on_reset: Some(EventHandler::new(move |seq: u32| {
-                                    let mut card_status = card_status;
-                                    spawn(async move {
-                                        if !crate::rt::confirm("Reset this word's SRS progress? This can't be undone.")
-                                            .await
-                                        {
-                                            return;
-                                        }
-                                        if let Err(e) = reset_card(CardItem::Word(seq), now_ms()).await {
-                                            warn!("reset_card(seq={seq}) failed: {e}");
-                                            return;
-                                        }
-                                        schedule_sync();
-                                        card_status.with_mut(|m| {
-                                            m.insert(seq, CardStatus::Active);
-                                        });
-                                    });
-                                })),
-                                on_select: None,
-                                status: card_status.read().get(&seq).copied(),
-                                priority: card_priority.read().get(&seq).copied().unwrap_or(0),
-                                locked: locked.read().contains(&seq),
-                            }
-                        }
+                if let Some((base, entry)) = o.word.and_then(|w| w.entry.map(|e| (w.base, e))) {
+                    WordCard {
+                        key: "{entry.sequence}",
+                        entry,
+                        base,
+                        card_status,
+                        card_priority,
+                        locked,
                     }
                 }
             }
+        }
+    }
+}
+
+/// How `word` stands in the sentence `chars`, when not in its dictionary
+/// form: ついた → つく · past.
+#[component]
+fn WordForm(chars: Vec<char>, word: BreakdownWord) -> Element {
+    let surface: String = chars.iter().skip(word.start).take(word.len).collect();
+    let how: Vec<String> = word.reasons.iter().map(|r| reason_label(r)).collect();
+    if word.base == surface && how.is_empty() {
+        return rsx! {};
+    }
+    rsx! {
+        div { class: "sentence-form",
+            span { lang: "ja", "{surface}" }
+            span { class: "muted", " → " }
+            span { lang: "ja", "{word.base}" }
+            if !how.is_empty() {
+                span { class: "sentence-how", {how.join(" · ")} }
+            }
+        }
+    }
+}
+
+/// The dictionary card of a word or expression of the example, spelled
+/// `base` there, with its deck buttons.
+#[component]
+fn WordCard(
+    entry: WordEntry,
+    base: String,
+    card_status: Signal<HashMap<u32, CardStatus>>,
+    card_priority: Signal<HashMap<u32, u32>>,
+    locked: Signal<HashSet<u32>>,
+) -> Element {
+    let seq = entry.sequence;
+    rsx! {
+        EntryCard {
+            entry,
+            spelling: Some(base),
+            on_add: Some(EventHandler::new(move |seq: u32| {
+                locked.with_mut(|s| {
+                    s.insert(seq);
+                });
+                spawn(add_or_bump(seq, card_status, card_priority));
+            })),
+            on_reset: Some(EventHandler::new(move |seq: u32| {
+                spawn(async move {
+                    if !crate::rt::confirm("Reset this word's SRS progress? This can't be undone.")
+                        .await
+                    {
+                        return;
+                    }
+                    if let Err(e) = reset_card(CardItem::Word(seq), now_ms()).await {
+                        warn!("reset_card(seq={seq}) failed: {e}");
+                        return;
+                    }
+                    schedule_sync();
+                    card_status.with_mut(|m| {
+                        m.insert(seq, CardStatus::Active);
+                    });
+                });
+            })),
+            on_select: None,
+            status: card_status.read().get(&seq).copied(),
+            priority: card_priority.read().get(&seq).copied().unwrap_or(0),
+            locked: locked.read().contains(&seq),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A word with an entry.
+    fn word(start: usize, len: usize, base: &str) -> BreakdownWord {
+        BreakdownWord {
+            start,
+            len,
+            reasons: Vec::new(),
+            base: base.to_owned(),
+            entry: Some(WordEntry {
+                classes: 0,
+                sequence: 1,
+                kanji_forms: vec![],
+                reading_forms: vec![],
+                senses: vec![],
+            }),
+        }
+    }
+
+    #[test]
+    fn a_word_opens_the_expression_it_is_in() {
+        // 君|の|意表|を|ついた
+        let b = SentenceBreakdown {
+            words: vec![
+                word(0, 1, "君"),
+                word(1, 1, "の"),
+                word(2, 2, "意表"),
+                word(4, 1, "を"),
+                word(5, 3, "つく"),
+            ],
+            phrases: vec![word(2, 6, "意表をつく")],
+            ..SentenceBreakdown::default()
+        };
+        let phrases = |at| -> Vec<String> {
+            opened_at(&b, at)
+                .map(|o| o.phrases.into_iter().map(|p| p.base).collect())
+                .unwrap_or_default()
+        };
+        assert!(phrases(0).is_empty());
+        for at in [2, 4, 7] {
+            assert_eq!(phrases(at), ["意表をつく"]);
         }
     }
 }
