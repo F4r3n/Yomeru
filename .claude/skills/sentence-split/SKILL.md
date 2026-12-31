@@ -256,6 +256,19 @@ Grammar points (breakdown):
   (加|野 → 加野; numerals, counters, 彼/時… and a tail 島/駅/氏/前… stay
   apart). Still open: a name whose kanji the model reads as a word
   (御前|崎, 姉歯秀|次元).
+- 副詞＋と (`to-adverb`, 2026-12-31): JMdict's `adv-to` on a word's first
+  sense tells it (`segment::to_adverb`); `tests/to_adverb.rs` holds the
+  cases. Still open:
+  - 会社を転々とした shows を〜とする "treat as" too, which should give way
+    as とする does (`adverbs_to`; a slot point, so it needs its own check);
+  - 彼を友達とする shows とする "suppose" beside を〜とする: hide it where
+    を〜とする is found, measured on the corpus first;
+  - はっきりとは: とは stays one word, so a tap on it opens the dictionary
+    entry, with the points as buttons;
+  - 自然と涙が出た reads と "and": 自然 is first a noun (自然と人間);
+  - だんだんと, たっぷりと, ガクッと before some verbs (だんだんと暖かく,
+    たっぷりとる) show no card on と; some are the verb とる;
+  - 嵯峨と改姓した, a name, reads as an adverb.
 - は〜が across a relative clause (はコンサートが始まるのを…).
 - 待たされた is 待たす + passive, not causative-passive: a short causative
   (待たす) and a transitive verb (鳴らす, 動かす, 減らす) look the same,
