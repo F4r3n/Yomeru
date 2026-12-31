@@ -11,7 +11,7 @@
 use grammar_core::PointId;
 
 /// A sentence, and the point its first と shows, if any.
-const READ: [(&str, Option<PointId>); 14] = [
+const READ: [(&str, Option<PointId>); 20] = [
     ("ゆっくりと歩いた。", Some(PointId::ToAdverb)),
     ("英語をペラペラと話す。", Some(PointId::ToAdverb)),
     ("彼は堂々と話した。", Some(PointId::ToAdverb)),
@@ -23,6 +23,13 @@ const READ: [(&str, Option<PointId>); 14] = [
     ("富士山がはっきりと見える。", Some(PointId::ToAdverb)),
     ("靴がずらりと並んでいた。", Some(PointId::ToAdverb)),
     ("はっきりとは知らない。", Some(PointId::ToAdverb)),
+    // Nor とする "suppose".
+    ("堂々とした態度。", Some(PointId::ToAdverb)),
+    ("広々とした庭。", Some(PointId::ToAdverb)),
+    ("葉が青々としている。", Some(PointId::ToAdverb)),
+    ("雨の場合は中止とする。", Some(PointId::ToSuru)),
+    ("彼が来るとする。", Some(PointId::ToSuru)),
+    ("ほっとした。", None),
     ("「ゆっくり」と言った。", Some(PointId::ToQuote)),
     ("友達と話す。", Some(PointId::ToParticle)),
     // A noun before it is an adverb.
@@ -43,7 +50,7 @@ fn an_adverbs_to_is_told_from_the_others() {
             .analyze(sentence)
             .grammar
             .iter()
-            .find(|m| (m.start, m.len) == (at, 1))
+            .find(|m| m.start == at)
             .map(|m| m.entries.iter().map(|e| e.id).collect::<Vec<_>>());
         assert_eq!(read, expected.map(|id| vec![id]), "{sentence}");
     }

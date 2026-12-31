@@ -82,16 +82,25 @@ impl Around<'_> {
         false
     }
 
-    /// はっきりと|見える, ずらりと|並ぶ, はっきりと|は: the adverb's と, not
-    /// "it seems", "along with" or the とは of surprise.
+    /// はっきりと|見える, ずらりと|並ぶ, 堂々と|した, はっきりと|は: the
+    /// adverb's と, not "it seems", "along with", "suppose" or the とは of
+    /// surprise.
     fn adverbs_to(
         &self,
         m: &mut GrammarMatch,
         spot: &Spot<'_>,
         added: &mut Vec<GrammarMatch>,
     ) -> bool {
+        const LONGER: [PointId; 6] = [
+            PointId::ToWaSurprise,
+            PointId::ToMieru,
+            PointId::ToNarande,
+            PointId::ToSuru,
+            PointId::ToNaru,
+            PointId::ToShite,
+        ];
         let surprise = m.has(PointId::ToWaSurprise);
-        if !(surprise || m.has(PointId::ToMieru) || m.has(PointId::ToNarande))
+        if !LONGER.iter().any(|&id| m.has(id))
             || !head_before(self.text, spot.start).is(After::ToAdverb)
             || !m.read_as(self.dict, PointId::ToAdverb)
         {

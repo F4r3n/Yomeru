@@ -88,7 +88,55 @@ pub(crate) fn split_phrases(
         phrases.sort_by_key(|p| (p.start, std::cmp::Reverse(p.len)));
     }
     join_no_way(chars, &mut out, &mut phrases);
+    split_adverbs_to(&mut out);
     (out, phrases)
+}
+
+/// The とする "suppose" and となる read after an adverb that takes と are
+/// its と and する or なる: 堂々|と|した, がっくり|と|なった.
+fn split_adverbs_to(words: &mut Vec<Word>) {
+    /// The particle と.
+    const TO: u32 = 1_008_490;
+    let mut i = 1;
+    while let (Some(prev), Some(w)) = (words.get(i - 1), words.get(i)) {
+        let verb = match w.base.as_str() {
+            "とする" => Some(("する", 1_157_170)),
+            "となる" => Some(("なる", 1_375_610)),
+            _ => None,
+        };
+        let adverb = prev.end() == w.start
+            && prev.reasons.is_empty()
+            && prev.entry.is_some_and(segment::to_adverb);
+        if let Some((base, entry)) = verb
+            && adverb
+        {
+            let to = Word {
+                start: w.start,
+                len: 1,
+                entry: jmdict_core::lookup_by_sequence(TO),
+                base: "と".to_owned(),
+                reasons: Reasons::EMPTY,
+                class: Class::Particle,
+                stem: 1,
+                attach: 1,
+                phrase: false,
+            };
+            let verb = Word {
+                start: w.start + 1,
+                len: w.len - 1,
+                entry: jmdict_core::lookup_by_sequence(entry),
+                base: base.to_owned(),
+                reasons: w.reasons,
+                class: Class::Verb,
+                // した keeps one char, as する's own forms do.
+                stem: w.stem.saturating_sub(1).max(1),
+                attach: w.attach.saturating_sub(1).max(1),
+                phrase: false,
+            };
+            words.splice(i..=i, [to, verb]);
+        }
+        i += 1;
+    }
 }
 
 /// 仕方|が|ない as one word, as しょうがない is: its words' meanings hide

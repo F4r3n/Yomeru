@@ -38,6 +38,7 @@
 
 # 43350
 その老人は堂々とした顔つきをしていた。
+と to-adverb
 その ko-so-a-do
 は wa-particle
 を wo-particle

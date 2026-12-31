@@ -233,11 +233,6 @@ impl Around<'_> {
             PointId::DeAru => !(spelled.starts_with("でも") && self.after_char(start, '何')),
             // 君だって "even you": the question only ends a clause.
             PointId::DatteQuestion => self.ends(end) || self.char_is(end, '？'),
-            // 堂々とした: a "-ly" word's と, not とする "assume".
-            PointId::ToSuru => !self
-                .text
-                .word_ending(start)
-                .is_some_and(|w| w.class == Class::Adverb),
             PointId::KotoDaAdvice => self.advice(spot),
             // 亡くなった, 重なった, 単なる: なる inside another word.
             // 元気な|よう: なる's volitional is なろう.

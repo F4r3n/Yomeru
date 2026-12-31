@@ -838,6 +838,7 @@
 
 # 287496
 彼の歩き方はさっそうとしている。
+と to-adverb
 の no-particle
 方 kata
 は wa-particle

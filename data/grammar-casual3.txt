@@ -313,6 +313,7 @@
 
 # 1130773
 もっとのびのびとした感じを求めてるんかな？
+と to-adverb
 を wo-particle
 てる te-iru
 かな kana
