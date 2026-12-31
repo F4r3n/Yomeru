@@ -348,6 +348,7 @@
 
 # 344102
 南西諸島の方向にゆっくりと進むものと予想している。
+と to-adverb
 の no-particle
 に ni-particle
 と@2 to-quote

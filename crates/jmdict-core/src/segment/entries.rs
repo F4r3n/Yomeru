@@ -20,6 +20,13 @@ pub fn na_adjective_first(e: &ArchivedWordEntry) -> bool {
         .is_some_and(|s| s.pos.iter().any(|p| matches!(p, P::AdjectiveNa)))
 }
 
+/// Whether `e` is first an adverb that takes と: ゆっくり, 堂々, バタン.
+pub fn to_adverb(e: &ArchivedWordEntry) -> bool {
+    e.senses
+        .first()
+        .is_some_and(|s| s.pos.iter().any(|p| matches!(p, P::AdverbTo)))
+}
+
 /// Whether `e` is a transitive verb (`vt` on a sense): 片づける, not 片づく.
 pub fn transitive(e: &ArchivedWordEntry) -> bool {
     e.senses

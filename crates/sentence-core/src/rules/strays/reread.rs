@@ -52,6 +52,7 @@ impl Around<'_> {
         added: &mut Vec<GrammarMatch>,
     ) -> bool {
         self.quoted(m)
+            || self.adverbs_to(m, spot, added)
             || self.some_ka(m, spot)
             || self.verbs_temo(m, spot)
             || self.nouns_no_desu(m, spot, added)
@@ -79,6 +80,33 @@ impl Around<'_> {
             return true;
         }
         false
+    }
+
+    /// はっきりと|見える, ずらりと|並ぶ, はっきりと|は: the adverb's と, not
+    /// "it seems", "along with" or the とは of surprise.
+    fn adverbs_to(
+        &self,
+        m: &mut GrammarMatch,
+        spot: &Spot<'_>,
+        added: &mut Vec<GrammarMatch>,
+    ) -> bool {
+        let surprise = m.has(PointId::ToWaSurprise);
+        if !(surprise || m.has(PointId::ToMieru) || m.has(PointId::ToNarande))
+            || !head_before(self.text, spot.start).is(After::ToAdverb)
+            || !m.read_as(self.dict, PointId::ToAdverb)
+        {
+            return false;
+        }
+        m.move_to(spot.start, 1);
+        if surprise && let Some(e) = self.entry(PointId::WaParticle) {
+            added.push(GrammarMatch::new(
+                spot.start + 1,
+                1,
+                vec![e],
+                MatchKind::Text,
+            ));
+        }
+        true
     }
 
     /// か after a question word is "some-" (何枚か, どちらか).

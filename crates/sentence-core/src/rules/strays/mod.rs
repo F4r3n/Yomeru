@@ -35,6 +35,8 @@ impl Analyzer<'_> {
     ///   not read ま… (真実); がする after no sense noun (彼がしたこと);
     ///   ようにする after この, その… ("in this way"); が必要 before
     ///   とする (必要とする "to require");
+    /// - と見える, と並んで and とは after an adverb that takes と are its と
+    ///   (はっきりと見える "see clearly", not "it seems");
     /// - と right after a closing quote mark quotes (「…」と彼は言う).
     pub(crate) fn drop_strays(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
         let around = Around::new(text, self.dict, grammar);
@@ -43,6 +45,16 @@ impl Analyzer<'_> {
         // The particle a dropped point opened (が of がした), to show alone.
         let mut particle: Vec<(usize, PointId)> = Vec::new();
         for m in grammar.iter_mut() {
+            // An adverb's と (はっきりと言う) neither quotes nor joins.
+            if let Some(e) = m
+                .entries
+                .iter()
+                .find(|e| e.id == PointId::ToAdverb)
+                .cloned()
+            {
+                m.entries = vec![e];
+                continue;
+            }
             // Where a と quotes (ケンと呼ぶ), it isn't "and" or "with" too.
             if m.entries.iter().any(|e| e.quote) {
                 m.entries.retain(|e| e.quote);

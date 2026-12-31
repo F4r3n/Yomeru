@@ -96,7 +96,8 @@
 #                その: not a noun, 賢島間 is a section), predicate (行く, 行った, 高い;
 #                a form starting with な also after a noun: 休み{なの}),
 #                adjective-stem (寒, 欲し, 嫌, 行きた: 寒{がる}),
-#                te-form (見て: 見て{回る}).
+#                te-form (見て: 見て{回る}), to-adverb (an adverb that
+#                takes と: ゆっくり, 堂々).
 #                after = ["masu-stem", "suru-noun"] keeps
 #                に行く off 学校に行く. Only for a point that misfires; last
 #   final        optional, true: the point ends a sentence (行く{の}？),
@@ -151,7 +152,7 @@
 #                inside 行って). One-char patterns (は, に, て) never show on
 #                hover anyway: the popup skips matches under two chars
 
-next_seq = 1007
+next_seq = 1008
 
 [[point]]
 id = "te-mo-ii"
@@ -2475,7 +2476,7 @@ notes = [
   "と after a sentence (と言う, と思う) quotes, and Verb［る］ + と is \"when, if\".",
 ]
 related = ["ya-particle", "te-form-sequence", "to-tomo-ni"]
-homographs = ["to-conditional", "to-quote"]
+homographs = ["to-conditional", "to-quote", "to-adverb"]
 examples = [
   { tatoeba = "51931_214638", ja = "スティーブはケート{と一緒に}学校に行く。", en = "Steve goes to school with Kate." },
   { source = "yomeru", id = "y1", ja = "パン{と}牛乳を買いました。", en = "I bought bread and milk." },
@@ -4755,7 +4756,7 @@ notes = [
   "Not to be confused with と \"and, with\" after nouns, or the と that quotes.",
 ]
 related = ["tara", "ba", "nara", "to-particle", "nai-to"]
-homographs = ["to-particle", "to-quote"]
+homographs = ["to-particle", "to-quote", "to-adverb"]
 examples = [
   { source = "yomeru", id = "y1", ja = "このボタンを押す{と}、水が出ます。", en = "Press this button and water comes out." },
   { tatoeba = "50934_213648", ja = "そこに着く{と}、私は彼を見つけた。", en = "When I arrived there, I found him." },
@@ -6781,7 +6782,7 @@ notes = [
   "と思う has its own entry.",
 ]
 related = ["to-omou", "tte", "to-iu", "to-particle", "to-conditional"]
-homographs = ["to-particle", "to-conditional"]
+homographs = ["to-particle", "to-conditional", "to-adverb"]
 examples = [
   { tatoeba = "288667_115004", ja = "彼は９時だ{と}言った。", en = "He said that it was nine o'clock." },
   { tatoeba = "404048_147258", ja = "女性は「忘れた」{と}答えた。", en = "\"I forgot,\" she answered." },
@@ -9057,7 +9058,7 @@ notes = [
   "The same forms go before なる and する: 大きくなる (become big), 静かにする (be quiet).",
   "Keep 早く (early) and 速く (fast) apart in writing; both read はやく.",
 ]
-related = ["naru", "ni-suru"]
+related = ["naru", "ni-suru", "to-adverb"]
 examples = [
   { tatoeba = "301024_102670", ja = "彼は{速く}走れる。", en = "He can run fast." },
   { tatoeba = "242176_172299", ja = "今朝は１時間{早く}起きた。", en = "He got up an hour early this morning." },
@@ -9068,6 +9069,51 @@ examples = [
 ]
 check = "self"
 reads = ["adverbial"]
+
+[[point]]
+id = "to-adverb"
+seq = 1007
+pattern = "と"
+title = "副詞＋と"
+covers = ["ゆっくりと", "堂々と", "バタンと"]
+forms = []
+jlpt = "N4"
+rank = 193
+meaning = "-ly, how an action is done or sounds (adverb + と)"
+formation = ["Adverb + (と) + Verb   (ゆっくり（と）歩く)", "Sound word + と + Verb   (バタンと閉まる)"]
+explanation = """
+Many adverbs of manner and sound words can take と before the verb they \
+describe. It adds no meaning of its own: it marks the word as the way \
+the action happens or sounds.
+
+After many adverbs and doubled words と can be left out; with it, the \
+sentence is a little more careful or vivid:
+ゆっくり（と）歩く — Walk slowly.
+雨がザーザー（と）降る — The rain pours down.
+
+After a single short sound, and words like 堂々 and 黙々, と is normally \
+kept:
+ドアがバタンと閉まった — The door slammed shut.
+黙々と働く — Work away in silence."""
+notes = [
+  "It doesn't go after every adverb: とても, 少し and たいてい never take it.",
+  "In ちゃんと, きちんと, ずっと and じっと the と is part of the word and always stays.",
+  "Before なる, a word like ペラペラ takes に instead, for the result:\n英語をペラペラ話す — Speak English fluently.\n英語がペラペラになる — Become fluent in English.",
+  "With した before a noun it describes the noun:\n堂々とした態度 — A dignified manner.",
+  "Not the と of \"and, with\" (友達と話す), nor the one that quotes: はっきりと言う is \"say clearly\".",
+]
+related = ["ku-adverb", "to-particle", "to-quote"]
+homographs = ["to-particle", "to-conditional", "to-quote"]
+examples = [
+  { tatoeba = "293207_110479", ja = "彼は{ゆっくりと}歩く。", en = "He walks slowly.", also = ["彼はゆっくり歩く。"] },
+  { tatoeba = "39027_201815", ja = "ドアを{バタンと}閉めないで。", en = "Don't slam the door." },
+  { tatoeba = "35300_198110", ja = "バスは{次々と}出発した。", en = "The buses left one after another." },
+  { source = "yomeru", id = "y1", ja = "名前を{はっきりと}書いてください。", en = "Please write your name clearly.", also = ["名前をはっきり書いてください。"] },
+  { source = "yomeru", id = "y2", ja = "雨が{ザーザーと}降っています。", en = "The rain is pouring down.", also = ["雨がザーザー降っています。"] },
+  { source = "yomeru", id = "y3", ja = "彼はみんなの前で{堂々と}話した。", en = "He spoke with confidence in front of everyone." },
+]
+check = "self"
+after = ["to-adverb"]
 
 [[point]]
 id = "toka"

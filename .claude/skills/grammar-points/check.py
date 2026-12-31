@@ -59,7 +59,7 @@ INFLECTIONS = {"passive", "potential", "causative", "causative-passive", "voliti
 
 # The kinds of word `after = [...]` can name (grammar-core's `After`).
 AFTER = {"verb-plain", "particle-or-demonstrative", "clause-start", "masu-stem", "suru-noun", "amount", "noun-or-demonstrative",
-         "noun-or-particle", "predicate", "adjective-stem", "te-form"}
+         "noun-or-particle", "predicate", "adjective-stem", "te-form", "to-adverb"}
 
 # The reasons `reads = [...]` can name (deinflect's `Reason::name`).
 READS = {

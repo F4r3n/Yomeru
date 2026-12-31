@@ -461,6 +461,7 @@
 
 # 308183
 彼女が英語をやすやすと使えることはすばらしい。
+と to-adverb
 が ga-particle
 を wo-particle
 える potential-form

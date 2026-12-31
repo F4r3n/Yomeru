@@ -301,6 +301,10 @@ impl Head<'_> {
                         && !segment::masu_stem_verbs(t).is_empty())
             }
             (Head::Word { word: w, .. }, After::TeForm) => w.reasons.contains(Reason::TeForm),
+            // By its first sense only: 自然 is first a noun (自然と人間).
+            (Head::Word { word: w, .. }, After::ToAdverb) => {
+                w.reasons.is_empty() && w.entry.is_some_and(segment::to_adverb)
+            }
             (Head::Word { word: w, .. }, After::SuruNoun) => {
                 w.reasons.is_empty() && w.entry.is_some_and(segment::takes_suru)
             }

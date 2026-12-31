@@ -287,6 +287,8 @@ pub enum After {
     /// A particle or この, その…: the の of 夏休みの間, その; not a noun
     /// right before it (賢島間 is a section of a line).
     ParticleOrDemonstrative,
+    /// An adverb that takes と: ゆっくり, 堂々, バタン.
+    ToAdverb,
 }
 
 /// What a sentence's main clause asks or wants, when it isn't a plain

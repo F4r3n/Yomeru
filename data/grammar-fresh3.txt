@@ -702,6 +702,7 @@
 
 # 274423
 息子はドアをバタンと閉めて怒りを表わした。
+と to-adverb
 は wa-particle
 を wo-particle
 て te-form-sequence
