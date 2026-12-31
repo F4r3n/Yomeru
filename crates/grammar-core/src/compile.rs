@@ -29,6 +29,9 @@ struct Point {
     id: String,
     seq: u32,
     pattern: String,
+    /// The name shown instead of the pattern.
+    #[serde(default)]
+    title: String,
     /// The pattern in kana, when it has kanji.
     #[serde(default)]
     reading: String,
@@ -278,11 +281,25 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
         }
     }
 
-    let pattern_of: HashMap<String, String> = file
+    // Every id names a `PointId`, generated from grammar.toml itself:
+    // one it lacks is an id this build of the code doesn't know.
+    let point_id = |id: &str| {
+        PointId::parse(id).with_context(|| {
+            format!("{id} is no PointId: rebuild grammar-core after editing grammar.toml")
+        })
+    };
+    let related_to: HashMap<String, Related> = file
         .point
         .iter()
-        .map(|p| (p.id.clone(), p.pattern.clone()))
-        .collect();
+        .map(|p| {
+            let related = Related {
+                id: point_id(&p.id)?,
+                pattern: p.pattern.clone(),
+                title: p.title.clone(),
+            };
+            Ok((p.id.clone(), related))
+        })
+        .collect::<anyhow::Result<_>>()?;
     let mut entries = Vec::with_capacity(file.point.len());
     for p in file.point {
         let mut examples = Vec::with_capacity(p.examples.len());
@@ -404,14 +421,12 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
                 same_subject: rule.same_subject,
                 instead: match rule.instead {
                     None => None,
-                    Some(id) => Some(Related {
-                        pattern: pattern_of
+                    Some(id) => Some(
+                        related_to
                             .get(&id)
                             .with_context(|| format!("{}: second_half uses {id}, no entry", p.id))?
                             .clone(),
-                        id: PointId::parse(&id)
-                            .with_context(|| format!("{}: {id} is no PointId", p.id))?,
-                    }),
+                    ),
                 },
             }),
         };
@@ -427,29 +442,16 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
         if p.ends && p.continues {
             bail!("{}: final and continues both set", p.id);
         }
-        // Every id names a `PointId`, generated from grammar.toml itself:
-        // one it lacks is an id this build of the code doesn't know.
-        let point_id = |id: &str| {
-            PointId::parse(id).with_context(|| {
-                format!(
-                    "{}: {id} is no PointId: rebuild grammar-core after editing grammar.toml",
-                    p.id
-                )
-            })
-        };
         let id = point_id(&p.id)?;
         let homographs = p
             .homographs
             .iter()
-            .map(|h| point_id(h))
+            .map(|h| point_id(h).with_context(|| format!("{}: homographs", p.id)))
             .collect::<anyhow::Result<Vec<_>>>()?;
         let mut related = Vec::with_capacity(p.related.len());
         for r in p.related {
-            match pattern_of.get(&r) {
-                Some(pattern) => related.push(Related {
-                    pattern: pattern.clone(),
-                    id: point_id(&r)?,
-                }),
+            match related_to.get(&r) {
+                Some(point) => related.push(point.clone()),
                 None => warnings.push(format!("{}: related {r} isn't written yet", p.id)),
             }
         }
@@ -457,6 +459,7 @@ pub fn compile(toml_text: &str) -> anyhow::Result<Compiled> {
             id,
             seq: p.seq,
             pattern: p.pattern,
+            title: p.title,
             reading: p.reading,
             covers: p.covers,
             forms: p.forms,

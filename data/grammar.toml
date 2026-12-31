@@ -14,6 +14,9 @@
 #                change or reuse one, even after removing its entry; that
 #                is what keeps old cards off a new point
 #   pattern      the headword as learners look it up
+#   title        optional: the name shown instead of the pattern, when it
+#                doesn't say enough (く／に for く). Shown only: never
+#                looked up or searched for in a sentence
 #   reading      the pattern in kana, shown under it; required when the
 #                pattern has kanji, left out otherwise. Readings of a
 #                kanji with two (中: じゅう・ちゅう) are joined with ・
@@ -9034,10 +9037,12 @@ examples = [
 id = "ku-adverb"
 seq = 239
 pattern = "く"
+title = "く／に"
+covers = ["早く", "静かに"]
 forms = []
 jlpt = "N4"
 rank = 193
-meaning = "-ly (an adjective describing an action)"
+meaning = "-ly, how an action is done (adverb form of adjectives)"
 formation = ["［い］Adjective［く］ + Verb   (早く起きる)", "［な］Adjective + に + Verb   (静かに話す)"]
 explanation = """
 To describe how an action is done, an い-adjective takes its く form. A \

@@ -74,6 +74,9 @@ pub struct GrammarSummary {
     /// What its review cards key on.
     pub seq: u32,
     pub pattern: String,
+    /// [`GrammarEntry::title`]. Defaulted: an older server doesn't send it.
+    #[serde(default)]
+    pub title: String,
     /// The pattern in kana; empty when it has no kanji.
     pub reading: String,
     /// The other spellings, for the list's search box (ばいい finds
@@ -89,6 +92,11 @@ pub struct GrammarSummary {
 }
 
 impl GrammarSummary {
+    /// What to call the point on screen.
+    pub fn name(&self) -> &str {
+        name(&self.title, &self.pattern)
+    }
+
     /// The badge: the variety, else the level.
     pub fn badge(&self) -> &'static str {
         self.variety.map_or(self.jlpt.as_str(), Variety::as_str)
@@ -101,6 +109,7 @@ impl From<&GrammarEntry> for GrammarSummary {
             id: e.id,
             seq: e.seq,
             pattern: e.pattern.clone(),
+            title: e.title.clone(),
             reading: e.reading.clone(),
             forms: e.forms.clone(),
             meaning: e.meaning.clone(),
@@ -121,6 +130,11 @@ pub struct GrammarEntry {
     pub seq: u32,
     /// The headword as learners look it up, e.g. "てもいい".
     pub pattern: String,
+    /// What the point is called on screen when the pattern alone doesn't say
+    /// it (く／に for く, which is also 静かに's に); empty for most. Never
+    /// searched for in a text: show [`Self::name`], match on [`Self::keys`].
+    #[serde(default)]
+    pub title: String,
     /// The pattern in kana ("まえに" for 前に), shown under it; empty when
     /// the pattern has no kanji.
     pub reading: String,
@@ -390,11 +404,36 @@ impl Inflection {
     }
 }
 
-/// A related point: its id, and its pattern for the link's label.
+/// `title`, or `pattern` without one.
+fn name<'a>(title: &'a str, pattern: &'a str) -> &'a str {
+    if title.is_empty() { pattern } else { title }
+}
+
+/// A related point: its id, its pattern to search and its title.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Related {
     pub id: PointId,
     pub pattern: String,
+    /// [`GrammarEntry::title`].
+    #[serde(default)]
+    pub title: String,
+}
+
+impl Related {
+    /// What to call the point on screen.
+    pub fn name(&self) -> &str {
+        name(&self.title, &self.pattern)
+    }
+}
+
+impl From<&GrammarEntry> for Related {
+    fn from(e: &GrammarEntry) -> Self {
+        Self {
+            id: e.id,
+            pattern: e.pattern.clone(),
+            title: e.title.clone(),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -642,6 +681,11 @@ impl GrammarEntry {
             .fold(deinflect::Reasons::EMPTY, |acc, r| {
                 acc.union(deinflect::Reasons::of(&[r]))
             })
+    }
+
+    /// What to call the point on screen.
+    pub fn name(&self) -> &str {
+        name(&self.title, &self.pattern)
     }
 
     /// Every spelling the entry is found by: the pattern, then its forms.

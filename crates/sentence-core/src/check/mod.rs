@@ -78,10 +78,7 @@ fn others(found: &[GrammarMatch], id: PointId) -> Vec<Related> {
     for m in found.iter().filter(|m| m.len >= OTHER_MIN_CHARS) {
         for e in &m.entries {
             if e.id != id && !others.iter().any(|o| o.id == e.id) {
-                others.push(Related {
-                    id: e.id,
-                    pattern: e.pattern.clone(),
-                });
+                others.push(Related::from(&**e));
             }
         }
     }

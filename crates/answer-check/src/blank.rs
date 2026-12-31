@@ -551,7 +551,7 @@ pub fn blank_verdict(filled: Verdict, empty: &Verdict) -> BlankVerdict {
     match (filled, empty) {
         (Verdict::Misused { .. }, Verdict::Misused { .. }) => BlankVerdict::Wrong(Vec::new()),
         (Verdict::Misused { why, instead }, _) => {
-            BlankVerdict::Misused(why, instead.map(|r| r.pattern))
+            BlankVerdict::Misused(why, instead.map(|r| r.name().to_owned()))
         }
         (Verdict::SelfGraded, _) => BlankVerdict::Unchecked,
         (Verdict::Accepted, Verdict::Accepted) => BlankVerdict::Wrong(Vec::new()),
@@ -559,7 +559,7 @@ pub fn blank_verdict(filled: Verdict, empty: &Verdict) -> BlankVerdict {
         (Verdict::Close { related }, Verdict::Close { related: r }) if related.id == r.id => {
             BlankVerdict::Wrong(Vec::new())
         }
-        (Verdict::Close { related }, _) => BlankVerdict::Close(related.pattern),
+        (Verdict::Close { related }, _) => BlankVerdict::Close(related.name().to_owned()),
         (Verdict::Other { found }, empty) => {
             let there = match empty {
                 Verdict::Other { found } => found.as_slice(),
@@ -569,7 +569,7 @@ pub fn blank_verdict(filled: Verdict, empty: &Verdict) -> BlankVerdict {
                 found
                     .into_iter()
                     .filter(|f| !there.iter().any(|t| t.id == f.id))
-                    .map(|f| f.pattern)
+                    .map(|f| f.name().to_owned())
                     .collect(),
             )
         }
@@ -794,6 +794,7 @@ mod tests {
         let r = |id, pattern: &str| Related {
             id,
             pattern: pattern.into(),
+            title: String::new(),
         };
         let (a, b) = (r(PointId::ToShite, "として"), r(PointId::Kakeru, "かける"));
         use BlankVerdict as B;

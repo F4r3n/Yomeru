@@ -159,7 +159,7 @@ async fn labels_of(kind: CardKind, cards: &[SrsCard]) -> Result<HashMap<CardItem
         .flatten()
         .map(|p| {
             let label = Label {
-                head: p.pattern,
+                head: p.name().to_owned(),
                 reading: p.reading,
                 forms: p.forms,
             };

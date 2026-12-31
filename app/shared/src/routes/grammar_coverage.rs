@@ -367,7 +367,7 @@ pub fn GrammarCoverage() -> Element {
                                 if searching {
                                     span { class: "freq-badge", "{p.badge()}" }
                                 }
-                                span { class: "w", lang: "ja", "{p.pattern}" }
+                                span { class: "w", lang: "ja", {p.name()} }
                                 if !p.reading.is_empty() {
                                     span { class: "r", lang: "ja", "{p.reading}" }
                                 }

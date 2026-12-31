@@ -228,7 +228,7 @@ pub(crate) fn GrammarReview() -> Element {
                 Verdict::Misused { why, .. }
                     if attempt.peek().misused.as_ref() == Some(&a.answer) =>
                 {
-                    Some(kept_note(&point.pattern, *why))
+                    Some(kept_note(point.name(), *why))
                 }
                 _ => None,
             };
@@ -325,7 +325,7 @@ pub(crate) fn GrammarReview() -> Element {
         let result = Answer {
             id: card.id,
             text: RowText {
-                head: point.pattern,
+                head: point.name().to_owned(),
                 reading: String::new(),
                 gloss: point.meaning,
                 ja: true,
@@ -447,7 +447,7 @@ pub(crate) fn GrammarReview() -> Element {
                 if !show_back_v {
                     if typing {
                         ProductionInput {
-                            pattern: point.pattern.clone(),
+                            pattern: point.name().to_owned(),
                             attempt,
                             on_check: move |_| check(),
                             on_hint: move |_| attempt.with_mut(|a| {
@@ -605,11 +605,11 @@ fn ProductionInput(
             "close",
             format!(
                 "{} works here too, but this card practises another point. Try again.",
-                related.pattern
+                related.name()
             ),
         )),
         Verdict::Other { found } => {
-            let used: Vec<&str> = found.iter().map(|r| r.pattern.as_str()).collect();
+            let used: Vec<&str> = found.iter().map(|r| r.name()).collect();
             Some((
                 "miss",
                 format!(
@@ -620,7 +620,7 @@ fn ProductionInput(
         }
         Verdict::Misused { why, instead } => Some((
             "close",
-            misused_note(&pattern, *why, instead.as_ref().map(|r| r.pattern.as_str())),
+            misused_note(&pattern, *why, instead.as_ref().map(|r| r.name())),
         )),
         Verdict::NotFound => Some(("miss", "The card's point isn't in your answer yet.".into())),
         Verdict::Accepted | Verdict::SelfGraded => None,

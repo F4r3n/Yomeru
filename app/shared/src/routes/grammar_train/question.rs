@@ -66,7 +66,7 @@ pub(super) fn Lesson(point: GrammarEntry, example: Example, on_next: EventHandle
     };
     rsx! {
         div { class: "face",
-            div { class: "word", lang: "ja", "{point.pattern}" }
+            div { class: "word", lang: "ja", {point.name()} }
             if !point.reading.is_empty() {
                 div { class: "reading", lang: "ja", "{point.reading}" }
             }
@@ -389,7 +389,7 @@ fn RetryNote(
                 }
                 if let Some(BlankVerdict::Misused(why, instead)) = &t.verdict {
                     div { class: "grammar-verdict close", role: "status",
-                        {misused_note(&point.pattern, *why, instead.as_deref())}
+                        {misused_note(point.name(), *why, instead.as_deref())}
                     }
                 }
                 if let Some(BlankVerdict::Word(slip)) = &t.verdict {
@@ -576,7 +576,7 @@ fn PointLine(point: GrammarEntry) -> Element {
         button { class: "train-point",
             "aria-expanded": *open.read(),
             onclick: move |_| open.toggle(),
-            span { class: "w", lang: "ja", "{point.pattern}" }
+            span { class: "w", lang: "ja", {point.name()} }
             span { class: "g", "{point.meaning}" }
             span { "aria-hidden": "true", if *open.read() { "▴" } else { "▾" } }
         }

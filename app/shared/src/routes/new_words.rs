@@ -231,7 +231,7 @@ pub fn StagedTab(kind: CardKind) -> Element {
                             let point = points_r.get(&seq).cloned();
                             let label = word
                                 .map(|w| w.headword.clone())
-                                .or_else(|| point.as_ref().map(|p| p.pattern.clone()))
+                                .or_else(|| point.as_ref().map(|p| p.name().to_owned()))
                                 .unwrap_or_else(|| format!("({})", seq.key()));
                             let reading = word
                                 .map(|w| w.reading.clone())

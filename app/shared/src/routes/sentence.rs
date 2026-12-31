@@ -5,7 +5,8 @@
 //! A word shows its dictionary form and how it is conjugated; tapping it
 //! opens its entry card under the sentence, to add it to the deck or open
 //! it in the word lookup. A word that is a grammar point of its own (a
-//! particle: は, に) opens that point's card instead. An expression
+//! particle: は, に) opens that point's card instead, and the に of 静かに the
+//! adverb's. An expression
 //! JMdict lists whole (と言った, 雨が降る) shows as its words on a tinted
 //! background, offered above the card of a word in it, and lists under the
 //! sentence, opening its own entry card. Each
@@ -20,6 +21,7 @@ use dioxus::prelude::*;
 use crate::app::Route;
 use crate::components::EntryCard;
 use crate::dict::{self, primary_headword};
+use crate::grammar::PointId;
 use crate::icons::{Icon, IconName};
 use crate::idb::{get_cards_of, reset_card};
 use crate::platform::{BreakdownGrammar, BreakdownWord, Platform, SentenceBreakdown, unsure_point};
@@ -206,7 +208,7 @@ pub fn SentenceBreakdownPage() -> Element {
                 let e = m.entries.first()?;
                 Some(InnerPoint {
                     grammar: g,
-                    pattern: e.pattern.clone(),
+                    pattern: e.name().to_owned(),
                     meaning: e.meaning.clone(),
                 })
             })
@@ -300,7 +302,7 @@ pub fn SentenceBreakdownPage() -> Element {
                             // A word (or a block of words: よう|な) that is
                             // a point of its own opens it.
                             let own = BREAKDOWN.read().as_ref().and_then(|(_, b)| {
-                                b.grammar.iter().position(|m| (m.start, m.len) == (start, len))
+                                own_point(&b.grammar, &w, start, len)
                             });
                             match own {
                                 Some(g) => {
@@ -483,8 +485,6 @@ fn Words(
                 .any(|&(s, n)| start < s + n && s < start + len)
         })
     };
-    let own_point =
-        |start: usize, len: usize| grammar.iter().any(|m| (m.start, m.len) == (start, len));
     let cut = |start: usize, len: usize| -> String { chars.iter().skip(start).take(len).collect() };
     // Each word, or block of words a point covers whole, and the uncovered
     // text before it.
@@ -533,11 +533,11 @@ fn Words(
                 },
             ) if let Some(w) = words.get(i) => {
                 let mut class = String::from("sentence-word");
-                if own_point(start, len) {
+                if own_point(&grammar, w, start, len).is_some() {
                     class.push_str(" point");
                 } else if w.entry.is_none() {
                     class.push_str(" unknown");
-                } else if own_point(w.start, w.len) {
+                } else if own_point(&grammar, w, w.start, w.len).is_some() {
                     class.push_str(" point");
                 }
                 if marked(start, len) {
@@ -589,6 +589,28 @@ fn Words(
             }
         }
     }
+}
+
+/// The grammar point a tap on `word`, or the block of words from it
+/// (`start`, `len`), opens: the one that is its whole text, or for the に
+/// that makes a な-adjective an adverb (静かに), the adverb's.
+fn own_point(
+    grammar: &[BreakdownGrammar],
+    word: &BreakdownWord,
+    start: usize,
+    len: usize,
+) -> Option<usize> {
+    let whole = grammar
+        .iter()
+        .position(|m| (m.start, m.len) == (start, len));
+    whole.or_else(|| {
+        grammar.iter().position(|m| {
+            word.base == "に"
+                && m.start < start
+                && m.start + m.len == start + len
+                && m.entries.iter().any(|e| e.id == PointId::KuAdverb)
+        })
+    })
 }
 
 /// An expression whose words show on a tinted background: its place in the
@@ -850,7 +872,7 @@ fn GrammarList(
                                                     key: "{entry.id}",
                                                     class: if unsure { "sentence-grammar-point unsure" } else { "sentence-grammar-point" },
                                                     span { class: "pattern-stack",
-                                                        span { class: "pattern", lang: "ja", "{entry.pattern}" }
+                                                        span { class: "pattern", lang: "ja", {entry.name()} }
                                                         if !entry.reading.is_empty() {
                                                             span { class: "pattern-reading", lang: "ja", "{entry.reading}" }
                                                         }

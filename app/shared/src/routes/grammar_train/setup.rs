@@ -363,7 +363,7 @@ fn PointPicker(train: Train, offered: Vec<Offered>) -> Element {
                                     },
                                 }
                                 span { class: "n", "{n}" }
-                                span { class: "w", lang: "ja", "{p.pattern}" }
+                                span { class: "w", lang: "ja", {p.name()} }
                                 span { class: "g", "{p.meaning}" }
                                 if st == Some(CardStatus::Staging) {
                                     span { class: "badge staging", "Staged" }

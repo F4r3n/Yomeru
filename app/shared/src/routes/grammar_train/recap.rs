@@ -126,7 +126,7 @@ pub(super) fn Recap(
                                 }
                             }
                             if let Some(e) = entries.get(&p.seq) {
-                                span { class: "w", lang: "ja", "{e.pattern}" }
+                                span { class: "w", lang: "ja", {e.name()} }
                                 span { class: "g", title: "{e.meaning}", "{e.meaning}" }
                             }
                             span { class: if p.solid() { "badge" } else { "badge fail" },

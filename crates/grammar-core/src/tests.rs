@@ -216,6 +216,17 @@ fn a_lookup_brings_the_homographs_along() {
 }
 
 #[test]
+fn a_title_is_shown_and_never_looked_up() {
+    let points = point("ku-adverb", "く", &[], r#"title = "く／に""#);
+    let dict = GrammarDict::from_bytes(&compile(&numbered(&points)).unwrap().bytes).unwrap();
+    let entry = &dict.lookup("く")[0];
+    assert_eq!(entry.name(), "く／に");
+    assert_eq!(entry.keys().collect::<Vec<_>>(), ["く"]);
+    assert!(dict.lookup("く／に").is_empty());
+    assert_eq!(sample_dict().lookup("ようにする")[0].name(), "ようにする");
+}
+
+#[test]
 fn longest_match_prefers_the_longer_pattern_and_deinflects() {
     let dict = sample_dict();
     let (entries, len) = dict.lookup_longest_match("ようにするつもり", 24).unwrap();
@@ -505,6 +516,7 @@ mod answers {
         Related {
             id: PointId::parse(id).unwrap(),
             pattern: pattern.into(),
+            title: String::new(),
         }
     }
 
@@ -670,7 +682,7 @@ mod answers {
         let json = serde_json::to_string(&v).unwrap();
         assert_eq!(
             json,
-            r#"{"kind":"close","related":{"id":"ta-ato-de","pattern":"たあとで"}}"#
+            r#"{"kind":"close","related":{"id":"ta-ato-de","pattern":"たあとで","title":""}}"#
         );
         assert_eq!(serde_json::from_str::<Verdict>(&json).unwrap(), v);
         assert_eq!(

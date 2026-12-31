@@ -74,7 +74,7 @@ pub fn GrammarEntryCard(
                 onclick: move |_| open.toggle(),
                 div { class: "grammar-title",
                     span { class: "pattern-stack",
-                        span { class: "headword", lang: "ja", "{entry.pattern}" }
+                        span { class: "headword", lang: "ja", {entry.name()} }
                         if !entry.reading.is_empty() {
                             span { class: "pattern-reading", lang: "ja", "{entry.reading}" }
                         }
@@ -146,7 +146,7 @@ pub fn GrammarEntryCard(
                                     f.call(rel.pattern.clone());
                                 }
                             },
-                            "{rel.pattern}"
+                            {rel.name()}
                         }
                     }
                 }
@@ -213,7 +213,7 @@ pub(crate) fn GrammarExplanation(entry: GrammarEntry) -> Element {
     let related = entry
         .related
         .iter()
-        .map(|r| r.pattern.as_str())
+        .map(|r| r.name())
         .collect::<Vec<_>>()
         .join("、");
     rsx! {

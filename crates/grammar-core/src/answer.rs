@@ -103,10 +103,7 @@ impl GrammarDict {
             .points_in(&answer)
             .into_iter()
             .filter(|e| e.id != entry.id)
-            .map(|e| Related {
-                id: e.id,
-                pattern: e.pattern.clone(),
-            })
+            .map(|e| Related::from(&*e))
             .collect();
         if found.is_empty() {
             Verdict::NotFound

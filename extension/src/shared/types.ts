@@ -359,6 +359,8 @@ export interface GrammarPopupEntry {
   /** The entry's number, the `item` of its review card. */
   seq: number;
   pattern: string;
+  /** The name to show instead of the pattern; empty for most. */
+  title: string;
   /** The pattern in kana; empty when it has no kanji. */
   reading: string;
   /** Words a generic pattern stands for (誰か, 何か); empty for most. */
