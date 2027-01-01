@@ -2,7 +2,7 @@ use rkyv::{Archive, Deserialize as RkyvDeserialize, Serialize as RkyvSerialize};
 use serde::{Deserialize, Serialize};
 use serde_repr::{Deserialize_repr, Serialize_repr};
 
-use crate::{ClassSet, PartOfSpeech};
+use crate::{Class, ClassSet, PartOfSpeech};
 
 #[derive(
     Debug,
@@ -465,6 +465,22 @@ pub struct WordEntry {
 }
 
 impl WordEntry {
+    /// Whether it is grammar rather than vocabulary: first a particle, a
+    /// copula or an auxiliary.
+    pub fn is_function_word(&self) -> bool {
+        let first = self.first_classes();
+        first.contains(Class::Particle) || first.contains(Class::Auxiliary)
+    }
+
+    /// The classes of the first sense's tags: what the word mainly is.
+    pub fn first_classes(&self) -> ClassSet {
+        self.senses
+            .iter()
+            .take(1)
+            .flat_map(|s| s.pos.iter().filter_map(PartOfSpeech::class))
+            .collect()
+    }
+
     /// The classes of the senses' tags.
     pub fn class_set(&self) -> ClassSet {
         self.senses

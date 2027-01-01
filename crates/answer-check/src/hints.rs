@@ -18,7 +18,7 @@ pub struct WordHint {
 /// particles, the copula and short kana words, which the user knows and
 /// which only crowd the list. Each word once.
 pub fn hint_words(words: &[yomeru_api::SentenceWord], example: &Example) -> Vec<WordHint> {
-    use jmdict_types::PartOfSpeech as P;
+    use jmdict_types::Class;
     let mut point = Vec::new();
     for span in &example.ja {
         let on = matches!(span, Span::Highlight { .. });
@@ -30,20 +30,10 @@ pub fn hint_words(words: &[yomeru_api::SentenceWord], example: &Example) -> Vec<
     for w in words {
         let in_point = (w.start..w.start + w.len).all(|k| point.get(k).copied().unwrap_or(false));
         let surface: String = sentence.iter().skip(w.start).take(w.len).collect();
-        let function_word = w.entry.senses.first().is_some_and(|s| {
-            s.pos.iter().any(|p| {
-                matches!(
-                    p,
-                    P::Particle
-                        | P::Copula
-                        | P::Auxiliary
-                        | P::AuxiliaryVerb
-                        | P::AuxiliaryAdjective
-                        | P::Expression
-                        | P::Conjunction
-                )
-            })
-        });
+        let first = w.entry.first_classes();
+        let function_word = w.entry.is_function_word()
+            || first.contains(Class::Expression)
+            || first.contains(Class::Conjunction);
         let hiragana = surface.chars().all(japanese_utils::is_hiragana);
         if in_point
             || (hiragana && (w.len <= 2 || function_word))

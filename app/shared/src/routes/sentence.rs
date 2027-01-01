@@ -4,9 +4,10 @@
 //!
 //! A word shows its dictionary form and how it is conjugated; tapping it
 //! opens its entry card under the sentence, to add it to the deck or open
-//! it in the word lookup. A word that is a grammar point of its own (a
-//! particle: は, に) opens that point's card instead, and the に of 静かに the
-//! adverb's. An expression
+//! it in the word lookup. A particle that is a grammar point of its own
+//! (は, に) opens that point's card instead, and the に of 静かに the
+//! adverb's; any other word (早く, ちょっと) offers its point above its entry
+//! card. An expression
 //! JMdict lists whole (と言った, 雨が降る) shows as its words on a tinted
 //! background, offered above the card of a word in it, and lists under the
 //! sentence, opening its own entry card. Each
@@ -193,17 +194,14 @@ pub fn SentenceBreakdownPage() -> Element {
             _ => return None,
         };
         let surface: String = chars.iter().skip(w.start).take(w.len).collect();
-        // The grammar points inside it (the passive of 活かされる), but a
-        // point that is the whole word, which opens instead of the word.
+        // The grammar points in it: the passive of 活かされる, or one that
+        // is the whole word (早く).
         let end = w.start + w.len;
         let points: Vec<InnerPoint> = b
             .grammar
             .iter()
             .enumerate()
-            .filter(|(_, m)| {
-                (m.start, m.len) != (w.start, w.len)
-                    && m.pieces.iter().any(|&(s, n)| w.start < s + n && s < end)
-            })
+            .filter(|(_, m)| m.pieces.iter().any(|&(s, n)| w.start < s + n && s < end))
             .filter_map(|(g, m)| {
                 let e = m.entries.first()?;
                 Some(InnerPoint {
@@ -295,16 +293,16 @@ pub fn SentenceBreakdownPage() -> Element {
                         open_word: *word.read(),
                         open_phrase,
                         on_phrase,
-                        on_word: EventHandler::new(move |Block { word: i, start, len }: Block| {
-                            let Some(w) = BREAKDOWN.read().as_ref().and_then(|(_, b)| b.words.get(i).cloned()) else {
+                        on_word: EventHandler::new(move |block: Block| {
+                            let tapped = BREAKDOWN.read().as_ref().and_then(|(_, b)| {
+                                let w = b.words.get(block.word)?;
+                                Some((own_point(&b.grammar, w, block), w.entry.clone()))
+                            });
+                            let Some((own, entry)) = tapped else {
                                 return;
                             };
-                            // A word (or a block of words: よう|な) that is
-                            // a point of its own opens it.
-                            let own = BREAKDOWN.read().as_ref().and_then(|(_, b)| {
-                                own_point(&b.grammar, &w, start, len)
-                            });
                             match own {
+                                // A particle, or a block of words (よう|な).
                                 Some(g) => {
                                     word.set(None);
                                     phrase.set(None);
@@ -314,7 +312,7 @@ pub fn SentenceBreakdownPage() -> Element {
                                     // One selection at a time: the word's
                                     // card, or a point's.
                                     selected.set(None);
-                                    open_card(word, i, w.entry);
+                                    open_card(word, block.word, entry);
                                 }
                             }
                         }),
@@ -459,8 +457,8 @@ pub(crate) fn reason_label(name: &str) -> String {
     }
 }
 
-/// The sentence as written, each word underlined (a word that is a grammar
-/// point of its own, a particle, in another colour), the text between them
+/// The sentence as written, each word underlined (one that opens a grammar
+/// point, a particle, in another colour), the text between them
 /// (digits, punctuation) as it is. The words of an expression share a
 /// tinted background. The selected grammar point's text and the open word
 /// are marked.
@@ -533,12 +531,10 @@ fn Words(
                 },
             ) if let Some(w) = words.get(i) => {
                 let mut class = String::from("sentence-word");
-                if own_point(&grammar, w, start, len).is_some() {
+                if own_point(&grammar, w, block).is_some() {
                     class.push_str(" point");
                 } else if w.entry.is_none() {
                     class.push_str(" unknown");
-                } else if own_point(&grammar, w, w.start, w.len).is_some() {
-                    class.push_str(" point");
                 }
                 if marked(start, len) {
                     class.push_str(" marked");
@@ -591,26 +587,32 @@ fn Words(
     }
 }
 
-/// The grammar point a tap on `word`, or the block of words from it
-/// (`start`, `len`), opens: the one that is its whole text, or for the に
-/// that makes a な-adjective an adverb (静かに), the adverb's.
+/// The grammar point a tap on `block`, whose first word is `word`, opens
+/// instead of the word's card: the one that is its whole text, or for the に
+/// that makes a な-adjective an adverb (静かに), the adverb's. None for a word
+/// of the vocabulary (早く, ちょっと): its card opens, with the point above it.
 fn own_point(
     grammar: &[BreakdownGrammar],
     word: &BreakdownWord,
-    start: usize,
-    len: usize,
+    Block { start, len, .. }: Block,
 ) -> Option<usize> {
+    let vocabulary = word.entry.as_ref().is_some_and(|e| !e.is_function_word());
+    if vocabulary && word.len == len {
+        return None;
+    }
     let whole = grammar
         .iter()
         .position(|m| (m.start, m.len) == (start, len));
     whole.or_else(|| {
         grammar.iter().position(|m| {
-            word.base == "に"
-                && m.start < start
-                && m.start + m.len == start + len
-                && m.entries.iter().any(|e| e.id == PointId::KuAdverb)
+            word.base == "に" && m.start < start && m.start + m.len == start + len && is_adverb(m)
         })
     })
+}
+
+/// Whether `m` is the adverb of an adjective: 早く, 静かに.
+fn is_adverb(m: &BreakdownGrammar) -> bool {
+    m.entries.iter().any(|e| e.id == PointId::KuAdverb)
 }
 
 /// An expression whose words show on a tinted background: its place in the
@@ -643,12 +645,11 @@ struct OpenWord {
     /// Its text in the sentence (言われ for 言う).
     surface: String,
     entry: WordEntry,
-    /// The grammar points inside it (the passive of 活かされる), but a
-    /// point that is the whole word.
+    /// The grammar points in it (the passive of 活かされる, the く of 早く).
     points: Vec<InnerPoint>,
 }
 
-/// A grammar point inside the open word.
+/// A grammar point in the open word.
 struct InnerPoint {
     /// Its index in the breakdown's grammar.
     grammar: usize,
@@ -707,7 +708,7 @@ fn blocks<'a>(
 /// How many words, from `i`, show as one block: a grammar point that
 /// covers two or more whole words in one piece, all in kana (よう|な as
 /// ような, の|か as のか, に|なりました as になる). A word with kanji keeps
-/// its own card. Otherwise 1.
+/// its own card, and so does an adjective before に (きれい|に). Otherwise 1.
 fn block_at(
     chars: &[char],
     words: &[BreakdownWord],
@@ -726,7 +727,7 @@ fn block_at(
     };
     grammar
         .iter()
-        .filter(|m| m.start == first.start && m.pieces.len() <= 1)
+        .filter(|m| m.start == first.start && m.pieces.len() <= 1 && !is_adverb(m))
         .filter_map(|m| {
             let mut end = first.start;
             let mut n = 0;
@@ -908,5 +909,99 @@ fn GrammarList(
                 }
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use jmdict_types::{PartOfSpeech, Sense};
+
+    fn word(start: usize, len: usize, base: &str, pos: PartOfSpeech) -> BreakdownWord {
+        BreakdownWord {
+            start,
+            len,
+            reasons: Vec::new(),
+            base: base.to_owned(),
+            entry: Some(WordEntry {
+                classes: 0,
+                sequence: 1,
+                kanji_forms: vec![],
+                reading_forms: vec![],
+                senses: vec![Sense {
+                    pos: vec![pos],
+                    ..Sense::default()
+                }],
+            }),
+        }
+    }
+
+    fn point(start: usize, len: usize) -> BreakdownGrammar {
+        BreakdownGrammar {
+            start,
+            len,
+            pieces: vec![(start, len)],
+            entries: vec![],
+        }
+    }
+
+    #[test]
+    fn only_a_particle_or_a_block_opens_its_point_first() {
+        // 早く|は, then the block よう|な
+        let grammar = [point(0, 2), point(2, 1), point(3, 3)];
+        let hayaku = word(0, 2, "早い", PartOfSpeech::Adjective);
+        let wa = word(2, 1, "は", PartOfSpeech::Particle);
+        let you = word(3, 2, "よう", PartOfSpeech::Noun);
+        let opens = |w: &BreakdownWord, len| {
+            let start = w.start;
+            own_point(
+                &grammar,
+                w,
+                Block {
+                    word: 0,
+                    start,
+                    len,
+                },
+            )
+        };
+        assert_eq!(opens(&hayaku, 2), None);
+        assert_eq!(opens(&wa, 1), Some(1));
+        assert_eq!(opens(&you, 3), Some(2));
+        // With no entry to show, the point opens.
+        let unknown = BreakdownWord {
+            entry: None,
+            ..hayaku
+        };
+        assert_eq!(opens(&unknown, 2), Some(0));
+    }
+
+    #[test]
+    fn a_kana_adjective_keeps_its_card_before_ni() {
+        let adverb: crate::grammar::GrammarEntry = serde_json::from_value(serde_json::json!({
+            "id": "ku-adverb", "seq": 239, "pattern": "く", "reading": "",
+            "covers": [], "forms": [], "jlpt": "N4", "rank": 193,
+            "meaning": "", "formation": [], "explanation": "", "notes": [],
+            "related": [], "homographs": [], "examples": [], "hover": true,
+            "check": "selfGraded",
+        }))
+        .unwrap();
+        let chars: Vec<char> = "きれいに".chars().collect();
+        let words = [
+            word(0, 3, "きれい", PartOfSpeech::AdjectiveNa),
+            word(3, 1, "に", PartOfSpeech::Particle),
+        ];
+        let spans = |grammar: &[BreakdownGrammar]| -> Vec<(usize, Option<usize>)> {
+            blocks(&chars, &words, grammar)
+                .map(|b| (b.len, own_point(grammar, &words[b.word], b)))
+                .collect()
+        };
+        let ku = BreakdownGrammar {
+            entries: vec![adverb],
+            ..point(0, 4)
+        };
+        // きれい opens its card, に the point.
+        assert_eq!(spans(&[ku]), [(3, None), (1, Some(0))]);
+        // Another point over both is one block (たしかに).
+        assert_eq!(spans(&[point(0, 4)]), [(4, Some(0))]);
     }
 }

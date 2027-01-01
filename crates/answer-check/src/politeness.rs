@@ -6,7 +6,7 @@
 
 use std::ops::Range;
 
-use jmdict_types::{Class, PartOfSpeech as P, WordEntry};
+use jmdict_types::{Class, WordEntry};
 
 use super::compare::Diff;
 use yomeru_api::SentenceWord;
@@ -180,7 +180,7 @@ pub fn word_pairs(
 ) -> Vec<WordPair> {
     let mut pairs = Vec::new();
     for (a, r) in gaps(answer_words, reference_words) {
-        let content = |w: &&SentenceWord| !is_function_word(&w.entry);
+        let content = |w: &&SentenceWord| !w.entry.is_function_word();
         // One word for another: with more on one side, which stands for
         // which is a guess.
         if a.iter().filter(content).count() != r.iter().filter(content).count() {
@@ -353,29 +353,13 @@ fn hiragana(text: &str) -> String {
 
 /// Whether an entry is first a verb.
 pub(super) fn is_verb(e: &WordEntry) -> bool {
-    e.senses
-        .iter()
-        .take(1)
-        .flat_map(|s| s.pos.iter())
-        .any(|p| p.class() == Some(Class::Verb))
-}
-
-/// Whether an entry is grammar rather than vocabulary: a particle, a copula.
-fn is_function_word(e: &WordEntry) -> bool {
-    e.senses.first().is_some_and(|s| {
-        s.pos.iter().any(|p| {
-            matches!(
-                p,
-                P::Particle | P::Copula | P::Auxiliary | P::AuxiliaryVerb | P::AuxiliaryAdjective
-            )
-        })
-    })
+    e.first_classes().contains(Class::Verb)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use jmdict_types::{KanjiElement, ReadingElement, Sense};
+    use jmdict_types::{KanjiElement, PartOfSpeech as P, ReadingElement, Sense};
 
     fn word(start: usize, len: usize, entry: (u32, &str, P), form: &[&str]) -> SentenceWord {
         let (sequence, written, pos) = entry;
