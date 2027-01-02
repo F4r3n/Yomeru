@@ -61,9 +61,10 @@ COPY server ./server
 COPY xtask ./xtask
 # grammar-core generates its PointId enum from the grammar dictionary.
 COPY data/grammar.toml ./data/grammar.toml
-# yomeru-core embeds the kanji coverage groups.
-COPY data/kanji-groups.tsv ./data/kanji-groups.tsv
-COPY data/jlpt-words.tsv ./data/jlpt-words.tsv
+# What the build scripts of yomeru-core (kanji groups, JLPT words, verb
+# particles) and answer-check (word families) turn into tables.
+COPY data/kanji-groups.tsv data/jlpt-words.tsv data/word-particles.tsv \
+     data/word-families.tsv ./data/
 
 # Cache the cargo registry + the workspace target dir across builds.
 # Copy the bundle out of the cache mount before it's discarded.
