@@ -596,8 +596,7 @@
 を@2 wo-particle
 が ga-particle
 を@3 wo-particle
-こと koto-nominalizer
-で de-particle
+ことで koto-de
 を@4 wo-particle
 た ta-form
 た@2 ta-form

@@ -429,8 +429,7 @@
 を wo-particle
 を割引価格とする wo-to-suru
 とする to-suru
-こと koto-nominalizer
-で de-particle
+ことで koto-de
 の no-particle
 を@2 wo-particle
 も mo-particle
