@@ -53,6 +53,7 @@ impl Around<'_> {
     ) -> bool {
         self.quoted(m)
             || self.adverbs_to(m, spot, added)
+            || self.plain_to_wa(m, spot, added)
             || self.some_ka(m, spot)
             || self.verbs_temo(m, spot)
             || self.nouns_no_desu(m, spot, added)
@@ -108,6 +109,72 @@ impl Around<'_> {
         }
         m.move_to(spot.start, 1);
         if surprise && let Some(e) = self.entry(PointId::WaParticle) {
+            added.push(GrammarMatch::new(
+                spot.start + 1,
+                1,
+                vec![e],
+                MatchKind::Text,
+            ));
+        }
+        true
+    }
+
+    /// 彼女とは気が合わない, 人生とは: a noun's と and は. The とは of surprise
+    /// follows a clause (君に会うとは) or ends the sentence, and とはいえ
+    /// "although" isn't in 正しいとはいえない.
+    fn plain_to_wa(
+        &self,
+        m: &mut GrammarMatch,
+        spot: &Spot<'_>,
+        added: &mut Vec<GrammarMatch>,
+    ) -> bool {
+        const SAID: [&str; 8] = [
+            "言う",
+            "いう",
+            "言える",
+            "いえる",
+            "思う",
+            "思える",
+            "考える",
+            "考えられる",
+        ];
+        let at = spot.start + 2;
+        let said = self
+            .text
+            .word_starting(at)
+            .is_some_and(|w| SAID.contains(&w.base.as_str()));
+        let plain = if m.has(PointId::ToWaSurprise) {
+            !self.ends(at) && (said || !head_before(self.text, spot.start).is(After::Predicate))
+        } else {
+            m.has(PointId::ToWaIe)
+                && self
+                    .text
+                    .slice(spot.end, self.chars.len())
+                    .is_some_and(|t| {
+                        ["ない", "なかった", "ず", "ません"]
+                            .iter()
+                            .any(|n| t.starts_with(n))
+                    })
+        };
+        if !plain {
+            return false;
+        }
+        // What is called or said (「真夏日」とは, 人生とは、), or "with".
+        let quotes = said
+            || m.has(PointId::ToWaIe)
+            || self.char_is(at, '、')
+            || self.after_char(spot.start, '」')
+            || self.after_char(spot.start, '』');
+        let to = if quotes {
+            PointId::ToQuote
+        } else {
+            PointId::ToParticle
+        };
+        if !m.read_as(self.dict, to) {
+            return false;
+        }
+        m.move_to(spot.start, 1);
+        if let Some(e) = self.entry(PointId::WaParticle) {
             added.push(GrammarMatch::new(
                 spot.start + 1,
                 1,

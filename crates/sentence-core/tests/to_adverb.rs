@@ -11,7 +11,7 @@
 use grammar_core::PointId;
 
 /// A sentence, and the point its first と shows, if any.
-const READ: [(&str, Option<PointId>); 20] = [
+const READ: [(&str, Option<PointId>); 25] = [
     ("ゆっくりと歩いた。", Some(PointId::ToAdverb)),
     ("英語をペラペラと話す。", Some(PointId::ToAdverb)),
     ("彼は堂々と話した。", Some(PointId::ToAdverb)),
@@ -34,6 +34,12 @@ const READ: [(&str, Option<PointId>); 20] = [
     ("友達と話す。", Some(PointId::ToParticle)),
     // A noun before it is an adverb.
     ("自然と人間。", Some(PointId::ToParticle)),
+    // とは: surprise after a clause or at the end, a noun's と and は else.
+    ("君に会うとは！", Some(PointId::ToWaSurprise)),
+    ("彼女とは気が合わない。", Some(PointId::ToParticle)),
+    ("「真夏日」とは何ですか。", Some(PointId::ToQuote)),
+    ("近いとはいえ、歩くと三十分だ。", Some(PointId::ToWaIe)),
+    ("正しいとはいえない。", Some(PointId::ToQuote)),
     // The と of the word itself.
     ("ちゃんと食べて。", None),
     ("ずっと待っていた。", None),
