@@ -187,6 +187,11 @@ pub(super) fn conjugates(
     {
         return false;
     }
+    // Nor an expression ending in the particle で: おかげでした is おかげ and
+    // でした.
+    if class == Class::Expression && base.ends_with('で') && reasons.contains(Reason::SuruStem) {
+        return false;
+    }
     // The classical たる has no たい form: たたく is 叩く.
     if base == "たる" && class != Class::Verb && reasons.contains(Reason::Desiderative) {
         return false;

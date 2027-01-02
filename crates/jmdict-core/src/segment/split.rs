@@ -91,17 +91,20 @@ pub fn split_no_compound(surface: &str) -> Option<Vec<Word>> {
     .then_some(words)
 }
 
-/// The words of それほど, これほど and あれほど, adverbs JMdict lists whole:
-/// それ|ほど, as どれ|ほど reads, where the ほど is a point of its own.
-pub fn split_hodo(surface: &str) -> Option<Vec<Word>> {
-    if !["これほど", "それほど", "あれほど", "どれほど"].contains(&surface) {
+/// The words of a demonstrative and its particle JMdict lists whole, where
+/// each is a point of its own: それ|ほど, as どれ|ほど reads, and これ|で "with
+/// this". Not それで "so".
+pub fn split_demonstrative(surface: &str) -> Option<Vec<Word>> {
+    if !["これほど", "それほど", "あれほど", "どれほど", "これで"].contains(&surface)
+    {
         return None;
     }
     let chars: Vec<char> = surface.chars().collect();
     let costs = Costs::default();
     let mut nodes = lattice_nodes(&chars, &costs);
     for (start, here) in nodes.iter_mut().enumerate() {
-        here.retain(|n| n.len == 2 && start % 2 == 0);
+        let len = if start == 0 { 2 } else { chars.len() - 2 };
+        here.retain(|n| n.len == len && (start == 0 || start == 2));
     }
     let words = Lattice::from_nodes(chars, nodes).hand_words(&costs);
     (words.len() == 2 && words.iter().all(|w| w.entry.is_some())).then_some(words)

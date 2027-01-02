@@ -133,6 +133,10 @@ impl PatternStart<'_> {
                 .word_starting(start + 1)
                 .is_some_and(|w| has_object(text, w)),
             PointId::DeParticle => dekiru(start),
+            // で|すべて: the す is the next word's.
+            PointId::Desu if matched == "です" => {
+                text.word_starting(start + 1).is_some_and(|w| w.len > 1)
+            }
             // 目を通す "look over", 我を通す "get one's way".
             PointId::WoTooshite => ["目", "我", "意地", "筋", "袖"]
                 .iter()

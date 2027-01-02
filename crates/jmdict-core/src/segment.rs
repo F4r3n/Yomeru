@@ -28,7 +28,9 @@ mod verbs;
 
 pub use costs::Costs;
 pub use entries::{classes, na_adjective_first, takes_suru, to_adverb, transitive};
-pub use split::{phrases_over, split_expression, split_hodo, split_no_compound, split_phrase};
+pub use split::{
+    phrases_over, split_demonstrative, split_expression, split_no_compound, split_phrase,
+};
 pub use verbs::masu_stem_verbs;
 
 use candidates::*;

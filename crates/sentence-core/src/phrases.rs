@@ -45,8 +45,8 @@ pub(crate) fn split_phrases(
             segment::split_phrase(&surface, &after, w.reasons).map(placed)
         } else if w.class == Class::Expression {
             hand_words(&w, hand).or_else(|| {
-                expressions
-                    .and_then(|a| a.expression_words(&w, &surface))
+                segment::split_demonstrative(&surface)
+                    .or_else(|| expressions.and_then(|a| a.expression_words(&w, &surface)))
                     .map(placed)
             })
         } else {
@@ -55,7 +55,7 @@ pub(crate) fn split_phrases(
                 matches!(w.class, Class::Noun | Class::NaAdjective)
                     .then(|| segment::split_no_compound(&surface))
                     .flatten()
-                    .or_else(|| segment::split_hodo(&surface))
+                    .or_else(|| segment::split_demonstrative(&surface))
                     .map(placed)
             })
         };

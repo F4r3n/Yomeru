@@ -60,6 +60,32 @@ const TAKEN_AS: &[(&str, bool)] = &[
 
 /// A sentence, a point, and whether it shows.
 const SHOWS: &[(&str, PointId, bool)] = &[
+    // で before a word opening on す isn't です.
+    ("これですべてだ。", PointId::DeParticle, true),
+    ("学校ですべて決めた。", PointId::Desu, false),
+    ("学校ですべて決めた。", PointId::DeParticle, true),
+    ("東京ですし、大阪です。", PointId::Desu, true),
+    // これで and おかげで take no する: これ|でした.
+    ("これでした。", PointId::KoSoADo, true),
+    ("皆様のおかげでした。", PointId::OkageDe, true),
+    // これで is これ and で, それで "so" and そこで "then" are one word.
+    ("これで間に合いますか。", PointId::KoSoADo, true),
+    ("これで間に合いますか。", PointId::DeParticle, true),
+    (
+        "寝坊した。それで、バスに乗り遅れた。",
+        PointId::Sorede,
+        true,
+    ),
+    (
+        "寝坊した。それで、バスに乗り遅れた。",
+        PointId::DeParticle,
+        false,
+    ),
+    (
+        "彼は上京し、そこで彼女と結婚した。",
+        PointId::DeParticle,
+        false,
+    ),
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
