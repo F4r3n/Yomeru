@@ -129,7 +129,7 @@ dependencies = [
 
 [[package]]
 name = "answer-check"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "grammar-core",
  "japanese-utils",
@@ -1260,7 +1260,7 @@ checksum = "ac6b926516df9c60bfa16e107b21086399f8285a44ca9711344b9e553c5146e2"
 
 [[package]]
 name = "deinflect"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "criterion",
 ]
@@ -2107,7 +2107,7 @@ dependencies = [
 
 [[package]]
 name = "examples-build"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -2120,7 +2120,7 @@ dependencies = [
 
 [[package]]
 name = "examples-core"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "anyhow",
  "examples-types",
@@ -2130,14 +2130,14 @@ dependencies = [
 
 [[package]]
 name = "examples-types"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "examples-wasm"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "console_error_panic_hook",
  "examples-core",
@@ -2878,7 +2878,7 @@ dependencies = [
 
 [[package]]
 name = "grammar-core"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "anyhow",
  "deinflect",
@@ -2894,7 +2894,7 @@ dependencies = [
 
 [[package]]
 name = "grammar-wasm"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "grammar-core",
  "jmdict-core",
@@ -3503,7 +3503,7 @@ checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
 
 [[package]]
 name = "japanese-utils"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "criterion",
  "wasm-bindgen",
@@ -3534,7 +3534,7 @@ dependencies = [
 
 [[package]]
 name = "jmdict-build"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -3548,7 +3548,7 @@ dependencies = [
 
 [[package]]
 name = "jmdict-core"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "anyhow",
  "criterion",
@@ -3564,7 +3564,7 @@ dependencies = [
 
 [[package]]
 name = "jmdict-types"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "rkyv",
  "serde",
@@ -3574,7 +3574,7 @@ dependencies = [
 
 [[package]]
 name = "jmdict-wasm"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "console_error_panic_hook",
  "japanese-utils",
@@ -3684,7 +3684,7 @@ dependencies = [
 
 [[package]]
 name = "kanjidic-build"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -3698,7 +3698,7 @@ dependencies = [
 
 [[package]]
 name = "kanjidic-core"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "anyhow",
  "japanese-utils",
@@ -3710,14 +3710,14 @@ dependencies = [
 
 [[package]]
 name = "kanjidic-types"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "serde",
 ]
 
 [[package]]
 name = "kanjidic-wasm"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "console_error_panic_hook",
  "kanjidic-core",
@@ -5931,7 +5931,7 @@ dependencies = [
 
 [[package]]
 name = "sentence-core"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "criterion",
  "deinflect",
@@ -5944,7 +5944,7 @@ dependencies = [
 
 [[package]]
 name = "sentence-testkit"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "grammar-core",
  "jmdict-core",
@@ -6070,7 +6070,7 @@ dependencies = [
 
 [[package]]
 name = "server"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -6473,7 +6473,7 @@ dependencies = [
 
 [[package]]
 name = "srs-core"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "fsrs",
  "getrandom 0.4.4",
@@ -6483,7 +6483,7 @@ dependencies = [
 
 [[package]]
 name = "srs-wasm"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "console_error_panic_hook",
  "js-sys",
@@ -8228,7 +8228,7 @@ checksum = "b9cc00251562a284751c9973bace760d86c0276c471b4be569fe6b068ee97a56"
 
 [[package]]
 name = "xtask"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -8280,7 +8280,7 @@ dependencies = [
 
 [[package]]
 name = "yomeru-android"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "dioxus",
  "yomeru-shared",
@@ -8288,7 +8288,7 @@ dependencies = [
 
 [[package]]
 name = "yomeru-api"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "examples-types",
  "grammar-core",
@@ -8300,7 +8300,7 @@ dependencies = [
 
 [[package]]
 name = "yomeru-core"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "answer-check",
  "anyhow",
@@ -8341,7 +8341,7 @@ dependencies = [
 
 [[package]]
 name = "yomeru-extension"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "async-trait",
  "console_error_panic_hook",
@@ -8361,7 +8361,7 @@ dependencies = [
 
 [[package]]
 name = "yomeru-shared"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "chrono",
  "dioxus",
@@ -8385,7 +8385,7 @@ dependencies = [
 
 [[package]]
 name = "yomeru-web"
-version = "0.43.0"
+version = "0.44.0"
 dependencies = [
  "dioxus",
  "yomeru-shared",
