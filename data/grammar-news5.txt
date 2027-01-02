@@ -409,7 +409,7 @@
 本会議採決は、午後2時前になる見込みで、早ければ採決から2時間以内に解散する可能性がある。
 は wa-particle
 になる naru
-で de-particle
+で te-form-sequence
 ければ ba
 から kara-from
 以内に inai
@@ -652,7 +652,7 @@
 # 520202
 中国新聞によれば3月6日告示、3月12日投票となる見込みで、即日開票される。
 によれば ni-yoru-to
-で de-particle
+で te-form-sequence
 れる passive
 となる to-naru
 

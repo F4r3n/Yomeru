@@ -613,7 +613,7 @@
 
 # 372906
 賛成338票、反対138票、欠席・棄権3票で、200票差という大差で法案は可決された。
-で de-particle
+で te-form-sequence
 という to-iu
 で@2 de-particle
 は wa-particle

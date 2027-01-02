@@ -119,6 +119,7 @@
 た上で ta-ue-de
 での particle-plus-no
 が必要 hitsuyou-ga-aru
+となる to-naru
 
 # 299707
 その場合、トルコの申請撤回は避けがたいものとなる。
@@ -127,6 +128,7 @@
 の@2 no-particle
 は wa-particle
 がたい gatai
+となる to-naru
 
 # 829405
 出火時刻頃、出火場所の近くで2人の男が目撃されており、放火の疑いが持たれている。
@@ -572,7 +574,7 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 契約期間は7月1日から2011年3月31日で、契約金は非公開となっている。
 は wa-particle
 から kara-from
-で de-particle
+で te-form-sequence
 は@2 wa-particle
 となっている to-natte-iru
 ている te-iru

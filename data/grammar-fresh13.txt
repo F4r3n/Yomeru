@@ -322,6 +322,7 @@
 の@2 no-particle
 が ga-particle
 の@3 no-particle
+から kara-from
 聞こえた kikoeru
 
 # 260116

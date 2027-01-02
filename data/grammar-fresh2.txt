@@ -212,6 +212,8 @@
 
 # 56081
 これで間に合いますか。
+これ ko-so-a-do
+で de-particle
 ます masu
 か ka-particle/question-ka
 

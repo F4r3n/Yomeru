@@ -465,7 +465,7 @@
 産経新聞によると、最終運行列車は「のぞみ329号」で全席指定席。
 によると ni-yoru-to
 は wa-particle
-で de-particle
+で te-form-sequence
 
 # 365904
 津波の心配はないという。

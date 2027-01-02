@@ -275,7 +275,7 @@
 # 11719004
 第2位は「レオ」でこれも4年連続2位。
 は wa-particle
-で de-particle
+で te-form-sequence
 これ ko-so-a-do
 も mo-particle
 
@@ -363,7 +363,7 @@
 運用開始は7月19日からで、すでに受付を開始している。
 は wa-particle
 から kara-from
-で de-particle
+で te-form-sequence
 すでに sude-ni
 を wo-particle
 ている te-iru

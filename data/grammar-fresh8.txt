@@ -47,6 +47,7 @@
 # 291431
 彼はそれに１００ドルかかると見積もった。
 は wa-particle
+それ ko-so-a-do
 かかる kakaru
 と to-quote
 に ni-particle

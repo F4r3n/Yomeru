@@ -357,6 +357,8 @@
 # 38410
 目下のところこれで間に合うでしょう。
 の no-particle
+これ ko-so-a-do
+で de-particle
 でしょう deshou
 
 # 278454

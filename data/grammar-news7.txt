@@ -62,7 +62,7 @@
 によると ni-yoru-to
 は wa-particle
 の no-particle
-で de-particle
+で te-form-sequence
 は@2 wa-particle
 である de-aru
 
@@ -577,6 +577,7 @@
 に ni-particle
 や ya-particle
 を wo-particle
+られ passive/potential-form
 ている te-iru
 何者か ka-mo-question-words
 と to-quote

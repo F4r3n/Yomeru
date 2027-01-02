@@ -136,6 +136,8 @@
 # 2542706
 イタリアはこれで2回連続して決勝トーナメント進出を逃したことになる。
 は wa-particle
+これ ko-so-a-do
+で de-particle
 て te-form-sequence
 を wo-particle
 たことになる koto-ni-naru
@@ -230,6 +232,7 @@
 に ni-particle
 も mo-particle
 が必要 hitsuyou-ga-aru
+となる to-naru
 
 # 557506
 茂原容疑者は容疑を否認している。
@@ -683,9 +686,9 @@
 # 4030305
 男はアフリカ・ガンビア国籍で垂水区に住む無職で、器物損壊の容疑で逮捕された。
 は wa-particle
-で de-particle
+で te-form-sequence
 に ni-particle
-で@2 de-particle
+で@2 te-form-sequence
 の no-particle
 で@3 de-particle
 れた passive
@@ -721,7 +724,7 @@
 が ga-particle
 に ni-particle
 ていた te-ita
-で de-particle
+で te-form-sequence
 の@2 no-particle
 を wo-particle
 となった to-naru
