@@ -96,6 +96,19 @@ fn marvels_after(text: &Text<'_>, at: usize) -> bool {
     })
 }
 
+/// The points of a て-form and its helper that a noun's で looks like (車で
+/// 来た). Not ている: 独身でいる "stay single" is close to it.
+const HELPED: [PointId; 8] = [
+    PointId::TeKuru,
+    PointId::TeYaru,
+    PointId::TeKudasai,
+    PointId::TeKureru,
+    PointId::TeChoudai,
+    PointId::TeMorau,
+    PointId::TeAgeru,
+    PointId::TeKara,
+];
+
 impl PatternStart<'_> {
     /// Whether `matched` here is another word than `e`: が + できる isn't
     /// がする (準備ができたら), くれ is くれる's command, never くる's
@@ -110,13 +123,18 @@ impl PatternStart<'_> {
             text.word_starting(p)
                 .is_some_and(|w| bases.contains(&w.base.as_str()))
         };
+        // でき of できた is できる's, even read as する's potential.
+        let dekiru = |p: usize| text.word_start(p) && text.starts_at(p, "でき");
         match e.id {
             PointId::GaSuru => word_at(start + 1, &DEKIRU),
-            PointId::TeKuru => {
-                matched.ends_with("くれ")
-                    // でき of できた is できる's, not a で-form's.
-                    || (matched.starts_with("でき") && word_at(start, &DEKIRU))
-            }
+            // With an を it is にする's "can": 元通りにできなかった.
+            PointId::NiSuru if dekiru(start + 1) => !text
+                .word_starting(start + 1)
+                .is_some_and(|w| has_object(text, w)),
+            PointId::DeParticle => dekiru(start),
+            PointId::Kiru => start > 0 && dekiru(start - 1),
+            _ if HELPED.contains(&e.id) && matched.starts_with('で') && self.de_particle() => true,
+            PointId::TeKuru => matched.ends_with("くれ") || dekiru(start),
             // てき of 帰ってきます is てくる's, not the casual てく's stem.
             PointId::TeIku if matched.starts_with("てき") || matched.starts_with("でき") => {
                 true
@@ -276,6 +294,20 @@ impl PatternStart<'_> {
             PointId::Ttara => !text.word_start(start),
             _ => false,
         }
+    }
+
+    /// Whether the で here is the particle (車で来た, 一人でやる, ロックで
+    /// ください), not a て-form's: a word of its own, not after a negative
+    /// (こすらないでください, 思わんでくれ).
+    fn de_particle(&self) -> bool {
+        let text = self.text;
+        let own = text
+            .word_starting(self.pos)
+            .is_some_and(|w| w.class == Class::Particle && text.word(w) == "で");
+        own && text.word_ending(self.pos).is_some_and(|p| {
+            !p.reasons.contains(Reason::Negative)
+                && !matches!(p.class, Class::Verb | Class::Auxiliary)
+        })
     }
 
     /// The でも of "even, or something" stands for the clause's が or を

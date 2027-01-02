@@ -58,7 +58,7 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 42] = [
+const SHOWS: [(&str, PointId, bool); 52] = [
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
@@ -109,6 +109,17 @@ const SHOWS: [(&str, PointId, bool); 42] = [
     ("両者とも述べた。", PointId::MoParticle, false),
     ("どこへ行こうとも忘れない。", PointId::MoParticle, false),
     ("両親は２人ともなくなっている。", PointId::ToMoNaku, false),
+    // で: a noun's particle, or a て-form's.
+    ("自転車で来た。", PointId::TeKuru, false),
+    ("自転車で来た。", PointId::DeParticle, true),
+    ("すべて１人でやった。", PointId::TeYaru, false),
+    ("ロックでください。", PointId::TeKudasai, false),
+    ("飛んで来た。", PointId::TeKuru, true),
+    ("本を読んでやった。", PointId::TeYaru, true),
+    ("もう思わんでくれ。", PointId::TeKureru, true),
+    ("元通りにできなかった。", PointId::NiSuru, false),
+    ("それを元通りにできなかった。", PointId::NiSuru, true),
+    ("東京にできた店。", PointId::NiSuru, false),
     // でも: "even", "or something", "but", not a place's で and も.
     ("日本でも、タクシーは走る。", PointId::Demo, false),
     ("女性の中でもきれいだ。", PointId::Demo, false),

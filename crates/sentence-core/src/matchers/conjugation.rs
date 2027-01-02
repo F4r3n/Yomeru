@@ -114,7 +114,7 @@ fn potential_read_otherwise(base: &str, object: bool) -> Option<bool> {
 }
 
 /// Whether a を before `w`, in its clause, gives it an object.
-fn has_object(text: &Text<'_>, w: &Word) -> bool {
+pub(crate) fn has_object(text: &Text<'_>, w: &Word) -> bool {
     text.words_in(0, w.start).iter().any(|o| {
         o.base == "を"
             && !text

@@ -94,15 +94,15 @@ the two agree on was only sampled. Known and not fixed:
 - 残念なことに, さらに悪いことに are one word in JMdict and show no ことに;
   音楽、ことに (殊に "especially") shows the ことに of feeling;
 - ともした is read as one word, and 彼とも "with him too" shows nothing;
-- た under a wrong longer point (14 of the 262 misses, 2027-01-02), which goes
+- た under a wrong longer point (12 of the 255 misses, 2027-01-02), which goes
   from the noise too once た shows:
   - a plain verb read as a pattern: 目を通した (を通して), 自分に合った
     (に合わせて), 投げかけた (かける "half-done"), ふさがった (がる), 強化した
     (化), 待ったがかかった (かかる);
-  - で or て + a verb read as て + helper: 事で来た (てくる), 1人でやった
-    (てやる), 後にできた円陣 (てくる, and にする), 許可を得て行った (ていく: here 行う
-    "carry out", which the spelling can't tell from 行く). After a noun, で is
-    the particle;
+  - 許可を得て行った shows ていく: here 行う "carry out", which the spelling can't
+    tell from 行く;
+  - 後にできた円陣 shows potential-form: できた is read as 後にする's "can", not
+    できる "be made";
   - もの "thing": 注文したものだ, 収録したものだった ("used to"), 手に入れたものでは
     なかった ("can't possibly"). Riskiest: 注文したものだ can be "used to
     order"; read references first;

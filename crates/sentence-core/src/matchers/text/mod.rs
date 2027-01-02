@@ -3,6 +3,7 @@
 mod keep;
 mod misspelled;
 
+use crate::matchers::has_object;
 use crate::*;
 use std::cell::RefCell;
 
