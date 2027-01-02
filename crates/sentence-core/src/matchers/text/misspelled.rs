@@ -123,6 +123,7 @@ impl PatternStart<'_> {
             text.word_starting(p)
                 .is_some_and(|w| bases.contains(&w.base.as_str()))
         };
+        let forward = |p: usize| word_at(p, &["動かす", "進める", "押す", "倒す", "出す"]);
         // でき of できた is できる's, even read as する's potential.
         let dekiru = |p: usize| text.word_start(p) && text.starts_at(p, "でき");
         match e.id {
@@ -148,6 +149,49 @@ impl PatternStart<'_> {
             }
             // The question's かい is no adjective: not か|かった, か|さ.
             PointId::KaiDai => !matched.ends_with('い'),
+            // 住宅にたてこもる, 法律にたずさわる: not 足る "be worth".
+            PointId::NiTaru => !["に足", "にたる", "にたり", "にたら"]
+                .iter()
+                .any(|t| matched.starts_with(t)),
+            // 見るにつけ, 何かにつけ: not 身につける, 職につけない.
+            PointId::NiTsuke => text.word_ending(start).is_some_and(|w| {
+                w.class == Class::Noun && !["それ", "何か"].contains(&text.word(w))
+            }),
+            // 一人につき, 工事中につき: not つく after a place or a post
+            // (後ろにつき, トップの座につきたい).
+            PointId::NiTsuki => ["後ろ", "前", "横", "席", "座", "位", "職", "眠り", "床"]
+                .iter()
+                .any(|w| text.before_is(start, w)),
+            // 太平洋上にあって "being on", 君にあって以来 "since I met you".
+            PointId::NiAtte => text.before_is(start, "上") || text.starts_at(after, "以来"),
+            // 風邪にかかっている: caught, not "depends on".
+            PointId::NiKakatteIru => [
+                "風邪",
+                "かぜ",
+                "流感",
+                "インフルエンザ",
+                "病",
+                "病気",
+                "症",
+                "炎",
+                "癌",
+                "がん",
+                "ガン",
+                "麻痺",
+                "はしか",
+            ]
+            .iter()
+            .any(|w| text.before_is(start, w)),
+            // ノブを前に動かす: forward.
+            PointId::WoMaeNiShite => forward(after),
+            PointId::MaeNi
+                if text.before_is(start, "を")
+                    && forward(after + usize::from(text.starts_at(after, "に"))) =>
+            {
+                true
+            }
+            // すぐ後に従えて: behind.
+            PointId::TaAtoDe => text.starts_at(after, "従え"),
             PointId::Kakaru => !self.takes_time_or_money(),
             // 投げかける "cast at", 話しかける "speak to": to someone, not
             // "half-done".

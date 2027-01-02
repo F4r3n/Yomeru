@@ -58,7 +58,7 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 73] = [
+const SHOWS: [(&str, PointId, bool); 95] = [
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
@@ -143,6 +143,41 @@ const SHOWS: [(&str, PointId, bool); 73] = [
     ("彼から電話がかかってきた。", PointId::Kakaru, false),
     ("新しい本に取りかかる。", PointId::Kakaru, false),
     ("どこへ行くんだい。", PointId::KaiDai, true),
+    // に: the particle a longer pattern looks like it holds.
+    (
+        "私は遅くまで起きているのに慣れている。",
+        PointId::Noni,
+        false,
+    ),
+    (
+        "私は遅くまで起きているのに慣れている。",
+        PointId::NiParticle,
+        true,
+    ),
+    ("警官がすぐに到着したのには驚いた。", PointId::Noni, false),
+    ("薬を飲んだのに、まだ痛い。", PointId::Noni, true),
+    ("パンを切るのに使います。", PointId::NoniPurpose, true),
+    ("机のところにいる。", PointId::TokoroNi, false),
+    ("机のところにいる。", PointId::NiParticle, true),
+    ("岡を越えたところに住む。", PointId::TokoroNi, false),
+    (
+        "寝ようとしたところに、電話がかかってきた。",
+        PointId::TokoroNi,
+        true,
+    ),
+    ("帰ってきたところへ、兄が来た。", PointId::TokoroNi, true),
+    ("ちょうどいいところに来たね。", PointId::TokoroNi, true),
+    ("彼は風邪にかかっている。", PointId::NiKakatteIru, false),
+    ("合格は練習にかかっている。", PointId::NiKakatteIru, true),
+    ("上衣を身につけていた。", PointId::NiTsuke, false),
+    ("写真を見るにつけ、昔を思い出す。", PointId::NiTsuke, true),
+    ("横綱の後ろにつき、送り倒した。", PointId::NiTsuki, false),
+    ("一人につき五百円です。", PointId::NiTsuki, true),
+    ("一般住宅にたてこもる。", PointId::NiTaru, false),
+    ("彼は信頼に足る人物だ。", PointId::NiTaru, true),
+    ("ノブを前に動かす。", PointId::MaeNi, false),
+    ("食べる前に手を洗う。", PointId::MaeNi, true),
+    ("人間だけに論理がある。", PointId::NiParticle, true),
     // でも: "even", "or something", "but", not a place's で and も.
     ("日本でも、タクシーは走る。", PointId::Demo, false),
     ("女性の中でもきれいだ。", PointId::Demo, false),

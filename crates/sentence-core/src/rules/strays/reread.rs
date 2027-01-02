@@ -404,6 +404,7 @@ impl Around<'_> {
     fn although(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
         m.has(PointId::Noni)
             && m.has(PointId::NoniPurpose)
+            && !self.verb_takes_ni(spot.end)
             && self.text.word_ending(spot.start).is_some_and(|w| {
                 // ことができる|のに; not だった, an expression too.
                 let plain = match w.class {

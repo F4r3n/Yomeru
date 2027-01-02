@@ -59,13 +59,18 @@ const EVENTS: [&str; 24] = [
 /// この, その, あの, どの.
 pub(super) const KOSOADO_NO: [&str; 4] = ["その", "この", "あの", "どの"];
 
-/// The particle a こと point's match ends in (ことを, ことに), and where.
+/// The particle a こと, ところ or のに point's match ends in (ことを, ところへ),
+/// and where.
 fn ending_particle(spot: &Spot<'_>) -> Option<(usize, PointId)> {
-    let id = match spot.spelled.strip_prefix("こと")? {
+    let id = match ["こと", "ところ", "なの", "の"]
+        .iter()
+        .find_map(|noun| spot.spelled.strip_prefix(noun))?
+    {
         "は" => PointId::WaParticle,
         "が" => PointId::GaParticle,
         "を" => PointId::WoParticle,
         "に" => PointId::NiParticle,
+        "へ" => PointId::EParticle,
         _ => return None,
     };
     Some((spot.end - 1, id))
@@ -199,13 +204,33 @@ impl Around<'_> {
                 }
                 keep
             }
+            // 慣れているのに気づく: の and the に its verb takes.
+            PointId::Noni | PointId::NoniPurpose => {
+                let keep = !self.verb_takes_ni(end);
+                if !keep {
+                    particle.extend(ending_particle(spot));
+                }
+                keep
+            }
+            // 机のところに, 岡を越えたところに: a place.
+            PointId::TokoroNi => {
+                let keep = self.tokoro_is_a_moment(spot);
+                if !keep {
+                    particle.extend(ending_particle(spot));
+                }
+                keep
+            }
             // 人間だけに "only to people": だけ and に; "precisely
             // because" follows a clause or comes before 、 (静かなだけに, 店だけに、).
             PointId::DakeNi => {
-                self.char_is(end, '、')
+                let keep = self.char_is(end, '、')
                     || !self.text.word_ending(start).is_some_and(|w| {
                         w.reasons.is_empty() && matches!(w.class, Class::Noun | Class::Unknown)
-                    })
+                    });
+                if !keep {
+                    particle.push((end - 1, PointId::NiParticle));
+                }
+                keep
             }
             // それには, それにも: それ and に, not "besides".
             PointId::Soreni => !self
@@ -219,13 +244,14 @@ impl Around<'_> {
                     || start == 0
                     || matches!(self.chars.get(start - 1), Some('の' | 'た' | 'だ'))
             }
-            // 腹を立てた: 立てる, not 〜たて "freshly".
+            // 腹を立てた: 立てる, たてこもる, not 〜たて "freshly".
             PointId::Tate => {
-                !(spelled == "立て"
-                    && self
-                        .chars
-                        .get(end)
-                        .is_some_and(|c| "たてるまらず".contains(*c)))
+                !self.text.starts_at(start, "たてこも")
+                    && !(spelled == "立て"
+                        && self
+                            .chars
+                            .get(end)
+                            .is_some_and(|c| "たてるまらず".contains(*c)))
             }
             // 準備をはじめた: the verb "begin".
             PointId::WoHajime => {
@@ -329,6 +355,69 @@ impl Around<'_> {
                 .is_some_and(|w| w.entry.is_some() && start < w.start),
             _ => true,
         }
+    }
+
+    /// Whether the word at `at`, past a は, takes the に before it: のに is
+    /// の and に in 慣れているのに気づく, 到着したのには驚いた, where ことに could
+    /// stand too, not "although" or "in order to".
+    pub(super) fn verb_takes_ni(&self, at: usize) -> bool {
+        const TAKES_NI: [&str; 18] = [
+            "気づく",
+            "気付く",
+            "慣れる",
+            "驚く",
+            "おどろく",
+            "びっくり",
+            "びっくりする",
+            "飽きる",
+            "耐える",
+            "耐えられる",
+            "夢中",
+            "興味",
+            "違いない",
+            "いらいら",
+            "いらいらする",
+            "反対する",
+            "賛成する",
+            "感心する",
+        ];
+        const SPELLED: [&str; 8] = [
+            "気がつ",
+            "気が付",
+            "腹を立て",
+            "腹が立",
+            "がまん",
+            "我慢",
+            "熱中",
+            "ちがいな",
+        ];
+        let text = self.text;
+        let at = at + usize::from(text.starts_at(at, "は"));
+        text.word_starting(at)
+            .is_some_and(|w| TAKES_NI.contains(&w.base.as_str()))
+            || SPELLED.iter().any(|t| text.starts_at(at, t))
+    }
+
+    /// Whether the ところに here is "just when": after what was going on
+    /// (寝ようとしたところに, 食べているところへ), a past clause closed by a
+    /// comma (帰ってきたところへ、), or いい, 忙しい. Else it is a place
+    /// (机のところに, 岡を越えたところに住む).
+    fn tokoro_is_a_moment(&self, spot: &Spot<'_>) -> bool {
+        let (text, start) = (self.text, spot.start);
+        let before = |ends: &[&str]| ends.iter().any(|w| text.before_is(start, w));
+        let going_on = before(&[
+            "うとした",
+            "うとしている",
+            "うとしていた",
+            "ている",
+            "でいる",
+            "ていた",
+            "でいた",
+        ]) && !before(&["住んでいる", "住んでいた"]);
+        going_on
+            || before(&["忙しい"])
+            || (before(&["いい"]) && !spot.spelled.ends_with('を'))
+            || (before(&["た", "だ"]) && text.starts_at(spot.end, "、"))
     }
 
     /// あれ、 opening a sentence is "hey"; それどころか is one word; あれ of
