@@ -282,8 +282,24 @@ impl PatternStart<'_> {
     /// (子供でもわかる, お茶でも飲む): with its own が or を after it, the
     /// clause makes it で + も "also in, also by" (地域でも被害が発生,
     /// 集会でも勝ち名乗りを挙げた), as after など (ショップなどでも). After
-    /// こと it can be "even" (ちょっとしたことでも理解に苦しむ).
+    /// こと it can be "even" (ちょっとしたことでも理解に苦しむ), and after a
+    /// person, 今 or 場合 it is, whatever follows (子どもでもその名前を
+    /// 知っている); どんな生徒でも is "any".
     fn demo_is_de_mo(&self) -> bool {
+        // Besides [`crate::clause::PEOPLE`], and how words for people end (日本人, 学者).
+        const EVEN: [&str; 11] = [
+            "人",
+            "者",
+            "員",
+            "男",
+            "女",
+            "男性",
+            "女性",
+            "プロ",
+            "ドライバー",
+            "今",
+            "場合",
+        ];
         let (text, start) = (self.text, self.pos);
         let end = start + 2;
         let clause_end = text
@@ -301,6 +317,8 @@ impl PatternStart<'_> {
                 // (金持ちでもすべてのものが買える).
                 && !text.before_is(start, "て")
                 && !self.head.is(After::Amount)
+                && !crate::clause::PEOPLE.iter().chain(&EVEN).any(|w| text.before_is(start, w))
+                && !self.demo_is_any()
                 && !["少し", "ちょっと", "一つ", "一人", "一度", "一日", "一瞬"]
                     .iter()
                     .any(|w| text.before_is(start, w))
@@ -310,6 +328,17 @@ impl PatternStart<'_> {
                 && ahead.iter().any(|w| {
                     w.class == Class::Particle && ["が", "を"].contains(&w.base.as_str())
                 }))
+    }
+
+    /// Whether the でも is the "any" of a question word before its noun
+    /// (どんな生徒でも, どこの国でも).
+    fn demo_is_any(&self) -> bool {
+        let noun = self.text.word_ending(self.pos);
+        noun.is_some_and(|w| {
+            ["どの", "どんな", "どこの", "いつの", "どちらの"]
+                .iter()
+                .any(|q| self.text.before_is(w.start, q))
+        })
     }
 
     /// で|も where も could go and leave its で: a place (日本でも "in Japan
@@ -354,11 +383,8 @@ impl PatternStart<'_> {
             return false;
         };
         let word = text.word(w);
-        let any = ["どの", "どんな", "どこの", "いつの", "どちらの"]
-            .iter()
-            .any(|q| text.before_is(w.start, q));
         match word {
-            _ if any => false,
+            _ if self.demo_is_any() => false,
             "中" => text
                 .word_ending(w.start)
                 .is_some_and(|p| text.word(p) == "の" || p.class == Class::Verb),

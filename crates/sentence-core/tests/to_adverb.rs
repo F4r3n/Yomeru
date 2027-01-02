@@ -58,7 +58,7 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 22] = [
+const SHOWS: [(&str, PointId, bool); 27] = [
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
@@ -92,6 +92,11 @@ const SHOWS: [(&str, PointId, bool); 22] = [
     ("どこの国でも同じだ。", PointId::Demo, true),
     ("自分でも信じられない。", PointId::Demo, true),
     ("子供でもできる。", PointId::Demo, true),
+    ("子どもでもその名前を知っている。", PointId::Demo, true),
+    ("集会でも勝ち名乗りを挙げた。", PointId::Demo, false),
+    ("年上の人でも言いたいことを言う。", PointId::Demo, true),
+    ("どんな生徒でもこの問題が解けます。", PointId::Demo, true),
+    ("私は今でも彼女の名前を覚えている。", PointId::Demo, true),
     ("今でもここに住んでいる。", PointId::Demo, true),
     ("中でも、彼は速い。", PointId::Demo, true),
 ];

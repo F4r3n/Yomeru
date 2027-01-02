@@ -188,8 +188,8 @@ fn predicate<'w>(text: &Text<'w>, c: &Clause) -> Option<&'w Word> {
     text.words.get(c.predicate?)
 }
 
-/// Words for one person, as a subject.
-const PEOPLE: [&str; 42] = [
+/// Words for one person.
+pub(crate) const PEOPLE: [&str; 42] = [
     "私",
     "わたし",
     "僕",
