@@ -11,7 +11,8 @@
     "dev:content": "vite build --mode development --config vite.content.config.ts --watch",
     "dev:app": "vite build --mode development --watch",
     "dev:run": "web-ext run",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.0.0",

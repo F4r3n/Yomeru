@@ -5,18 +5,6 @@ Work known and not done yet. Remove an item once it is done.
 Doubts about single grammar entries are in
 [grammar-open-questions.md](grammar-open-questions.md).
 
-## CI
-
-- **Build the extension.** CI never compiles it: `cargo xtask test` leaves
-  out the WASM crates, and the JS job only runs the unit tests, so a break
-  shows first in the release job, once the version is tagged. Add a job to
-  `.github/workflows/ci.yml` running `cargo xtask build-extension`, the
-  command `release.yml` uses (Rust, wasm-pack and node; it seems to need no
-  dictionary download: check).
-- **Check the TypeScript types.** Nothing runs `tsc --noEmit`, and Vite
-  doesn't check types. It needs the generated WASM modules, so it goes after
-  the build above; make it pass locally first.
-
 ## Sentence breakdown
 
 The analyzer's known misreadings (list started 2026-11-20). Check one still

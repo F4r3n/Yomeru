@@ -30,6 +30,30 @@ jobs:
       - run: npm test
         working-directory: extension
 
+  # The release job's build, so a break shows before a version is tagged. The
+  # dictionary indexes are only fetched at run time: it builds without them.
+  extension:
+    name: Extension build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install wasm-pack
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: extension/package-lock.json
+      - run: npm ci
+        working-directory: extension
+      - run: cargo xtask build-extension
+      # After the build: the sources import the generated WASM modules' types.
+      - run: npm run typecheck
+        working-directory: extension
+
   android:
     name: Android build
     runs-on: ubuntu-latest
