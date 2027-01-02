@@ -86,7 +86,7 @@ impl Analyzer<'_> {
             if !grammar
                 .iter()
                 .chain(&added)
-                .any(|m| m.start == start && m.len == 1)
+                .any(|m| m.start <= start && start < m.end())
                 && let Some(e) = around.entry(id)
             {
                 added.push(GrammarMatch::new(start, 1, vec![e], MatchKind::Text));

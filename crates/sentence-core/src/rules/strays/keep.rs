@@ -76,6 +76,49 @@ fn ending_particle(spot: &Spot<'_>) -> Option<(usize, PointId)> {
     Some((spot.end - 1, id))
 }
 
+/// Whether the 〜に from `start` to `end` is a noun and the に a verb or an
+/// adjective takes (罪に問われる, 困難に打ち勝つ), though JMdict lists the noun
+/// as a な adjective too, not its adverb (簡単に).
+pub(super) fn noun_with_ni(text: &Text<'_>, start: usize, end: usize) -> bool {
+    /// Nouns whatever follows.
+    const NOUNS: [&str; 10] = [
+        "罪",
+        "人柄",
+        "疑問",
+        "不足",
+        "不平",
+        "困難",
+        "危険",
+        "ソフト",
+        "大",
+        "黄",
+    ];
+    /// Nouns only before one of `TAKES_NI`: 反対に is "on the contrary" too.
+    const EITHER: [&str; 9] = [
+        "反対", "真実", "怠惰", "平和", "偶然", "幸運", "親切", "勤勉", "雄弁",
+    ];
+    const TAKES_NI: [&str; 10] = [
+        "直面",
+        "基づ",
+        "起因",
+        "貢献",
+        "頼",
+        "恵まれ",
+        "対し",
+        "感謝",
+        "かかっている",
+        "感銘",
+    ];
+    let Some(noun) = text.slice(start, end).and_then(|t| t.strip_suffix('に')) else {
+        return false;
+    };
+    // An adverb may come between: 親切にいくら感謝しても, 雄弁に深い感銘を.
+    let after = |at: usize| TAKES_NI.iter().any(|t| text.starts_at(at, t));
+    NOUNS.contains(&noun)
+        || (EITHER.contains(&noun)
+            && (after(end) || text.word_starting(end).is_some_and(|w| after(w.end()))))
+}
+
 impl Around<'_> {
     /// Whether the point `id` of the match at `spot` stays. A point a rule
     /// drops may leave its particle to show alone (が of がした): pushed on
@@ -233,10 +276,43 @@ impl Around<'_> {
                 keep
             }
             // それには, それにも: それ and に, not "besides".
-            PointId::Soreni => !self
-                .chars
-                .get(end)
-                .is_some_and(|c| ['は', 'も'].contains(c)),
+            // Nor inside a clause (今回はそれに先駆ける) or before what
+            // takes the に (それに対する, それにふさわしい).
+            PointId::Soreni => {
+                const TAKES_NI: [&str; 20] = [
+                    "は",
+                    "も",
+                    "対",
+                    "関",
+                    "従",
+                    "向",
+                    "ふさわし",
+                    "相応し",
+                    "よる",
+                    "よっ",
+                    "より",
+                    "加え",
+                    "比べ",
+                    "応じ",
+                    "応え",
+                    "答え",
+                    "基づ",
+                    "伴",
+                    "気づ",
+                    "似",
+                ];
+                let opens = start == 0
+                    || self.chars.get(start - 1).is_some_and(|c| {
+                        "、，。！？!?「『
+ 　"
+                        .contains(*c)
+                    });
+                let keep = opens && !TAKES_NI.iter().any(|t| self.text.starts_at(end, t));
+                if !keep {
+                    particle.push((end - 1, PointId::NiParticle));
+                }
+                keep
+            }
             // 今週末に: the end of a time word; 末に "after (much)"
             // follows の or a past verb (努力の末に, 考えた末に).
             PointId::SueNi => {
@@ -277,7 +353,13 @@ impl Around<'_> {
                     || ["亡くなる", "重なる", "連なる", "異なる", "生る"].contains(&w.base.as_str())
             }),
             PointId::NumberWa => self.at_least(spot),
-            PointId::KuAdverb => self.adverb(spot),
+            PointId::KuAdverb => {
+                let noun = noun_with_ni(self.text, start, end);
+                if noun {
+                    particle.push((end - 1, PointId::NiParticle));
+                }
+                !noun && self.adverb(spot)
+            }
             // 計画していたもの。: news prose's "it is a case of", not
             // the casual "because" (だって寒いもの).
             PointId::MonoReason => {

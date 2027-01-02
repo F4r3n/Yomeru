@@ -58,7 +58,7 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 95] = [
+const SHOWS: [(&str, PointId, bool); 111] = [
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
@@ -178,6 +178,30 @@ const SHOWS: [(&str, PointId, bool); 95] = [
     ("ノブを前に動かす。", PointId::MaeNi, false),
     ("食べる前に手を洗う。", PointId::MaeNi, true),
     ("人間だけに論理がある。", PointId::NiParticle, true),
+    ("危険に直面しても落ち着いていた。", PointId::KuAdverb, false),
+    (
+        "危険に直面しても落ち着いていた。",
+        PointId::NiParticle,
+        true,
+    ),
+    ("この男は罪に問われた。", PointId::KuAdverb, false),
+    ("住民の反対に直面している。", PointId::KuAdverb, false),
+    ("疑問に思っている。", PointId::KuAdverb, false),
+    ("簡単に問題を解いた。", PointId::KuAdverb, true),
+    ("平和に暮らしたい。", PointId::KuAdverb, true),
+    ("不思議に思った。", PointId::KuAdverb, true),
+    ("親の親切に対して感謝する。", PointId::NiParticle, false),
+    ("放送停止はそれに先駆けるものだ。", PointId::Soreni, false),
+    (
+        "放送停止はそれに先駆けるものだ。",
+        PointId::NiParticle,
+        true,
+    ),
+    ("彼はそれに従った。", PointId::Soreni, false),
+    ("今日は寒い。それに、雨だ。", PointId::Soreni, true),
+    ("卵と牛乳、それにパンを買った。", PointId::Soreni, true),
+    ("誰にでも長所がある。", PointId::Demo, true),
+    ("誰にでも長所がある。", PointId::MoParticle, false),
     // でも: "even", "or something", "but", not a place's で and も.
     ("日本でも、タクシーは走る。", PointId::Demo, false),
     ("女性の中でもきれいだ。", PointId::Demo, false),

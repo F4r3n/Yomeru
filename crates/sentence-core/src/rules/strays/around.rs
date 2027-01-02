@@ -1,6 +1,7 @@
 //! What the stray rules read around a match: the words before and over a
 //! position, and the matches that rule others out.
 
+use super::keep::noun_with_ni;
 use crate::*;
 
 /// The sentence, its words and the points found, as the stray rules read
@@ -48,7 +49,10 @@ impl<'a> Around<'a> {
             chars: &text.chars,
             dict,
             ba_hodo: spans(PointId::BaHodo),
-            adverbs: spans(PointId::KuAdverb),
+            adverbs: spans(PointId::KuAdverb)
+                .into_iter()
+                .filter(|&(s, e)| !noun_with_ni(text, s, e))
+                .collect(),
             sa_noun_ends,
         }
     }
