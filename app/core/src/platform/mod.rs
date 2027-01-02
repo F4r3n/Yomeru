@@ -63,7 +63,7 @@ pub trait DictClient: Send + Sync {
     }
     /// The ids of the dictionaries answering, when they can change apart
     /// from the app (the server's); `None` for those that ship with the app.
-    /// Callers ask `session_cache::dict_ids`, which keeps the answer.
+    /// Asked once a session, by `session_cache`.
     async fn dict_ids(&self) -> Result<DictVersionResponse, String> {
         Ok(DictVersionResponse::default())
     }

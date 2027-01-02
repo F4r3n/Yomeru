@@ -216,7 +216,7 @@ async fn dict_version_names_the_loaded_dictionaries() {
     let h = harness().await;
     let (status, body) = h.post("/api/dict-version", None, &json!({})).await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    for dict in ["jmdict", "kanji"] {
+    for dict in ["jmdict", "kanji", "grammar"] {
         let id = body[dict].as_str().expect("an id once it is loaded");
         assert_eq!(id.len(), 64, "{dict}, hex SHA-256: {id}");
     }

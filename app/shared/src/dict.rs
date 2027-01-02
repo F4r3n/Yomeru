@@ -94,15 +94,13 @@ pub async fn grammar_level(level: Jlpt) -> Result<Vec<GrammarSummary>, String> {
 }
 
 /// The points grammar cards with these `sequence`s review, aligned with
-/// `sequences`; `None` for a point that left the dictionary.
+/// `sequences`; `None` for a point that left the dictionary. Each is fetched
+/// once; see [`yomeru_core::grammar_cache`].
 pub async fn grammar_by_seq(sequences: &[u32]) -> Result<Vec<Option<GrammarEntry>>, String> {
     if sequences.is_empty() {
         return Ok(vec![]);
     }
-    consume_context::<Platform>()
-        .dict
-        .grammar_by_seq(sequences)
-        .await
+    yomeru_core::grammar_cache::grammar_by_seq(&consume_context::<Platform>(), sequences).await
 }
 
 /// The words of `sentence`, for a production card's vocabulary hint.

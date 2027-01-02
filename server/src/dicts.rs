@@ -43,10 +43,19 @@ pub fn analyzer() -> Option<&'static sentence_core::Analyzer<'static>> {
     Some(ANALYZER.get_or_init(|| sentence_core::Analyzer::new(dict)))
 }
 
+static GRAMMAR_ID: OnceLock<String> = OnceLock::new();
+
+/// An id of the loaded `grammar.bin`, so clients can tell when the points
+/// they keep are out of date.
+pub fn grammar_id() -> Option<&'static str> {
+    GRAMMAR_ID.get().map(String::as_str)
+}
+
 /// Loads `grammar.bin` bytes; a second call keeps the first dictionary.
 pub fn init_grammar_from_bytes(bytes: &[u8]) -> Result<()> {
     let dict = GrammarDict::from_bytes(bytes).context("init grammar")?;
     let _ = GRAMMAR.set(dict);
+    GRAMMAR_ID.get_or_init(|| files_id(&[bytes]));
     Ok(())
 }
 

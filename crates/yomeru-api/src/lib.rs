@@ -111,6 +111,9 @@ pub struct DictVersionResponse {
     /// older server sends none.
     #[serde(default)]
     pub kanji: Option<String>,
+    /// An id of its `grammar.bin`. An older server sends none.
+    #[serde(default)]
+    pub grammar: Option<String>,
 }
 
 // ── Kanji ─────────────────────────────────────────────────────────────

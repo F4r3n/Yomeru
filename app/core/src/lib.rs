@@ -15,6 +15,7 @@ pub mod dict;
 pub mod drill_log;
 /// The grammar dictionary's entry types, shipped like JMdict.
 pub mod grammar;
+pub mod grammar_cache;
 /// The card store: IndexedDB in the browser, SQLite natively. Same API.
 #[cfg(target_arch = "wasm32")]
 pub mod idb;

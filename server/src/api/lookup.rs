@@ -270,6 +270,7 @@ pub async fn dict_version_handler(
     Ok(Json(DictVersionResponse {
         jmdict: crate::dicts::jmdict_id().map(str::to_owned),
         kanji: crate::dicts::kanji_id().map(str::to_owned),
+        grammar: crate::dicts::grammar_id().map(str::to_owned),
     }))
 }
 
