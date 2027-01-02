@@ -21,6 +21,7 @@ pub mod idb;
 #[cfg(not(target_arch = "wasm32"))]
 #[path = "native/store.rs"]
 pub mod idb;
+pub mod kanji_cache;
 pub mod kanji_deck;
 pub mod kanji_groups;
 pub mod labels;
@@ -30,6 +31,7 @@ pub mod labels;
 pub mod local_dict;
 pub mod platform;
 pub mod rt;
+mod session_cache;
 pub mod settings;
 pub mod srs;
 mod store_common;

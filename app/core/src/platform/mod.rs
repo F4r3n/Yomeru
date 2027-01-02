@@ -17,6 +17,7 @@ use kanjidic_types::{KanjiEntry, PartInfo, PartSearch, Stroke};
 
 use crate::settings::SrsSettings;
 use async_trait::async_trait;
+use yomeru_api::DictVersionResponse;
 
 mod account;
 mod fsrs;
@@ -60,10 +61,11 @@ pub trait DictClient: Send + Sync {
             .map(|e| e.as_ref().map(WordLabel::of))
             .collect())
     }
-    /// An id of the dictionary answering, when it can change apart from
-    /// the app (the server's); `None` when it ships with the app.
-    async fn dict_id(&self) -> Result<Option<String>, String> {
-        Ok(None)
+    /// The ids of the dictionaries answering, when they can change apart
+    /// from the app (the server's); `None` for those that ship with the app.
+    /// Callers ask `session_cache::dict_ids`, which keeps the answer.
+    async fn dict_ids(&self) -> Result<DictVersionResponse, String> {
+        Ok(DictVersionResponse::default())
     }
     async fn lookup_prefix(&self, text: &str, max: u8) -> Result<Vec<WordEntry>, String>;
     /// All the search box shows for `texts`, the spellings of what was typed

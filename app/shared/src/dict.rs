@@ -51,8 +51,10 @@ pub async fn search(texts: &[String], max: u8, grammar_max: u8) -> Result<WordSe
         .await
 }
 
+/// The entries of the kanji of `word`, each fetched once; see
+/// [`yomeru_core::kanji_cache`].
 pub async fn kanji_for(word: &str) -> Result<Vec<KanjiEntry>, String> {
-    consume_context::<Platform>().dict.kanji_for(word).await
+    yomeru_core::kanji_cache::kanji_for(&consume_context::<Platform>(), word).await
 }
 
 /// The strokes of `kanji` in writing order; `None` when KanjiVG has none.

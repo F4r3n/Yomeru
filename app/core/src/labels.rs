@@ -9,6 +9,10 @@ use std::sync::{LazyLock, Mutex, MutexGuard, PoisonError};
 use jmdict_types::label::WordLabel;
 
 use crate::platform::Platform;
+use crate::session_cache;
+
+/// The labels' record in [`session_cache`].
+const RECORD: &str = "word_labels";
 
 /// Sequences per dictionary request, well under the server's cap.
 const CHUNK: usize = 5_000;
@@ -39,10 +43,12 @@ pub async fn word_labels(
 ) -> Result<HashMap<u32, WordLabel>, String> {
     if !memory().loaded {
         let expected = cache_key(platform).await;
-        let stored = store::load(expected.as_deref()).await.unwrap_or_else(|e| {
-            tracing::warn!("word labels: reading the stored copy failed: {e}");
-            None
-        });
+        let stored = session_cache::load::<Vec<WordLabel>>(RECORD, expected.as_deref())
+            .await
+            .unwrap_or_else(|e| {
+                tracing::warn!("word labels: reading the stored copy failed: {e}");
+                None
+            });
         let mut m = memory();
         m.key = expected;
         if let Some((key, labels)) = stored {
@@ -79,7 +85,7 @@ pub async fn word_labels(
             m.key.clone().map(|key| (key, all()))
         };
         if let Some((key, all)) = snapshot
-            && let Err(e) = store::save(&key, &all).await
+            && let Err(e) = session_cache::save(RECORD, &key, &all).await
         {
             tracing::warn!("word labels: storing them failed: {e}");
         }
@@ -96,120 +102,14 @@ pub async fn word_labels(
 /// the one bundled with this build. `None` when the server can't say, so
 /// whatever is stored is used as is (offline, say).
 async fn cache_key(platform: &Platform) -> Option<String> {
-    match platform.dict.dict_id().await {
-        Ok(Some(id)) => Some(format!("jmdict:{id}")),
-        Ok(None) => Some(format!("app:{}", env!("CARGO_PKG_VERSION"))),
+    match session_cache::dict_ids(platform).await {
+        Ok(ids) => Some(ids.jmdict.map_or_else(
+            || format!("app:{}", env!("CARGO_PKG_VERSION")),
+            |id| format!("jmdict:{id}"),
+        )),
         Err(e) => {
             tracing::warn!("word labels: asking which dictionary is in use failed: {e}");
             None
         }
-    }
-}
-
-/// The labels in IndexedDB, as one record: one read and one JSON parse
-/// however large the deck. A database of its own, so the card store's
-/// schema (shared with the extension's TypeScript) doesn't move.
-#[cfg(target_arch = "wasm32")]
-mod store {
-    use idb::{Database, DatabaseEvent, Factory, ObjectStoreParams, Query, TransactionMode};
-    use jmdict_types::label::WordLabel;
-    use serde::{Deserialize, Serialize};
-    use wasm_bindgen::JsValue;
-
-    const DB_NAME: &str = "yomeru-cache";
-    const DB_VERSION: u32 = 1;
-    const STORE: &str = "labels";
-    const KEY: &str = "word_labels";
-
-    #[derive(Serialize, Deserialize)]
-    struct Stored {
-        /// The [`super::cache_key`] of the labels.
-        v: String,
-        /// The labels as JSON: far quicker to read than one JS object each.
-        json: String,
-    }
-
-    async fn open() -> Result<Database, String> {
-        let factory = Factory::new().map_err(|e| e.to_string())?;
-        let mut req = factory
-            .open(DB_NAME, Some(DB_VERSION))
-            .map_err(|e| e.to_string())?;
-        req.on_upgrade_needed(|event| {
-            let db = match event.database() {
-                Ok(db) => db,
-                Err(e) => {
-                    tracing::error!("label cache upgrade: event.database() failed: {e:?}");
-                    return;
-                }
-            };
-            if !db.store_names().iter().any(|n| n == STORE)
-                && let Err(e) = db.create_object_store(STORE, ObjectStoreParams::new())
-            {
-                tracing::error!("label cache upgrade: create_object_store failed: {e:?}");
-            }
-        });
-        req.await.map_err(|e| e.to_string())
-    }
-
-    /// The stored key and labels, unless made from another dictionary than
-    /// `expected` (any, when it is `None`).
-    pub(super) async fn load(
-        expected: Option<&str>,
-    ) -> Result<Option<(String, Vec<WordLabel>)>, String> {
-        let db = open().await?;
-        let tx = db
-            .transaction(&[STORE], TransactionMode::ReadOnly)
-            .map_err(|e| e.to_string())?;
-        let v = tx
-            .object_store(STORE)
-            .map_err(|e| e.to_string())?
-            .get(Query::Key(JsValue::from_str(KEY)))
-            .map_err(|e| e.to_string())?
-            .await
-            .map_err(|e| e.to_string())?;
-        let Some(v) = v else { return Ok(None) };
-        let stored: Stored = serde_wasm_bindgen::from_value(v).map_err(|e| e.to_string())?;
-        if expected.is_some_and(|k| k != stored.v) {
-            return Ok(None);
-        }
-        let labels = serde_json::from_str(&stored.json).map_err(|e| e.to_string())?;
-        Ok(Some((stored.v, labels)))
-    }
-
-    pub(super) async fn save(key: &str, labels: &[WordLabel]) -> Result<(), String> {
-        let stored = Stored {
-            v: key.to_owned(),
-            json: serde_json::to_string(labels).map_err(|e| e.to_string())?,
-        };
-        let val = serde_wasm_bindgen::to_value(&stored).map_err(|e| e.to_string())?;
-        let db = open().await?;
-        let tx = db
-            .transaction(&[STORE], TransactionMode::ReadWrite)
-            .map_err(|e| e.to_string())?;
-        tx.object_store(STORE)
-            .map_err(|e| e.to_string())?
-            .put(&val, Some(&JsValue::from_str(KEY)))
-            .map_err(|e| e.to_string())?
-            .await
-            .map_err(|e| e.to_string())?;
-        tx.commit()
-            .map_err(|e| e.to_string())?
-            .await
-            .map_err(|e| e.to_string())?;
-        Ok(())
-    }
-}
-
-/// Natively the dictionary is local and quick, so the session cache is all.
-#[cfg(not(target_arch = "wasm32"))]
-mod store {
-    use jmdict_types::label::WordLabel;
-
-    pub(super) async fn load(_: Option<&str>) -> Result<Option<(String, Vec<WordLabel>)>, String> {
-        Ok(None)
-    }
-
-    pub(super) async fn save(_: &str, _: &[WordLabel]) -> Result<(), String> {
-        Ok(())
     }
 }

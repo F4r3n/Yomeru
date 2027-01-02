@@ -17,14 +17,11 @@ pub fn init_all(data_dir: &str, bundled_dir: &str) -> Result<()> {
     let dir = PathBuf::from(data_dir);
     let bundled = PathBuf::from(bundled_dir);
     init_jmdict(&dir.join("jmdict.bin"))?;
-    init_kanjidic(&dir.join("kanjidic.bin"))?;
-    init_overlay(
-        &bundled.join("kanji-mnemonics.tsv"),
-        kanjidic_core::init_mnemonics,
-    )?;
-    init_overlay(
-        &bundled.join("part-names.tsv"),
-        kanjidic_core::init_part_names,
+    let kanjidic = dir.join("kanjidic.bin");
+    init_kanji(
+        &std::fs::read(&kanjidic).with_context(|| format!("read {}", kanjidic.display()))?,
+        &read_overlay(&bundled.join("kanji-mnemonics.tsv"))?,
+        &read_overlay(&bundled.join("part-names.tsv"))?,
     )?;
     init_examples(&dir.join("examples.bin"))?;
     init_grammar(&bundled.join("grammar.bin"))?;
@@ -79,22 +76,70 @@ fn init_jmdict(path: &Path) -> Result<()> {
     init_jmdict_from_bytes(&bytes)
 }
 
-fn init_kanjidic(path: &Path) -> Result<()> {
-    let bytes = std::fs::read(path).with_context(|| format!("read {}", path.display()))?;
-    kanjidic_core::init_from_bytes(&bytes).context("init kanjidic")
+static KANJI_ID: OnceLock<String> = OnceLock::new();
+
+/// An id of all that `/api/kanji` answers from, so clients can tell when the
+/// entries they keep are out of date: it changes with an edited mnemonic too.
+pub fn kanji_id() -> Option<&'static str> {
+    KANJI_ID.get().map(String::as_str)
 }
 
-/// One of the optional files laid over KANJIDIC (mnemonics, part names).
-/// Without it lookups just go without.
-fn init_overlay(path: &Path, init: fn(&str) -> Result<()>) -> Result<()> {
+/// The SHA-256 of the `files`, and of this server's version: a new one can
+/// answer differently from the same files.
+fn files_id(files: &[&[u8]]) -> String {
+    use sha2::{Digest, Sha256};
+    let mut hash = Sha256::new();
+    for part in [env!("CARGO_PKG_VERSION").as_bytes()].iter().chain(files) {
+        // Their lengths too, so text moved from one file to the next counts.
+        hash.update((part.len() as u64).to_le_bytes());
+        hash.update(part);
+    }
+    crate::db::hex(&hash.finalize())
+}
+
+/// Loads `kanjidic.bin` bytes and the files laid over it, each empty when
+/// there is none; a second call keeps the first id.
+pub fn init_kanji(kanjidic: &[u8], mnemonics: &str, part_names: &str) -> Result<()> {
+    kanjidic_core::init_from_bytes(kanjidic).context("init kanjidic")?;
+    if !mnemonics.is_empty() {
+        kanjidic_core::init_mnemonics(mnemonics).context("init mnemonics")?;
+    }
+    if !part_names.is_empty() {
+        kanjidic_core::init_part_names(part_names).context("init part names")?;
+    }
+    KANJI_ID.get_or_init(|| files_id(&[kanjidic, mnemonics.as_bytes(), part_names.as_bytes()]));
+    Ok(())
+}
+
+/// One of the optional files laid over KANJIDIC (mnemonics, part names);
+/// empty without it, and lookups just go without.
+fn read_overlay(path: &Path) -> Result<String> {
     match std::fs::read_to_string(path) {
-        Ok(tsv) => init(&tsv).with_context(|| format!("init {}", path.display())),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
-        Err(e) => Err(e).with_context(|| format!("read {}", path.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        read => read.with_context(|| format!("read {}", path.display())),
     }
 }
 
 fn init_examples(path: &Path) -> Result<()> {
     let bytes = std::fs::read(path).with_context(|| format!("read {}", path.display()))?;
     examples_core::init_from_bytes(&bytes).context("init examples")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::files_id;
+
+    #[test]
+    fn the_kanji_id_changes_with_any_of_its_files() {
+        let id = files_id(&[b"kanjidic", b"mnemonics", b"names"]);
+        assert_eq!(id, files_id(&[b"kanjidic", b"mnemonics", b"names"]));
+        for other in [
+            files_id(&[b"kanjidic2", b"mnemonics", b"names"]),
+            files_id(&[b"kanjidic", b"mnemonics2", b"names"]),
+            files_id(&[b"kanjidic", b"mnemonics", b"names2"]),
+            files_id(&[b"kanjidic", b"mnemonic", b"snames"]),
+        ] {
+            assert_ne!(id, other);
+        }
+    }
 }

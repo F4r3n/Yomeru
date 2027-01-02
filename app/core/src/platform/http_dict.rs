@@ -74,9 +74,8 @@ impl DictClient for HttpDict {
         Ok(parsed.results)
     }
 
-    async fn dict_id(&self) -> Result<Option<String>, String> {
-        let parsed: DictVersionResponse = post_json("/api/dict-version", &()).await?;
-        Ok(parsed.jmdict)
+    async fn dict_ids(&self) -> Result<DictVersionResponse, String> {
+        post_json("/api/dict-version", &()).await
     }
 
     async fn word_labels(&self, sequences: &[u32]) -> Result<Vec<Option<WordLabel>>, String> {

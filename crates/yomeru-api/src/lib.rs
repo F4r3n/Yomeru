@@ -103,10 +103,14 @@ pub struct LookupPrefixResponse<E = WordEntry> {
     pub results: Vec<E>,
 }
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug, Default, PartialEq)]
 pub struct DictVersionResponse {
     /// An id of the server's `jmdict.bin`; `null` when none is loaded.
     pub jmdict: Option<String>,
+    /// An id of its kanji entries, mnemonics and part names included. An
+    /// older server sends none.
+    #[serde(default)]
+    pub kanji: Option<String>,
 }
 
 // ── Kanji ─────────────────────────────────────────────────────────────

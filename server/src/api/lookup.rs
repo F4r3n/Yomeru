@@ -259,8 +259,8 @@ pub async fn kanji_strokes_handler(
     Ok(Json(KanjiStrokesResponse { strokes }))
 }
 
-/// Which dictionary this server answers from, so a client can drop labels
-/// it cached from another one.
+/// Which dictionaries this server answers from, so a client can drop what it
+/// cached from others.
 pub async fn dict_version_handler(
     State(state): State<AppState>,
     ConnectInfo(addr): ConnectInfo<SocketAddr>,
@@ -269,6 +269,7 @@ pub async fn dict_version_handler(
     rate_limit(&state, &state.lookup_limiter, addr, &headers)?;
     Ok(Json(DictVersionResponse {
         jmdict: crate::dicts::jmdict_id().map(str::to_owned),
+        kanji: crate::dicts::kanji_id().map(str::to_owned),
     }))
 }
 

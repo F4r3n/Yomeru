@@ -93,7 +93,7 @@ fn ensure_dicts() {
             '人',
             vec![vec![[100, 20], [30, 190]], vec![[100, 60], [190, 190]]],
         )];
-        kanjidic_core::init_from_bytes(&build_with_strokes(&kanji, &strokes))
+        crate::dicts::init_kanji(&build_with_strokes(&kanji, &strokes), "", "")
             .expect("init kanjidic");
 
         use examples_core::test_utils::{build_binary as examples_bin, ex};
@@ -212,14 +212,14 @@ async fn word_labels_answer_each_number_in_request_order() {
 }
 
 #[tokio::test]
-async fn dict_version_names_the_loaded_dictionary() {
+async fn dict_version_names_the_loaded_dictionaries() {
     let h = harness().await;
     let (status, body) = h.post("/api/dict-version", None, &json!({})).await;
     assert_eq!(status, StatusCode::OK, "{body}");
-    let id = body["jmdict"]
-        .as_str()
-        .expect("an id once jmdict is loaded");
-    assert_eq!(id.len(), 64, "hex SHA-256: {id}");
+    for dict in ["jmdict", "kanji"] {
+        let id = body[dict].as_str().expect("an id once it is loaded");
+        assert_eq!(id.len(), 64, "{dict}, hex SHA-256: {id}");
+    }
 }
 
 #[tokio::test]
