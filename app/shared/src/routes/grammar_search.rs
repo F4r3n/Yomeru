@@ -9,11 +9,11 @@ use futures_util::future::join_all;
 use crate::app::Route;
 use crate::dict::{grammar_by_seq, grammar_level};
 use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt};
-use crate::icons::{Icon, IconName};
 use crate::romaji::PreparedQuery;
 use crate::routes::grammar_coverage::deck_states;
 use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::routes::lookup_grammar::GrammarEntryCard;
+use crate::routes::section_search::{ELSEWHERE_MAX, MatchCounts};
 use crate::sync::deck_generation;
 use crate::types::CardStatus;
 
@@ -110,35 +110,25 @@ static POINTS: GlobalSignal<Option<Result<Vec<GrammarSummary>, String>>> = Signa
 /// The deck's points by `seq`, as of the last change to the cards.
 static STATUS: GlobalSignal<HashMap<u32, CardStatus>> = Signal::global(HashMap::new);
 
-/// How many points the search finds, for the tabs' labels.
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
-pub(crate) struct MatchCounts {
-    pub(crate) staged: usize,
-    /// Under review or graduated, as List shows them.
-    pub(crate) list: usize,
-    pub(crate) all: usize,
-}
-
-impl MatchCounts {
-    fn of(
-        points: &[GrammarSummary],
-        status: &HashMap<u32, CardStatus>,
-        q: &PreparedQuery<'_>,
-    ) -> Self {
-        let mut counts = Self::default();
-        for p in points
-            .iter()
-            .filter(|p| Searched::from(*p).find(q).is_some())
-        {
-            counts.all += 1;
-            match status.get(&p.seq) {
-                Some(CardStatus::Staging) => counts.staged += 1,
-                Some(CardStatus::Active | CardStatus::Graduated) => counts.list += 1,
-                _ => {}
-            }
+/// How many of `points` `q` finds on each tab.
+fn count_matches(
+    points: &[GrammarSummary],
+    status: &HashMap<u32, CardStatus>,
+    q: &PreparedQuery<'_>,
+) -> MatchCounts {
+    let mut counts = MatchCounts::default();
+    for p in points
+        .iter()
+        .filter(|p| Searched::from(*p).find(q).is_some())
+    {
+        counts.coverage += 1;
+        match status.get(&p.seq) {
+            Some(CardStatus::Staging) => counts.staged += 1,
+            Some(CardStatus::Active | CardStatus::Graduated) => counts.list += 1,
+            _ => {}
         }
-        counts
     }
+    counts
 }
 
 /// Loads what a search needs and keeps it current, for the Grammar pages'
@@ -168,63 +158,13 @@ pub(crate) fn use_match_counts() -> Memo<Option<MatchCounts>> {
         let points = POINTS.read();
         let points = points.as_ref()?.as_ref().ok()?;
         let filter = SEARCH.read().trim().to_lowercase();
-        Some(MatchCounts::of(
+        Some(count_matches(
             points,
             &STATUS.read(),
             &PreparedQuery::new(&filter),
         ))
     })
 }
-
-/// The search box above the Grammar tabs, for all of them. In their layout,
-/// so that it stays as it is, caret and all, from tab to tab.
-#[component]
-pub(crate) fn GrammarSearchBox() -> Element {
-    let on_train = use_route::<Route>() == Route::GrammarTrain {};
-    // The input's text when it was last made, and a count to make it anew.
-    // Clearing does that rather than set a `value`: echoing one back breaks
-    // Japanese IME composition on Android (see the lookup search box).
-    let mut made = use_signal(|| (0u32, SEARCH.peek().clone()));
-    rsx! {
-        div { class: "toolbar grammar-search",
-            for (generation, seed) in std::iter::once(made.read().clone()) {
-                input {
-                    key: "{generation}",
-                    r#type: "search",
-                    placeholder: "Search grammar by pattern, romaji or meaning…",
-                    "aria-label": "Search grammar",
-                    initial_value: "{seed}",
-                    oninput: move |e| {
-                        let text = e.value();
-                        // Train has no list to search.
-                        if on_train && !text.trim().is_empty() {
-                            navigator().push(Route::GrammarCoverage {});
-                        }
-                        *SEARCH.write() = text;
-                    },
-                }
-            }
-            if !SEARCH.read().is_empty() {
-                button {
-                    class: "icon-btn",
-                    title: "Clear the search",
-                    "aria-label": "Clear the search",
-                    onclick: move |_| {
-                        SEARCH.write().clear();
-                        made.with_mut(|(generation, seed)| {
-                            *generation += 1;
-                            seed.clear();
-                        });
-                    },
-                    Icon { name: IconName::X }
-                }
-            }
-        }
-    }
-}
-
-/// Points shown on a page that has no match of its own; Coverage lists the rest.
-const ELSEWHERE_MAX: usize = 10;
 
 /// The points `q` finds, best first: those it spells whole, then by name,
 /// other spelling and meaning, each in study order.
@@ -269,7 +209,7 @@ pub(crate) fn ElsewhereResults(
         return rsx! { div { class: "muted", "No grammar point matches 「{filter}」." } };
     }
     rsx! {
-        div { class: "grammar-elsewhere",
+        div { class: "section-elsewhere",
             div { class: "section-title", "In all grammar" }
             div { class: "grammar-list",
                 for (p, by) in found.into_iter().take(ELSEWHERE_MAX) {
@@ -463,13 +403,13 @@ mod tests {
             (3, CardStatus::Active),
             (5, CardStatus::Staging),
         ]);
-        let counts = MatchCounts::of(&points, &status, &PreparedQuery::new("です"));
+        let counts = count_matches(&points, &status, &PreparedQuery::new("です"));
         assert_eq!(
             counts,
             MatchCounts {
                 staged: 1,
                 list: 1,
-                all: 3
+                coverage: 3
             }
         );
     }

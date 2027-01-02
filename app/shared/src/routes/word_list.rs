@@ -11,7 +11,8 @@ use crate::grammar::GrammarSummary;
 use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, demote_card, get_all_cards, get_cards_of, reset_card};
 use crate::romaji::PreparedQuery;
-use crate::routes::grammar_search::{ElsewhereResults, FoundBy, SEARCH, Searched};
+use crate::routes::grammar_search::{self, ElsewhereResults, FoundBy, Searched};
+use crate::routes::word_search::{self, ElsewhereWords, WordMatch};
 use crate::srs::now_ms;
 use crate::studied::studied_words;
 use crate::sync::{schedule_sync, use_reload_on_sync};
@@ -114,7 +115,8 @@ struct Label {
     head: String,
     /// Empty when `head` is already kana.
     reading: String,
-    /// The point itself, for the filter to look in.
+    meaning: String,
+    /// The point itself, for the search to look in; none for a word.
     point: Option<GrammarSummary>,
 }
 
@@ -123,15 +125,13 @@ impl Label {
     fn find(&self, query: &PreparedQuery<'_>) -> Option<FoundBy<'_>> {
         match &self.point {
             Some(p) => Searched::from(p).find(query),
-            None => {
-                // A kana label has no reading of its own.
-                let reading = if self.reading.is_empty() {
-                    &self.head
+            None => WordMatch::find(&self.head, &self.reading, &self.meaning, query).map(|m| {
+                if m.by_meaning() {
+                    FoundBy::Meaning
                 } else {
-                    &self.reading
-                };
-                query.matches(&self.head, reading).then_some(FoundBy::Name)
-            }
+                    FoundBy::Name
+                }
+            }),
         }
     }
 }
@@ -139,15 +139,18 @@ impl Label {
 /// The labels of the items of `cards`, all of one `kind`.
 async fn labels_of(kind: CardKind, cards: &[SrsCard]) -> Result<HashMap<CardItem, Label>, String> {
     if kind != CardKind::Grammar {
-        let label = |head, reading| Label {
-            head,
-            reading,
-            point: None,
-        };
         return Ok(studied_words(cards)
             .await?
             .into_iter()
-            .map(|w| (CardItem::Word(w.sequence), label(w.headword, w.reading)))
+            .map(|w| {
+                let label = Label {
+                    head: w.headword,
+                    reading: w.reading,
+                    meaning: w.gloss,
+                    point: None,
+                };
+                (CardItem::Word(w.sequence), label)
+            })
             .collect());
     }
     let mut seqs: Vec<u32> = cards.iter().filter_map(SrsCard::grammar_seq).collect();
@@ -161,6 +164,7 @@ async fn labels_of(kind: CardKind, cards: &[SrsCard]) -> Result<HashMap<CardItem
             let label = Label {
                 head: p.name().to_owned(),
                 reading: p.reading.clone(),
+                meaning: p.meaning.clone(),
                 point: Some(GrammarSummary::from(&p)),
             };
             (CardItem::Grammar(p.seq), label)
@@ -179,12 +183,11 @@ pub fn DeckListTab(kind: CardKind) -> Element {
     // Looked up at load time so filtering and rendering don't need an async
     // dict hop per row.
     let mut labels = use_signal(HashMap::<CardItem, Label>::new);
-    let own_filter = use_signal(String::new);
-    // Grammar's search box is above its tabs, and shared by them.
-    let mut filter = if grammar_tab {
-        SEARCH.resolve()
+    // The box is above the section's tabs, and shared by them.
+    let filter = if grammar_tab {
+        grammar_search::SEARCH.resolve()
     } else {
-        own_filter
+        word_search::SEARCH.resolve()
     };
     let mut state_filter = use_signal(|| Filter::All);
     let mut sort = use_signal(|| Sort::Alpha);
@@ -375,173 +378,156 @@ pub fn DeckListTab(kind: CardKind) -> Element {
     let open_item = *open.read();
 
     rsx! {
-        div {
-            div { class: "page-header",
-                div { class: "actions",
-                    span { class: "pill", "{active_count} active" }
-                    span { class: "pill", "{graduated_count} graduated" }
-                    if narrowed {
-                        span { class: "pill", "{visible} match · {due_count} due" }
-                    } else {
-                        span { class: "pill", "{due_count} due" }
-                    }
-                }
-            }
-
-            if !grammar_tab {
-                div { class: "toolbar",
-                    input {
-                        r#type: "search",
-                        placeholder: "Filter by word, reading, or romaji…",
-                        // No `value`: echoing it back breaks Japanese IME composition on
-                        // Android (see the lookup search box). The filter starts empty.
-                        oninput: move |e| {
-                            filter.set(e.value());
-                        },
-                    }
-                }
-            }
-
-            div { class: "toolbar list-controls",
-                div { class: "seg-tabs",
-                    for (f, label) in [(Filter::All, "All"), (Filter::Due, "Due"), (Filter::New, "New"), (Filter::Review, "Review")] {
-                        button {
-                            class: if state_f == f { "active" } else { "" },
-                            onclick: move |_| {
-                                state_filter.set(f);
-                                shown_max.set(PAGE);
-                            },
-                            "{label}"
+            div {
+                div { class: "page-header",
+                    div { class: "actions",
+                        span { class: "pill", "{active_count} active" }
+                        span { class: "pill", "{graduated_count} graduated" }
+                        if narrowed {
+                            span { class: "pill", "{visible} match · {due_count} due" }
+                        } else {
+                            span { class: "pill", "{due_count} due" }
                         }
                     }
                 }
-                select {
-                    class: "sort-select",
-                    "aria-label": "Sort",
-                    value: "{sort_by.key()}",
-                    onchange: move |e| {
-                        sort.set(Sort::from_key(&e.value()));
-                        shown_max.set(PAGE);
-                    },
-                    for s in Sort::ALL {
-                        option { value: "{s.key()}", selected: s == sort_by, "{s.label()}" }
-                    }
-                }
-            }
 
-            if *loading.read() {
-                div { class: "loading", "Loading…" }
-            } else if grammar_tab && visible == 0 && !filter_s.is_empty() {
-                div { class: "muted",
-                    if state_f == Filter::All { "No matches in your list." } else { "No matches under this filter." }
-                }
-            } else if total == 0 {
-                div { class: "empty-state",
-                    div { class: "glyph", Icon { name: IconName::List, size: 44 } }
-                    div { class: "headline", "No active cards yet" }
-                    div { class: "helper", "Accept {noun}s from Staged to start reviewing." }
-                }
-            } else if visible == 0 {
-                div { class: "empty-state",
-                    div { class: "glyph", Icon { name: IconName::Search, size: 44 } }
-                    div { class: "headline", "No matches" }
-                    if filter_s.is_empty() {
-                        div { class: "helper", "No {noun}s match this filter." }
-                    } else {
-                        div { class: "helper", "Nothing here contains 「{filter_s}」." }
+
+                div { class: "toolbar list-controls",
+                    div { class: "seg-tabs",
+                        for (f, label) in [(Filter::All, "All"), (Filter::Due, "Due"), (Filter::New, "New"), (Filter::Review, "Review")] {
+                            button {
+                                class: if state_f == f { "active" } else { "" },
+                                onclick: move |_| {
+                                    state_filter.set(f);
+                                    shown_max.set(PAGE);
+                                },
+                                "{label}"
+                            }
+                        }
+                    }
+                    select {
+                        class: "sort-select",
+                        "aria-label": "Sort",
+                        value: "{sort_by.key()}",
+                        onchange: move |e| {
+                            sort.set(Sort::from_key(&e.value()));
+                            shown_max.set(PAGE);
+                        },
+                        for s in Sort::ALL {
+                            option { value: "{s.key()}", selected: s == sort_by, "{s.label()}" }
+                        }
                     }
                 }
-            } else {
-                div { class: "card word-list",
-                    for (item, cs) in filtered.iter().take(*shown_max.read()).filter_map(|&i| items.get(i).cloned()) {
-                        {
-                            let (label, reading) = labels_r
-                                .get(&item)
-                                .map(|l| (l.head.clone(), l.reading.clone()))
-                                .unwrap_or_else(|| (format!("({})", item.key()), String::new()));
-                            let show_reading = !reading.is_empty() && reading != label;
-                            // Found by another spelling or the meaning only:
-                            // show it.
-                            let row_label = labels_r.get(&item);
-                            let found_by = row_label.and_then(|l| l.find(&PreparedQuery::new(&filter_s)));
-                            let also = found_by.and_then(FoundBy::form);
-                            let meaning = row_label
-                                .and_then(|l| l.point.as_ref())
-                                .filter(|_| found_by == Some(FoundBy::Meaning))
-                                .map(|p| p.meaning.clone());
-                            let row_class = if open_item == Some(item) { "word-item open" } else { "word-item" };
-                            rsx! {
-                                div { key: "{item.key()}", class: "{row_class}",
-                                    onclick: move |_| {
-                                        let next = if open_item == Some(item) { None } else { Some(item) };
-                                        open.set(next);
-                                    },
-                                    div { class: "wi-word",
-                                        span { class: "wi-head", "{label}" }
-                                        if show_reading {
-                                            span { class: "wi-reading", "{reading}" }
+
+                if *loading.read() {
+                    div { class: "loading", "Loading…" }
+                } else if visible == 0 && !filter_s.is_empty() {
+                    div { class: "muted",
+                        if state_f == Filter::All { "No matches in your list." } else { "No matches under this filter." }
+                    }
+                } else if total == 0 {
+                    div { class: "empty-state",
+                        div { class: "glyph", Icon { name: IconName::List, size: 44 } }
+                        div { class: "headline", "No active cards yet" }
+                        div { class: "helper", "Accept {noun}s from Staged to start reviewing." }
+                    }
+                } else if visible == 0 {
+                    div { class: "empty-state",
+                        div { class: "glyph", Icon { name: IconName::Search, size: 44 } }
+                        div { class: "headline", "No matches" }
+                        div { class: "helper", "No {noun}s match this filter." }
+                    }
+                } else {
+                    div { class: "card word-list",
+                        for (item, cs) in filtered.iter().take(*shown_max.read()).filter_map(|&i| items.get(i).cloned()) {
+                            {
+                                let (label, reading) = labels_r
+                                    .get(&item)
+                                    .map(|l| (l.head.clone(), l.reading.clone()))
+                                    .unwrap_or_else(|| (format!("({})", item.key()), String::new()));
+                                let show_reading = !reading.is_empty() && reading != label;
+                                // Found by another spelling or the meaning only:
+                                // show it.
+                                let row_label = labels_r.get(&item);
+                                let found_by = row_label.and_then(|l| l.find(&PreparedQuery::new(&filter_s)));
+                                let also = found_by.and_then(FoundBy::form);
+                                let meaning = row_label
+                                    .filter(|_| found_by == Some(FoundBy::Meaning))
+    .map(|l| l.meaning.clone());
+                                let row_class = if open_item == Some(item) { "word-item open" } else { "word-item" };
+                                rsx! {
+                                    div { key: "{item.key()}", class: "{row_class}",
+                                        onclick: move |_| {
+                                            let next = if open_item == Some(item) { None } else { Some(item) };
+                                            open.set(next);
+                                        },
+                                        div { class: "wi-word",
+                                            span { class: "wi-head", "{label}" }
+                                            if show_reading {
+                                                span { class: "wi-reading", "{reading}" }
+                                            }
+                                            if let Some(form) = also {
+                                                span { class: "wi-reading", "also " span { lang: "ja", "{form}" } }
+                                            }
+                                            if let Some(m) = meaning {
+                                                span { class: "wi-reading", "{m}" }
+                                            }
                                         }
-                                        if let Some(form) = also {
-                                            span { class: "wi-reading", "also " span { lang: "ja", "{form}" } }
-                                        }
-                                        if let Some(m) = meaning {
-                                            span { class: "wi-reading", "{m}" }
-                                        }
-                                    }
-                                    div { class: "wi-dirs",
-                                        for c in cs {
-                                            {
-                                                let graduated = matches!(c.status, CardStatus::Graduated);
-                                                let due_label = if graduated {
-                                                    "graduated".to_string()
-                                                } else {
-                                                    format_due(c.due_ms, now)
-                                                };
-                                                let due_class = if !graduated && c.due_ms <= now {
-                                                    "badge due"
-                                                } else {
-                                                    "badge"
-                                                };
-                                                let state = format!("{:?}", c.state).to_lowercase();
-                                                rsx! {
-                                                    div { class: "wi-dir",
-                                                        span { class: "wi-dir-name", "{direction_label(c.direction)}" }
-                                                        span { class: "wi-state", "{state}" }
-                                                        span { class: "{due_class}", "{due_label}" }
+                                        div { class: "wi-dirs",
+                                            for c in cs {
+                                                {
+                                                    let graduated = matches!(c.status, CardStatus::Graduated);
+                                                    let due_label = if graduated {
+                                                        "graduated".to_string()
+                                                    } else {
+                                                        format_due(c.due_ms, now)
+                                                    };
+                                                    let due_class = if !graduated && c.due_ms <= now {
+                                                        "badge due"
+                                                    } else {
+                                                        "badge"
+                                                    };
+                                                    let state = format!("{:?}", c.state).to_lowercase();
+                                                    rsx! {
+                                                        div { class: "wi-dir",
+                                                            span { class: "wi-dir-name", "{direction_label(c.direction)}" }
+                                                            span { class: "wi-state", "{state}" }
+                                                            span { class: "{due_class}", "{due_label}" }
+                                                        }
                                                     }
                                                 }
                                             }
                                         }
-                                    }
-                                    div { class: "wi-actions",
-                                        button { class: "outline",
-                                            onclick: move |e| { e.stop_propagation(); on_demote(item) },
-                                            "Back to Staged"
-                                        }
-                                        button { class: "outline",
-                                            onclick: move |e| { e.stop_propagation(); on_reset(item) },
-                                            "Reset"
-                                        }
-                                        button { class: "danger",
-                                            onclick: move |e| { e.stop_propagation(); on_delete(item) },
-                                            "Delete"
+                                        div { class: "wi-actions",
+                                            button { class: "outline",
+                                                onclick: move |e| { e.stop_propagation(); on_demote(item) },
+                                                "Back to Staged"
+                                            }
+                                            button { class: "outline",
+                                                onclick: move |e| { e.stop_propagation(); on_reset(item) },
+                                                "Reset"
+                                            }
+                                            button { class: "danger",
+                                                onclick: move |e| { e.stop_propagation(); on_delete(item) },
+                                                "Delete"
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
                     }
+                    ShowMore { more, onclick: move |_| shown_max += PAGE }
                 }
-                ShowMore { more, onclick: move |_| shown_max += PAGE }
-            }
-            if grammar_tab && visible == 0 && state_f == Filter::All && !filter_s.is_empty() && !*loading.read() {
-                ElsewhereResults {
-                    filter: filter_s.clone(),
-                    on_deck_change: move |()| reload(),
+                if visible == 0 && state_f == Filter::All && !filter_s.is_empty() && !*loading.read() {
+                    if grammar_tab {
+                        ElsewhereResults { filter: filter_s.clone(), on_deck_change: move |()| reload() }
+                    } else {
+                        ElsewhereWords { filter: filter_s.clone(), on_deck_change: move |()| reload() }
+                    }
                 }
             }
         }
-    }
 }
 
 pub(crate) fn format_due(due_ms: f64, now: f64) -> String {

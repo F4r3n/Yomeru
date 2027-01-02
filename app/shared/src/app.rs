@@ -6,8 +6,8 @@ use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
     grammar_coverage, grammar_search, grammar_train, kanji_coverage, kanji_finder, kanji_list,
-    lookup, new_kanji, new_words, privacy, review, sentence, settings, stats, word_coverage,
-    word_list,
+    lookup, new_kanji, new_words, privacy, review, section_search, sentence, settings, stats,
+    word_coverage, word_list, word_search,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, ThemeChoice, global_css};
@@ -80,12 +80,14 @@ mod route {
         #[layout(Shell)]
             #[route("/")]
             Review {},
-            #[route("/new")]
-            New {},
-            #[route("/words")]
-            Words {},
-            #[route("/word-coverage")]
-            WordCoverage {},
+            #[layout(WordsLayout)]
+                #[route("/new")]
+                New {},
+                #[route("/words")]
+                Words {},
+                #[route("/word-coverage")]
+                WordCoverage {},
+            #[end_layout]
             #[route("/stats")]
             Stats {},
             #[route("/new-kanji")]
@@ -662,7 +664,7 @@ fn SectionTabs(
     train: Option<Route>,
     current: Route,
     /// What a search finds on each tab, shown instead of the staged count.
-    matches: Option<grammar_search::MatchCounts>,
+    matches: Option<section_search::MatchCounts>,
 ) -> Element {
     // A resource, so a newer count cancels one still running.
     use_resource(|| async {
@@ -676,7 +678,7 @@ fn SectionTabs(
         Some(m) => (
             format!("Staged · {}", m.staged),
             format!("List · {}", m.list),
-            format!("Coverage · {}", m.all),
+            format!("Coverage · {}", m.coverage),
         ),
         None => (
             match STAGED.read().get(&kind) {
@@ -705,20 +707,29 @@ fn SectionTabs(
         }
     }
 }
-/// The tabs of the Words entry.
+/// The Words entry: one search box, then the tabs it searches.
 #[component]
-fn WordsTabs(current: Route) -> Element {
+fn WordsLayout() -> Element {
+    let current = use_route::<Route>();
+    let matches = word_search::use_match_counts();
     rsx! {
+        section_search::SearchBox {
+            search: word_search::SEARCH.resolve(),
+            label: "Search words",
+            placeholder: "Search words by spelling, romaji or meaning…",
+        }
         SectionTabs {
             kind: CardKind::Word,
             staged: Route::New {},
             list: Route::Words {},
             coverage: Route::WordCoverage {},
             current,
+            matches: matches(),
         }
+        Outlet::<Route> {}
     }
 }
-/// The tabs of the Kanji entry, laid out like [`WordsTabs`].
+/// The tabs of the Kanji entry, laid out like [`WordsLayout`].
 #[component]
 fn KanjiTabs(current: Route) -> Element {
     rsx! {
@@ -732,7 +743,7 @@ fn KanjiTabs(current: Route) -> Element {
     }
 }
 /// The Grammar entry: one search box, then the tabs it searches, laid out like
-/// [`WordsTabs`]. A training session hides both: it has "Stop here" to leave
+/// [`WordsLayout`]. A training session hides both: it has "Stop here" to leave
 /// it.
 #[component]
 fn GrammarLayout() -> Element {
@@ -741,7 +752,13 @@ fn GrammarLayout() -> Element {
     let in_session = current == Route::GrammarTrain {} && *grammar_train::IN_SESSION.read();
     rsx! {
         if !in_session {
-            grammar_search::GrammarSearchBox {}
+            section_search::SearchBox {
+                search: grammar_search::SEARCH.resolve(),
+                label: "Search grammar",
+                placeholder: "Search grammar by pattern, romaji or meaning…",
+                // Train has no list to search.
+                leave_to: (current == Route::GrammarTrain {}).then_some(Route::GrammarCoverage {}),
+            }
             SectionTabs {
                 kind: CardKind::Grammar,
                 staged: Route::NewGrammar {},
@@ -758,21 +775,18 @@ fn GrammarLayout() -> Element {
 #[component]
 fn New() -> Element {
     rsx! {
-        WordsTabs { current: Route::New {} }
         new_words::StagedTab { kind: CardKind::Word }
     }
 }
 #[component]
 fn Words() -> Element {
     rsx! {
-        WordsTabs { current: Route::Words {} }
         word_list::DeckListTab { kind: CardKind::Word }
     }
 }
 #[component]
 fn WordCoverage() -> Element {
     rsx! {
-        WordsTabs { current: Route::WordCoverage {} }
         word_coverage::WordCoverage {}
     }
 }

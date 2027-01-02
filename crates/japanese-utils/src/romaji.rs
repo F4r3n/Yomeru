@@ -66,6 +66,19 @@ impl<'a> PreparedQuery<'a> {
         }
     }
 
+    /// The query as given.
+    pub fn text(&self) -> &str {
+        self.query
+    }
+
+    /// Whether `text` starts with the query, also typed in romaji.
+    pub fn starts(&self, text: &str) -> bool {
+        text.starts_with(self.query)
+            || self.kana.as_ref().is_some_and(|(hira, kata)| {
+                text.starts_with(hira.as_str()) || text.starts_with(kata.as_str())
+            })
+    }
+
     /// Whether the query is the whole of `text`, also typed in romaji.
     pub fn spells(&self, text: &str) -> bool {
         text == self.query

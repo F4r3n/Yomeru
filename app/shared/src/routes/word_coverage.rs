@@ -14,6 +14,7 @@ use crate::grammar::Jlpt;
 use crate::idb::{delete_card, get_all_cards, mark_known, put_cards, reset_card};
 use crate::romaji::PreparedQuery;
 use crate::routes::lookup::add_or_bump;
+use crate::routes::word_search::{NoWords, SEARCH, WORDS, ranked};
 use crate::srs::now_ms;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardStatus, SrsCard};
@@ -89,7 +90,7 @@ pub(crate) static GROUP: GlobalSignal<Group> = Signal::global(|| Group::Band(0))
 /// Where each word of the deck stands: its least known direction, or
 /// staged when none has started.
 #[derive(Default)]
-struct Deck {
+pub(crate) struct Deck {
     progress: HashMap<u32, Progress>,
     staged: HashSet<u32>,
     /// Marked as already known: mature in `progress` too.
@@ -111,7 +112,7 @@ pub(crate) fn all_banded_words() -> Vec<u32> {
 }
 
 impl Deck {
-    fn of(cards: Vec<SrsCard>) -> Self {
+    pub(crate) fn of(cards: Vec<SrsCard>) -> Self {
         let mut by_word: HashMap<u32, Vec<SrsCard>> = HashMap::new();
         for c in cards {
             if let Some(seq) = c.word_seq() {
@@ -142,7 +143,7 @@ impl Deck {
         deck
     }
 
-    fn row(&self, seq: u32) -> Row {
+    pub(crate) fn row(&self, seq: u32) -> Row {
         if self.known.contains(&seq) {
             Row::Known
         } else if let Some(&p) = self.progress.get(&seq) {
@@ -174,17 +175,48 @@ impl Deck {
 
 /// Where a row's word stands, for its badge and button.
 #[derive(Clone, Copy, PartialEq)]
-enum Row {
+pub(crate) enum Row {
     New,
     Staged,
     Known,
     Studying(Progress),
 }
 
-/// Whether `e` matches the filter `q`: a written form or reading, also
-/// typed in romaji, or its English meaning.
-fn matches(l: &WordLabel, q: &PreparedQuery<'_>) -> bool {
-    q.is_empty() || q.matches(&l.headword, &l.reading) || q.matches(&l.gloss.to_lowercase(), "")
+/// A word's line in a list of them (the search results' too).
+#[component]
+pub(crate) fn WordRow(
+    word: WordLabel,
+    /// Its place by use, when the list shows it.
+    n: Option<usize>,
+    /// Whether to show its JLPT level, for a list mixing them.
+    level: bool,
+    place: Row,
+    on_toggle: EventHandler<()>,
+) -> Element {
+    let level = level_of(word.sequence).filter(|_| level);
+    rsx! {
+        div {
+            class: "word-row grammar-list-row clickable",
+            onclick: move |_| on_toggle.call(()),
+            if let Some(n) = n {
+                span { class: "n", "{n}" }
+            }
+            if let Some(l) = level {
+                span { class: "freq-badge", "{l}" }
+            }
+            span { class: "w", lang: "ja", "{word.headword}" }
+            if word.reading != word.headword {
+                span { class: "r", lang: "ja", "{word.reading}" }
+            }
+            span { class: "g", "{word.gloss}" }
+            match place {
+                Row::Studying(p) => rsx! { span { class: "badge {p.name()}", "{p.name()}" } },
+                Row::Staged => rsx! { span { class: "badge staging", "staged" } },
+                Row::Known => rsx! { span { class: "badge mature", "known" } },
+                Row::New => rsx! {},
+            }
+        }
+    }
 }
 
 #[component]
@@ -207,10 +239,13 @@ pub fn WordCoverage() -> Element {
     let mut priority = use_signal(HashMap::<u32, u32>::new);
     let mut loaded_deck = use_signal(|| false);
     let mut err = use_signal(|| Option::<String>::None);
-    let mut filter = use_signal(String::new);
     let mut hide_in_deck = use_signal(|| false);
     let mut adding = use_signal(|| false);
     let mut shown_max = use_signal(|| PAGE);
+    use_effect(move || {
+        let _ = SEARCH.read();
+        shown_max.set(PAGE);
+    });
     let mut open = use_signal(HashSet::<u32>::new);
     // Words whose Add was pressed, so a slow add can't run twice.
     let mut locked = use_signal(HashSet::<u32>::new);
@@ -375,18 +410,39 @@ pub fn WordCoverage() -> Element {
         });
     });
 
-    let loading = !loaded.read().contains(&group) || !*loaded_deck.read();
     let c = counts(seqs, &d.progress);
-    let q = filter.read().trim().to_lowercase();
+    let q = SEARCH.read().trim().to_lowercase();
     let query = PreparedQuery::new(&q);
     let hide = *hide_in_deck.read();
+    // A search looks in every group, best match first; otherwise the group
+    // picked is listed.
+    let searching = !query.is_empty();
     let all = labels.read();
-    let mut matching = seqs
+    let words = WORDS.read();
+    let words_ready = if searching {
+        words.is_some()
+    } else {
+        loaded.read().contains(&group)
+    };
+    let loading = !words_ready || !*loaded_deck.read();
+    let err = match &*words {
+        Some(Err(e)) if searching => Some(e.clone()),
+        _ => err.read().clone(),
+    };
+    let found = match &*words {
+        Some(Ok(words)) if searching => ranked(words, &query),
+        _ => Vec::new(),
+    };
+    let in_group = seqs
         .iter()
         .enumerate()
-        .filter(|&(_, &s)| !(hide && d.contains(s)))
-        .filter_map(|(i, s)| Some((first_rank + i, all.get(s)?)))
-        .filter(|(_, l)| matches(l, &query));
+        .filter(|_| !searching)
+        .filter_map(|(i, s)| Some((first_rank + i, all.get(s)?)));
+    let mut matching = found
+        .iter()
+        .map(|w| (w.rank, &w.label))
+        .chain(in_group)
+        .filter(|(_, l)| !(hide && d.contains(l.sequence)));
     // Only the rows shown are cloned for the render.
     let rows: Vec<(usize, WordLabel)> = matching
         .by_ref()
@@ -394,6 +450,7 @@ pub fn WordCoverage() -> Element {
         .map(|(n, l)| (n, l.clone()))
         .collect();
     let more = matching.count();
+    let none_found = searching && found.is_empty();
     drop(all);
     let group_counts: Vec<(Group, Counts)> = groups
         .iter()
@@ -439,19 +496,13 @@ pub fn WordCoverage() -> Element {
                     shown_max.set(PAGE);
                 },
             }
-            CoverageSummary { title: group.label(), counts: c }
+            if searching {
+                span { class: "muted grammar-list-progress", "Searching every JLPT word" }
+            } else {
+                CoverageSummary { title: group.label(), counts: c }
+            }
 
             div { class: "toolbar",
-                input {
-                    r#type: "search",
-                    placeholder: "Filter by word, romaji or meaning…",
-                    // No `value`: echoing it back breaks Japanese IME
-                    // composition on Android (see the lookup search box).
-                    oninput: move |e| {
-                        filter.set(e.value());
-                        shown_max.set(PAGE);
-                    },
-                }
                 label { class: "grammar-list-hide",
                     input {
                         r#type: "checkbox",
@@ -460,18 +511,22 @@ pub fn WordCoverage() -> Element {
                     }
                     "Hide those in my deck"
                 }
-                button {
-                    class: "primary",
-                    disabled: loading || next.is_empty() || *adding.read(),
-                    title: "Stage the most used words of this group that aren't in your deck yet",
-                    onclick: on_add_next,
-                    if next.is_empty() && !loading { "All in your deck" } else { "+ Add next {ADD_NEXT}" }
+                if !searching {
+                    button {
+                        class: "primary",
+                        disabled: loading || next.is_empty() || *adding.read(),
+                        title: "Stage the most used words of this group that aren't in your deck yet",
+                        onclick: on_add_next,
+                        if next.is_empty() && !loading { "All in your deck" } else { "+ Add next {ADD_NEXT}" }
+                    }
                 }
             }
-            if let Some(e) = err.read().clone() {
+            if let Some(e) = err {
                 div { class: "card error", "Couldn't load the words: {e}" }
             } else if loading {
                 div { class: "loading", "Loading…" }
+            } else if none_found {
+                NoWords { filter: q.clone() }
             } else if rows.is_empty() {
                 div { class: "empty-state",
                     div { class: "helper", "Nothing matches." }
@@ -481,14 +536,15 @@ pub fn WordCoverage() -> Element {
                     for ((n, label), state) in rows.into_iter().zip(row_states) {
                         {
                             let seq = label.sequence;
-                            let WordLabel { headword: head, reading, gloss, .. } = label;
                             let entry = entries.read().get(&seq).cloned();
-                            let level = level_of(seq).filter(|_| mode == Mode::Frequency);
                             rsx! {
                                 div { key: "{seq}", class: "grammar-list-item",
-                                    div {
-                                        class: "word-row grammar-list-row clickable",
-                                        onclick: move |_| {
+                                    WordRow {
+                                        word: label,
+                                        n,
+                                        level: searching || mode == Mode::Frequency,
+                                        place: state,
+                                        on_toggle: move |()| {
                                             let was_open = open.read().contains(&seq);
                                             if was_open {
                                                 open.write().remove(&seq);
@@ -497,21 +553,6 @@ pub fn WordCoverage() -> Element {
                                                 fetch_entry(seq);
                                             }
                                         },
-                                        span { class: "n", "{n}" }
-                                        if let Some(l) = level {
-                                            span { class: "freq-badge", "{l}" }
-                                        }
-                                        span { class: "w", lang: "ja", "{head}" }
-                                        if reading != head {
-                                            span { class: "r", lang: "ja", "{reading}" }
-                                        }
-                                        span { class: "g", "{gloss}" }
-                                        match state {
-                                            Row::Studying(p) => rsx! { span { class: "badge {p.name()}", "{p.name()}" } },
-                                            Row::Staged => rsx! { span { class: "badge staging", "staged" } },
-                                            Row::Known => rsx! { span { class: "badge mature", "known" } },
-                                            Row::New => rsx! {},
-                                        }
                                     }
                                     if opened.contains(&seq) && entry.is_none() {
                                         div { class: "loading", "Loading…" }

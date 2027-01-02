@@ -9,7 +9,8 @@ use crate::grammar::GrammarEntry;
 use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, ensure_grammar_production_cards, get_staging_cards, promote_card};
 use crate::romaji::PreparedQuery;
-use crate::routes::grammar_search::{ElsewhereResults, FoundBy, SEARCH, Searched};
+use crate::routes::grammar_search::{self, ElsewhereResults, FoundBy, Searched};
+use crate::routes::word_search::{self, ElsewhereWords, WordMatch};
 use crate::sync::{deck_changed, schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardKind, SrsCard};
 use dioxus::prelude::*;
@@ -28,12 +29,11 @@ pub fn StagedTab(kind: CardKind) -> Element {
     let mut expanded = use_signal(HashSet::<CardItem>::new);
     let mut loading = use_signal(|| true);
     let mut err = use_signal(|| Option::<String>::None);
-    let own_filter = use_signal(String::new);
-    // Grammar's search box is above its tabs, and shared by them.
-    let mut filter = if grammar_tab {
-        SEARCH.resolve()
+    // The box is above the section's tabs, and shared by them.
+    let filter = if grammar_tab {
+        grammar_search::SEARCH.resolve()
     } else {
-        own_filter
+        word_search::SEARCH.resolve()
     };
     let mut shown_max = use_signal(|| PAGE);
     use_effect(move || {
@@ -169,16 +169,15 @@ pub fn StagedTab(kind: CardKind) -> Element {
     let cards_r = cards.read();
     let labels_r = labels.read();
     let points_r = points.read();
-    let count = cards_r.len();
     let filter_s = filter.read().trim().to_lowercase();
     let query = PreparedQuery::new(&filter_s);
     let filtered: Vec<&SrsCard> = cards_r
         .iter()
         .filter(|c| {
             query.is_empty()
-                || labels_r
-                    .get(&c.item)
-                    .is_some_and(|l| query.matches(&l.headword, &l.reading))
+                || labels_r.get(&c.item).is_some_and(|l| {
+                    WordMatch::find(&l.headword, &l.reading, &l.gloss, &query).is_some()
+                })
                 || points_r
                     .get(&c.item)
                     .is_some_and(|p| Searched::from(p).find(&query).is_some())
@@ -187,25 +186,11 @@ pub fn StagedTab(kind: CardKind) -> Element {
 
     rsx! {
         div {
-            if count > 0 && !grammar_tab {
-                div { class: "toolbar",
-                    input {
-                        r#type: "search",
-                        placeholder: "Filter by word, reading, or romaji…",
-                        // No `value`: echoing it back breaks Japanese IME composition on
-                        // Android (see the lookup search box). The filter starts empty.
-                        oninput: move |e| {
-                            filter.set(e.value());
-                        },
-                    }
-                }
-            }
-
             if *loading.read() {
                 div { class: "loading", "Loading…" }
             } else if let Some(e) = err.read().clone() {
                 div { class: "card error", "Failed: {e}" }
-            } else if grammar_tab && filtered.is_empty() && !filter_s.is_empty() {
+            } else if filtered.is_empty() && !filter_s.is_empty() {
                 div { class: "muted", "No staged matches." }
             } else if cards_r.is_empty() {
                 div { class: "empty-state",
@@ -220,12 +205,6 @@ pub fn StagedTab(kind: CardKind) -> Element {
                             "Add words from the Lookup tab or Coverage to queue them here."
                         }
                     }
-                }
-            } else if filtered.is_empty() {
-                div { class: "empty-state",
-                    div { class: "glyph", Icon { name: IconName::Search, size: 44 } }
-                    div { class: "headline", "No matches" }
-                    div { class: "helper", "Nothing staged contains 「{filter_s}」." }
                 }
             } else {
                 div { class: "col",
@@ -248,10 +227,13 @@ pub fn StagedTab(kind: CardKind) -> Element {
                             // show it.
                             let found_by = point.as_ref().and_then(|p| Searched::from(p).find(&query));
                             let also = found_by.and_then(FoundBy::form);
-                            let meaning = point
-                                .as_ref()
-                                .filter(|_| found_by == Some(FoundBy::Meaning))
-                                .map(|p| p.meaning.clone());
+                            let meaning = match (word, point.as_ref()) {
+                                (Some(w), _) => WordMatch::find(&w.headword, &w.reading, &w.gloss, &query)
+                                    .filter(|m| m.by_meaning())
+                                    .map(|_| w.gloss.clone()),
+                                (None, Some(p)) if found_by == Some(FoundBy::Meaning) => Some(p.meaning.clone()),
+                                _ => None,
+                            };
                             let freq = word
                                 .and_then(WordLabel::frequency_label)
                                 .map(str::to_string)
@@ -317,10 +299,11 @@ pub fn StagedTab(kind: CardKind) -> Element {
                     onclick: move |_| shown_max += PAGE,
                 }
             }
-            if grammar_tab && filtered.is_empty() && !filter_s.is_empty() && !*loading.read() {
-                ElsewhereResults {
-                    filter: filter_s.clone(),
-                    on_deck_change: move |()| reload(),
+            if filtered.is_empty() && !filter_s.is_empty() && !*loading.read() {
+                if grammar_tab {
+                    ElsewhereResults { filter: filter_s.clone(), on_deck_change: move |()| reload() }
+                } else {
+                    ElsewhereWords { filter: filter_s.clone(), on_deck_change: move |()| reload() }
                 }
             }
         }
