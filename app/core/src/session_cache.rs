@@ -292,6 +292,16 @@ mod tests {
     }
 
     #[test]
+    fn every_kind_of_key_can_be_stored() {
+        use grammar_core::Jlpt;
+        fn back<K: Copy + Eq + Hash + Serialize + DeserializeOwned>(k: K) -> bool {
+            let json = serde_json::to_string(&Answers::from([(k, Some(1))])).unwrap();
+            serde_json::from_str::<Answers<K, i32>>(&json).unwrap() == [(k, Some(1))].into()
+        }
+        assert!(back('食') && back(1_467_640_u32) && back(Jlpt::N5));
+    }
+
+    #[test]
     fn nothing_is_stored_without_a_tag() {
         let c = Cache::<u32, String>::new("test", |ids| ids.kanji);
         c.absorb(None, None);

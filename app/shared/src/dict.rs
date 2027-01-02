@@ -85,12 +85,10 @@ pub async fn examples_for(word: &str, max: u8) -> Result<Vec<ExampleEntry>, Stri
         .await
 }
 
-/// The points of `level` in study order, for the Grammar page.
+/// The points of `level` in study order, for the Grammar page. Each level is
+/// fetched once; see [`yomeru_core::grammar_cache`].
 pub async fn grammar_level(level: Jlpt) -> Result<Vec<GrammarSummary>, String> {
-    consume_context::<Platform>()
-        .dict
-        .grammar_level(level)
-        .await
+    yomeru_core::grammar_cache::grammar_level(&consume_context::<Platform>(), level).await
 }
 
 /// The points grammar cards with these `sequence`s review, aligned with
