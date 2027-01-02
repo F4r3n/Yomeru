@@ -58,7 +58,7 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 14] = [
+const SHOWS: [(&str, PointId, bool); 22] = [
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
@@ -85,6 +85,15 @@ const SHOWS: [(&str, PointId, bool); 14] = [
     // ことで: "by, because of", not what one is known for.
     ("腰を痛めたことで断念した。", PointId::KotoDe, true),
     ("映画に携わったことで知られる。", PointId::KotoDe, false),
+    // でも: "even", "or something", "but", not a place's で and も.
+    ("日本でも、タクシーは走る。", PointId::Demo, false),
+    ("女性の中でもきれいだ。", PointId::Demo, false),
+    ("本を書いたことでも知られている。", PointId::Demo, false),
+    ("どこの国でも同じだ。", PointId::Demo, true),
+    ("自分でも信じられない。", PointId::Demo, true),
+    ("子供でもできる。", PointId::Demo, true),
+    ("今でもここに住んでいる。", PointId::Demo, true),
+    ("中でも、彼は速い。", PointId::Demo, true),
 ];
 
 #[test]

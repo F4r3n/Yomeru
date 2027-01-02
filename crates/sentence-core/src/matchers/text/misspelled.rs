@@ -294,6 +294,7 @@ impl PatternStart<'_> {
             .map_or(text.chars.len(), |p| end + p);
         let ahead = text.words_in(end, clause_end);
         ["など", "等"].iter().any(|w| text.before_is(start, w))
+            || self.demo_after_a_place()
             || (start > 0
                 // Not after て (何としてでも) or an amount (少しでも長く),
                 // nor before a can-do verb, whose object takes が
@@ -309,6 +310,68 @@ impl PatternStart<'_> {
                 && ahead.iter().any(|w| {
                     w.class == Class::Particle && ["が", "を"].contains(&w.base.as_str())
                 }))
+    }
+
+    /// で|も where も could go and leave its で: a place (日本でも "in Japan
+    /// too"), の中でも "among" (not 中でも opening a clause, "above all") and
+    /// ことでも知られる "known for". "Even" and "or something" have no such
+    /// で (子供でもできる), and どこの国でも is "any".
+    fn demo_after_a_place(&self) -> bool {
+        const PLACES: [&str; 24] = [
+            "ここ",
+            "そこ",
+            "あそこ",
+            "日本",
+            "北日本",
+            "東日本",
+            "西日本",
+            "東京",
+            "大阪",
+            "京都",
+            "札幌",
+            "沖縄",
+            "北海道",
+            "アメリカ",
+            "ヨーロッパ",
+            "海外",
+            "国内",
+            "国外",
+            "県内",
+            "市内",
+            "都内",
+            "近所",
+            "世界中",
+            "各地",
+        ];
+        // A word, or a name's ending. 所 only ends the longer ones (保健所):
+        // 長所 is a strong point.
+        const ENDINGS: [&str; 14] = [
+            "諸島", "列島", "半島", "地方", "地域", "都市", "県", "府", "市", "町", "村", "区",
+            "州", "国",
+        ];
+        let (text, start) = (self.text, self.pos);
+        let Some(w) = text.word_ending(start) else {
+            return false;
+        };
+        let word = text.word(w);
+        let any = ["どの", "どんな", "どこの", "いつの", "どちらの"]
+            .iter()
+            .any(|q| text.before_is(w.start, q));
+        match word {
+            _ if any => false,
+            "中" => text
+                .word_ending(w.start)
+                .is_some_and(|p| text.word(p) == "の" || p.class == Class::Verb),
+            "こと" => text
+                .word_starting(start + 2)
+                .is_some_and(|n| ["知る", "知られる"].contains(&n.base.as_str())),
+            _ => {
+                matches!(w.class, Class::Noun | Class::Suffix | Class::Unknown)
+                    && (PLACES.contains(&word)
+                        || ENDINGS.iter().any(|e| word.ends_with(e))
+                        || (w.len >= 3 && word.ends_with('所')))
+            }
+        }
     }
 
     /// より compares after what it compares with; opening a clause it is
