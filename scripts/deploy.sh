@@ -91,6 +91,56 @@ backup_db() {
     fi
 }
 
+# The volume the server reads its dict files from.
+dict_volume() {
+    local volume
+    volume="$(podman inspect -f \
+        '{{range .Mounts}}{{if eq .Destination "/usr/share/yomeru-server/dicts"}}{{.Name}}{{end}}{{end}}' \
+        "$CONTAINER")"
+    if [[ -z "$volume" ]]; then
+        echo "deploy.sh: can't find $CONTAINER's dict volume" >&2
+        return 1
+    fi
+    echo "$volume"
+}
+
+# Stops the deploy, with the old server still running, when the new one
+# couldn't read the dict files it would start on: the sent ones, or the
+# volume's where none was sent. The format is the byte after the 4-byte magic;
+# the one the reader takes is found as in xtask/docker-entrypoint.sh, so the
+# checkout must match the image.
+check_dict_formats() {
+    local volume bin reader want held stale=0
+    volume="$(dict_volume)"
+    mkdir -p "$DICTS_UPLOAD"
+    while read -r bin reader; do
+        want="$(sed -n 's/.*if version != \([0-9]*\) {.*/\1/p' "$reader" | sed -n 1p)"
+        if [[ -z "$want" ]]; then
+            echo "deploy.sh: no format version found in $reader" >&2
+            return 1
+        fi
+        held="$(podman run --rm --user 0 --entrypoint sh \
+            -v "$volume:/dicts:ro" -v "$DICTS_UPLOAD:/in:ro,Z" \
+            yomeru-server:latest -c \
+            'f=/in/$1; [ -f "$f" ] || f=/dicts/$1; [ ! -f "$f" ] || od -An -tu1 -j4 -N1 "$f"' \
+            sh "$bin" </dev/null | tr -d ' ')"
+        if [[ "$held" != "$want" ]]; then
+            echo "deploy.sh: $bin is format ${held:-missing}, the new server needs $want." >&2
+            stale=1
+        fi
+    done <<'EOF'
+jmdict.bin crates/jmdict-core/src/dictionary.rs
+examples.bin crates/examples-core/src/lib.rs
+EOF
+    if [[ "$stale" == "1" ]]; then
+        echo "  The running server wasn't touched. Send new dict files from the build machine," >&2
+        echo "  then rerun this:" >&2
+        echo "    FORCE_DICTS=1 ./scripts/deploy-remote.sh --host HOST --path PATH" >&2
+        return 1
+    fi
+    echo "    the new server can read them"
+}
+
 # Copies the dict files deploy-remote.sh sent into the server's dict volume,
 # as root in a throwaway container of the new image.
 install_uploaded_dicts() {
@@ -99,13 +149,7 @@ install_uploaded_dicts() {
         return
     fi
     local volume
-    volume="$(podman inspect -f \
-        '{{range .Mounts}}{{if eq .Destination "/usr/share/yomeru-server/dicts"}}{{.Name}}{{end}}{{end}}' \
-        "$CONTAINER")"
-    if [[ -z "$volume" ]]; then
-        echo "deploy.sh: can't find $CONTAINER's dict volume" >&2
-        exit 1
-    fi
+    volume="$(dict_volume)"
     podman run --rm --user 0 --entrypoint cp \
         -v "$volume:/dicts" -v "$DICTS_UPLOAD:/in:ro,Z" \
         yomeru-server:latest -r /in/. /dicts/
@@ -122,6 +166,8 @@ if [[ "$PREBUILT" == "1" ]]; then
         exit 1
     fi
     echo "==> [1-2/4] PREBUILT=1 — using the sent web-dist/ and yomeru-server image"
+    echo "==> checking the dict files' format"
+    check_dict_formats
 else
     mkdir -p "$WEB_DIST_DIR"
 
@@ -185,11 +231,19 @@ if [[ "$(podman inspect -f '{{.State.Running}}' "$CONTAINER")" != "true" \
     || "$(podman inspect -f '{{.RestartCount}}' "$CONTAINER")" != "0" ]]; then
     podman stop "$CONTAINER" >/dev/null 2>&1 || true
     echo "deploy.sh: $CONTAINER failed to start (stopped it). Last log lines:" >&2
-    podman logs --tail 30 "$CONTAINER" >&2
-    if podman logs --tail 30 "$CONTAINER" 2>&1 | grep -qi "unsupported.*version"; then
+    # Kept first: `podman logs | grep -q` fails under pipefail, as grep stops
+    # reading at the match.
+    logs="$(podman logs --tail 30 "$CONTAINER" 2>&1)"
+    echo "$logs" >&2
+    if grep -qi "unsupported.*version" <<<"$logs"; then
         echo >&2
         echo "  The new server can't read the dict bins on the volume (their format changed)." >&2
-        echo "  Rerun with FORCE_DICTS=1 to rebuild them before the server starts, plus" >&2
+        if [[ "$PREBUILT" == "1" ]]; then
+            echo "  Send new ones with FORCE_DICTS=1 ./scripts/deploy-remote.sh from the build" >&2
+            echo "  machine, then rerun with PREBUILT=1, plus" >&2
+        else
+            echo "  Rerun with FORCE_DICTS=1 to rebuild them before the server starts, plus" >&2
+        fi
         echo "  SKIP_DB_BACKUP=1: the server is down, so the backup this run took is current." >&2
     fi
     exit 1
