@@ -20,27 +20,19 @@
 //! payloads the clients really produce are pinned by the fixtures in `wire`.
 
 use std::collections::HashMap;
-use std::net::SocketAddr;
 use std::num::NonZeroU32;
-use std::sync::Arc;
 
 use axum::{
-    Router,
     body::Body,
-    extract::ConnectInfo,
     http::{Request, StatusCode, header},
 };
-use governor::{Quota, RateLimiter};
+use governor::Quota;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tower::ServiceExt;
+use yomeru_server::db;
 
-use crate::AppState;
-use crate::client_ip::TrustProxy;
-use crate::config::Config;
-use crate::db;
-
-const EMAIL: &str = "alice@example.com";
+use crate::harness::{EMAIL, Harness};
 
 /// A fixed instant in the past that every fixture time is an offset from.
 /// Deliberately behind real wall-clock: the server clamps both card versions
@@ -50,141 +42,6 @@ const T0: f64 = 1_700_000_000_000.0;
 
 const SECOND: f64 = 1_000.0;
 const DAY: f64 = 86_400_000.0;
-
-// ---- harness ------------------------------------------------------------
-
-pub(super) struct Harness {
-    app: Router,
-    db: db::Db,
-    token: String,
-}
-
-impl Harness {
-    pub(super) async fn new() -> Self {
-        // Production quota is 10/min on the auth routes and every simulated
-        // device shares 127.0.0.1, so a multi-round convergence test would trip
-        // the limits. Rate limiting has its own coverage; here it would only
-        // add flake.
-        let quota = Quota::per_second(const { NonZeroU32::new(10_000).unwrap() });
-        Self::with_quotas(quota, quota, quota).await
-    }
-
-    pub(super) async fn with_quotas(auth: Quota, sync: Quota, lookup: Quota) -> Self {
-        Self::build(auth, sync, lookup, String::new()).await
-    }
-
-    async fn build(auth: Quota, sync: Quota, lookup: Quota, audio_dir: String) -> Self {
-        let db = db::test_support::single_conn_mem().await;
-        let token = "test-session-token".to_string();
-        // Seeded directly rather than through the OTP flow: these tests are
-        // about sync, and /api/auth/request would need SMTP or dev mode.
-        db::create_session(&db, &token, EMAIL, i64::MAX)
-            .await
-            .unwrap();
-
-        let cfg = Config {
-            port: 0,
-            bind: "127.0.0.1".to_string(),
-            db_path: ":memory:".to_string(),
-            data_dir: String::new(),
-            bundled_dir: String::new(),
-            audio_dir,
-            trust_proxy: TrustProxy::Private,
-            proxy_hops: 1,
-            smtp_host: String::new(),
-            smtp_port: 0,
-            smtp_from: String::new(),
-            smtp_user: None,
-            smtp_pass: None,
-            // Off, so the Bearer check is genuinely exercised.
-            dev_mode: false,
-            no_rate_limit: false,
-            privacy_controller: None,
-            privacy_contact: None,
-        };
-
-        let state = AppState {
-            db: db.clone(),
-            sync_db: db.clone(),
-            cfg: Arc::new(cfg),
-            limiter: Arc::new(RateLimiter::keyed(auth)),
-            sync_limiter: Arc::new(RateLimiter::keyed(sync)),
-            lookup_limiter: Arc::new(RateLimiter::keyed(lookup)),
-            optimize_limiter: Arc::new(RateLimiter::keyed(auth)),
-        };
-
-        Self {
-            app: crate::api::router(state),
-            db,
-            token,
-        }
-    }
-
-    pub(super) async fn post(
-        &self,
-        path: &str,
-        token: Option<&str>,
-        body: &Value,
-    ) -> (StatusCode, Value) {
-        let mut req = Request::builder()
-            .method("POST")
-            .uri(path)
-            .header(header::CONTENT_TYPE, "application/json")
-            .body(Body::from(serde_json::to_vec(body).unwrap()))
-            .unwrap();
-        if let Some(t) = token {
-            req.headers_mut().insert(
-                header::AUTHORIZATION,
-                format!("Bearer {t}").parse().unwrap(),
-            );
-        }
-        self.send(req).await
-    }
-
-    /// Gets `path`, already percent-encoded.
-    pub(super) async fn get(&self, path: &str) -> (StatusCode, Value) {
-        self.send(Request::get(path).body(Body::empty()).unwrap())
-            .await
-    }
-
-    async fn send(&self, mut req: Request<Body>) -> (StatusCode, Value) {
-        // `oneshot` bypasses the connect-info layer that `axum::serve` installs,
-        // so the extractor the handler uses for its rate-limit key has to be
-        // populated by hand.
-        let peer: SocketAddr = "127.0.0.1:51000".parse().unwrap();
-        req.extensions_mut().insert(ConnectInfo(peer));
-
-        let res = self.app.clone().oneshot(req).await.unwrap();
-        let status = res.status();
-        let bytes = axum::body::to_bytes(res.into_body(), usize::MAX)
-            .await
-            .unwrap();
-        let value = if bytes.is_empty() {
-            Value::Null
-        } else {
-            serde_json::from_slice(&bytes).unwrap_or(Value::Null)
-        };
-        (status, value)
-    }
-
-    /// Card ids the server currently holds for the test user, sorted.
-    async fn stored_ids(&self) -> Vec<String> {
-        let mut ids: Vec<String> = db::get_all_cards(&self.db, EMAIL)
-            .await
-            .unwrap()
-            .into_iter()
-            .map(|c| c.id)
-            .collect();
-        ids.sort();
-        ids
-    }
-
-    async fn tombstone_ids(&self) -> Vec<String> {
-        let mut ids = db::get_all_deletions(&self.db, EMAIL).await.unwrap();
-        ids.sort();
-        ids
-    }
-}
 
 #[derive(Deserialize)]
 struct SyncResp {
@@ -302,6 +159,16 @@ fn card(id: &str, added_ms: f64, updated_ms: f64) -> db::Card {
 }
 
 const X: &str = "word:1467640:recognition";
+
+/// When the tombstone for `id` says the delete happened, if there is one.
+async fn deleted_at(db: &db::Db, email: &str, id: &str) -> Option<i64> {
+    sqlx::query_scalar("SELECT deleted_at FROM deletions WHERE email = ?1 AND id = ?2")
+        .bind(email)
+        .bind(id)
+        .fetch_optional(db)
+        .await
+        .unwrap()
+}
 
 // ---- scenarios ----------------------------------------------------------
 
@@ -550,7 +417,7 @@ async fn a_future_dated_delete_cannot_outrank_every_later_re_add() {
     a.tombstones.push((X.to_string(), T0 + 3_650.0 * DAY)); // ~10 years out
     a.sync(&h).await;
 
-    let stored = db::test_support::deleted_at(&h.db, EMAIL, X)
+    let stored = deleted_at(&h.db, EMAIL, X)
         .await
         .expect("tombstone recorded");
     #[allow(clippy::cast_precision_loss)]
@@ -817,7 +684,7 @@ mod wire {
         assert_eq!(resp.drill_counts.get("word:1467640:recognition"), Some(&1));
         // Float `deleted_at` must survive as a real time, not collapse to
         // receipt time — that is the whole point of sending it.
-        let stored = db::test_support::deleted_at(&h.db, EMAIL, "word:1467640:recall")
+        let stored = deleted_at(&h.db, EMAIL, "word:1467640:recall")
             .await
             .expect("tombstone recorded");
         assert_eq!(stored, 1_757_000_000_123);
@@ -848,7 +715,7 @@ mod wire {
             Some(&1),
             "an integer reviewed_ms must be accepted like a float one"
         );
-        let stored = db::test_support::deleted_at(&h.db, EMAIL, "word:1467640:recall")
+        let stored = deleted_at(&h.db, EMAIL, "word:1467640:recall")
             .await
             .expect("tombstone recorded");
         assert_eq!(
@@ -1399,9 +1266,9 @@ mod rate_limits {
         // auth quota the 11th was a 429, and clients only retry on the next
         // change — so the end of a session could stay unsynced.
         let h = Harness::with_quotas(
-            crate::auth_quota(),
-            crate::sync_quota(),
-            crate::lookup_quota(),
+            yomeru_server::auth_quota(),
+            yomeru_server::sync_quota(),
+            yomeru_server::lookup_quota(),
         )
         .await;
         for i in 0..30 {
@@ -1488,7 +1355,7 @@ async fn optimize_fits_weights_to_the_synced_review_log() {
     }
     assert_eq!(body["status"], "done", "{body}");
     let params: Vec<f64> = serde_json::from_value(body["params"].clone()).unwrap();
-    assert_eq!(params.len(), crate::optimize::WEIGHT_COUNT);
+    assert_eq!(params.len(), yomeru_server::optimize::WEIGHT_COUNT);
     // One group, too small to test on its own.
     assert_eq!(body["group_params"], json!({}));
     assert_eq!(body["reviews"], 60 * 4);
@@ -1503,7 +1370,7 @@ async fn activity_returns_synced_reviews_per_slot_without_drills() {
 
     // Recent, since the server only looks about a year back.
     let slot = db::ACTIVITY_SLOT_MS as f64;
-    let at = (super::now_ms() as f64 / slot).floor() * slot - 2.0 * DAY;
+    let at = (wall_ms() as f64 / slot).floor() * slot - 2.0 * DAY;
     let answer = |id: &str, kind: &str, ms: f64| json!({ "card_id": id, "rating": 3, "kind": kind, "reviewed_ms": ms });
     let reviews = [
         answer("word:1:recall", "review", at + 1.0),
@@ -1543,7 +1410,7 @@ async fn optimized_weights_sync_and_invalid_ones_are_dropped() {
             "fsrs_params": w, "updated_ms": at,
         }})
     };
-    let w: Vec<f64> = (0..crate::optimize::WEIGHT_COUNT)
+    let w: Vec<f64> = (0..yomeru_server::optimize::WEIGHT_COUNT)
         .map(|i| i as f64 / 10.0)
         .collect();
     let (_, body) = h
@@ -1584,7 +1451,7 @@ async fn group_weights_sync_and_invalid_ones_are_dropped() {
         }
         json!({ "cards": [], "settings": s })
     };
-    let w: Vec<f64> = (0..crate::optimize::WEIGHT_COUNT)
+    let w: Vec<f64> = (0..yomeru_server::optimize::WEIGHT_COUNT)
         .map(|i| i as f64 / 10.0)
         .collect();
     let mut at = T0;

@@ -4,6 +4,10 @@ version = "0.43.0"
 license.workspace = true
 edition = "2024"
 
+# Named like the binary, which the logs and RUST_LOG filters go by.
+[lib]
+name = "yomeru_server"
+
 [[bin]]
 name = "yomeru-server"
 path = "src/main.rs"

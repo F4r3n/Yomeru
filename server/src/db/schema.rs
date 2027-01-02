@@ -118,7 +118,7 @@ const SYNC_META_DDL: &str = "CREATE TABLE IF NOT EXISTS sync_meta (
              pruned_rev  INTEGER NOT NULL
          )";
 
-pub(super) async fn init_schema(pool: &SqlitePool) -> anyhow::Result<()> {
+pub async fn init_schema(pool: &SqlitePool) -> anyhow::Result<()> {
     drop_stale_cards(pool).await?;
     drop_stale_settings(pool).await?;
     drop_plaintext_sessions(pool).await?;

@@ -17,7 +17,9 @@ use governor::Quota;
 use jmdict_types::PartOfSpeech;
 use serde_json::{Value, json};
 
-use super::integration::Harness;
+use yomeru_server::dicts;
+
+use crate::harness::Harness;
 
 static DICTS: Once = Once::new();
 
@@ -69,7 +71,7 @@ fn ensure_dicts() {
         for i in 0..PREFIX_FILLER {
             words.push(word(100 + i, "", &format!("かな{i}"), vec![], "filler"));
         }
-        crate::dicts::init_jmdict_from_bytes(&build_binary(&words)).expect("init jmdict");
+        dicts::init_jmdict_from_bytes(&build_binary(&words)).expect("init jmdict");
 
         use kanjidic_core::test_utils::{build_with_strokes, entry, parts};
         let with_parts = |mut e: kanjidic_types::KanjiEntry, p: &[char]| {
@@ -93,8 +95,7 @@ fn ensure_dicts() {
             '人',
             vec![vec![[100, 20], [30, 190]], vec![[100, 60], [190, 190]]],
         )];
-        crate::dicts::init_kanji(&build_with_strokes(&kanji, &strokes), "", "")
-            .expect("init kanjidic");
+        dicts::init_kanji(&build_with_strokes(&kanji, &strokes), "", "").expect("init kanjidic");
 
         use examples_core::test_utils::{build_binary as examples_bin, ex};
         let sentences: Vec<_> = (0..EXAMPLE_COUNT)
@@ -104,7 +105,7 @@ fn ensure_dicts() {
         examples_core::init_from_bytes(&examples_bin(&sentences, &index)).expect("init examples");
 
         let grammar = grammar_core::compile(GRAMMAR_TOML).expect("compile grammar");
-        crate::dicts::init_grammar_from_bytes(&grammar.bytes).expect("init grammar");
+        dicts::init_grammar_from_bytes(&grammar.bytes).expect("init grammar");
     });
 }
 

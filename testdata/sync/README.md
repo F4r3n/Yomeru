@@ -5,7 +5,7 @@ implementations can't drift apart:
 
 | suite | asserts |
 |---|---|
-| `server/src/api/integration.rs` (`mod wire`) | the server accepts each request over HTTP and stores the right thing |
+| `server/tests/http/sync.rs` (`mod wire`) | the server accepts each request over HTTP and stores the right thing |
 | `app/shared/src/sync.rs` | the Rust client serializes `request-app-client.json` exactly, and parses `response.json` |
 | `extension/src/background/sync.test.ts` | the extension sends `request-extension-client.json`, and applies `response.json` |
 

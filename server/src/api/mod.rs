@@ -1,32 +1,27 @@
 //! HTTP endpoints, one module per concern.
 //!
-//! Handlers are re-exported here so `main.rs` keeps referring to `api::*`
-//! regardless of which module a handler lives in.
+//! Only [`router`] is used from outside.
 
 mod account;
 mod auth;
 mod fsrs;
-#[cfg(test)]
-mod integration;
 mod lookup;
-#[cfg(test)]
-mod lookup_integration;
 mod shared;
 mod stats;
 mod sync;
 
-pub use account::{delete_account_handler, delete_account_request_handler, privacy_handler};
-pub use auth::{auth_request_handler, auth_verify_handler};
-pub use fsrs::{optimize_handler, optimize_status_handler};
-pub use lookup::{
+use account::{delete_account_handler, delete_account_request_handler, privacy_handler};
+use auth::{auth_request_handler, auth_verify_handler};
+use fsrs::{optimize_handler, optimize_status_handler};
+use lookup::{
     dict_version_handler, examples_handler, grammar_by_sequence_handler, grammar_check_handler,
     grammar_handler, grammar_level_handler, kanji_by_parts_handler, kanji_handler,
     kanji_parts_handler, kanji_strokes_handler, lookup_by_sequence_handler, lookup_handler,
     lookup_prefix_handler, search_json_handler, search_url_handler, sentence_breakdown_handler,
     sentence_words_handler, word_labels_handler,
 };
-pub use stats::activity_handler;
-pub use sync::sync_handler;
+use stats::activity_handler;
+use sync::sync_handler;
 
 use shared::{
     ApiError, db_err, extract_bearer, gen_code, gen_token, now_ms, rate_limit, run_blocking,

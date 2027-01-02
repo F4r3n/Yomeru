@@ -47,6 +47,7 @@ pub use reviews::{
     ACTIVITY_SLOT_MS, ActivitySlot, ReviewLog, get_drill_counts, get_drill_counts_since,
     get_review_activity, get_review_answers, insert_reviews_tx,
 };
+pub use schema::init_schema;
 pub use settings::{Settings, get_settings, upsert_settings};
 pub use sync_meta::{Cursor, next_rev_tx};
 
