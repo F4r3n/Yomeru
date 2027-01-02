@@ -40,10 +40,13 @@ const READ: [(&str, Option<PointId>); 20] = [
 ];
 
 /// A sentence, and whether it shows を〜とする "take A as B".
-const TAKEN_AS: [(&str, bool); 3] = [
+const TAKEN_AS: [(&str, bool); 5] = [
     ("会社を転々とした。", false),
     ("彼を友達とする。", true),
     ("優勝を目標として練習する。", true),
+    // A claim.
+    ("写真展を開催中としている。", false),
+    ("彼の批判を偽善であるとして退けた。", false),
 ];
 
 #[test]
@@ -62,11 +65,21 @@ fn an_adverbs_to_is_told_from_the_others() {
         assert_eq!(read, expected.map(|id| vec![id]), "{sentence}");
     }
     for (sentence, expected) in TAKEN_AS {
-        let taken = analyzer
-            .analyze(sentence)
-            .grammar
-            .iter()
-            .any(|m| m.entries.iter().any(|e| e.id == PointId::WoToSuru));
-        assert_eq!(taken, expected, "{sentence}");
+        let read = analyzer.analyze(sentence).grammar;
+        let shows = |id| read.iter().any(|m| m.entries.iter().any(|e| e.id == id));
+        assert_eq!(shows(PointId::WoToSuru), expected, "{sentence}");
+        // One or the other, never both.
+        assert!(!(expected && shows(PointId::ToSuru)), "{sentence}");
+    }
+    for sentence in [
+        "写真展を開催中としている。",
+        "彼の批判を偽善であるとして退けた。",
+    ] {
+        let read = analyzer.analyze(sentence).grammar;
+        assert!(
+            read.iter()
+                .any(|m| m.entries.iter().any(|e| e.id == PointId::ToSuru)),
+            "{sentence}"
+        );
     }
 }

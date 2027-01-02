@@ -18,6 +18,17 @@ impl Analyzer<'_> {
                         && m.start < s.end()
                 }))
         });
+        // The とする of 彼を友達とする takes A as B: nothing is supposed.
+        grammar.retain_mut(|m| {
+            if m.has(PointId::ToSuru)
+                && slots.iter().any(|s| {
+                    s.has(PointId::WoToSuru) && s.pieces.last().is_some_and(|p| p.0 == m.start)
+                })
+            {
+                m.entries.retain(|e| e.id != PointId::ToSuru);
+            }
+            !m.entries.is_empty()
+        });
         grammar.extend(slots);
     }
 
@@ -31,7 +42,8 @@ impl Analyzer<'_> {
             !(m.entries.is_empty()
                 || on_double_particle(text, m)
                 || wo_of_another_verb(text, m)
-                || (m.has(PointId::WoToSuru) && ends_on_an_adverbs_to(text, m))
+                || (m.has(PointId::WoToSuru)
+                    && (ends_on_an_adverbs_to(text, m) || claims(text, m)))
                 // どれほど〜か分からない asks "how much": nothing is compared.
                 || (m.has(PointId::HodoNai) && text.before_is(m.start, "どれ"))
                 || joins_clauses(text, m)
@@ -100,6 +112,15 @@ fn ends_on_an_adverbs_to(text: &Text<'_>, m: &GrammarMatch) -> bool {
     m.pieces
         .last()
         .is_some_and(|&(s, _)| head_before(text, s).is(After::ToAdverb))
+}
+
+/// Whether the last piece's とする reports a claim, と following a clause
+/// (批判を偽善であるとして) or a noun of what goes on (写真展を開催中として
+/// いる): とする's own point, and nothing is taken as anything.
+fn claims(text: &Text<'_>, m: &GrammarMatch) -> bool {
+    m.pieces
+        .last()
+        .is_some_and(|&(s, _)| head_before(text, s).is(After::Predicate) || text.before_is(s, "中"))
 }
 
 /// Whether a が after a bare topic は joins two clauses, "but": right after a
