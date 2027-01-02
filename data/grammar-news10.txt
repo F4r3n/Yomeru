@@ -513,6 +513,7 @@
 的に teki
 の no-particle
 は wa-particle
+に@2 ni-particle
 も mo-particle
 れている passive
 ている te-iru
