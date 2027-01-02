@@ -787,6 +787,7 @@
 これ ko-so-a-do
 から kara-from
 が ga-particle
+がない ga-aru
 ないか nai-ka
 られている passive/potential-form
 ている te-iru

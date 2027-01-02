@@ -596,6 +596,7 @@
 申請理由として「貯金がない」「寮を出なければならないので住居に困る」などを挙げている。
 として to-shite
 が ga-particle
+がない ga-aru
 を wo-particle
 なければならない nakereba-naranai
 ので node

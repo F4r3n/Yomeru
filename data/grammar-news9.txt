@@ -413,7 +413,6 @@
 を wo-particle
 を目的とし wo-to-suru
 を目的として wo-to-suru
-としている to-suru
 ている te-iru
 
 # 616327
@@ -475,6 +474,7 @@
 も mo-particle
 の@2 no-particle
 が ga-particle
+がなかった ga-aru
 ため tame-ni
 など nado
 は wa-particle

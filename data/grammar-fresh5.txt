@@ -747,6 +747,7 @@
 何も ka-mo-question-words
 にする ni-suru
 が ga-particle
+がない ga-aru
 
 # 324127
 野生の花の研究が好きだ。

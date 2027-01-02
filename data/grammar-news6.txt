@@ -214,6 +214,7 @@
 は wa-particle
 まだ mada-te-inai
 が ga-particle
+がない ga-aru
 という to-iu-hearsay
 った ta-form
 

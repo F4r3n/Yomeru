@@ -404,6 +404,7 @@
 で de-particle
 は@2 wa-particle
 が ga-particle
+がなかった ga-aru
 
 # 272295
 赤い光は危険信号としてよく用いられる。
@@ -475,6 +476,7 @@
 の no-particle
 も mo-particle
 が ga-particle
+がない ga-aru
 ので node
 だ desu
 
@@ -523,6 +525,7 @@
 あまり amari-nai
 あまり砂糖がなかった amari-nai
 が ga-particle
+がなかった ga-aru
 
 # 312133
 彼女はブレーキをかけ、そして車は、止まった。

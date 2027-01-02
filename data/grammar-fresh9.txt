@@ -162,6 +162,7 @@
 # 2352
 便りがないのは良い知らせ。
 が ga-particle
+がない ga-aru
 のは no-nominalizer
 
 # 286305

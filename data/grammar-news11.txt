@@ -596,6 +596,7 @@
 に@2 ni-particle
 の姿 sugata
 が ga-particle
+がない ga-aru
 に@4 ni-particle
 こと koto-nominalizer
 に@3 ni-particle

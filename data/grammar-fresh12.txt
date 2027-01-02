@@ -253,6 +253,7 @@
 の no-particle
 が ga-particle
 ない nai-form
+ぞ zo
 
 # 35647
 パーティーは５月２２日に行われた。
@@ -574,6 +575,7 @@
 は wa-particle
 あまり amari-nai
 が ga-particle
+がない ga-aru
 んだ n-desu
 った ta-form
 

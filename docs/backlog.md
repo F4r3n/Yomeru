@@ -66,7 +66,11 @@ happens before working on it. The tools and workflow are in the
   sense tells it (`segment::to_adverb`); `tests/to_adverb.rs` holds the
   cases. Still open:
   - 彼を友達とする shows とする "suppose" beside を〜とする: hide it where
-    を〜とする is found, measured on the corpus first;
+    を〜とする is found, but not where it says what someone claims
+    (写真展を開催中としている: there を〜とする is the wrong one). A first try
+    hid both (2027-01-02); the gold sets' marks were made consistent since;
+  - 略称を「中道」とする, 財団を活動の場とする, 責任を…影響とした show no
+    を〜とする;
   - はっきりとは: とは stays one word, so a tap on it opens the dictionary
     entry, with the points as buttons;
   - 自然と涙が出た reads と "and": 自然 is first a noun (自然と人間);

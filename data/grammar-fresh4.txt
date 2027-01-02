@@ -563,6 +563,7 @@
 が ga-particle
 ろう volitional
 に ni-particle
+ぞ zo
 
 # 28602
 悪は行うに易しくて、その形体も無限である。

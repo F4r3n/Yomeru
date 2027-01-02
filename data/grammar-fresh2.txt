@@ -390,6 +390,7 @@
 もし moshi
 の no-particle
 が ga-particle
+がなかった ga-aru
 かったら tara
 たち tachi
 は wa-particle
@@ -402,6 +403,7 @@
 は wa-particle
 に ni-particle
 た方がいい ta-hou-ga-ii
+ぞ zo
 
 # 288025
 彼は、その部屋をひとりじめしてた。

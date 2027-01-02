@@ -461,7 +461,6 @@
 を wo-particle
 を主眼とし wo-to-suru
 を主眼とした wo-to-suru
-とした to-suru
 の no-particle
 が ga-particle
 れ passive

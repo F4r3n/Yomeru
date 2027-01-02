@@ -178,6 +178,7 @@
 サイン書いてやってもいいぞ。
 てやって te-yaru
 てもいい te-mo-ii
+ぞ zo
 
 # 258514
 私は週末を金沢で過ごします。
@@ -865,6 +866,7 @@
 # 324453
 有効な触媒がないので、その装置を改良することは困難であろう。
 が ga-particle
+がない ga-aru
 ので node
 その ko-so-a-do
 を wo-particle
@@ -1629,6 +1631,7 @@
 を wo-particle
 て te-form-sequence
 な na-prohibition
+ぞ zo
 
 # 61144
 このコートは品質の点で私のよりおとる。

@@ -141,6 +141,7 @@
 は wa-particle
 に ni-particle
 が ga-particle
+がない ga-aru
 
 # 374444
 彼は東京に住んでいます。
@@ -272,6 +273,7 @@
 # 277446
 着る物がないの。
 が ga-particle
+がない ga-aru
 の no-ending
 
 # 66672
@@ -289,6 +291,7 @@
 読書をする時間がない。
 を wo-particle
 が ga-particle
+がない ga-aru
 
 # 273500
 船積みの時壊れたに違いない。

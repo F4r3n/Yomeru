@@ -177,6 +177,7 @@
 て te-form-sequence
 の no-particle
 を wo-particle
+ぞ zo
 
 # 305728
 彼らはその格子を取り壊した。
@@ -218,6 +219,7 @@
 彼女は車がなかったので、家にいました。
 は wa-particle
 が ga-particle
+がなかった ga-aru
 ので node
 に ni-particle
 ました masu

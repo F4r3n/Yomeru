@@ -379,6 +379,7 @@
 # 263671
 事故がなければ日没までに家に帰れるよう。
 が ga-particle
+がなければ ga-aru
 なければ ba
 までに made-ni
 に@2 ni-particle

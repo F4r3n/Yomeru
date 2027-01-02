@@ -100,6 +100,7 @@
 とする to-suru
 ことを koto-nominalizer
 した ta-form
+を「中道」とする wo-to-suru
 
 # 736111
 19日に行われる準決勝第2試合で、今日の2試合の勝者である早実と鹿児島工が対戦する。
@@ -126,6 +127,7 @@
 に ni-particle
 は wa-particle
 が ga-particle
+がなく ga-aru
 の@2 no-particle
 となっている to-natte-iru
 ている te-iru
@@ -819,6 +821,7 @@
 とする to-suru
 と@2 to-quote
 した ta-form
+を活動の場とする wo-to-suru
 
 # 417506
 負債総額は約4億円と見込まれている。
