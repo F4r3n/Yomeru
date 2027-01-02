@@ -58,7 +58,7 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 52] = [
+const SHOWS: [(&str, PointId, bool); 64] = [
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
@@ -120,6 +120,19 @@ const SHOWS: [(&str, PointId, bool); 52] = [
     ("元通りにできなかった。", PointId::NiSuru, false),
     ("それを元通りにできなかった。", PointId::NiSuru, true),
     ("東京にできた店。", PointId::NiSuru, false),
+    // Verbs and words that only look like a point.
+    ("リストに目を通した。", PointId::WoTooshite, false),
+    ("友達を通して会った。", PointId::WoTooshite, true),
+    ("雪崩で道路がふさがった。", PointId::Garu, false),
+    ("元気がなかった。", PointId::Garu, false),
+    ("彼は蛇を怖がった。", PointId::Garu, true),
+    ("光を投げかけた。", PointId::Kakeru, false),
+    ("光を投げかけた。", PointId::TaForm, true),
+    ("彼は死にかけている。", PointId::Kakeru, true),
+    ("組織を強化した。", PointId::KaSuru, false),
+    ("組織を強化した。", PointId::TaForm, true),
+    ("小説が映画化された。", PointId::KaSuru, true),
+    ("自分に合った仕事を探す。", PointId::NiAwasete, true),
     // でも: "even", "or something", "but", not a place's で and も.
     ("日本でも、タクシーは走る。", PointId::Demo, false),
     ("女性の中でもきれいだ。", PointId::Demo, false),

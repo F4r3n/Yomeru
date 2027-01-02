@@ -132,6 +132,29 @@ impl PatternStart<'_> {
                 .word_starting(start + 1)
                 .is_some_and(|w| has_object(text, w)),
             PointId::DeParticle => dekiru(start),
+            // 目を通す "look over", 我を通す "get one's way".
+            PointId::WoTooshite => ["目", "我", "意地", "筋", "袖"]
+                .iter()
+                .any(|w| text.before_is(start, w)),
+            // The が of 元気がなかった, ことがたくさん: がる goes on in its own
+            // row (がらない, がって). And ふさがる "be blocked".
+            PointId::Garu => {
+                !chars
+                    .get(start + 1)
+                    .is_some_and(|c| "らりるれろっ".contains(*c))
+                    || text
+                        .word_around(start)
+                        .is_some_and(|w| ["ふさがる", "塞がる"].contains(&w.base.as_str()))
+            }
+            // 投げかける "cast at", 話しかける "speak to": to someone, not
+            // "half-done".
+            PointId::Kakeru => ["投げ", "話し", "呼び", "問い", "働き", "語り"]
+                .iter()
+                .any(|w| text.before_is(start, w)),
+            // 強化, 悪化: words of their own, where 映画化, 国際化 add 化 to one.
+            PointId::KaSuru => text
+                .word_around(start)
+                .is_some_and(|w| w.start + 1 == start),
             PointId::Kiru => start > 0 && dekiru(start - 1),
             _ if HELPED.contains(&e.id) && matched.starts_with('で') && self.de_particle() => true,
             PointId::TeKuru => matched.ends_with("くれ") || dekiru(start),
