@@ -4,13 +4,12 @@
 use std::collections::{HashMap, HashSet};
 
 use crate::components::{PAGE, ShowMore, pos_list};
-use crate::dict::{WordLabel, grammar_by_seq, lookup_by_sequence, word_labels};
-use crate::grammar::GrammarEntry;
+use crate::dict::lookup_by_sequence;
 use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, ensure_grammar_production_cards, get_staging_cards, promote_card};
 use crate::romaji::PreparedQuery;
-use crate::routes::grammar_search::{self, ElsewhereResults, FoundBy, Searched};
-use crate::routes::word_search::{self, ElsewhereWords, WordMatch};
+use crate::routes::item_label::{Explained, ItemLabel, item_labels};
+use crate::routes::section_search::{Elsewhere, query_text, search_of};
 use crate::sync::{deck_changed, schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardKind, SrsCard};
 use dioxus::prelude::*;
@@ -21,23 +20,16 @@ use dioxus::prelude::*;
 pub fn StagedTab(kind: CardKind) -> Element {
     let grammar_tab = kind == CardKind::Grammar;
     let mut cards = use_signal(Vec::<SrsCard>::new);
-    // What each staged word's row shows; the full entry is only fetched
-    // when the row is opened (see `EntryDetail`).
-    let mut labels = use_signal(HashMap::<CardItem, WordLabel>::new);
-    // Staged grammar points.
-    let mut points = use_signal(HashMap::<CardItem, GrammarEntry>::new);
+    // What each row shows; a word's full entry is only fetched when the row
+    // is opened (see `EntryDetail`).
+    let mut labels = use_signal(HashMap::<CardItem, ItemLabel>::new);
     let mut expanded = use_signal(HashSet::<CardItem>::new);
     let mut loading = use_signal(|| true);
     let mut err = use_signal(|| Option::<String>::None);
-    // The box is above the section's tabs, and shared by them.
-    let filter = if grammar_tab {
-        grammar_search::SEARCH.resolve()
-    } else {
-        word_search::SEARCH.resolve()
-    };
+    let search = search_of(kind);
     let mut shown_max = use_signal(|| PAGE);
     use_effect(move || {
-        let _ = filter.read();
+        let _ = search.read();
         shown_max.set(PAGE);
     });
     // Generation of the last reload started / last reload whose result was
@@ -61,43 +53,25 @@ pub fn StagedTab(kind: CardKind) -> Element {
                     Err(e) => warn!("ensure_grammar_production_cards failed: {e}"),
                 }
             }
-            let result = get_staging_cards().await;
-            let result = match result {
+            let result = match get_staging_cards().await {
                 Ok(c) => {
-                    let deduped: Vec<SrsCard> = unique_by_item(c)
-                        .into_iter()
-                        .filter(|c| c.kind() == kind)
-                        .collect();
-                    let seqs: Vec<u32> = deduped.iter().filter_map(SrsCard::word_seq).collect();
-                    let grammar_seqs: Vec<u32> =
-                        deduped.iter().filter_map(SrsCard::grammar_seq).collect();
-                    let found = match grammar_by_seq(&grammar_seqs).await {
-                        Ok(v) => v,
-                        Err(e) => {
-                            warn!(
-                                "grammar_by_seq({} staged cards) failed: {e}",
-                                grammar_seqs.len()
-                            );
-                            Vec::new()
+                    let mut staged = unique_by_item(c);
+                    staged.retain(|c| c.kind() == kind);
+                    let found = item_labels(staged.iter().map(|c| c.item)).await;
+                    let found = match found {
+                        Ok(found) => {
+                            // A grammar point that left the dictionary stays
+                            // out of sight, its card kept (see the phase-4
+                            // doc).
+                            staged.retain(|c| !c.is_grammar() || found.contains_key(&c.item));
+                            found
                         }
-                    };
-                    let grammar: HashMap<CardItem, GrammarEntry> = grammar_seqs
-                        .into_iter()
-                        .zip(found)
-                        .filter_map(|(s, e)| Some((CardItem::Grammar(s), e?)))
-                        .collect();
-                    let looked_up = match word_labels(&seqs).await {
-                        Ok(v) => v,
                         Err(e) => {
-                            warn!("word_labels({} staged cards) failed: {e}", seqs.len());
+                            warn!("staged: looking up {} labels failed: {e}", staged.len());
                             HashMap::new()
                         }
                     };
-                    let looked_up: HashMap<CardItem, WordLabel> = looked_up
-                        .into_iter()
-                        .map(|(s, l)| (CardItem::Word(s), l))
-                        .collect();
-                    Ok((deduped, looked_up, grammar))
+                    Ok((staged, found))
                 }
                 Err(e) => Err(e),
             };
@@ -106,13 +80,9 @@ pub fn StagedTab(kind: CardKind) -> Element {
             }
             applied_gen.set(my_gen);
             match result {
-                Ok((mut deduped, looked_up, grammar)) => {
-                    // A grammar point that left the dictionary stays out of
-                    // sight, its card kept (see the phase-4 doc).
-                    deduped.retain(|c| !c.is_grammar() || grammar.contains_key(&c.item));
-                    labels.set(looked_up);
-                    points.set(grammar);
-                    cards.set(deduped);
+                Ok((staged, found)) => {
+                    labels.set(found);
+                    cards.set(staged);
                     err.set(None);
                 }
                 Err(e) => err.set(Some(e)),
@@ -128,12 +98,9 @@ pub fn StagedTab(kind: CardKind) -> Element {
     // re-fetching everything. If a reload is still in flight it may have read
     // the store before our write, so restart it to get a fresh snapshot.
     let remove_local = move |seq: CardItem| {
-        let (mut cards, mut labels, mut points, mut expanded) = (cards, labels, points, expanded);
+        let (mut cards, mut labels, mut expanded) = (cards, labels, expanded);
         cards.with_mut(|c| c.retain(|c| c.item != seq));
         labels.with_mut(|m| {
-            m.remove(&seq);
-        });
-        points.with_mut(|m| {
             m.remove(&seq);
         });
         expanded.with_mut(|s| {
@@ -168,19 +135,15 @@ pub fn StagedTab(kind: CardKind) -> Element {
 
     let cards_r = cards.read();
     let labels_r = labels.read();
-    let points_r = points.read();
-    let filter_s = filter.read().trim().to_lowercase();
+    let filter_s = query_text(search);
     let query = PreparedQuery::new(&filter_s);
     let filtered: Vec<&SrsCard> = cards_r
         .iter()
         .filter(|c| {
             query.is_empty()
-                || labels_r.get(&c.item).is_some_and(|l| {
-                    WordMatch::find(&l.headword, &l.reading, &l.gloss, &query).is_some()
-                })
-                || points_r
+                || labels_r
                     .get(&c.item)
-                    .is_some_and(|p| Searched::from(p).find(&query).is_some())
+                    .is_some_and(|l| l.find(&query).is_some())
         })
         .collect();
 
@@ -212,32 +175,13 @@ pub fn StagedTab(kind: CardKind) -> Element {
                         {
                             let seq = card.item;
                             let priority = card.priority;
-                            let word = labels_r.get(&seq);
-                            let point = points_r.get(&seq).cloned();
-                            let label = word
-                                .map(|w| w.headword.clone())
-                                .or_else(|| point.as_ref().map(|p| p.name().to_owned()))
-                                .unwrap_or_else(|| format!("({})", seq.key()));
-                            let reading = word
-                                .map(|w| w.reading.clone())
-                                .or_else(|| point.as_ref().map(|p| p.reading.clone()))
-                                .unwrap_or_default();
-                            let show_reading = !reading.is_empty() && reading != label;
-                            // Found by another spelling or the meaning only:
-                            // show it.
-                            let found_by = point.as_ref().and_then(|p| Searched::from(p).find(&query));
-                            let also = found_by.and_then(FoundBy::form);
-                            let meaning = match (word, point.as_ref()) {
-                                (Some(w), _) => WordMatch::find(&w.headword, &w.reading, &w.gloss, &query)
-                                    .filter(|m| m.by_meaning())
-                                    .map(|_| w.gloss.clone()),
-                                (None, Some(p)) if found_by == Some(FoundBy::Meaning) => Some(p.meaning.clone()),
-                                _ => None,
-                            };
-                            let freq = word
-                                .and_then(WordLabel::frequency_label)
-                                .map(str::to_string)
-                                .or_else(|| point.as_ref().map(|p| p.badge().to_string()));
+                            let row_label = labels_r.get(&seq);
+                            let label = row_label
+                                .map_or_else(|| format!("({})", seq.key()), |l| l.head().to_owned());
+                            let reading = row_label.and_then(ItemLabel::reading);
+                            let badge = row_label.and_then(ItemLabel::badge);
+                            let Explained { also, meaning } =
+                                row_label.and_then(|l| l.find(&query)).unwrap_or_default();
                             let is_open = expanded.read().contains(&seq);
                             let item_class = if is_open { "card staged-item open" } else { "card staged-item" };
                             rsx! {
@@ -249,7 +193,7 @@ pub fn StagedTab(kind: CardKind) -> Element {
                                     },
                                     div { class: "si-head",
                                         div { class: "headword", "{label}" }
-                                        if show_reading {
+                                        if let Some(reading) = reading {
                                             div { class: "reading", "{reading}" }
                                         }
                                         if let Some(form) = also {
@@ -258,7 +202,7 @@ pub fn StagedTab(kind: CardKind) -> Element {
                                         if let Some(m) = meaning.filter(|_| !is_open) {
                                             div { class: "reading", "{m}" }
                                         }
-                                        if let Some(f) = freq {
+                                        if let Some(f) = badge {
                                             span { class: "freq-badge", "{f}" }
                                         }
                                         if priority > 0 {
@@ -277,16 +221,16 @@ pub fn StagedTab(kind: CardKind) -> Element {
                                             "Reject"
                                         }
                                     }
-                                    if is_open && let CardItem::Word(s) = seq && word.is_some() {
-                                        EntryDetail { seq: s }
+                                    if is_open && let Some(ItemLabel::Word(w)) = row_label {
+                                        EntryDetail { seq: w.sequence }
                                     }
-                                    if is_open && let Some(p) = point {
+                                    if is_open && let Some(ItemLabel::Point(p)) = row_label {
                                         // Its forms and words are tappable:
                                         // a tap inside must not close the row.
                                         div { class: "entry-detail",
                                             onclick: move |e| e.stop_propagation(),
                                             div { class: "gloss", "{p.meaning}" }
-                                            super::lookup_grammar::GrammarExplanation { entry: p.clone() }
+                                            super::lookup_grammar::GrammarExplanation { entry: (**p).clone() }
                                         }
                                     }
                                 }
@@ -300,11 +244,7 @@ pub fn StagedTab(kind: CardKind) -> Element {
                 }
             }
             if filtered.is_empty() && !filter_s.is_empty() && !*loading.read() {
-                if grammar_tab {
-                    ElsewhereResults { filter: filter_s.clone(), on_deck_change: move |()| reload() }
-                } else {
-                    ElsewhereWords { filter: filter_s.clone(), on_deck_change: move |()| reload() }
-                }
+                Elsewhere { kind, filter: filter_s.clone(), on_deck_change: move |()| reload() }
             }
         }
     }

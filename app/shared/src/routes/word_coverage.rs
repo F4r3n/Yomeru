@@ -14,6 +14,7 @@ use crate::grammar::Jlpt;
 use crate::idb::{delete_card, get_all_cards, mark_known, put_cards, reset_card};
 use crate::romaji::PreparedQuery;
 use crate::routes::lookup::add_or_bump;
+use crate::routes::section_search::query_text;
 use crate::routes::word_search::{NoWords, SEARCH, WORDS, ranked};
 use crate::srs::now_ms;
 use crate::sync::{schedule_sync, use_reload_on_sync};
@@ -411,7 +412,7 @@ pub fn WordCoverage() -> Element {
     });
 
     let c = counts(seqs, &d.progress);
-    let q = SEARCH.read().trim().to_lowercase();
+    let q = query_text(SEARCH.resolve());
     let query = PreparedQuery::new(&q);
     let hide = *hide_in_deck.read();
     // A search looks in every group, best match first; otherwise the group

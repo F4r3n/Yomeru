@@ -12,10 +12,11 @@ use crate::dict::grammar_by_seq;
 use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt, Variety};
 use crate::idb::{get_all_cards, put_cards};
 use crate::romaji::PreparedQuery;
-use crate::routes::grammar_search::{PointRow, SEARCH, Searched, all_points};
+use crate::routes::grammar_search::{POINTS, PointRow, SEARCH, Searched, load_points};
 use crate::routes::kanji_coverage::{BandBar, BandCell, CoverageSummary, Progress, counts};
 use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::routes::lookup_grammar::GrammarEntryCard;
+use crate::routes::section_search::query_text;
 use crate::srs::now_ms;
 use crate::sync::{schedule_sync, use_reload_on_sync};
 use crate::types::{CardDirection, CardItem, CardStatus, SrsCard};
@@ -82,21 +83,23 @@ pub(crate) struct Deck {
     progress: HashMap<u32, Progress>,
 }
 
-pub(crate) async fn deck_states() -> Result<Deck, String> {
-    let mut d = Deck::default();
-    for c in get_all_cards().await? {
-        let CardItem::Grammar(seq) = c.item else {
-            continue;
-        };
-        if c.direction != CardDirection::Recognition {
-            continue;
+impl Deck {
+    pub(crate) fn of(cards: &[SrsCard]) -> Self {
+        let mut d = Self::default();
+        for c in cards
+            .iter()
+            .filter(|c| c.direction == CardDirection::Recognition)
+        {
+            let Some(seq) = c.grammar_seq() else {
+                continue;
+            };
+            if !matches!(c.status, CardStatus::Staging) {
+                d.progress.insert(seq, Progress::of(c));
+            }
+            d.status.insert(seq, c.status);
         }
-        if !matches!(c.status, CardStatus::Staging) {
-            d.progress.insert(seq, Progress::of(&c));
-        }
-        d.status.insert(seq, c.status);
+        d
     }
-    Ok(d)
 }
 
 /// A row of the list.
@@ -112,20 +115,16 @@ struct Row {
 #[component]
 pub fn GrammarCoverage() -> Element {
     let tab = *LEVEL.read();
-    // Every point, level by level in study order, loaded once: a search
-    // looks in all of them.
-    let mut points = use_signal(Vec::<GrammarSummary>::new);
     let mut deck = use_signal(Deck::default);
     let mut loading = use_signal(|| true);
-    let mut err = use_signal(|| Option::<String>::None);
     let mut hide_in_deck = use_signal(|| false);
     let mut adding = use_signal(|| false);
     // The full entries the open rows show, by `seq`.
     let mut full = use_signal(HashMap::<u32, GrammarEntry>::new);
 
     let reload_deck = move || async move {
-        match deck_states().await {
-            Ok(d) => deck.set(d),
+        match get_all_cards().await {
+            Ok(cards) => deck.set(Deck::of(&cards)),
             Err(e) => warn!("grammar coverage: reading the deck failed: {e}"),
         }
     };
@@ -135,10 +134,7 @@ pub fn GrammarCoverage() -> Element {
 
     use_hook(move || {
         spawn(async move {
-            match all_points().await {
-                Ok(all) => points.set(all),
-                Err(e) => err.set(Some(e)),
-            }
+            load_points().await;
             reload_deck().await;
             // Rows left open by a trip to the lookup show their entries again.
             let seqs: Vec<u32> = OPEN.peek().iter().copied().collect();
@@ -179,11 +175,17 @@ pub fn GrammarCoverage() -> Element {
         });
     };
 
+    // Every point, level by level in study order: a search looks in all of
+    // them.
+    let points = POINTS.read();
+    let (all, err): (&[GrammarSummary], _) = match &*points {
+        Some(Ok(points)) => (points, None),
+        Some(Err(e)) => (&[], Some(e)),
+        None => (&[], None),
+    };
     let next: Vec<u32> = {
         let d = deck.read();
-        points
-            .read()
-            .iter()
+        all.iter()
             .filter(|p| tab.holds(p) && !d.status.contains_key(&p.seq))
             .take(ADD_NEXT)
             .map(|p| p.seq)
@@ -223,12 +225,11 @@ pub fn GrammarCoverage() -> Element {
         spawn(reload_deck());
     });
 
-    let q = SEARCH.read().trim().to_lowercase();
+    let q = query_text(SEARCH.resolve());
     let query = PreparedQuery::new(&q);
     let hide = *hide_in_deck.read();
     // A search looks in every tab; otherwise the tab picked is listed.
     let searching = !query.is_empty();
-    let all = points.read();
     let d = deck.read();
     let total = all.iter().filter(|p| tab.holds(p)).count();
     let tab_counts: Vec<_> = Tab::ALL
@@ -260,7 +261,6 @@ pub fn GrammarCoverage() -> Element {
         })
         .filter(|r| !(hide && r.status.is_some()))
         .collect();
-    drop(all);
     drop(d);
     let opened = OPEN.read();
     let entries = full.read();
@@ -313,7 +313,7 @@ pub fn GrammarCoverage() -> Element {
             }
             if *loading.read() {
                 div { class: "loading", "Loading…" }
-            } else if let Some(e) = err.read().clone() {
+            } else if let Some(e) = err {
                 div { class: "card error", "Couldn't load the grammar list: {e}" }
             } else if shown.is_empty() {
                 div { class: "empty-state",

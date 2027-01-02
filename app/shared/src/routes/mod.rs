@@ -2,6 +2,7 @@ pub mod about;
 pub mod grammar_coverage;
 pub(crate) mod grammar_search;
 pub mod grammar_train;
+pub(crate) mod item_label;
 pub mod kanji_coverage;
 pub(crate) mod kanji_data;
 pub mod kanji_finder;

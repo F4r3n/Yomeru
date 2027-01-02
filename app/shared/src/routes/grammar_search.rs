@@ -9,13 +9,15 @@ use futures_util::future::join_all;
 use crate::app::Route;
 use crate::dict::{grammar_by_seq, grammar_level};
 use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt};
+use crate::idb::get_all_cards;
 use crate::romaji::PreparedQuery;
-use crate::routes::grammar_coverage::deck_states;
+use crate::routes::grammar_coverage::Deck;
 use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::routes::lookup_grammar::GrammarEntryCard;
-use crate::routes::section_search::{ELSEWHERE_MAX, MatchCounts};
-use crate::sync::deck_generation;
-use crate::types::CardStatus;
+use crate::routes::section_search::{
+    DeckItems, ELSEWHERE_MAX, ElsewhereList, Loaded, MatchCounts, query_text, use_search_data,
+};
+use crate::types::{CardItem, CardKind, CardStatus};
 
 /// What a search found a point by.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -92,7 +94,7 @@ impl<'a> Searched<'a> {
 }
 
 /// Every point, level by level in study order.
-pub(crate) async fn all_points() -> Result<Vec<GrammarSummary>, String> {
+async fn all_points() -> Result<Vec<GrammarSummary>, String> {
     let mut all = Vec::new();
     for points in join_all(Jlpt::ALL.map(grammar_level)).await {
         all.extend(points?);
@@ -104,16 +106,40 @@ pub(crate) async fn all_points() -> Result<Vec<GrammarSummary>, String> {
 /// over a trip to the lookup.
 pub(crate) static SEARCH: GlobalSignal<String> = Signal::global(String::new);
 
-/// Every point, once a search has asked for them.
-static POINTS: GlobalSignal<Option<Result<Vec<GrammarSummary>, String>>> = Signal::global(|| None);
+/// Every point, once Coverage or a search has asked for them. Kept until the
+/// app is loaded again, as the dictionary only changes with a new server or app
+/// version.
+pub(crate) static POINTS: GlobalSignal<Loaded<Vec<GrammarSummary>>> = Signal::global(|| None);
 
-/// The deck's points by `seq`, as of the last change to the cards.
-static STATUS: GlobalSignal<HashMap<u32, CardStatus>> = Signal::global(HashMap::new);
+/// Loads [`POINTS`], unless they are already.
+pub(crate) async fn load_points() {
+    if !matches!(&*POINTS.peek(), Some(Ok(_))) {
+        let points = all_points().await;
+        *POINTS.write() = Some(points);
+    }
+}
+
+/// The deck's points, as of the last change to the cards.
+struct DeckPoints {
+    items: DeckItems,
+    /// For the rows' badges.
+    status: HashMap<u32, CardStatus>,
+}
+
+static DECK: GlobalSignal<Option<DeckPoints>> = Signal::global(|| None);
+
+async fn deck_points() -> Result<DeckPoints, String> {
+    let cards = get_all_cards().await?;
+    Ok(DeckPoints {
+        items: DeckItems::of(&cards, CardKind::Grammar),
+        status: Deck::of(&cards).status,
+    })
+}
 
 /// How many of `points` `q` finds on each tab.
 fn count_matches(
     points: &[GrammarSummary],
-    status: &HashMap<u32, CardStatus>,
+    deck: &DeckItems,
     q: &PreparedQuery<'_>,
 ) -> MatchCounts {
     let mut counts = MatchCounts::default();
@@ -121,47 +147,35 @@ fn count_matches(
         .iter()
         .filter(|p| Searched::from(*p).find(q).is_some())
     {
+        let item = CardItem::Grammar(p.seq);
         counts.coverage += 1;
-        match status.get(&p.seq) {
-            Some(CardStatus::Staging) => counts.staged += 1,
-            Some(CardStatus::Active | CardStatus::Graduated) => counts.list += 1,
-            _ => {}
-        }
+        counts.staged += usize::from(deck.staged.contains(&item));
+        counts.list += usize::from(deck.listed.contains(&item));
     }
     counts
 }
 
-/// Loads what a search needs and keeps it current, for the Grammar pages'
-/// layout. The counts are `None` while nothing is searched or loaded.
+/// The tabs' match counts, for the Grammar pages' layout: `None` while nothing
+/// is searched or loaded.
 pub(crate) fn use_match_counts() -> Memo<Option<MatchCounts>> {
-    let searching = use_memo(|| !SEARCH.read().trim().is_empty());
-    use_resource(move || async move {
-        if searching() && !matches!(&*POINTS.peek(), Some(Ok(_))) {
-            let points = all_points().await;
-            *POINTS.write() = Some(points);
-        }
-    });
-    use_resource(move || async move {
-        deck_generation();
-        if !searching() {
-            return;
-        }
-        match deck_states().await {
-            Ok(d) => *STATUS.write() = d.status,
-            Err(e) => warn!("grammar search: reading the deck failed: {e}"),
-        }
-    });
+    let search = SEARCH.resolve();
+    let searching = use_search_data(
+        search,
+        POINTS.resolve(),
+        all_points,
+        DECK.resolve(),
+        deck_points,
+    );
     use_memo(move || {
         if !searching() {
             return None;
         }
-        let points = POINTS.read();
-        let points = points.as_ref()?.as_ref().ok()?;
-        let filter = SEARCH.read().trim().to_lowercase();
+        let (points, deck) = (POINTS.read(), DECK.read());
+        let text = query_text(search);
         Some(count_matches(
-            points,
-            &STATUS.read(),
-            &PreparedQuery::new(&filter),
+            points.as_ref()?.as_ref().ok()?,
+            &deck.as_ref()?.items,
+            &PreparedQuery::new(&text),
         ))
     })
 }
@@ -189,7 +203,7 @@ fn ranked<'a>(
 /// What `filter` finds in all grammar, for a page whose own list has no match:
 /// the points with their place in the deck, each opening into its full card.
 #[component]
-pub(crate) fn ElsewhereResults(
+pub(crate) fn ElsewherePoints(
     filter: String,
     /// Told when a point is added to the deck or taken out of it here.
     on_deck_change: EventHandler<()>,
@@ -202,33 +216,22 @@ pub(crate) fn ElsewhereResults(
         }
         Some(Ok(points)) => points,
     };
-    let status = STATUS.read();
+    let deck = DECK.read();
+    let status = |seq: u32| deck.as_ref()?.status.get(&seq).copied();
     let found = ranked(points, &PreparedQuery::new(&filter));
     let total = found.len();
     if total == 0 {
         return rsx! { div { class: "muted", "No grammar point matches 「{filter}」." } };
     }
     rsx! {
-        div { class: "section-elsewhere",
-            div { class: "section-title", "In all grammar" }
-            div { class: "grammar-list",
-                for (p, by) in found.into_iter().take(ELSEWHERE_MAX) {
-                    ElsewhereRow {
-                        key: "{p.seq}",
-                        point: p.clone(),
-                        also: by.form(),
-                        status: status.get(&p.seq).copied(),
-                        on_deck_change,
-                    }
-                }
-            }
-            if total > ELSEWHERE_MAX {
-                button {
-                    class: "link",
-                    onclick: move |_| {
-                        navigator().push(Route::GrammarCoverage {});
-                    },
-                    "Show all {total} in Coverage →"
+        ElsewhereList { title: "In all grammar", total, coverage: Route::GrammarCoverage {},
+            for (p, by) in found.into_iter().take(ELSEWHERE_MAX) {
+                ElsewhereRow {
+                    key: "{p.seq}",
+                    point: p.clone(),
+                    also: by.form(),
+                    status: status(p.seq),
+                    on_deck_change,
                 }
             }
         }
@@ -397,17 +400,16 @@ mod tests {
         assert_eq!(order("です"), [3, 1, 2]);
         assert_eq!(order("desu"), [3, 1, 2, 4]);
 
-        let status = HashMap::from([
-            (1, CardStatus::Staging),
-            (2, CardStatus::Known),
-            (3, CardStatus::Active),
-            (5, CardStatus::Staging),
-        ]);
-        let counts = count_matches(&points, &status, &PreparedQuery::new("です"));
+        let items = |seqs: &[u32]| seqs.iter().map(|&s| CardItem::Grammar(s)).collect();
+        let deck = DeckItems {
+            staged: items(&[1, 3, 5]),
+            listed: items(&[3]),
+        };
+        let counts = count_matches(&points, &deck, &PreparedQuery::new("です"));
         assert_eq!(
             counts,
             MatchCounts {
-                staged: 1,
+                staged: 2,
                 list: 1,
                 coverage: 3
             }

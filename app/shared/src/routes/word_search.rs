@@ -12,10 +12,11 @@ use crate::dict::{WordLabel, lookup_by_sequence, word_labels};
 use crate::idb::get_all_cards;
 use crate::romaji::{PreparedQuery, is_romaji, romaji_to_hiragana};
 use crate::routes::lookup::{back_on_lookup, search_on_open};
-use crate::routes::section_search::{ELSEWHERE_MAX, MatchCounts};
-use crate::routes::word_coverage::{Deck, WordRow, all_banded_words};
-use crate::sync::deck_generation;
-use crate::types::{CardItem, CardStatus, SrsCard};
+use crate::routes::section_search::{
+    DeckItems, ELSEWHERE_MAX, ElsewhereList, Loaded, MatchCounts, query_text, use_search_data,
+};
+use crate::routes::word_coverage::{Deck, Row, WordRow, all_banded_words};
+use crate::types::{CardItem, CardKind};
 
 /// How well a search finds a word, best first.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -36,12 +37,7 @@ pub(crate) enum WordMatch {
 impl WordMatch {
     /// What `q` finds the word by; an empty one finds every word. An empty
     /// `reading` is for a word in kana, its own reading.
-    pub(crate) fn find(
-        headword: &str,
-        reading: &str,
-        gloss: &str,
-        q: &PreparedQuery<'_>,
-    ) -> Option<Self> {
+    fn find(headword: &str, reading: &str, gloss: &str, q: &PreparedQuery<'_>) -> Option<Self> {
         if q.is_empty() {
             return Some(Self::Start);
         }
@@ -64,7 +60,7 @@ impl WordMatch {
         }
     }
 
-    fn of(w: &WordLabel, q: &PreparedQuery<'_>) -> Option<Self> {
+    pub(crate) fn of(w: &WordLabel, q: &PreparedQuery<'_>) -> Option<Self> {
         Self::find(&w.headword, &w.reading, &w.gloss, q)
     }
 
@@ -122,37 +118,34 @@ pub(crate) fn ranked<'a>(words: &'a [RankedWord], q: &PreparedQuery<'_>) -> Vec<
 
 /// The deck's words, as of the last change to the cards. They needn't be on
 /// the JLPT lists.
-#[derive(Default)]
 struct DeckWords {
     places: Deck,
-    /// What Staged shows: words with a card in staging.
+    /// What Staged shows.
     staged: Vec<WordLabel>,
-    /// What List shows: words with a card under review or graduated.
+    /// What List shows.
     listed: Vec<WordLabel>,
 }
 
-impl DeckWords {
-    async fn load() -> Result<Self, String> {
-        let cards = get_all_cards().await?;
-        let having = |wanted: fn(CardStatus) -> bool| -> HashSet<u32> {
-            cards
-                .iter()
-                .filter(|c| wanted(c.status))
-                .filter_map(SrsCard::word_seq)
-                .collect()
-        };
-        let staged = having(|s| s == CardStatus::Staging);
-        let listed = having(|s| matches!(s, CardStatus::Active | CardStatus::Graduated));
-        let seqs: Vec<u32> = staged.union(&listed).copied().collect();
-        let labels = word_labels(&seqs).await?;
-        let labels_of =
-            |seqs: HashSet<u32>| seqs.iter().filter_map(|s| labels.get(s).cloned()).collect();
-        Ok(Self {
-            staged: labels_of(staged),
-            listed: labels_of(listed),
-            places: Deck::of(cards),
-        })
-    }
+async fn deck_words() -> Result<DeckWords, String> {
+    let cards = get_all_cards().await?;
+    let DeckItems { staged, listed } = DeckItems::of(&cards, CardKind::Word);
+    let seq = |item: &CardItem| match *item {
+        CardItem::Word(seq) => Some(seq),
+        _ => None,
+    };
+    let seqs: Vec<u32> = staged.union(&listed).filter_map(seq).collect();
+    let labels = word_labels(&seqs).await?;
+    let labels_of = |items: HashSet<CardItem>| {
+        items
+            .iter()
+            .filter_map(|i| labels.get(&seq(i)?).cloned())
+            .collect()
+    };
+    Ok(DeckWords {
+        staged: labels_of(staged),
+        listed: labels_of(listed),
+        places: Deck::of(cards),
+    })
 }
 
 /// What the search box holds, kept from tab to tab and over a trip to the
@@ -161,10 +154,9 @@ pub(crate) static SEARCH: GlobalSignal<String> = Signal::global(String::new);
 
 /// The words of the JLPT lists, most used first, once a search has asked for
 /// them.
-pub(crate) static WORDS: GlobalSignal<Option<Result<Vec<RankedWord>, String>>> =
-    Signal::global(|| None);
+pub(crate) static WORDS: GlobalSignal<Loaded<Vec<RankedWord>>> = Signal::global(|| None);
 
-static DECK: GlobalSignal<DeckWords> = Signal::global(DeckWords::default);
+static DECK: GlobalSignal<Option<DeckWords>> = Signal::global(|| None);
 
 async fn all_words() -> Result<Vec<RankedWord>, String> {
     let seqs = all_banded_words();
@@ -181,52 +173,30 @@ async fn all_words() -> Result<Vec<RankedWord>, String> {
         .collect())
 }
 
-/// Loads what a search needs and keeps it current, for the Words pages'
-/// layout. The counts are `None` while nothing is searched or loaded.
+/// The tabs' match counts, for the Words pages' layout: `None` while nothing is
+/// searched or loaded.
 pub(crate) fn use_match_counts() -> Memo<Option<MatchCounts>> {
-    let searching = use_memo(|| !SEARCH.read().trim().is_empty());
-    let mut deck_loaded = use_signal(|| false);
-    use_resource(move || async move {
-        if searching() && !matches!(&*WORDS.peek(), Some(Ok(_))) {
-            let words = all_words().await;
-            *WORDS.write() = Some(words);
-        }
-    });
-    use_resource(move || async move {
-        deck_generation();
-        if !searching() {
-            return;
-        }
-        match DeckWords::load().await {
-            Ok(d) => {
-                *DECK.write() = d;
-                deck_loaded.set(true);
-            }
-            Err(e) => warn!("word search: reading the deck failed: {e}"),
-        }
-    });
+    let search = SEARCH.resolve();
+    let searching = use_search_data(
+        search,
+        WORDS.resolve(),
+        all_words,
+        DECK.resolve(),
+        deck_words,
+    );
     use_memo(move || {
-        if !searching() || !deck_loaded() {
+        if !searching() {
             return None;
         }
-        let words = WORDS.read();
-        let words = words.as_ref()?.as_ref().ok()?;
-        let deck = DECK.read();
-        let text = SEARCH.read().trim().to_lowercase();
+        let (words, deck) = (WORDS.read(), DECK.read());
+        let (words, deck) = (words.as_ref()?.as_ref().ok()?, deck.as_ref()?);
+        let text = query_text(search);
         let query = PreparedQuery::new(&text);
-        let count = |labels: &[WordLabel]| {
-            labels
-                .iter()
-                .filter(|w| WordMatch::of(w, &query).is_some())
-                .count()
-        };
+        let found = |w: &&WordLabel| WordMatch::of(w, &query).is_some();
         Some(MatchCounts {
-            staged: count(&deck.staged),
-            list: count(&deck.listed),
-            coverage: words
-                .iter()
-                .filter(|w| WordMatch::of(&w.label, &query).is_some())
-                .count(),
+            staged: deck.staged.iter().filter(found).count(),
+            list: deck.listed.iter().filter(found).count(),
+            coverage: words.iter().map(|w| &w.label).filter(found).count(),
         })
     })
 }
@@ -253,26 +223,15 @@ pub(crate) fn ElsewhereWords(
     if total == 0 {
         return rsx! { NoWords { filter } };
     }
+    let place = |seq: u32| deck.as_ref().map_or(Row::New, |d| d.places.row(seq));
     rsx! {
-        div { class: "section-elsewhere",
-            div { class: "section-title", "In JLPT words" }
-            div { class: "grammar-list",
-                for w in found.into_iter().take(ELSEWHERE_MAX) {
-                    ElsewhereWord {
-                        key: "{w.label.sequence}",
-                        word: w.label.clone(),
-                        place: deck.places.row(w.label.sequence),
-                        on_deck_change,
-                    }
-                }
-            }
-            if total > ELSEWHERE_MAX {
-                button {
-                    class: "link",
-                    onclick: move |_| {
-                        navigator().push(Route::WordCoverage {});
-                    },
-                    "Show all {total} in Coverage →"
+        ElsewhereList { title: "In JLPT words", total, coverage: Route::WordCoverage {},
+            for w in found.into_iter().take(ELSEWHERE_MAX) {
+                ElsewhereWord {
+                    key: "{w.label.sequence}",
+                    word: w.label.clone(),
+                    place: place(w.label.sequence),
+                    on_deck_change,
                 }
             }
         }
@@ -280,11 +239,7 @@ pub(crate) fn ElsewhereWords(
 }
 
 #[component]
-fn ElsewhereWord(
-    word: WordLabel,
-    place: crate::routes::word_coverage::Row,
-    on_deck_change: EventHandler<()>,
-) -> Element {
+fn ElsewhereWord(word: WordLabel, place: Row, on_deck_change: EventHandler<()>) -> Element {
     let mut open = use_signal(|| false);
     let seq = word.sequence;
     rsx! {
