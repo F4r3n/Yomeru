@@ -147,7 +147,6 @@
 によると ni-yoru-to
 を wo-particle
 は wa-particle/number-wa
-も mo-particle
 た ta-form
 いずれも izure-mo
 
@@ -446,7 +445,6 @@
 は wa-particle
 を wo-particle
 が ga-particle
-も mo-particle
 た ta-form
 いずれも izure-mo
 
@@ -860,7 +858,6 @@
 
 # 579903
 いずれもトリインフルエンザウイルスは確認されておらず、死因もまだ特定されていない。
-も mo-particle
 は wa-particle
 れて passive
 ておらず te-oru

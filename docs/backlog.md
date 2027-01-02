@@ -85,11 +85,20 @@ happens before working on it. The tools and workflow are in the
 ### Gold sets
 
 Checked against the breakdown mark by mark on 2027-01-02, about 250 marks
-corrected; scores from before don't compare. Most new misses are a particle or
-た the breakdown hides under a wrong longer point (を of をもって in 本をもって,
-た of 思いついた). What the two agree on was only sampled. To decide:
+corrected; scores from before don't compare. Many misses are a particle the
+breakdown hides under a wrong longer point (を of をもって in 本をもって). What
+the two agree on was only sampled. Known and not fixed:
 
-- いずれも has its も marked too, だれも doesn't;
+- でも "in X too" after an event or a place no list holds (調査でも, 学校でも)
+  shows でも, not で and も;
+- 残念なことに, さらに悪いことに are one word in JMdict and show no ことに;
+  音楽、ことに (殊に "especially") shows the ことに of feeling;
+- ともした is read as one word, and 彼とも "with him too" shows nothing.
+
+To decide:
+
+- どれも is marked どれ and も, どちらも not at all, and no entry covers
+  them (いずれも, だれも have one mark for the whole word);
 - 化 is marked in some nouns (5) and not in others (14: 民営化後);
 - につきましては is marked に and まして, not ni-tsuite;
 - nothing is marked for より "from" (2004年より), とも "both" (２人とも),

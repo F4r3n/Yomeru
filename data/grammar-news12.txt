@@ -56,7 +56,6 @@
 # 920702
 両チームはいずれも東京都府中市が本拠。
 は wa-particle
-も mo-particle
 が ga-particle
 いずれも izure-mo
 

@@ -623,7 +623,6 @@
 # 783003
 上記3行はいずれもアメリカに支店を持っている。
 は wa-particle/number-wa
-も mo-particle
 に ni-particle
 を wo-particle
 ている te-iru

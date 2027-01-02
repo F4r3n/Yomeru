@@ -199,7 +199,6 @@
 
 # 541105
 いずれも、書類が届いた被保険者からの指摘によって判明した。
-も mo-particle
 が ga-particle
 からの particle-plus-no
 によって ni-yotte
@@ -729,7 +728,6 @@
 
 # 1815816
 いずれも当該の不祥事に関する記載は無し。
-も mo-particle
 の no-particle
 に関する ni-kanshite
 は wa-particle

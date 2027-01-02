@@ -568,7 +568,6 @@
 が ga-particle
 を wo-particle
 のは no-nominalizer
-も mo-particle
 である de-aru
 いずれも izure-mo
 した ta-form
