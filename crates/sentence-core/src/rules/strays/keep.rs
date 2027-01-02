@@ -1,6 +1,7 @@
 //! Points of a match the words around it rule out, one rule per point.
 
 use super::around::{Around, Spot, nothing_after, question};
+use super::takes_ni::{noni_is_no_ni, noun_with_ni, soreni_is_besides};
 use crate::phrases::WAY;
 use crate::*;
 
@@ -76,47 +77,16 @@ fn ending_particle(spot: &Spot<'_>) -> Option<(usize, PointId)> {
     Some((spot.end - 1, id))
 }
 
-/// Whether the 〜に from `start` to `end` is a noun and the に a verb or an
-/// adjective takes (罪に問われる, 困難に打ち勝つ), though JMdict lists the noun
-/// as a な adjective too, not its adverb (簡単に).
-pub(super) fn noun_with_ni(text: &Text<'_>, start: usize, end: usize) -> bool {
-    /// Nouns whatever follows.
-    const NOUNS: [&str; 10] = [
-        "罪",
-        "人柄",
-        "疑問",
-        "不足",
-        "不平",
-        "困難",
-        "危険",
-        "ソフト",
-        "大",
-        "黄",
-    ];
-    /// Nouns only before one of `TAKES_NI`: 反対に is "on the contrary" too.
-    const EITHER: [&str; 9] = [
-        "反対", "真実", "怠惰", "平和", "偶然", "幸運", "親切", "勤勉", "雄弁",
-    ];
-    const TAKES_NI: [&str; 10] = [
-        "直面",
-        "基づ",
-        "起因",
-        "貢献",
-        "頼",
-        "恵まれ",
-        "対し",
-        "感謝",
-        "かかっている",
-        "感銘",
-    ];
-    let Some(noun) = text.slice(start, end).and_then(|t| t.strip_suffix('に')) else {
-        return false;
-    };
-    // An adverb may come between: 親切にいくら感謝しても, 雄弁に深い感銘を.
-    let after = |at: usize| TAKES_NI.iter().any(|t| text.starts_at(at, t));
-    NOUNS.contains(&noun)
-        || (EITHER.contains(&noun)
-            && (after(end) || text.word_starting(end).is_some_and(|w| after(w.end()))))
+/// `keep`, leaving `left` to show alone if the point is dropped.
+fn or_leave(
+    keep: bool,
+    particle: &mut Vec<(usize, PointId)>,
+    left: Option<(usize, PointId)>,
+) -> bool {
+    if !keep {
+        particle.extend(left);
+    }
+    keep
 }
 
 impl Around<'_> {
@@ -248,71 +218,32 @@ impl Around<'_> {
                 keep
             }
             // 慣れているのに気づく: の and the に its verb takes.
-            PointId::Noni | PointId::NoniPurpose => {
-                let keep = !self.verb_takes_ni(end);
-                if !keep {
-                    particle.extend(ending_particle(spot));
-                }
-                keep
-            }
+            PointId::Noni | PointId::NoniPurpose => or_leave(
+                !noni_is_no_ni(self.text, start, end),
+                particle,
+                ending_particle(spot),
+            ),
             // 机のところに, 岡を越えたところに: a place.
-            PointId::TokoroNi => {
-                let keep = self.tokoro_is_a_moment(spot);
-                if !keep {
-                    particle.extend(ending_particle(spot));
-                }
-                keep
-            }
+            PointId::TokoroNi => or_leave(
+                self.tokoro_is_a_moment(spot),
+                particle,
+                ending_particle(spot),
+            ),
             // 人間だけに "only to people": だけ and に; "precisely
             // because" follows a clause or comes before 、 (静かなだけに, 店だけに、).
-            PointId::DakeNi => {
-                let keep = self.char_is(end, '、')
+            PointId::DakeNi => or_leave(
+                self.char_is(end, '、')
                     || !self.text.word_ending(start).is_some_and(|w| {
                         w.reasons.is_empty() && matches!(w.class, Class::Noun | Class::Unknown)
-                    });
-                if !keep {
-                    particle.push((end - 1, PointId::NiParticle));
-                }
-                keep
-            }
-            // それには, それにも: それ and に, not "besides".
-            // Nor inside a clause (今回はそれに先駆ける) or before what
-            // takes the に (それに対する, それにふさわしい).
-            PointId::Soreni => {
-                const TAKES_NI: [&str; 20] = [
-                    "は",
-                    "も",
-                    "対",
-                    "関",
-                    "従",
-                    "向",
-                    "ふさわし",
-                    "相応し",
-                    "よる",
-                    "よっ",
-                    "より",
-                    "加え",
-                    "比べ",
-                    "応じ",
-                    "応え",
-                    "答え",
-                    "基づ",
-                    "伴",
-                    "気づ",
-                    "似",
-                ];
-                let opens = start == 0
-                    || self.chars.get(start - 1).is_some_and(|c| {
-                        "、，。！？!?「『
- 　"
-                        .contains(*c)
-                    });
-                let keep = opens && !TAKES_NI.iter().any(|t| self.text.starts_at(end, t));
-                if !keep {
-                    particle.push((end - 1, PointId::NiParticle));
-                }
-                keep
-            }
+                    }),
+                particle,
+                Some((end - 1, PointId::NiParticle)),
+            ),
+            PointId::Soreni => or_leave(
+                soreni_is_besides(self.text, start, end),
+                particle,
+                Some((end - 1, PointId::NiParticle)),
+            ),
             // 今週末に: the end of a time word; 末に "after (much)"
             // follows の or a past verb (努力の末に, 考えた末に).
             PointId::SueNi => {
@@ -331,14 +262,11 @@ impl Around<'_> {
             }
             // 準備をはじめた: the verb "begin".
             PointId::WoHajime => {
-                let keep = !self
+                let begins = self
                     .chars
                     .get(end)
                     .is_some_and(|c| "たてまるよ".contains(*c));
-                if !keep {
-                    particle.push((start, PointId::WoParticle));
-                }
-                keep
+                or_leave(!begins, particle, Some((start, PointId::WoParticle)))
             }
             // 何でもありません: "it's nothing".
             PointId::DeAru => !(spelled.starts_with("でも") && self.after_char(start, '何')),
@@ -354,11 +282,11 @@ impl Around<'_> {
             }),
             PointId::NumberWa => self.at_least(spot),
             PointId::KuAdverb => {
-                let noun = noun_with_ni(self.text, start, end);
-                if noun {
-                    particle.push((end - 1, PointId::NiParticle));
-                }
-                !noun && self.adverb(spot)
+                or_leave(
+                    !noun_with_ni(self.text, start, end),
+                    particle,
+                    Some((end - 1, PointId::NiParticle)),
+                ) && self.adverb(spot)
             }
             // 計画していたもの。: news prose's "it is a case of", not
             // the casual "because" (だって寒いもの).
@@ -439,47 +367,6 @@ impl Around<'_> {
         }
     }
 
-    /// Whether the word at `at`, past a は, takes the に before it: のに is
-    /// の and に in 慣れているのに気づく, 到着したのには驚いた, where ことに could
-    /// stand too, not "although" or "in order to".
-    pub(super) fn verb_takes_ni(&self, at: usize) -> bool {
-        const TAKES_NI: [&str; 18] = [
-            "気づく",
-            "気付く",
-            "慣れる",
-            "驚く",
-            "おどろく",
-            "びっくり",
-            "びっくりする",
-            "飽きる",
-            "耐える",
-            "耐えられる",
-            "夢中",
-            "興味",
-            "違いない",
-            "いらいら",
-            "いらいらする",
-            "反対する",
-            "賛成する",
-            "感心する",
-        ];
-        const SPELLED: [&str; 8] = [
-            "気がつ",
-            "気が付",
-            "腹を立て",
-            "腹が立",
-            "がまん",
-            "我慢",
-            "熱中",
-            "ちがいな",
-        ];
-        let text = self.text;
-        let at = at + usize::from(text.starts_at(at, "は"));
-        text.word_starting(at)
-            .is_some_and(|w| TAKES_NI.contains(&w.base.as_str()))
-            || SPELLED.iter().any(|t| text.starts_at(at, t))
-    }
-
     /// Whether the ところに here is "just when": after what was going on
     /// (寝ようとしたところに, 食べているところへ), a past clause closed by a
     /// comma (帰ってきたところへ、), or いい, 忙しい. Else it is a place
@@ -498,6 +385,8 @@ impl Around<'_> {
         ]) && !before(&["住んでいる", "住んでいた"]);
         going_on
             || before(&["忙しい"])
+            // 危ないところを助けられた: "just as it got dangerous".
+            || (before(&["危ない", "危うい"]) && spot.spelled.ends_with('を'))
             || (before(&["いい"]) && !spot.spelled.ends_with('を'))
             || (before(&["た", "だ"]) && text.starts_at(spot.end, "、"))
     }
@@ -518,8 +407,8 @@ impl Around<'_> {
                 .is_some_and(|w| !w.reasons.is_empty() && spot.end <= w.end())
     }
 
-    /// 無駄なことだ, 思いついたことだ, ことだと思う: "it is a … thing",
-    /// not advice.
+    /// 無駄なことだ, 思いついたことだ, ことだと思う, よくあることだが: "it is a …
+    /// thing", not advice.
     fn advice(&self, spot: &Spot<'_>) -> bool {
         !(self.after_char(spot.start, 'な')
             || self
@@ -527,7 +416,9 @@ impl Around<'_> {
                 .word_ending(spot.start)
                 .is_some_and(|w| w.reasons.contains(Reason::Past))
             || self.after_char(spot.start, 'た')
-            || self.char_is(spot.end, 'と'))
+            || ['と', 'が', 'か']
+                .iter()
+                .any(|&c| self.char_is(spot.end, c)))
     }
 
     /// 二回は歯をみがく, 100人は出席した: "at least". Not a topic: 300系は、,

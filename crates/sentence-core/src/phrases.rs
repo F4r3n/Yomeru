@@ -89,18 +89,17 @@ pub(crate) fn split_phrases(
     }
     join_no_way(chars, &mut out, &mut phrases);
     split_adverbs_to(&mut out);
+    split_to_shi(chars, &mut out);
     (out, phrases)
 }
 
 /// The とする "suppose" and となる read after an adverb that takes と are
 /// its と and する or なる: 堂々|と|した, がっくり|と|なった.
 fn split_adverbs_to(words: &mut Vec<Word>) {
-    /// The particle と.
-    const TO: u32 = 1_008_490;
     let mut i = 1;
     while let (Some(prev), Some(w)) = (words.get(i - 1), words.get(i)) {
         let verb = match w.base.as_str() {
-            "とする" => Some(("する", 1_157_170)),
+            "とする" => Some(("する", SURU)),
             "となる" => Some(("なる", 1_375_610)),
             _ => None,
         };
@@ -110,30 +109,8 @@ fn split_adverbs_to(words: &mut Vec<Word>) {
         if let Some((base, entry)) = verb
             && adverb
         {
-            let to = Word {
-                start: w.start,
-                len: 1,
-                entry: jmdict_core::lookup_by_sequence(TO),
-                base: "と".to_owned(),
-                reasons: Reasons::EMPTY,
-                class: Class::Particle,
-                stem: 1,
-                attach: 1,
-                phrase: false,
-            };
-            let verb = Word {
-                start: w.start + 1,
-                len: w.len - 1,
-                entry: jmdict_core::lookup_by_sequence(entry),
-                base: base.to_owned(),
-                reasons: w.reasons,
-                class: Class::Verb,
-                // した keeps one char, as する's own forms do.
-                stem: w.stem.saturating_sub(1).max(1),
-                attach: w.attach.saturating_sub(1).max(1),
-                phrase: false,
-            };
-            words.splice(i..=i, [to, verb]);
+            let pair = to_and_verb(w, base, entry);
+            words.splice(i..=i, pair);
         }
         i += 1;
     }
@@ -271,4 +248,59 @@ impl Analyzer<'_> {
         });
         crossed.then_some(parts)
     }
+}
+
+/// JMdict's する.
+const SURU: u32 = 1_157_170;
+
+/// とし before ながら is と and する's stem (問題はない|と|し|ながら), not 年
+/// or 都市.
+fn split_to_shi(chars: &[char], words: &mut Vec<Word>) {
+    let mut i = 0;
+    while let (Some(w), Some(next)) = (words.get(i), words.get(i + 1)) {
+        if w.len == 2
+            && w.end() == next.start
+            && surface(chars, w) == "とし"
+            && surface(chars, next).starts_with("ながら")
+        {
+            let [to, shi] = to_and_verb(w, "する", SURU);
+            let shi = Word {
+                reasons: Reasons::of(&[Reason::MasuStem]),
+                ..shi
+            };
+            words.splice(i..=i, [to, shi]);
+        }
+        i += 1;
+    }
+}
+
+/// `w` as the particle と and the verb `base`, whose JMdict entry is
+/// `entry`.
+fn to_and_verb(w: &Word, base: &str, entry: u32) -> [Word; 2] {
+    /// The particle と.
+    const TO: u32 = 1_008_490;
+    let to = Word {
+        start: w.start,
+        len: 1,
+        entry: jmdict_core::lookup_by_sequence(TO),
+        base: "と".to_owned(),
+        reasons: Reasons::EMPTY,
+        class: Class::Particle,
+        stem: 1,
+        attach: 1,
+        phrase: false,
+    };
+    let verb = Word {
+        start: w.start + 1,
+        len: w.len - 1,
+        entry: jmdict_core::lookup_by_sequence(entry),
+        base: base.to_owned(),
+        reasons: w.reasons,
+        class: Class::Verb,
+        // した keeps one char, as する's own forms do.
+        stem: w.stem.saturating_sub(1).max(1),
+        attach: w.attach.saturating_sub(1).max(1),
+        phrase: false,
+    };
+    [to, verb]
 }

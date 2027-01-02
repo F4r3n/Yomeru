@@ -155,13 +155,17 @@ impl PatternStart<'_> {
                 .any(|t| matched.starts_with(t)),
             // 見るにつけ, 何かにつけ: not 身につける, 職につけない.
             PointId::NiTsuke => text.word_ending(start).is_some_and(|w| {
-                w.class == Class::Noun && !["それ", "何か"].contains(&text.word(w))
+                w.class == Class::Noun
+                    && !["それ", "何か", "何事", "万事", "事", "折"].contains(&text.word(w))
             }),
-            // 一人につき, 工事中につき: not つく after a place or a post
-            // (後ろにつき, トップの座につきたい).
-            PointId::NiTsuki => ["後ろ", "前", "横", "席", "座", "位", "職", "眠り", "床"]
-                .iter()
-                .any(|w| text.before_is(start, w)),
+            // 一人につき, 一席につき, 工事中につき: not つく after a place or a
+            // post (後ろにつき, トップの座につきたい).
+            PointId::NiTsuki => {
+                !head.is(After::Amount)
+                    && ["後ろ", "の前", "横", "席", "座", "位", "職", "眠り", "床"]
+                        .iter()
+                        .any(|w| text.before_is(start, w))
+            }
             // 太平洋上にあって "being on", 君にあって以来 "since I met you".
             PointId::NiAtte => text.before_is(start, "上") || text.starts_at(after, "以来"),
             // 風邪にかかっている: caught, not "depends on".

@@ -17,6 +17,7 @@ impl Analyzer<'_> {
     /// - 後 after an amount or an event noun is 〜後 "after" (三日後に,
     ///   到着後, 数日後), not あと "X more", which goes before a number.
     pub(crate) fn time_words(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
+        let mut particles: Vec<(usize, PointId)> = Vec::new();
         for m in grammar.iter_mut() {
             let spelled = text.slice(m.start, m.end()).unwrap_or_default();
             if m.has(PointId::Goro) && m.has(PointId::Koro) {
@@ -35,12 +36,20 @@ impl Analyzer<'_> {
                 && after_noun_or_amount(text, m.start)
                 && m.read_as(self.dict, PointId::GoAfter)
             {
+                // Its に or で shows alone (卒業後には).
+                let id = match spelled.strip_prefix('後') {
+                    Some("に") => Some(PointId::NiParticle),
+                    Some("で") => Some(PointId::DeParticle),
+                    _ => None,
+                };
+                particles.extend(id.map(|id| (m.start + 1, id)));
                 m.move_to(m.start, 1);
             } else if m.is_only(PointId::AtoQuantity) && amount_before(text, m.start) {
                 // 数日後: only あと's spelling fit, but after an amount.
                 m.read_as(self.dict, PointId::GoAfter);
             }
         }
+        self.show_particles(grammar, particles);
         // 頃 ending a word the dictionary has whole (子供の頃).
         if let Some(koro) = self.dict.by_id(PointId::Koro) {
             for w in text.words.iter().filter(|w| w.len > 1) {

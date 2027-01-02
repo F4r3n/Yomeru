@@ -196,8 +196,10 @@ impl Head<'_> {
             // この, その, あの, どの (このような).
             (Head::Word { word: w, .. }, After::NounOrDemonstrative) => {
                 // こんな, そんな too (こんな風に).
+                // And the particles that leave a noun one (2頭のみとなる).
                 matches!(w.class, Class::Noun | Class::Suffix | Class::Unknown)
                     || (w.class == Class::Prenominal && w.base.ends_with(['の', 'な']))
+                    || ["のみ", "だけ", "まで", "など", "ばかり"].contains(&w.base.as_str())
             }
             (Head::Digits, After::NounOrDemonstrative | After::NounOrParticle) => true,
             // の or その, not a noun (賢島間 is a section of a line).

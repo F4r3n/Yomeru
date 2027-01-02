@@ -240,6 +240,14 @@ impl<'s> Text<'s> {
                 && text.ends_with(['か', 'よ', 'ね'])
             {
                 Some((w.start + 2, text.ends_with('か')))
+            } else if ["だが", "だから"].contains(&text.as_str())
+                && i.checked_sub(1)
+                    .and_then(|j| words.get(j))
+                    .is_some_and(|v| v.end() == w.start)
+            {
+                // 予定だ|が, つもりだ|から: one word after a noun too, but a
+                // point ends on its だ.
+                Some((w.start + 1, false))
             } else if text == "いいね" {
                 // JMdict's interjection "nice!": いい and the ね.
                 Some((w.start + 2, true))

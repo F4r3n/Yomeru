@@ -1,7 +1,7 @@
 //! What the stray rules read around a match: the words before and over a
 //! position, and the matches that rule others out.
 
-use super::keep::noun_with_ni;
+use super::takes_ni::noun_with_ni;
 use crate::*;
 
 /// The sentence, its words and the points found, as the stray rules read

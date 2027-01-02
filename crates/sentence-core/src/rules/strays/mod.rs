@@ -4,6 +4,7 @@ mod around;
 mod endings;
 mod keep;
 mod reread;
+mod takes_ni;
 
 use crate::*;
 use around::{Around, nothing_after, question};
@@ -82,17 +83,8 @@ impl Analyzer<'_> {
                     .map(|at| GrammarMatch::new(at, 2, vec![e.clone()], MatchKind::Text)),
             );
         }
-        for (start, id) in particle {
-            if !grammar
-                .iter()
-                .chain(&added)
-                .any(|m| m.start <= start && start < m.end())
-                && let Some(e) = around.entry(id)
-            {
-                added.push(GrammarMatch::new(start, 1, vec![e], MatchKind::Text));
-            }
-        }
         grammar.extend(added);
+        self.show_particles(grammar, particle);
         for (at, len, id) in bare_na(text, grammar) {
             // いい人|なの|でしょう: the な joins the の that explains.
             if let Some(m) = grammar
@@ -102,6 +94,24 @@ impl Analyzer<'_> {
                 m.move_to(at, 2);
             } else if let Some(e) = around.entry(id) {
                 grammar.push(GrammarMatch::new(at, len, vec![e], MatchKind::Text));
+            }
+        }
+    }
+}
+
+impl Analyzer<'_> {
+    /// Shows each of `particles`, a place and its point, that no match of
+    /// `grammar` covers.
+    pub(crate) fn show_particles(
+        &self,
+        grammar: &mut Vec<GrammarMatch>,
+        particles: Vec<(usize, PointId)>,
+    ) {
+        for (at, id) in particles {
+            if !grammar.iter().any(|m| m.start <= at && at < m.end())
+                && let Some(e) = self.dict.by_id(id)
+            {
+                grammar.push(GrammarMatch::new(at, 1, vec![e.clone()], MatchKind::Text));
             }
         }
     }

@@ -1,9 +1,10 @@
-//! Which と goes with an adverb (ゆっくりと歩く), and which joins or
-//! quotes, on the full dictionary.
+//! Which points short sentences show, and which they must not, on the full
+//! dictionary: one case or two per rule. First the と of an adverb (ゆっくりと
+//! 歩く), told from one that joins or quotes.
 //!
 //! ```sh
 //! JMDICT_BIN=~/.cache/yomeru-sentence/jmdict-full.bin cargo test --release \
-//!     -p sentence-core --test to_adverb -- --ignored
+//!     -p sentence-core --test shown_points -- --ignored
 //! ```
 
 #![allow(clippy::unwrap_used)]
@@ -11,7 +12,7 @@
 use grammar_core::PointId;
 
 /// A sentence, and the point its first と shows, if any.
-const READ: [(&str, Option<PointId>); 25] = [
+const READ: &[(&str, Option<PointId>)] = &[
     ("ゆっくりと歩いた。", Some(PointId::ToAdverb)),
     ("英語をペラペラと話す。", Some(PointId::ToAdverb)),
     ("彼は堂々と話した。", Some(PointId::ToAdverb)),
@@ -46,7 +47,7 @@ const READ: [(&str, Option<PointId>); 25] = [
 ];
 
 /// A sentence, and whether it shows を〜とする "take A as B".
-const TAKEN_AS: [(&str, bool); 7] = [
+const TAKEN_AS: &[(&str, bool)] = &[
     ("会社を転々とした。", false),
     ("彼を友達とする。", true),
     ("優勝を目標として練習する。", true),
@@ -58,7 +59,7 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 111] = [
+const SHOWS: &[(&str, PointId, bool)] = &[
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
@@ -202,6 +203,36 @@ const SHOWS: [(&str, PointId, bool); 111] = [
     ("卵と牛乳、それにパンを買った。", PointId::Soreni, true),
     ("誰にでも長所がある。", PointId::Demo, true),
     ("誰にでも長所がある。", PointId::MoParticle, false),
+    ("今日は寒い。それにもう遅い。", PointId::Soreni, true),
+    ("この店は安い。それにはるかに近い。", PointId::Soreni, true),
+    ("一人前につき五百円です。", PointId::NiTsuki, true),
+    ("一席につき千円です。", PointId::NiTsuki, true),
+    ("何事につけ、彼は慎重だ。", PointId::NiTsuke, true),
+    ("こんなに面白いのに興味がない。", PointId::Noni, true),
+    ("食べたのに飽きない。", PointId::Noni, true),
+    ("痩せるのに我慢が必要だ。", PointId::NoniPurpose, true),
+    (
+        "その町を見て回るのに興味をもった。",
+        PointId::NoniPurpose,
+        false,
+    ),
+    ("危ないところを助けてもらった。", PointId::TokoroNi, true),
+    (
+        "よくあることだが、彼は遅れた。",
+        PointId::KotoDaAdvice,
+        false,
+    ),
+    ("早く寝ることだ。", PointId::KotoDaAdvice, true),
+    ("来年完成する予定だが、遅れている。", PointId::Yotei, true),
+    ("参加者は2頭のみとなる。", PointId::ToNaru, true),
+    ("「問題はない」としながら認めた。", PointId::Nagara, true),
+    (
+        "高校卒業後には、ホテルで修業した。",
+        PointId::NiParticle,
+        true,
+    ),
+    ("考えることは出来ない。", PointId::KotoGaDekiru, true),
+    ("泳ぐ事も出来ます。", PointId::KotoGaDekiru, true),
     // でも: "even", "or something", "but", not a place's で and も.
     ("日本でも、タクシーは走る。", PointId::Demo, false),
     ("女性の中でもきれいだ。", PointId::Demo, false),
@@ -220,10 +251,10 @@ const SHOWS: [(&str, PointId, bool); 111] = [
 
 #[test]
 #[ignore = "needs JMDICT_BIN"]
-fn an_adverbs_to_is_told_from_the_others() {
+fn sentences_show_their_points_and_no_others() {
     let dict = sentence_testkit::load_dicts().unwrap();
     let analyzer = sentence_core::Analyzer::new(&dict);
-    for (sentence, expected) in READ {
+    for &(sentence, expected) in READ {
         let at = sentence.chars().position(|c| c == 'と').unwrap();
         let read = analyzer
             .analyze(sentence)
@@ -233,7 +264,7 @@ fn an_adverbs_to_is_told_from_the_others() {
             .map(|m| m.entries.iter().map(|e| e.id).collect::<Vec<_>>());
         assert_eq!(read, expected.map(|id| vec![id]), "{sentence}");
     }
-    for (sentence, expected) in TAKEN_AS {
+    for &(sentence, expected) in TAKEN_AS {
         let read = analyzer.analyze(sentence).grammar;
         let shows = |id| read.iter().any(|m| m.entries.iter().any(|e| e.id == id));
         assert_eq!(shows(PointId::WoToSuru), expected, "{sentence}");
@@ -251,7 +282,7 @@ fn an_adverbs_to_is_told_from_the_others() {
             "{sentence}"
         );
     }
-    for (sentence, id, expected) in SHOWS {
+    for &(sentence, id, expected) in SHOWS {
         let shown = analyzer
             .analyze(sentence)
             .grammar

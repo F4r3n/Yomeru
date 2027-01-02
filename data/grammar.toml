@@ -3124,7 +3124,7 @@ examples = [
 id = "koto-ga-dekiru"
 seq = 79
 pattern = "ことができる"
-forms = ["事ができる", "ことが出来る", "事が出来る"]
+forms = ["事ができる", "ことが出来る", "事が出来る", "ことはできる", "ことは出来る", "事はできる", "事は出来る", "こともできる", "ことも出来る", "事もできる", "事も出来る"]
 jlpt = "N4"
 rank = 280
 meaning = "can, be able to"
@@ -3139,6 +3139,7 @@ common in writing, rules and announcements.
 notes = [
   "In conversation the potential form is more natural.",
   "Use が, not を:\n×泳ぐことをできる",
+  "は or も can take the place of が: ことはできない stresses what can't be done, こともできる is \"can also\".",
   "The past ことができた means \"managed to, was able to\"; the negative is ことができない.",
   "With a skill noun, just が:\nピアノができる — I can play the piano.",
 ]
