@@ -209,6 +209,19 @@ fn set_word(t: &str, w: &Word) -> bool {
         && entries_spelled(t).any(|e| segment::classes(e).contains(Class::Prenominal))
 }
 
+/// Whether `w`, a verb JMdict also lists as a helper (はじめる, える), stands
+/// alone here, after a particle or an adverb: 準備をはじめた, 大金をえた, not
+/// 赤くなりはじめた.
+fn main_verb(text: &Text<'_>, w: &Word) -> bool {
+    w.class == Class::Auxiliary
+        && w.entry
+            .is_some_and(|e| segment::classes(e).contains(Class::Verb))
+        && text.word_ending(w.start).is_none_or(|p| {
+            // 赤く|なり|はじめた: なる's stem, read as the particle なり.
+            matches!(p.class, Class::Particle | Class::Adverb) && text.word(p) != "なり"
+        })
+}
+
 /// Whether `m` shows only points of the forms `of`.
 fn only_inflects(m: &GrammarMatch, of: &[Inflection]) -> bool {
     m.entries.iter().all(|e| {
@@ -348,7 +361,7 @@ impl Analyzer<'_> {
                 .then(|| lexical_causative(&mut deinflector, &w.base))
                 .flatten();
             let reasons = shown_reasons(text, w, lexical.is_some());
-            let entries = self.inflection_points(w, reasons);
+            let entries = self.inflection_points(text, w, reasons);
             if entries.is_empty() || set_word(text.word(w), w) {
                 continue;
             }
@@ -366,7 +379,12 @@ impl Analyzer<'_> {
 
     /// The points of the forms `reasons` hold on `w`, but for one a larger
     /// form they hold covers.
-    fn inflection_points(&self, w: &Word, reasons: Reasons) -> Vec<Arc<GrammarEntry>> {
+    fn inflection_points(
+        &self,
+        text: &Text<'_>,
+        w: &Word,
+        reasons: Reasons,
+    ) -> Vec<Arc<GrammarEntry>> {
         if reasons.is_empty() {
             return Vec::new();
         }
@@ -375,10 +393,11 @@ impl Analyzer<'_> {
         // adjective's (楽しかった) or the copula's (だった), whose points
         // are their own, nor a polite one's (ました, ません: ます), nor
         // inside another form (見られた, 食べていた, 食べたかった).
-        let plain = (w.class == Class::Verb || reasons.contains(Reason::SuruStem))
-            && reasons
-                .iter()
-                .all(|r| matches!(r, Reason::Past | Reason::Negative | Reason::SuruStem));
+        let plain =
+            (w.class == Class::Verb || reasons.contains(Reason::SuruStem) || main_verb(text, w))
+                && reasons
+                    .iter()
+                    .all(|r| matches!(r, Reason::Past | Reason::Negative | Reason::SuruStem));
         let fits = |f: Inflection| match f {
             Inflection::Past | Inflection::Negative if !plain => false,
             // The negative past is the past's: なかった is one of its forms.

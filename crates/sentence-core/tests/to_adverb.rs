@@ -58,12 +58,26 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 36] = [
+const SHOWS: [(&str, PointId, bool); 42] = [
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
     ("石を拾い上げた。", PointId::TaForm, true),
     ("彼がしたことだ。", PointId::TaForm, true),
+    ("聞いたところによると、彼は来る。", PointId::TaForm, true),
+    (
+        "聞いたところによると、彼は来る。",
+        PointId::TaTokoroDiscovery,
+        false,
+    ),
+    ("聞いたところでは、彼は来る。", PointId::TaTokoroDe, false),
+    (
+        "今から急いだところで、間に合わない。",
+        PointId::TaTokoroDe,
+        true,
+    ),
+    ("出港の準備をはじめた。", PointId::TaForm, true),
+    ("頬が赤くなりはじめた。", PointId::TaForm, false),
     ("堂々とした顔つき。", PointId::TaForm, false),
     ("行ったことがある。", PointId::TaForm, false),
     // ことに: a feeling about what follows, else こと and に.

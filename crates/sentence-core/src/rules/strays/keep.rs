@@ -170,6 +170,12 @@ impl Around<'_> {
                         .get(end)
                         .is_some_and(|&c| japanese_utils::is_kanji(c))
             }
+            // 聞いたところによると, 聞いたところでは: "from what I heard", its
+            // own point, not "when I" or "even if".
+            PointId::TaTokoroDiscovery => !["によると", "によれば"]
+                .iter()
+                .any(|t| self.text.starts_at(end, t)),
+            PointId::TaTokoroDe => !self.char_is(end, 'は'),
             // 両親は２人ともなくなった: とも "both" and 亡くなる, not "without
             // meaning to" (見るともなく).
             PointId::ToMoNaku => !amount_before(self.text, start),
