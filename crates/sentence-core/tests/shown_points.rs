@@ -60,6 +60,42 @@ const TAKEN_AS: &[(&str, bool)] = &[
 
 /// A sentence, a point, and whether it shows.
 const SHOWS: &[(&str, PointId, bool)] = &[
+    // 一杯: "one cup" or "full".
+    ("お茶を一杯いかが。", PointId::Ippai, false),
+    ("駅前で一杯どう？", PointId::Ippai, false),
+    ("ビールが一杯飲みたい。", PointId::Ippai, false),
+    ("もういっぱいビールをください。", PointId::Ippai, false),
+    ("もういっぱいです。", PointId::Ippai, true),
+    ("星が一杯見えた。", PointId::Ippai, true),
+    ("公園は人で一杯だ。", PointId::Ippai, true),
+    ("腹一杯食べた。", PointId::Ippai, true),
+    // ものだ: "is a thing", or how things are and were.
+    ("あの鞄は私のものです。", PointId::MonoDa, false),
+    ("あの鞄は私のものです。", PointId::Desu, true),
+    ("人生は夢のようなものだ。", PointId::MonoDa, false),
+    ("その地震は恐ろしいものでした。", PointId::MonoDa, false),
+    ("その地震は恐ろしいものでした。", PointId::MonoDakara, false),
+    (
+        "彼の説明は満足のいくものではなかった。",
+        PointId::MonoDa,
+        false,
+    ),
+    ("そんなことを言うものではない。", PointId::MonoDa, true),
+    ("子供は親の言うことを聞くものだ。", PointId::MonoDa, true),
+    ("この時計は父が買ったものだ。", PointId::TaMonoDa, false),
+    ("その頃はよく泳いだものだ。", PointId::TaMonoDa, true),
+    ("その店には毎日通ったものだ。", PointId::TaMonoDa, true),
+    ("若い頃は毎晩飲んだものです。", PointId::TaMonoDa, true),
+    (
+        "このＣＤは彼女のものだから、返して。",
+        PointId::MonoDakara,
+        false,
+    ),
+    (
+        "道が混んでいたものですから、遅れました。",
+        PointId::MonoDakara,
+        true,
+    ),
     // で before a word opening on す isn't です.
     ("これですべてだ。", PointId::DeParticle, true),
     ("学校ですべて決めた。", PointId::Desu, false),

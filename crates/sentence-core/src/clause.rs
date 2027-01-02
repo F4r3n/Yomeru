@@ -296,10 +296,6 @@ fn reads_as(id: PointId, text: &Text<'_>, m: &GrammarMatch) -> bool {
                         .into_iter()
                         .any(tells))
         }
-        // 成立したような|ものだから: "it's as if", and だから.
-        PointId::MonoDakara => !text
-            .slice(0, m.start)
-            .is_some_and(|before| before.ends_with("ような")),
         _ => true,
     }
 }

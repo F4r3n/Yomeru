@@ -2,6 +2,7 @@
 
 mod keep;
 mod misspelled;
+mod plain;
 
 use crate::matchers::has_object;
 use crate::*;

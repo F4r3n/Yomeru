@@ -252,6 +252,12 @@ impl PatternStart<'_> {
             // あまり after an amount is "over" (1,200人あまりの).
             PointId::AmariNi => head.is(After::Amount),
             PointId::Demo => self.demo_is_de_mo(),
+            PointId::Ippai => self.one_cup(matched),
+            PointId::MonoDa | PointId::TaMonoDa => self.a_thing(matched),
+            // 彼女のもの|だから, 恐ろしいもの|でした.
+            PointId::MonoDakara => {
+                self.mono_of_noun() || (matched.ends_with("もので") && text.starts_at(after, "し"))
+            }
             // 点 ending 交差点, 弱点: a kind of point, not "in terms of".
             PointId::Ten => {
                 matched.starts_with('点') && !text.word_start(start) && text.word_end(start + 1)
