@@ -58,7 +58,7 @@ const TAKEN_AS: [(&str, bool); 7] = [
 ];
 
 /// A sentence, a point, and whether it shows.
-const SHOWS: [(&str, PointId, bool); 64] = [
+const SHOWS: [(&str, PointId, bool); 73] = [
     // た, also where a longer point (に応じて, 上げる) was ruled out, but not
     // in とした "being".
     ("招待に応じた。", PointId::TaForm, true),
@@ -133,6 +133,16 @@ const SHOWS: [(&str, PointId, bool); 64] = [
     ("組織を強化した。", PointId::TaForm, true),
     ("小説が映画化された。", PointId::KaSuru, true),
     ("自分に合った仕事を探す。", PointId::NiAwasete, true),
+    // かかる: what something takes, in time or money.
+    ("時間がずいぶんかかった。", PointId::Kakaru, true),
+    ("駅まで一時間ほどかかる。", PointId::Kakaru, true),
+    ("午後全部かかった。", PointId::Kakaru, true),
+    ("ひどい病気にかかった。", PointId::Kakaru, false),
+    ("ひどい病気にかかった。", PointId::KaiDai, false),
+    ("ひどい病気にかかった。", PointId::TaForm, true),
+    ("彼から電話がかかってきた。", PointId::Kakaru, false),
+    ("新しい本に取りかかる。", PointId::Kakaru, false),
+    ("どこへ行くんだい。", PointId::KaiDai, true),
     // でも: "even", "or something", "but", not a place's で and も.
     ("日本でも、タクシーは走る。", PointId::Demo, false),
     ("女性の中でもきれいだ。", PointId::Demo, false),

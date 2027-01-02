@@ -146,6 +146,9 @@ impl PatternStart<'_> {
                         .word_around(start)
                         .is_some_and(|w| ["ふさがる", "塞がる"].contains(&w.base.as_str()))
             }
+            // The question's かい is no adjective: not か|かった, か|さ.
+            PointId::KaiDai => !matched.ends_with('い'),
+            PointId::Kakaru => !self.takes_time_or_money(),
             // 投げかける "cast at", 話しかける "speak to": to someone, not
             // "half-done".
             PointId::Kakeru => ["投げ", "話し", "呼び", "問い", "働き", "語り"]
@@ -317,6 +320,51 @@ impl PatternStart<'_> {
             PointId::Ttara => !text.word_start(start),
             _ => false,
         }
+    }
+
+    /// Whether the かかる here says what something takes: a time, an amount or
+    /// a cost is right before it, but for particles and adverbs (一時間ほど
+    /// かかる, お金がずいぶんかかる). Not 病気にかかる, 電話がかかる, 取りかかる.
+    fn takes_time_or_money(&self) -> bool {
+        const COSTS: [&str; 16] = [
+            "時間",
+            "金",
+            "費",
+            "費用",
+            "料",
+            "税",
+            "代",
+            "手間",
+            "期間",
+            "日数",
+            "コスト",
+            "年月",
+            "月日",
+            "くらい",
+            "ぐらい",
+            "全部",
+        ];
+        let text = self.text;
+        let mut at = self.pos;
+        if !text.word_start(at) {
+            return false;
+        }
+        while let Some(w) = text.word_ending(at) {
+            let word = text.word(w);
+            if COSTS.iter().any(|c| word.ends_with(c)) || amount_before(text, at) {
+                return true;
+            }
+            let between = match w.class {
+                Class::Particle => !["に", "で", "へ"].contains(&word),
+                Class::Adverb => true,
+                _ => ["多く", "長く", "以上", "ほど", "大変", "余計"].contains(&word),
+            };
+            if !between {
+                return false;
+            }
+            at = w.start;
+        }
+        false
     }
 
     /// Whether the で here is the particle (車で来た, 一人でやる, ロックで
