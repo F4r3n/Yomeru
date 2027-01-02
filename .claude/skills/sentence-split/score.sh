@@ -11,7 +11,7 @@ c=$HOME/.cache/yomeru-sentence
 cd "$(dirname "$0")/../../.."
 [ -f "$c/jmdict-full.bin" ] || { echo "no $c/jmdict-full.bin: run setup.sh"; exit 1; }
 export JMDICT_BIN=$c/jmdict-full.bin
-sets=real,casual,casual2,casual3,$(printf 'fresh%s,' '' {2..13})$(printf 'news%s,' '' {2..14})
+sets=real,casual,casual2,casual3,$(printf 'fresh%s,' '' {2..13})$(printf 'news%s,' '' {2..15})
 sets=${sets%,}
 
 # Built first: the four parts then only run, side by side.

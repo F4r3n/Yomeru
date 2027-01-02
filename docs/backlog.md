@@ -89,6 +89,25 @@ corrected; scores from before don't compare. Many misses are a particle the
 breakdown hides under a wrong longer point (を of をもって in 本をもって). What
 the two agree on was only sampled. Known and not fixed:
 
+Fifteenth news set (`data/grammar-news15.txt`, drawn 2027-01-02, seed 1515),
+marked before seeing the breakdown, the first unseen text after the た, とは,
+ことに, でも, とも, で, かかる and に rules. First contact: found 96.5%, right
+96.0%, 22 missed, 25 noise; 10 of them were slips of the marks, corrected from
+how the older sets mark the same words. With those corrected: 97.3% and 97.2%,
+17 missed, 18 noise, against 99.0% and 98.3% on average over news1-14, which
+the rules were tuned on. The code from before those rules (e1fdcfe6) gets
+97.0% and 97.0% on it, 19 missed, 19 noise: rules made of word lists took the
+tuned sets from 339 missed to 221 but barely show on new text. Its errors:
+- で closing a clause after a noun (雨期で、) is read as the particle, and a
+  place's (駅の間で、) as the て form;
+- と: 自殺と見て, 開示せざるを得ないと判断, と分析し opening a sentence, and the
+  と of 「…」と「…」、「…」の read as a quote;
+- 予定だが shows no yotei, 「…」としながら no とする nor ながら, 条例に従えば no
+  に従って, のみとなる no となる, ことは出来ない no ことができる, 後には no に;
+- shown wrongly: 世界で初めて (て初めて), 苦しみながらも (み), 十両入りし (し),
+  ことなく (く), 自宅より "from" (より〜のほうが), 上げられる (あげる), メダルを
+  日本人として (を〜とする), 行うことで合意 (ことで), 夜遅くにも (く).
+
 - でも "in X too" after an event or a place no list holds (調査でも, 学校でも)
   shows でも, not で and も; 日本でも勝てる "even Japan can win" shows で and も;
 - 残念なことに, さらに悪いことに are one word in JMdict and show no ことに;
