@@ -94,9 +94,8 @@ the two agree on was only sampled. Known and not fixed:
 - 残念なことに, さらに悪いことに are one word in JMdict and show no ことに;
   音楽、ことに (殊に "especially") shows the ことに of feeling;
 - ともした is read as one word, and 彼とも "with him too" shows nothing;
-- た under a wrong longer point (7 of the misses, 2027-01-02), which goes
+- た under a wrong longer point (6 of the misses, 2027-01-02), which goes
   from the noise too once た shows:
-  - 待ったがかかった shows かかる (see below);
   - 許可を得て行った shows ていく: here 行う "carry out", which the spelling can't
     tell from 行く;
   - 後にできた円陣 shows potential-form: できた is read as 後にする's "can", not
@@ -107,7 +106,8 @@ the two agree on was only sampled. Known and not fixed:
   - すませた is read as する + ます, not 済ませる, so it shows potential-form and
     masu;
 - 赤くなりはじめた, 赤くなり始めた show no 始める "begin to": なり is read as the
-  particle. The kanji one shows た instead.
+  particle. The kanji one shows た instead;
+- かさ "umbrella" (電車にかさを置き忘れた) shows the さ of 高さ.
 
 To decide:
 
@@ -115,10 +115,6 @@ To decide:
   them (いずれも, だれも have one mark for the whole word);
 - 化 is marked in some nouns (国交正常化) and not in others (民営化後). Words of
   one kanji and 化 (悪化, 強化) have no mark and show none;
-- かかる is taught as "take time, cost money" and shows on every かかる: 病気に
-  かかる, 電話がかかる, お目にかかる, 取りかかる. The marks disagree: 鍵がかかって
-  る and 出かかってる have one, 急ブレーキがかかった and 待ったがかかった none.
-  Either it needs an amount, a time or a cost before it, or a wider entry;
 - につきましては is marked に and まして, not ni-tsuite;
 - nothing is marked for より "from" (2004年より), とも "both" (２人とも),
   ように思える: no entry covers them.

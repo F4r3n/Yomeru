@@ -82,7 +82,6 @@
 ドアに鍵がかかってるって、知らなかったの？
 に ni-particle
 が ga-particle
-かかってる kakaru
 てる te-iru
 って@2 tte
 なかった ta-form

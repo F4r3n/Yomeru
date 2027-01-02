@@ -548,7 +548,6 @@
 言葉はのどまで出かかってるんだけど。
 は wa-particle
 まで kara-made
-かかってる kakaru
 てる te-iru
 んだけど n-desu-ga
 
