@@ -8,7 +8,8 @@
 //! contradict. Left out: what is only Tanaka's habit (度 the degree of
 //! temperature, まわり as 回り, 空いた as 開く), what the sentence decides
 //! (喜んで, すれば), 早く and 多く, which GSD labels the other way, and what
-//! hides a grammar point (思わず|にはいられない, 絶えず).
+//! hides a grammar point (思わず|にはいられない, 絶えず). へん was added by
+//! hand alone: the corpora write 変 in kanji, and no one writes 編 in kana.
 //!
 //! On UD Japanese PUD, no part of the choice, the list put 144 words right
 //! and none wrong.
@@ -23,7 +24,7 @@
 use super::*;
 
 /// `(entry that loses, entry that wins)`, JMdict sequences.
-const TIES: [(u32, u32); 39] = [
+const TIES: [(u32, u32); 40] = [
     (1_006_610, 2_137_720), // そう: "appearing that" → 然う
     (1_009_660, 1_009_640), // によって: に依る → に因って
     (1_040_560, 1_217_110), // ガン: gun → 癌
@@ -53,6 +54,7 @@ const TIES: [(u32, u32); 39] = [
     (1_499_580, 1_499_730), // ふう: 封 → 風
     (1_499_720, 1_583_720), // かぜ: 風 → 風邪
     (1_502_990, 1_538_330), // わけ: 分け → 訳
+    (1_511_870, 1_510_640), // へん: 編 → 変
     (1_515_620, 1_516_930), // ほう: 報 → 方
     (1_546_640, 1_577_980), // いる: 要る → 居る
     (1_583_260, 1_605_820), // よければ: 避ける → 良い

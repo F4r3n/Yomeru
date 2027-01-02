@@ -17,8 +17,7 @@ happens before working on it. The tools and workflow are in the
   cost, and the noun wins: よいのか as 宵 (not 良い). Needs a cost pass,
   measured with `score.sh`. (して as 仕手 was its Noh sense's `uk`: a
   sense with a field no longer waives `kana_for_kanji`.)
-- へんな人 reads へん as 編 "compilation", not 変 "strange" (2027-01-01): the
-  split is right (へん|な|人), the entry is wrong, though な follows.
+- へんですね reads へ|んです|ね (2027-01-02); へんだ, へんな人 are right.
 - 置いたらいいか as 置いた|ら|いい|か (still, 2026-12-09); やっつけておいで
   as おい|で; 行くってば as 行|くって. (上手だし and 今なお read right now.)
 - 乗り違えた: JMdict has no 乗り違える, so it is 乗り|違えた.
@@ -66,8 +65,6 @@ happens before working on it. The tools and workflow are in the
 - 副詞＋と (`to-adverb`, 2026-12-31): JMdict's `adv-to` on a word's first
   sense tells it (`segment::to_adverb`); `tests/to_adverb.rs` holds the
   cases. Still open:
-  - 会社を転々とした shows を〜とする "treat as" too, which should give way
-    as とする does (`adverbs_to`; a slot point, so it needs its own check);
   - 彼を友達とする shows とする "suppose" beside を〜とする: hide it where
     を〜とする is found, measured on the corpus first;
   - はっきりとは: とは stays one word, so a tap on it opens the dictionary

@@ -39,6 +39,13 @@ const READ: [(&str, Option<PointId>); 20] = [
     ("ずっと待っていた。", None),
 ];
 
+/// A sentence, and whether it shows を〜とする "take A as B".
+const TAKEN_AS: [(&str, bool); 3] = [
+    ("会社を転々とした。", false),
+    ("彼を友達とする。", true),
+    ("優勝を目標として練習する。", true),
+];
+
 #[test]
 #[ignore = "needs JMDICT_BIN"]
 fn an_adverbs_to_is_told_from_the_others() {
@@ -53,5 +60,13 @@ fn an_adverbs_to_is_told_from_the_others() {
             .find(|m| m.start == at)
             .map(|m| m.entries.iter().map(|e| e.id).collect::<Vec<_>>());
         assert_eq!(read, expected.map(|id| vec![id]), "{sentence}");
+    }
+    for (sentence, expected) in TAKEN_AS {
+        let taken = analyzer
+            .analyze(sentence)
+            .grammar
+            .iter()
+            .any(|m| m.entries.iter().any(|e| e.id == PointId::WoToSuru));
+        assert_eq!(taken, expected, "{sentence}");
     }
 }

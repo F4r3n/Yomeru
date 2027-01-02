@@ -31,6 +31,7 @@ impl Analyzer<'_> {
             !(m.entries.is_empty()
                 || on_double_particle(text, m)
                 || wo_of_another_verb(text, m)
+                || (m.has(PointId::WoToSuru) && ends_on_an_adverbs_to(text, m))
                 // どれほど〜か分からない asks "how much": nothing is compared.
                 || (m.has(PointId::HodoNai) && text.before_is(m.start, "どれ"))
                 || joins_clauses(text, m)
@@ -91,6 +92,14 @@ fn wo_of_another_verb(text: &Text<'_>, m: &GrammarMatch) -> bool {
         || ["はじめ", "始め", "初め"]
             .iter()
             .any(|k| text.starts_at(after, k))
+}
+
+/// Whether the last piece's と is an adverb's: 会社を転々とした has its own
+/// する, and nothing is taken as 転々.
+fn ends_on_an_adverbs_to(text: &Text<'_>, m: &GrammarMatch) -> bool {
+    m.pieces
+        .last()
+        .is_some_and(|&(s, _)| head_before(text, s).is(After::ToAdverb))
 }
 
 /// Whether a が after a bare topic は joins two clauses, "but": right after a
