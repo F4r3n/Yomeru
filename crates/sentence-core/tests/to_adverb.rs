@@ -57,14 +57,34 @@ const TAKEN_AS: [(&str, bool); 7] = [
     ("彼の批判を偽善であるとして退けた。", false),
 ];
 
-/// A sentence, and whether its た shows: also where a longer point
-/// (に応じて, 上げる) was ruled out, but not in とした "being".
-const PAST: [(&str, bool); 5] = [
-    ("招待に応じた。", true),
-    ("石を拾い上げた。", true),
-    ("彼がしたことだ。", true),
-    ("堂々とした顔つき。", false),
-    ("行ったことがある。", false),
+/// A sentence, a point, and whether it shows.
+const SHOWS: [(&str, PointId, bool); 14] = [
+    // た, also where a longer point (に応じて, 上げる) was ruled out, but not
+    // in とした "being".
+    ("招待に応じた。", PointId::TaForm, true),
+    ("石を拾い上げた。", PointId::TaForm, true),
+    ("彼がしたことだ。", PointId::TaForm, true),
+    ("堂々とした顔つき。", PointId::TaForm, false),
+    ("行ったことがある。", PointId::TaForm, false),
+    // ことに: a feeling about what follows, else こと and に.
+    ("驚いたことに、彼は勝った。", PointId::KotoNiEmotion, true),
+    (
+        "がっかりしたことに、彼は負けた。",
+        PointId::KotoNiEmotion,
+        true,
+    ),
+    (
+        "不思議なことに、ドアが開いた。",
+        PointId::KotoNiEmotion,
+        true,
+    ),
+    ("彼女が現れたことに驚いた。", PointId::KotoNiEmotion, false),
+    ("彼女が現れたことに驚いた。", PointId::KotoNominalizer, true),
+    ("知らないことに対して怒る。", PointId::NiParticle, false),
+    ("そんなことに興味はない。", PointId::KotoNominalizer, false),
+    // ことで: "by, because of", not what one is known for.
+    ("腰を痛めたことで断念した。", PointId::KotoDe, true),
+    ("映画に携わったことで知られる。", PointId::KotoDe, false),
 ];
 
 #[test]
@@ -100,12 +120,12 @@ fn an_adverbs_to_is_told_from_the_others() {
             "{sentence}"
         );
     }
-    for (sentence, expected) in PAST {
+    for (sentence, id, expected) in SHOWS {
         let shown = analyzer
             .analyze(sentence)
             .grammar
             .iter()
-            .any(|m| m.entries.iter().any(|e| e.id == PointId::TaForm));
-        assert_eq!(shown, expected, "{sentence}");
+            .any(|m| m.entries.iter().any(|e| e.id == id));
+        assert_eq!(shown, expected, "{sentence}: {id:?}");
     }
 }

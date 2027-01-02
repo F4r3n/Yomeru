@@ -54,6 +54,7 @@ impl Around<'_> {
         self.quoted(m)
             || self.adverbs_to(m, spot, added)
             || self.plain_to_wa(m, spot, added)
+            || self.plain_koto(m, spot, added)
             || self.some_ka(m, spot)
             || self.verbs_temo(m, spot)
             || self.nouns_no_desu(m, spot, added)
@@ -183,6 +184,118 @@ impl Around<'_> {
             ));
         }
         true
+    }
+
+    /// 現れたことに驚いた, 携わったことで知られる: こと makes the clause a
+    /// noun, and に or で is its particle. The ことに that opens a sentence
+    /// with a feeling follows a word of feeling (驚いたことに) or an
+    /// adjective before a comma (重要なことには、); ことで is "by, because
+    /// of" but for what someone is known for.
+    fn plain_koto(
+        &self,
+        m: &mut GrammarMatch,
+        spot: &Spot<'_>,
+        added: &mut Vec<GrammarMatch>,
+    ) -> bool {
+        let particle = if m.has(PointId::KotoNiEmotion) {
+            // 彼女のことに, and the adverb 殊に after a comma, aren't this.
+            if self.after_char(spot.start, 'の')
+                || !head_before(self.text, spot.start).is(After::Predicate)
+                    && !self.after_char(spot.start, 'な')
+                || self.feels(spot)
+            {
+                return false;
+            }
+            PointId::NiParticle
+        } else if m.has(PointId::KotoDe)
+            && spot.spelled == "ことで"
+            && self
+                .text
+                .word_starting(spot.end)
+                .is_some_and(|w| ["知る", "知られる", "有名", "名高い"].contains(&w.base.as_str()))
+        {
+            PointId::DeParticle
+        } else {
+            return false;
+        };
+        // そんなことに: the noun "thing", nothing nominalized.
+        if ["そんな", "こんな", "あんな", "どんな"].contains(&spot.prev) {
+            m.move_to(spot.start + 2, 1);
+            return m.read_as(self.dict, particle);
+        }
+        if !m.read_as(self.dict, PointId::KotoNominalizer) {
+            return false;
+        }
+        m.move_to(spot.start, 2);
+        // `bare_ni` adds a に that is a word, unless a point holds it
+        // (ことに対して).
+        let next = self.text.word_starting(spot.start + 2);
+        if next.is_none_or(|w| self.text.word(w) != "に")
+            && let Some(e) = self.entry(particle)
+        {
+            added.push(GrammarMatch::new(
+                spot.start + 2,
+                1,
+                vec![e],
+                MatchKind::Text,
+            ));
+        }
+        true
+    }
+
+    /// Whether the ことに at `spot` tells a feeling about what follows.
+    fn feels(&self, spot: &Spot<'_>) -> bool {
+        const FEELINGS: [&str; 30] = [
+            "驚く",
+            "おどろく",
+            "困る",
+            "こまる",
+            "がっかり",
+            "がっかりする",
+            "呆れる",
+            "あきれる",
+            "嬉しい",
+            "うれしい",
+            "悲しい",
+            "かなしい",
+            "悔しい",
+            "悪い",
+            "ありがたい",
+            "有り難い",
+            "面白い",
+            "おもしろい",
+            "恥ずかしい",
+            "惜しい",
+            "残念",
+            "不思議",
+            "奇妙",
+            "妙",
+            "意外",
+            "皮肉",
+            "幸運",
+            "不運",
+            "幸い",
+            "不幸",
+        ];
+        // 残念|な|ことに: the adjective is before its な.
+        let na = self
+            .text
+            .word_ending(spot.start)
+            .filter(|w| self.text.word(w) == "な");
+        let at = na.map_or(spot.start, |w| w.start);
+        // がっかり|した|ことに: the feeling is before the する.
+        let Some(word) = self.text.word_ending(at).and_then(|w| {
+            if self.text.word(w) == "した" {
+                self.text.word_ending(w.start)
+            } else {
+                Some(w)
+            }
+        }) else {
+            return false;
+        };
+        let describes = na.is_some() || word.class == Class::Adjective;
+        let after = spot.end + usize::from(self.char_is(spot.end, 'は'));
+        FEELINGS.contains(&word.base.as_str()) || describes && self.char_is(after, '、')
     }
 
     /// か after a question word is "some-" (何枚か, どちらか).
