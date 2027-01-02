@@ -9091,10 +9091,14 @@ sentence is a little more careful or vivid:
 ゆっくり（と）歩く — Walk slowly.
 雨がザーザー（と）降る — The rain pours down.
 
-After a single short sound, and words like 堂々 and 黙々, と is normally \
-kept:
+After a single short sound, と is normally kept:
 ドアがバタンと閉まった — The door slammed shut.
-黙々と働く — Work away in silence."""
+
+It is also normally kept after a doubled kanji with its Chinese reading \
+(on'yomi), like 堂々 (どうどう) and 黙々 (もくもく). Doubled words with a \
+Japanese reading, like 次々 (つぎつぎ), can drop it:
+黙々と働く — Work away in silence.
+次々（と）出発する — Leave one after another."""
 notes = [
   "It doesn't go after every adverb: とても, 少し and たいてい never take it.",
   "In ちゃんと, きちんと, ずっと and じっと the と is part of the word and always stays.",
