@@ -268,7 +268,8 @@
 も mo-particle
 で de-particle
 や ya-particle
-でも demo
+で@2 de-particle
+も@2 mo-particle
 と to-particle
 となる to-naru
 
@@ -423,7 +424,8 @@
 # 491002
 北日本と南西諸島でも20年ぶりの低い気温となった。
 と to-particle
-でも demo
+で de-particle
+も mo-particle
 ぶりの buri
 となった to-naru
 
