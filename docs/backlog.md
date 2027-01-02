@@ -65,8 +65,10 @@ happens before working on it. The tools and workflow are in the
 - 副詞＋と (`to-adverb`, 2026-12-31): JMdict's `adv-to` on a word's first
   sense tells it (`segment::to_adverb`); `tests/to_adverb.rs` holds the
   cases. Still open:
-  - 略称を「中道」とする, 財団を活動の場とする, 責任を…影響とした show no
-    を〜とする;
+  - を〜とする isn't found before とすると (財団を活動の場とすると見られる:
+    it is one word), across 、 (責任を、…影響とした), nor with a long B
+    (システムを「ブラックボックス」として: `Slot::max_chars`). About one
+    real case each for the first two in the corpora: rare;
   - はっきりとは: とは stays one word, so a tap on it opens the dictionary
     entry, with the points as buttons;
   - 自然と涙が出た reads と "and": 自然 is first a noun (自然と人間);

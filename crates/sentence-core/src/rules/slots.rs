@@ -118,9 +118,11 @@ fn ends_on_an_adverbs_to(text: &Text<'_>, m: &GrammarMatch) -> bool {
 /// (批判を偽善であるとして) or a noun of what goes on (写真展を開催中として
 /// いる): とする's own point, and nothing is taken as anything.
 fn claims(text: &Text<'_>, m: &GrammarMatch) -> bool {
-    m.pieces
-        .last()
-        .is_some_and(|&(s, _)| head_before(text, s).is(After::Predicate) || text.before_is(s, "中"))
+    m.pieces.last().is_some_and(|&(s, _)| {
+        // 会談を「有意義だった」とした: the clause is in the quote.
+        let quoted = text.before_is(s, "」") || text.before_is(s, "』");
+        head_before(text, s - usize::from(quoted)).is(After::Predicate) || text.before_is(s, "中")
+    })
 }
 
 /// Whether a が after a bare topic は joins two clauses, "but": right after a

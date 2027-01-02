@@ -399,6 +399,18 @@ impl<'s> Text<'s> {
         }
     }
 
+    /// The end of the quote opening at `p`, if one does, with no other
+    /// bracket or sentence end in it.
+    fn quote_end(&self, p: usize) -> Option<usize> {
+        let close = match self.chars.get(p)? {
+            '「' => '」',
+            '『' => '』',
+            _ => return None,
+        };
+        let end = (p + 1..self.len()).find(|&q| self.stop(q, true))?;
+        (self.chars.get(end) == Some(&close)).then_some(end + 1)
+    }
+
     /// Whether `piece` is written at `p`, ending on an edge; the end.
     pub(crate) fn literal_at(&self, p: usize, piece: &str) -> Option<usize> {
         let end = p + piece.chars().count();
@@ -452,8 +464,13 @@ impl<'s> Text<'s> {
         for (i, piece) in rest.iter().enumerate() {
             let last = i + 1 == rest.len();
             let mut found = None;
-            for p in at + 1..self.len() {
-                if self.stop(p - 1, commas) || self.words_in(at, p).len() > MAX_SLOT_WORDS {
+            // A quoted name fills the slot whole (略称を「中道」とする).
+            let quoted = self.quote_end(at);
+            for p in quoted.unwrap_or(at + 1)..self.len() {
+                if quoted.is_some_and(|q| p > q)
+                    || (quoted.is_none() && self.stop(p - 1, commas))
+                    || self.words_in(at, p).len() > MAX_SLOT_WORDS
+                {
                     break;
                 }
                 if !self.can_start(p) {

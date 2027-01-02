@@ -40,11 +40,13 @@ const READ: [(&str, Option<PointId>); 20] = [
 ];
 
 /// A sentence, and whether it shows を〜とする "take A as B".
-const TAKEN_AS: [(&str, bool); 5] = [
+const TAKEN_AS: [(&str, bool); 7] = [
     ("会社を転々とした。", false),
     ("彼を友達とする。", true),
     ("優勝を目標として練習する。", true),
+    ("略称を「中道」とする。", true),
     // A claim.
+    ("会談を「有意義だった」とした。", false),
     ("写真展を開催中としている。", false),
     ("彼の批判を偽善であるとして退けた。", false),
 ];
