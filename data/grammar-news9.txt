@@ -428,7 +428,6 @@
 料理を割引価格とすることで路線バスの利用促進をも図っているという。
 を wo-particle
 を割引価格とする wo-to-suru
-とする to-suru
 ことで koto-de
 の no-particle
 を@2 wo-particle

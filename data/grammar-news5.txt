@@ -819,7 +819,6 @@
 を wo-particle
 の no-particle
 られる passive/potential-form
-とする to-suru
 と@2 to-quote
 した ta-form
 を活動の場とする wo-to-suru
