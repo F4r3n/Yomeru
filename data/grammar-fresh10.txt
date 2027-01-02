@@ -125,8 +125,7 @@
 は wa-particle
 を wo-particle
 ている te-iru
-た ta-form
-に ni-particle
+に合った ni-awasete
 
 # 317564
 彼女をくつろがせるために、彼は薬を彼女に与えた。
