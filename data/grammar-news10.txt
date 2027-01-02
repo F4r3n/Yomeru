@@ -41,6 +41,8 @@
 の no-particle
 れている passive
 ている te-iru
+で de-particle
+も mo-particle
 
 # 795704
 以後悪役俳優として時代劇から現代劇まで幅広く出演。
@@ -503,6 +505,7 @@
 である de-aru
 ている te-iru
 以上 ijou
+は wa-particle/number-wa
 
 # 4500002
 全国的に人気の本作は、意外なところにも使われている。
@@ -596,6 +599,7 @@
 に ni-particle
 が@2 ga-particle
 てきた te-kuru
+の no-particle
 
 # 891209
 そのため、各地で同様の盗みが行われていたという。
@@ -653,6 +657,7 @@
 のは no-nominalizer
 の@3 no-particle
 以来 te-irai
+の no-particle
 
 # 832103
 また、調理などについては夏期休業中に実習を行っていた。
@@ -737,6 +742,7 @@
 を@2 wo-particle
 ている te-iru
 以上 ijou
+の no-particle
 
 # 2554304
 しかし作業員は「関係ない。運べ」と指示を出したとしている。

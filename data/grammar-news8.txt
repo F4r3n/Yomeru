@@ -245,6 +245,7 @@
 を wo-particle
 ことを koto-nominalizer
 ている te-iru
+の no-particle
 
 # 1803203
 診断の結果、クモ膜下出血とわかった。
@@ -595,7 +596,6 @@
 # 1470305
 申請理由として「貯金がない」「寮を出なければならないので住居に困る」などを挙げている。
 として to-shite
-が ga-particle
 がない ga-aru
 を wo-particle
 なければならない nakereba-naranai
@@ -806,6 +806,8 @@
 てはならない te-wa-naranai
 としている to-suru
 ている te-iru
+で@2 de-particle
+も mo-particle
 
 # 850506
 なお、最優秀選手には北海道日本ハムのダルビッシュ投手が選出された。

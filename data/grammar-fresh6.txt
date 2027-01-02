@@ -218,7 +218,6 @@
 # 314808
 彼女は車がなかったので、家にいました。
 は wa-particle
-が ga-particle
 がなかった ga-aru
 ので node
 に ni-particle
@@ -581,6 +580,7 @@
 の@2 no-particle
 ている te-iru
 はずだ hazu
+に ni-particle
 
 # 299135
 彼は若い頃多くの困難を経験した。

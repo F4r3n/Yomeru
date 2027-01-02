@@ -46,6 +46,7 @@
 その ko-so-a-do
 は wa-particle
 ことはなかった ta-koto-ga-aru
+ほどよくプレーしたことはなかった hodo-nai
 
 # 250076
 私に関する限り、その案に異論はありません。
@@ -91,6 +92,8 @@
 で de-particle
 に ni-particle
 な na-adjective
+た ta-form
+ではなかった desu
 
 # 270592
 人生は冒険に満ちている。
@@ -197,6 +200,7 @@
 # 66708
 いい手を思いついた。
 を wo-particle
+た ta-form
 
 # 56965
 この本は原子力利用を取り扱っている。
@@ -264,6 +268,7 @@
 の no-particle
 は wa-particle
 かった i-adjective-forms
+わ wa-final
 
 # 71487
 あなたが学校に遅れた理由を言いなさい。
@@ -378,7 +383,6 @@
 
 # 263671
 事故がなければ日没までに家に帰れるよう。
-が ga-particle
 がなければ ga-aru
 なければ ba
 までに made-ni
@@ -431,6 +435,7 @@
 の no-particle
 に@2 ni-particle
 った ta-form
+が ga-particle
 
 # 306558
 彼らは今その問題を討論しているところだ。

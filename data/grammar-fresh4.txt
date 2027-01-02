@@ -393,6 +393,7 @@
 です desu
 よ yo
 たら tara
+で de-particle
 
 # 289049
 彼はいつもお金が欲しいと言っている。
@@ -449,6 +450,7 @@
 の no-particle
 に行きました ni-iku
 ました masu
+へ e-particle
 
 # 323675
 黙っていなさい。さもないと叱られるよ。
@@ -475,6 +477,8 @@
 に ni-particle
 を@2 wo-particle
 ます masu
+に@2 ni-particle
+を wo-particle
 
 # 53507
 しかし老人の現在のこうした低い地位も変わりつつあるのかもしれない。
@@ -484,6 +488,7 @@
 つつある tsutsu-aru
 かもしれない kamoshirenai
 の@3 n-desu
+の@2 no-particle
 
 # 319238
 父は私を男や女としてではなく、演技者として訓練しました。
@@ -521,6 +526,8 @@
 の no-ending
 に ni-particle
 った ta-form
+だ desu
+って tte
 
 # 311082
 彼女はソナタを演奏した。
@@ -564,6 +571,7 @@
 ろう volitional
 に ni-particle
 ぞ zo
+ろうと you-ga
 
 # 28602
 悪は行うに易しくて、その形体も無限である。

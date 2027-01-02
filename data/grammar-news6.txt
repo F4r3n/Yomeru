@@ -213,7 +213,6 @@
 に@2 ni-particle
 は wa-particle
 まだ mada-te-inai
-が ga-particle
 がない ga-aru
 という to-iu-hearsay
 った ta-form
@@ -284,6 +283,8 @@
 は wa-particle
 こういった ko-so-a-do
 という to-iu-hearsay
+た ta-form
+に ni-particle
 
 # 232406
 この決定は日本野球機構に申請済であり、1日のプロ野球実行委員会で承認された。
@@ -399,6 +400,7 @@
 ではなく de-wa-naku
 に ni-particle
 だった desu
+した ta-form
 
 # 609304
 タソス・パパドプロス大統領の与党第二党の民主党は第3位の17.9%で10議席だった。
@@ -416,7 +418,6 @@
 あまりに amari-ni
 と to-quote
 を wo-particle
-て te-form-sequence
 と@2 to-quote
 られている passive/potential-form
 ている te-iru
@@ -633,11 +634,11 @@
 
 # 4503202
 20年に渡り、平日の午後に放送されてきた。
-に ni-particle
 の no-particle
 に@2 ni-particle
 され passive
 てきた te-kuru
+に渡り ni-wattate
 
 # 272903
 一方の第12号はやや速度が速く、24日には日本列島東の海上を通過する見込みである。
@@ -808,9 +809,8 @@
 は wa-particle
 たまま mama
 を wo-particle
-に ni-particle
-て te-form-sequence
 した@2 ta-form
+に向けて ni-mukatte
 
 # 1880107
 1985年、史上最年少となる56歳でイタリア大統領に選出され、1992年まで務めた。
@@ -901,6 +901,7 @@
 を@2 wo-particle
 った ta-form
 した ta-form
+を wo-particle
 
 # 2059804
 野田陣営は「挙党態勢」を中心に掲げ、代表選期間中に大連立を巡る野田発言が軌道修正された。

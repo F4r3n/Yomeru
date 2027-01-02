@@ -44,6 +44,7 @@
 を wo-particle
 ている te-iru
 という to-iu-hearsay
+た@2 ta-form
 
 # 1641408
 最後に臼井さんからの連絡があったのは9月9日だった。
@@ -265,6 +266,7 @@
 と to-quote
 した ta-form
 な na-adjective
+て te-form-sequence
 
 # 1341202
 親族による密葬は終わっている。
@@ -349,6 +351,7 @@
 時 toki
 による@2 ni-yotte
 た ta-form
+で te-form-sequence
 
 # 1684207
 なお15日の本宮は予定通り行うという。
@@ -473,7 +476,6 @@
 を wo-particle
 も mo-particle
 の@2 no-particle
-が ga-particle
 がなかった ga-aru
 ため tame-ni
 など nado
@@ -498,6 +500,7 @@
 に@2 ni-particle
 のため tame-ni
 で de-particle
+た@2 ta-form
 
 # 2009502
 沖縄地方は昨年より6日、平年より9日早く、奄美地方も昨年より6日、平年より11日早かった。
@@ -605,7 +608,6 @@
 この男は負傷しており、一旦病院に運ばれた。
 この ko-so-a-do
 は wa-particle
-て te-form-sequence
 一旦 ittan
 に ni-particle
 れた passive
@@ -646,6 +648,8 @@
 こと koto-nominalizer
 れている passive/potential-form
 ている te-iru
+で de-particle
+も mo-particle
 
 # 489708
 読売新聞は禁輸処置がキャビアの価格高騰につながる恐れもあるとしている。
@@ -667,6 +671,7 @@
 の@2 no-particle
 がある ga-aru
 という to-iu-hearsay
+した ta-form
 
 # 1741307
 日刊スポーツによると、9頭の落馬事故は中央競馬としての過去最多。
@@ -915,6 +920,8 @@
 と to-conditional
 は wa-particle
 だった desu
+だけ dake
+で de-particle
 
 # 3940304
 実質賃金がマイナスになるのは7か月連続。

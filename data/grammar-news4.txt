@@ -74,8 +74,9 @@
 毎日新聞・産経新聞はアルジャジーラによるとして、同じ内容を伝えた。
 は wa-particle
 を wo-particle
-によると ni-yoru-to
 た ta-form
+による ni-yotte
+として to-suru
 
 # 4522405
 優季容疑者は結希さんと養子縁組を組んでいた養父だという。
@@ -94,6 +95,7 @@
 を wo-particle
 てあります te-aru
 ます masu
+まして masu
 
 # 858407
 その後体調を崩し入院、17日には集中治療室に移されたという。
@@ -130,6 +132,7 @@
 の no-particle
 を@2 wo-particle
 せた causative
+に ni-particle
 
 # 1097504
 同氏は、400mリレーで米国チームのメンバーの1人として金メダルを獲得している。
@@ -193,6 +196,7 @@
 など nado
 と to-quote
 した ta-form
+た@3 ta-form
 
 # 307201
 この記事は、台風14号、長崎県に上陸に統合しました。
@@ -821,7 +825,7 @@
 に@3 ni-particle
 が ga-particle
 た ta-form
-った ta-form
+った@2 ta-form
 
 # 519704
 3月15日には組み合わせ抽選会が行われる。

@@ -22,6 +22,7 @@
 から kara-from
 ていた te-ita
 を wo-particle
+した ta-form
 
 # 693214
 また、シリアやイランがヒズボラを後押ししている可能性も示唆した。
@@ -44,6 +45,7 @@
 など nado
 を wo-particle
 ていた te-ita
+の no-particle
 
 # 2329511
 また、雪が降っており、94センチの積雪が観測されていた。
@@ -184,6 +186,7 @@
 で de-particle
 を wo-particle
 ていた te-ita
+の no-particle
 
 # 1148903
 この背景には、陳水扁総統の政権運営に対する不満があると見られている。
@@ -347,6 +350,7 @@
 が@2 ga-particle
 は@3 wa-particle
 かった i-adjective-forms
+ほど hodo-about
 
 # 1678805
 原告住民は、「良好な景観を享受する利益がある」と主張。
@@ -807,7 +811,6 @@
 で de-particle
 は wa-particle
 の@2 no-particle
-が ga-particle
 がない ga-aru
 
 # 1149509
@@ -921,6 +924,7 @@
 を wo-particle
 ている te-iru
 となる to-naru
+とし to-suru
 
 # 1007408
 また毎日デイリーニューズの英語ニュースも一新させるとしている。

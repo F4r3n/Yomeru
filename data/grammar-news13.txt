@@ -14,6 +14,7 @@
 いくつか nan-counter-ka
 の@3 no-particle
 になった naru
+と to-particle
 
 # 1319302
 また、震央についても更新されている。
@@ -193,6 +194,7 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 の@3 no-particle
 に ni-particle
 れた passive
+てみせ te-miseru
 
 # 538702
 求刑は4年6ヶ月だった。
@@ -207,7 +209,7 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 から21日まで kara-made
 までの particle-plus-no
 を wo-particle
-と to-quote
+を「哀悼日」とし wo-to-suru
 も mo-particle
 れる passive
 
@@ -337,13 +339,15 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 なっていた naru
 ていた te-ita
 した ta-form
+ともなっていた to-natte-iru
+も mo-particle
 
 # 2170903
 乗客は6時間半に亘り、車内に閉じこめられた。
 は wa-particle
-に ni-particle
 に@2 ni-particle
 られた passive/potential-form
+に亘り ni-wattate
 
 # 1026703
 阿久さんは兵庫県の淡路島出身。
@@ -360,6 +364,7 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 その ko-so-a-do
 は@2 wa-particle
 ている te-iru
+と@2 to-quote
 
 # 222104
 日本の国会で北朝鮮の元工作員が意見陳述するのは、今回が初めて。
@@ -464,6 +469,7 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 が ga-particle
 の@2 no-particle
 で de-particle
+た ta-form
 
 # 988205
 なお石川選手はアマチュアであるため賞金は与えられない。
@@ -628,6 +634,7 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 の@2 no-particle
 となった to-naru
 となり to-naru
+の no-particle
 
 # 1451906
 なお一般向けには流通されていない。
@@ -797,6 +804,8 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 ける potential-form
 と@2 to-quote
 した ta-form
+と to-particle
+は@2 wa-particle
 
 # 1082603
 同委員会は2000年にも同じ見解を示したものの、順守されているとはいえないと説明した。
@@ -811,6 +820,8 @@ G1で5勝の実績を出してみせ、この年のヨーロッパ最優秀3歳�
 と@2 to-quote
 した ta-form
 した@2 ta-form
+と to-quote
+は@2 wa-particle
 
 # 862103
 ロイターによれば、フィリピンルソン島の12の州で台風に関する警報が発せられた。

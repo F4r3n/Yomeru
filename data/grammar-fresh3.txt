@@ -278,6 +278,7 @@
 が ga-particle
 なって naru
 が@2 ga-particle
+した ta-form
 
 # 38789
 どうして、こんなに暑いのですか。
@@ -328,6 +329,7 @@
 で de-particle
 こと koto-nominalizer
 だった desu
+も mo-particle
 
 # 316032
 彼女は独りで映画を見に行った。
@@ -589,6 +591,7 @@
 は wa-particle
 で@2 te-form-sequence
 った ta-form
+に ni-particle
 
 # 1461890
 探してください。
@@ -729,6 +732,7 @@
 の no-particle
 を wo-particle
 った ta-form
+た@3 ta-form
 
 # 263264
 私達は富士山の頂上まで登った。

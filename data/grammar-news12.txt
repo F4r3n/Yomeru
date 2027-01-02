@@ -277,6 +277,7 @@
 の@3 no-particle
 だ desu
 という to-iu-hearsay
+ほど hodo-extent
 
 # 338003
 西よりの進路をとれば25日に関東地方に近づき、上陸する可能性もある。
@@ -343,6 +344,8 @@
 さらに sara-ni
 の no-particle
 は wa-particle
+た ta-form
+に@2 ni-particle
 
 # 2179505
 日刊スポーツの別の記事によると、今年は4月6日に広島・前田健太が記録して以来2人目。
@@ -424,6 +427,7 @@
 と@2 to-quote
 ている te-iru
 という to-iu-hearsay
+も mo-particle
 
 # 1570804
 日本においての人から人への感染は初めてである。
@@ -546,6 +550,8 @@
 ていた te-ita
 を@2 wo-particle
 した ta-form
+は@2 wa-particle
+され passive
 
 # 4163903
 なお、この発言は5日に撤回された。
@@ -580,6 +586,8 @@
 として to-suru
 を wo-particle
 ている te-iru
+た ta-form
+で de-particle
 
 # 1818310
 復帰を目指してリハビリテーションを続けたが腰を痛めたことで復帰を断念。
@@ -727,6 +735,7 @@
 から kara-from
 の no-particle
 した ta-form
+に ni-particle
 
 # 339102
 両者とも2020年のオリンピックも視野に入れている。
@@ -773,7 +782,6 @@
 は wa-particle
 も mo-particle
 を wo-particle
-て te-form-sequence
 で de-particle
 は@2 wa-particle
 の no-particle
@@ -961,7 +969,6 @@
 両者は会社更生手続きにはいる。
 は wa-particle
 に ni-particle
-は@2 wa-particle
 
 # 487503
 朝日新聞、日刊スポーツによると、近藤氏は愛知県・岡崎市の出身。

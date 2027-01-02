@@ -40,7 +40,6 @@
 # 244493
 昨日はなんともひどい天気だった。
 は wa-particle
-も mo-particle
 だった desu
 
 # 52793
@@ -140,7 +139,6 @@
 トムは自分に自信がない。
 は wa-particle
 に ni-particle
-が ga-particle
 がない ga-aru
 
 # 374444
@@ -174,6 +172,7 @@
 # 62383
 こういう次第だ。
 こういう ko-so-a-do
+だ desu
 
 # 283417
 彼が何をしたと思いますか。
@@ -208,6 +207,7 @@
 で de-particle
 ている te-iru
 ながら nagara
+てい te-iru
 
 # 286905
 彼の性格について君の言ったことはまったく正しい。
@@ -249,6 +249,7 @@
 # 54341
 ご判断を任せます。
 ます masu
+を wo-particle
 
 # 55471
 これは日本円で五千円です。
@@ -272,7 +273,6 @@
 
 # 277446
 着る物がないの。
-が ga-particle
 がない ga-aru
 の no-ending
 
@@ -290,7 +290,6 @@
 # 259753
 読書をする時間がない。
 を wo-particle
-が ga-particle
 がない ga-aru
 
 # 273500
@@ -314,6 +313,7 @@
 ために tame-ni
 そうだ sou-da-hearsay
 した ta-form
+た ta-form
 
 # 247590
 私たちの声のこだまが谷の反対側から聞こえた。
@@ -416,6 +416,7 @@
 で de-particle
 の no-particle
 だから kara-reason
+わ wa-final
 
 # 295453
 彼は金のためなら何でもするだろう。
@@ -606,6 +607,7 @@
 に ni-particle
 また mata
 です desu
+て te-form-sequence
 
 # 1192265
 この果物はいやなにおいがする。
@@ -655,6 +657,7 @@
 の no-particle
 ている te-iru
 した ta-form
+に ni-particle
 
 # 54805
 今度は誰の番ですか。

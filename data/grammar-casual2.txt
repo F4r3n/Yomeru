@@ -122,6 +122,7 @@
 について ni-tsuite
 たっけ kke
 ことってあった ta-koto-ga-aru
+た ta-form
 
 # 7468266
 なんでトムは僕に尋ねたの？
@@ -232,6 +233,7 @@
 なんて nado/nante
 てくれた te-kureru
 んだ n-desu
+を wo-particle
 
 # 11244550
 パンツが濡れてる。
@@ -292,6 +294,7 @@
 こんなに sonnani
 てる te-iru
 の@2 no-ending
+も mo-particle
 
 # 4562084
 私がその恐ろしい状況からあなたを救ってやるぞ。

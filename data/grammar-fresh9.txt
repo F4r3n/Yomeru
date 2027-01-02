@@ -55,6 +55,7 @@
 の@2 no-particle
 は wa-particle
 れた passive
+と to-quote
 
 # 54621
 こんな風にして、私たちは多くの時間を無駄にする。
@@ -135,6 +136,7 @@
 雪崩で道路がふさがった。
 で de-particle
 が ga-particle
+た ta-form
 
 # 328654
 私も先日クリスマスプレゼントにちょっとしたものをあげました。
@@ -161,7 +163,6 @@
 
 # 2352
 便りがないのは良い知らせ。
-が ga-particle
 がない ga-aru
 のは no-nominalizer
 
@@ -211,6 +212,7 @@
 を wo-particle
 につれて ni-tsurete
 が ga-particle
+くなる naru
 
 # 281530
 日本は工業国だ。
@@ -249,6 +251,7 @@
 これ ko-so-a-do
 は wa-particle
 で de-particle
+ない nai-form
 
 # 41297
 そんな猫なで声で話したってだまされないよ。
@@ -344,6 +347,8 @@
 が ga-particle
 の no-particle
 だった desu
+と to-quote
+は@2 wa-particle
 
 # 297114
 彼は、子供にしたら大変な理解力を持っている。
@@ -396,6 +401,8 @@
 # 313911
 彼女は姉に劣らず美しい。
 は wa-particle
+に ni-particle
+ず zu-ni
 
 # 288700
 彼はあざやかな印象を残した。
@@ -435,6 +442,7 @@
 もう mou
 を wo-particle
 の no-ending
+た ta-form
 
 # 320145
 平易な英語で書かれてあるので、この本は初心者に役立つ。
@@ -734,6 +742,7 @@
 なんだかめまいと吐き気がします。
 と to-particle
 ます masu
+がします ga-suru
 
 # 38355
 どうやって作るのですか。
@@ -755,3 +764,4 @@
 かどうか ka-dou-ka
 ている te-iru
 ら tachi
+に ni-particle

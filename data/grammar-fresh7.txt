@@ -164,6 +164,7 @@
 為に tame-ni
 できる potential-form
 でしょう deshou
+を wo-particle
 
 # 314513
 彼女は事実に基づいて議論を展開する。
@@ -313,6 +314,7 @@
 は wa-particle
 ていた te-ita
 なかった ta-form
+てよい te-mo-ii
 
 # 43992
 その法律は人種宗教肌の色に関わらずすべての人に適用される。
@@ -460,7 +462,7 @@
 サラは母親の死後数週間元気がなかった。
 は wa-particle
 の no-particle
-が ga-particle
+がなかった ga-aru
 
 # 34205
 ブラッディーマリーをください。
@@ -659,8 +661,8 @@
 それ ko-so-a-do
 を wo-particle
 だけの dake-no
-が ga-particle
 がなかった ga-aru
+さ sa-noun
 
 # 50855
 そこらじゅう蚊に刺されてかゆくてしょうがない。
@@ -732,6 +734,7 @@
 より yori-hou-ga
 ことを koto-nominalizer
 も mo-particle
+で de-particle
 
 # 308772
 彼女は美に対する鑑識眼を持っている。

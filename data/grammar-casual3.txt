@@ -86,6 +86,7 @@
 られなく potential-form
 なくなって naku-naru
 てしまった te-shimau
+た ta-form
 
 # 3589994
 その携帯いつから使ってるの？
@@ -294,6 +295,7 @@
 の no-nominalizer
 んだ n-desu
 て来た te-kuru
+を wo-particle
 
 # 540075
 とにかく、君のことは、もうすべて許したんだ。
@@ -313,10 +315,10 @@
 
 # 1130773
 もっとのびのびとした感じを求めてるんかな？
-と to-adverb
 を wo-particle
 てる te-iru
 かな kana
+と@2 to-adverb
 
 # 3507385
 ついてないや。
@@ -380,6 +382,7 @@
 僕は落ちるのが怖い。
 は wa-particle
 の no-nominalizer
+が ga-particle
 
 # 7560852
 あのドレスを着ると君は太っているように見えるよ。
@@ -453,6 +456,8 @@
 これ ko-so-a-do
 の no-particle
 に@2 ni-particle
+で@2 de-particle
+も mo-particle
 
 # 11171028
 いや、キツネじゃないよ。なんで聞くの？
@@ -606,6 +611,7 @@
 ている te-iru
 の@2 no-particle
 ら tachi
+を@2 wo-particle
 
 # 8967770
 僕は今それを説明できない。
@@ -691,6 +697,7 @@
 より yori-hou-ga
 が ga-particle
 である de-aru
+は wa-particle
 
 # 9840919
 メアリーの絵はどれもトムの買いたいものじゃないって思ってたよ。
@@ -711,6 +718,7 @@
 は wa-particle
 んじゃない n-ja-nai
 した ta-form
+の no-ending
 
 # 1443534
 嵌められた気がしてならないな。
@@ -742,3 +750,5 @@
 ない nai-form
 よ yo
 した ta-form
+と to-quote
+は wa-particle

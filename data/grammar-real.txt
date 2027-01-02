@@ -364,7 +364,6 @@
 から kara-from
 からニューヨークまで kara-made
 まで kara-made
-で@2 de-particle
 った ta-form
 
 # 72226
@@ -509,6 +508,7 @@
 は wa-particle
 で de-particle
 を wo-particle
+た ta-form
 
 # 324137
 野蛮な男がわたしの高価な宝石をうばって逃走した。
@@ -750,6 +750,7 @@
 早く ku-adverb
 ように you-ni-iu
 した ta-form
+と to-quote
 
 # 286344
 彼の最後の言葉は全員を失望させた。
@@ -853,6 +854,7 @@
 てくれた te-kureru
 ように you-ni-iu
 達 tachi
+と to-quote
 
 # 242352
 今度の秘書は１分間に７０ワードもタイプが打てる。
@@ -865,7 +867,6 @@
 
 # 324453
 有効な触媒がないので、その装置を改良することは困難であろう。
-が ga-particle
 がない ga-aru
 ので node
 その ko-so-a-do
@@ -1394,6 +1395,8 @@
 てる te-iru
 なかった ta-form
 ら tachi
+と@2 to-quote
+は wa-particle
 
 # 53391
 しばらくあなたは通院する必要があります。
@@ -1418,6 +1421,7 @@
 しかつけない shika-nai
 か ka-particle/question-ka
 ない@2 nai-form
+ない nai-form
 
 # 29733
 ラッフルズで食事したければ、数週間前に予約しなければならない。
@@ -1729,6 +1733,7 @@
 を wo-particle
 を@2 wo-particle
 にして ni-suru
+だ desu
 
 # 38896
 どうかあのような悪人から私を守ってください。

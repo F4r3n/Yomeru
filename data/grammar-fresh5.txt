@@ -164,6 +164,7 @@
 が ga-particle
 でいた te-ita
 と@2 to-quote
+と to-adverb
 
 # 280476
 道路はほこりで灰色になっていた。
@@ -236,6 +237,8 @@
 との particle-plus-no
 に@3 ni-particle
 そびれた sobireru
+の no-nominalizer
+に ni-particle
 
 # 304327
 彼は輸出業に従事している。
@@ -265,6 +268,8 @@
 は wa-particle
 に ni-particle
 と to-quote
+た ta-form
+を wo-particle
 
 # 278122
 長生きしたければ煙草を吸っちゃだめだよ。
@@ -273,6 +278,7 @@
 を wo-particle
 だ@2 desu
 よ yo
+ちゃだめ te-wa-ikenai
 
 # 48203
 その研究所はその歴史的な発見によってすばらしい評判を得た。
@@ -354,7 +360,6 @@
 の no-particle
 が ga-particle
 に ni-particle
-は@2 wa-particle
 な na-adjective
 
 # 18485
@@ -647,6 +652,7 @@
 ぐらい kurai/kurai-extent
 だった desu
 と思う to-omou
+た ta-form
 
 # 17481
 私は君に会うのを楽しみに待っている。
@@ -666,6 +672,7 @@
 に ni-particle
 ことを koto-nominalizer
 え command-form
+せよ command-form
 
 # 19118
 教育は重要な要素である。
@@ -746,7 +753,6 @@
 は wa-particle
 何も ka-mo-question-words
 にする ni-suru
-が ga-particle
 がない ga-aru
 
 # 324127

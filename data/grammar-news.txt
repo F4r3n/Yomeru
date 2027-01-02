@@ -410,6 +410,7 @@
 に@2 ni-particle
 ている te-iru
 に ni-particle
+て te-form-sequence
 
 # 2838604
 モダンウーマンはローレル賞から連勝で重賞4勝目となる。
@@ -703,8 +704,9 @@
 など nado
 これ ko-so-a-do
 を wo-particle
-によると ni-yoru-to
 た ta-form
+による ni-yotte
+として to-suru
 
 # 1881302
 逮捕したのは今月21日であるという。

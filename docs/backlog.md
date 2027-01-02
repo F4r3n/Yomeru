@@ -82,6 +82,19 @@ happens before working on it. The tools and workflow are in the
   search there (one verb word covering the text): not done.
 - まったく shown as the く adverb (debatable).
 
+### Gold sets
+
+Checked against the breakdown mark by mark on 2027-01-02, about 250 marks
+corrected; scores from before don't compare. Most new misses are a particle or
+た the breakdown hides under a wrong longer point (を of をもって in 本をもって,
+た of 思いついた). What the two agree on was only sampled. To decide:
+
+- いずれも has its も marked too, だれも doesn't;
+- 化 is marked in some nouns (5) and not in others (14: 民営化後);
+- につきましては is marked に and まして, not ni-tsuite;
+- nothing is marked for より "from" (2004年より), とも "both" (２人とも),
+  ように思える: no entry covers them.
+
 ### Casual text
 
 (`data/grammar-casual.txt`, 100 Tatoeba sentences outside the

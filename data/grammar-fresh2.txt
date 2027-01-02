@@ -295,8 +295,8 @@
 は wa-particle
 その ko-so-a-do
 を wo-particle
-と to-conditional
 いた ta-form
+と@2 to-conditional
 
 # 45623
 その双子はまったく似ている。
@@ -389,7 +389,6 @@
 もし彼の救援がなかったら、私たちは事業に失敗していただろう。
 もし moshi
 の no-particle
-が ga-particle
 がなかった ga-aru
 かったら tara
 たち tachi
@@ -645,6 +644,8 @@
 ベーコンエッグは彼が注文したものだ。
 は wa-particle
 が ga-particle
+した ta-form
+だ desu
 
 # 297634
 彼は私の手をとった。

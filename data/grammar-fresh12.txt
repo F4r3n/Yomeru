@@ -10,6 +10,7 @@
 そうだ sou-da-appearance
 た方が ta-hou-ga-ii
 った ta-form
+かろう karou
 
 # 307672
 彼らは旅行用のお金はたくさんもっていた。
@@ -120,6 +121,7 @@
 の@2 no-particle
 を wo-particle
 った ta-form
+年代 dai-age
 
 # 303536
 彼は並外れて優秀とは言わないでも優れている。
@@ -440,6 +442,7 @@
 寒さ sa-noun
 だ desu
 った ta-form
+とはうって変わった to-wa-utte-kawatte
 
 # 257856
 私は柵を緑に塗った。
@@ -467,6 +470,7 @@
 の no-particle
 ています te-iru
 ます masu
+を wo-particle
 
 # 296014
 彼を見送りに駅まで行ってきたところです。
@@ -574,7 +578,6 @@
 ことに koto-ni-emotion
 は wa-particle
 あまり amari-nai
-が ga-particle
 がない ga-aru
 んだ n-desu
 った ta-form
@@ -592,6 +595,7 @@
 彼は賢明なのでなく利口なのだ。
 は wa-particle
 なのだ n-desu
+な na-adjective
 
 # 250129
 私に手伝って欲しいのなら喜んで手伝いますよ。
@@ -639,12 +643,14 @@
 彼女は、石を拾い上げた。
 は wa-particle
 を wo-particle
+た ta-form
 
 # 57948
 この男は窃盗罪に問われた。
 この ko-so-a-do
 は wa-particle
 れた passive
+に ni-particle
 
 # 322050
 本が部屋のあちこちに散らばっていた。

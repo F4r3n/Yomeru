@@ -97,7 +97,6 @@
 て te-form-sequence
 を wo-particle
 を@2 wo-particle
-とする to-suru
 ことを koto-nominalizer
 した ta-form
 を「中道」とする wo-to-suru
@@ -126,7 +125,6 @@
 の no-particle
 に ni-particle
 は wa-particle
-が ga-particle
 がなく ga-aru
 の@2 no-particle
 となっている to-natte-iru
@@ -337,6 +335,7 @@
 の際 sai-ni
 その ko-so-a-do
 まま mama
+となり to-naru
 
 # 4439601
 2025年11月17日、小田急電鉄は展望席のある新型ロマンスカーのデザインを発表した。
@@ -390,6 +389,7 @@
 ている te-iru
 と@2 to-quote
 た ta-form
+も@3 mo-particle
 
 # 358121
 英語版ウィキニュースおよびドイツ語版ウィキニュースの翻訳に基づきます。
@@ -546,6 +546,7 @@
 は wa-particle
 および oyobi
 れた passive
+で de-particle
 
 # 4448810
 室内にはすのこが立てかけられており、夫婦が暑さを回避するために行ったとみられる。
@@ -809,8 +810,8 @@
 を wo-particle
 ことができる koto-ga-dekiru
 ている te-iru
-みえる mieru
 と@2 to-quote
+ようにみえる ni-mieru
 
 # 645402
 同氏が設立した:ビル・アンド・メリンダ・ゲイツ財団を活動の場とすると見られる。
@@ -887,6 +888,7 @@
 れ passive/potential-form
 という to-iu-hearsay
 た ta-form
+ごと goto-whole
 
 # 1533802
 今後、5月にまとめる「宇宙基本計画」に盛り込む内容を詰めていく。
@@ -929,3 +931,4 @@
 を wo-particle
 を@2 wo-particle
 ていた te-ita
+年代 dai-age

@@ -207,6 +207,8 @@
 の@2 no-particle
 こと koto-nominalizer
 である de-aru
+と@2 to-quote
+は wa-particle
 
 # 977403
 この遊園地はゴールデンウィークということもあり、家族連れなどで賑わっていた。
@@ -544,7 +546,6 @@
 の no-particle
 は wa-particle
 に@2 ni-particle
-は@2 wa-particle
 に@3 ni-particle
 も mo-particle
 を wo-particle
@@ -583,6 +584,8 @@
 その ko-so-a-do
 れている passive
 ている te-iru
+と@3 to-quote
+も mo-particle
 
 # 330310
 9月17日に脳梗塞による意識不明の重体となったことを息子である中内潤氏が明らかにしていた。
@@ -786,7 +789,6 @@
 これから、関連がないか調べると見られている。
 これ ko-so-a-do
 から kara-from
-が ga-particle
 がない ga-aru
 ないか nai-ka
 られている passive/potential-form
@@ -959,6 +961,7 @@
 として to-shite
 ところによると tokoro-ni-yoru-to
 は wa-particle
+た ta-form
 
 # 4498402
 解散から投票までの期間・16日間は戦後最短となる。

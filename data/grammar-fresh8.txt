@@ -29,6 +29,7 @@
 # 324678
 夕方会社にお立ち寄りください。
 に ni-particle
+お立ち寄りください o-kudasai
 
 # 34882
 ピーターは結局来なかった。
@@ -109,6 +110,7 @@
 のだ n-desu
 が ga-particle
 に ni-particle
+た@2 ta-form
 
 # 45698
 その船はレーダーを備え付けていない。
@@ -188,6 +190,7 @@
 は wa-particle
 によって ni-yotte
 に@2 ni-particle
+た ta-form
 
 # 68971
 あなたは必ずその美しさに感動するだろう。
@@ -302,12 +305,14 @@
 か ka-particle/question-ka
 前に mae-ni
 た ta-form
+を wo-particle
 
 # 327049
 ショーンはコナーに激似なんだぜ。
 は wa-particle
 に ni-particle
 なんだ n-desu
+ぜ ze
 
 # 275943
 大部分のアメリカ人にはユーモアのセンスがある。
@@ -336,6 +341,7 @@
 は wa-particle
 に ni-particle
 たい tai
+がある ga-aru
 
 # 59466
 この件は君の利害にも関わることだ。
@@ -344,6 +350,7 @@
 の@2 no-particle
 に ni-particle
 も mo-particle
+だ desu
 
 # 315299
 彼女は性格がお父さんそっくりだ。
@@ -357,6 +364,8 @@
 まで kara-made
 ている te-iru
 ている@2 te-iru
+の no-nominalizer
+に ni-particle
 
 # 303626
 彼は母親が死亡したという電報を受け取った。
@@ -403,7 +412,6 @@
 の no-particle
 で de-particle
 は@2 wa-particle
-が ga-particle
 がなかった ga-aru
 
 # 272295
@@ -475,7 +483,6 @@
 ここ ko-so-a-do
 の no-particle
 も mo-particle
-が ga-particle
 がない ga-aru
 ので node
 だ desu
@@ -524,7 +531,6 @@
 は wa-particle
 あまり amari-nai
 あまり砂糖がなかった amari-nai
-が ga-particle
 がなかった ga-aru
 
 # 312133
@@ -615,6 +621,7 @@
 
 # 29356
 ロックでください。
+で de-particle
 
 # 53229
 ジムは猛スピードで運転したが、それは無謀だった。
@@ -642,7 +649,6 @@
 は wa-particle
 を wo-particle
 てきた te-kuru
-ない nai-form
 
 # 64661
 お客様の中にお医者様はいらっしゃいませんか。
@@ -651,6 +657,7 @@
 は wa-particle
 いらっしゃいませ irassharu
 ません masu
+んか ka-particle/question-ka
 
 # 270747
 水が凍ったとき、それを何と呼びますか。
@@ -703,6 +710,7 @@
 へ e-particle
 は wa-particle
 けない potential-form
+より yori-hou-ga
 
 # 71239
 あなたとジェインは結婚してどれくらいになりますか。

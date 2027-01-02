@@ -63,6 +63,8 @@
 に ni-particle
 込む komu
 気がついた ni-ki-ga-tsuku
+の no-nominalizer
+に@2 ni-particle
 
 # 284519
 彼ならいつでも力になってくれるよ。
@@ -90,7 +92,6 @@
 この本は読む価値がない。
 この ko-so-a-do
 は wa-particle
-が ga-particle
 がない ga-aru
 
 # 329234
@@ -124,6 +125,8 @@
 は wa-particle
 を wo-particle
 ている te-iru
+た ta-form
+に ni-particle
 
 # 317564
 彼女をくつろがせるために、彼は薬を彼女に与えた。
@@ -354,6 +357,7 @@
 は wa-particle
 から kara-from
 が ga-particle
+た ta-form
 
 # 289369
 彼はうまくその問題が解けた。
@@ -422,6 +426,7 @@
 は wa-particle
 に ni-particle
 であろう de-aru
+でなければ desu
 
 # 398104
 彼は自分の母親にナイフで切り付け殺人未遂で有罪になった。

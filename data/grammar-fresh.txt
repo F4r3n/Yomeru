@@ -45,6 +45,7 @@
 は wa-particle
 の no-particle
 に ni-particle
+た ta-form
 
 # 274133
 相手を見て物を言うがよい。
@@ -122,6 +123,7 @@
 ことは koto-nominalizer
 としか言いようがなかった to-shika-iiyou-ga-nai
 が ga-particle
+した ta-form
 
 # 283674
 彼が昨日言ったことは本当ではない。
@@ -506,6 +508,7 @@
 もれなく ku-adverb
 いたします itasu
 ます masu
+ていただいた te-itadaku
 
 # 41977
 それらの単語は彼のコンピューター・スクリーンに現れたのだった。
@@ -585,6 +588,7 @@
 月は優しい光を投げかけた。
 は wa-particle
 を wo-particle
+た ta-form
 
 # 17188
 好きにしてください。
