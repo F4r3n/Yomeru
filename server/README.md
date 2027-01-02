@@ -8,8 +8,15 @@ Small Axum + SQLite service that backs the Yomeru extension and website:
   server-side data, every device's session included
 - Privacy details (`/api/privacy`) — the operator's `YOMERU_PRIVACY_*` settings, shown on
   the apps' privacy page
-- Dict lookup (`/api/lookup`, `/api/lookup-prefix`, `/api/kanji`, `/api/examples`) — reads
-  JMdict / KANJIDIC / Tatoeba blobs into memory at startup; no auth required
+- Dictionaries, read into memory at startup; no auth required:
+  - words: `/api/lookup`, `/api/lookup-prefix`, `/api/lookup-by-sequence`, `/api/word-labels`
+  - kanji: `/api/kanji`, `/api/kanji-parts`, `/api/kanji-by-parts`, `/api/kanji-strokes`
+  - examples: `/api/examples`
+  - grammar: `/api/grammar`, `/api/grammar-by-sequence`, `/api/grammar-level`,
+    `/api/grammar-check`, and the examples' audio under `/api/grammar-audio/`
+  - sentences: `/api/sentence-words`, `/api/sentence-breakdown`
+- Dictionary versions (`/api/dict-version`) — hashes that tell the browser when the words,
+  kanji and grammar it keeps are out of date
 - Search (`/api/search`) — words as typed, their base forms, words starting so, and grammar,
   in one answer. Options in the URL (`GET /api/search?texts=たべる,タベル&max=30&grammar_max=10`)
   or as JSON (`POST {"texts": ["たべる", "タベル"], "max": 30, "grammar_max": 10}`)

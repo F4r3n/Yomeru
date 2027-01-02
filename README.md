@@ -2,10 +2,14 @@
 
 <img src="extension/icons/icon.svg" width="64" height="64" alt="Yomeru icon">
 
-Yomeru is an on-hover Japanese dictionary with spaced-repetition (SRS) review of vocabulary, kanji and grammar. It comes in three forms:
+Yomeru is an on-hover Japanese dictionary with spaced-repetition (SRS) review of vocabulary, kanji and grammar.
+
+<img src="img/popup.png" alt="Hover popup on a word, and on a grammar point" width="800">
+
+It comes in three forms:
 
 - **Firefox extension.** Hover over Japanese text on any page to see the reading, part of speech, and English definitions, then add the word to your deck.
-- **Web app.** The same review, word list and lookup screens as a website, backed by `yomeru-server`.
+- **Web app.** The same review, study and lookup screens as a website, backed by `yomeru-server`.
 - **Android app.** The same app with the dictionaries bundled, so lookup works offline.
 
 An optional account (email + one-time code) syncs your deck between all three.
@@ -22,22 +26,25 @@ An optional account (email + one-time code) syncs your deck between all three.
 - Words already in your deck are underlined on the page
 - Select Japanese text → exact dictionary lookup
 - Lookup screen with romaji input, homophones and search history
-- Grammar lookup: each point with its meaning, how it attaches, explanation, notes, examples and related points
-- Grammar: a Staged list and a deck list like the words', and a Coverage page with each JLPT level's points in study order (Bunpro's), with their place in your deck and "Add next 3"
-- Sentence breakdown: paste a sentence to see its words (dictionary form and conjugation) and the grammar points it uses, folded under a Grammar header
+- Grammar lookup: each point with its meaning, how it attaches, explanation, notes, related points, and examples you can listen to
+- Sentence breakdown: paste a sentence to see its words (dictionary form and conjugation), its expressions and the grammar points it uses
 - Kanji finder: pick the parts you see to find a kanji you can't type
 
 **Review**
 - [FSRS-7](https://github.com/open-spaced-repetition/fsrs-rs) scheduling with short learning steps, word → meaning and meaning → word cards, and a server-side optimizer that fits the weights to your answers
-- Kanji review tab, plus drills for words and kanji you keep failing
-- Grammar review: recognition cards (pattern + example → meaning) and writing cards (English → write the Japanese, or leave it empty to answer in your head)
+- Word cards show example sentences, the word's kanji, and the particles it takes when they are hard to guess
+- Kanji review: recall the meaning and readings, or write the kanji missing from a word, with your strokes checked against the stroke order
+- Drills for the words and kanji you keep failing
+- Grammar review: recognition cards (pattern + example → meaning) and writing cards (English → write the Japanese, or leave it empty to answer in your head). A typed answer is compared with the reference word by word, with its mistakes marked
 - Session recaps, a stats page with an upcoming-reviews forecast and a year-long review heatmap with streaks, keyboard shortcuts for answering
 
 **Study**
 - Words: a Staged list with priorities, and a searchable word list
-- Word coverage: the JLPT vocabulary in bands of the most used words, or by JLPT level, marked mature, young, learning or not started, with "Add next 10" and "I know it" to leave out words you already know (not reviewed, not underlined)"
+- Word coverage: the JLPT vocabulary in bands of the most used words, or by JLPT level, marked mature, young, learning or not started, with "Add next 10" and "I know it" to leave out words you already know (not reviewed, not underlined)
 - Kanji List: every kanji card with filters and sorting, the words using it, and a reset
 - Kanji coverage: the 2,500 most frequent kanji, or kanji by school grade, marked mature, young, learning or not started
+- Grammar: a Staged list and a deck list like the words', and a Coverage page with each JLPT level's points in study order (Bunpro's), with their place in your deck and "Add next 3"
+- Grammar training: Discover teaches new points, each with a lesson then questions; Practise asks about the points of your deck, as a blank to fill or a whole sentence to write. Neither changes the review schedule
 
 **Appearance**
 - Light or dark, in four colour themes (Catppuccin, Sumi, Zinc, Graphite), shared with the hover popup
@@ -49,49 +56,17 @@ An optional account (email + one-time code) syncs your deck between all three.
 
 ## Screenshots
 
-### Hover popup (extension)
+**Review:** kanji writing with stroke order, and a grammar answer with its mistake marked
 
-<table>
-  <tr>
-    <td><img src="img/popup.png" alt="Word tab" width="240"/></td>
-    <td><img src="img/popup_kanji.png" alt="Kanji tab" width="240"/></td>
-    <td><img src="img/popup_example.png" alt="Examples tab" width="240"/></td>
-  </tr>
-  <tr>
-    <td align="center">Word</td>
-    <td align="center">Kanji</td>
-    <td align="center">Examples</td>
-  </tr>
-</table>
+<img src="img/app_review.png" alt="Kanji writing card, and a grammar writing card with a typed answer corrected" width="800">
 
-### App (web / Android / extension options page)
+**Review and stats:** a word with its particles and examples, and the review history
 
-<table>
-  <tr>
-    <td><img src="img/app_review_answer.png" alt="Word review card" width="400"/></td>
-    <td><img src="img/app_review_kanji_answer.png" alt="Kanji review card" width="400"/></td>
-  </tr>
-  <tr>
-    <td align="center">Word review</td>
-    <td align="center">Kanji review, with its mnemonic</td>
-  </tr>
-  <tr>
-    <td><img src="img/app_review_home.png" alt="Review home with trouble words" width="400"/></td>
-    <td><img src="img/app_stats.png" alt="Stats forecast" width="400"/></td>
-  </tr>
-  <tr>
-    <td align="center">Trouble words to drill</td>
-    <td align="center">Upcoming-reviews forecast</td>
-  </tr>
-  <tr>
-    <td><img src="img/app_word_list.png" alt="Word list" width="400"/></td>
-    <td><img src="img/app_lookup.png" alt="Romaji lookup" width="400"/></td>
-  </tr>
-  <tr>
-    <td align="center">Word list</td>
-    <td align="center">Lookup (romaji input)</td>
-  </tr>
-</table>
+<img src="img/app_word_stats.png" alt="Word review card with example sentences, and the stats page" width="800">
+
+**Sentence breakdown:** words, expressions and grammar
+
+<img src="img/app_sentence.png" alt="Sentence breakdown" width="600">
 
 ## Install
 
@@ -106,7 +81,7 @@ Built with as much Rust as possible. Dictionary lookup, deinflection, sentence a
 
 | Path | What's there |
 |---|---|
-| `crates/` | Core Rust crates: `japanese-utils`, `deinflect`, `jmdict-*`, `kanjidic-*`, `examples-*`, `grammar-*`, `sentence-core`, `srs-*`. Each `-core` crate holds the logic, its `-wasm` crate exposes it to JavaScript, and `-build` crates turn the source data into binary indexes |
+| `crates/` | Core Rust crates: `japanese-utils`, `deinflect`, `jmdict-*`, `kanjidic-*`, `examples-*`, `grammar-*`, `sentence-core`, `answer-check`, `srs-*`, `yomeru-api`. Each `-core` crate holds the logic, its `-wasm` crate exposes it to JavaScript, and `-build` crates turn the source data into binary indexes |
 | `extension/` | Firefox extension: manifest, TypeScript background script and Svelte/TypeScript content script (hover popup) |
 | `app/core/` | `yomeru-core`: the app logic without UI (card store, SRS, sync, settings, offline dictionary) |
 | `app/shared/` | Dioxus UI, storage, sync and dictionary glue shared by every client |
@@ -114,7 +89,7 @@ Built with as much Rust as possible. Dictionary lookup, deinflection, sentence a
 | `app/web/` | Web app entry point (`yomeru-web`) |
 | `app/android/` | Android app entry point (`yomeru-android`) |
 | `server/` | `yomeru-server`: Axum + SQLite service for login, sync and dictionary lookup over HTTP |
-| `data/` | Hand-written grammar dictionary (`grammar.toml`), kanji mnemonic phrases and plain part names laid over KANJIDIC, kanji frequency data, the generated `kanji-groups.tsv` (school grade + frequency rank) and `jlpt-words.tsv` (JLPT vocabulary, most used first) |
+| `data/` | Hand-written grammar dictionary (`grammar.toml`), kanji mnemonic phrases and plain part names laid over KANJIDIC, kanji frequency data, the generated `kanji-groups.tsv` (school grade + frequency rank) and `jlpt-words.tsv` (JLPT vocabulary, most used first), and the hand-written `word-particles.tsv` (particles a word takes) and `word-families.tsv` (same meaning, another politeness) |
 | `xtask/` | Build tasks (`cargo xtask …`) |
 
 More detail: [`app/README.md`](app/README.md), [`server/README.md`](server/README.md), [`DEPLOY.md`](DEPLOY.md).
@@ -179,7 +154,7 @@ A temporary add-on shares the installed Yomeru's storage and sync login. To test
 
 ## Dictionary data
 
-Word entries come from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), kanji details from [KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic_doc.html), and example sentences from the EDRDG examples file (Tatoeba), all from the Electronic Dictionary Research and Development Group. Kanji parts come from [KanjiVG](https://kanjivg.tagaini.net/). Each source is compiled into a compact binary index: an FST for fast key lookup plus postcard-encoded entries.
+Word entries come from [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), kanji details from [KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic_doc.html), and example sentences from the EDRDG examples file (Tatoeba), all from the Electronic Dictionary Research and Development Group. Kanji parts and stroke order come from [KanjiVG](https://kanjivg.tagaini.net/). Each source is compiled into a compact binary index: an FST for fast key lookup plus postcard-encoded entries.
 
 **Data flow (extension):** `mousemove` (debounced 60 ms) → `extract_japanese_run(text, offset)` → `Dictionary.lookup_at(run)` (longest-match + deinflection via FST) → shadow DOM popup + CSS highlight, with grammar points matched by the background script (`grammar-wasm`) for the Grammar tab → "+ Add to SRS" → background script → IndexedDB → sync to `yomeru-server` when signed in.
 
@@ -194,7 +169,7 @@ The dictionary files the build produces are adapted from third-party data and ke
 | Source | Used for | License |
 |---|---|---|
 | [JMdict](https://www.edrdg.org/jmdict/j_jmdict.html), [KANJIDIC2](https://www.edrdg.org/kanjidic/kanjidic_doc.html) (EDRDG) | Words, kanji | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), used in conformance with the [EDRDG licence](https://www.edrdg.org/edrdg/licence.html) |
-| [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel | Kanji parts | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+| [KanjiVG](https://kanjivg.tagaini.net/) © Ulrich Apel | Kanji parts, stroke order | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | [Tatoeba](https://tatoeba.org/), via the EDRDG examples file | Example sentences | [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/) |
 | [kanji-frequency](https://github.com/scriptin/kanji-frequency) © scriptin | Kanji frequency order (Wikipedia) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [JLPT word lists](http://www.tanos.co.uk/jlpt/) © Jonathan Waller, matched to JMdict by [stephenmk/yomitan-jlpt-vocab](https://github.com/stephenmk/yomitan-jlpt-vocab) | Word coverage (`data/jlpt-words.tsv`) | [CC BY](https://creativecommons.org/licenses/by/4.0/); the JMdict matching [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
