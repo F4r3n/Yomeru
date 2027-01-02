@@ -71,6 +71,7 @@ impl Analyzer<'_> {
         particle.extend(split_demo(text, grammar));
         particle.extend(bare_no(text, grammar));
         particle.extend(bare_ni(text, grammar));
+        particle.extend(split_tomo(text, grammar));
         particle.extend(asking_te(text, grammar));
         if let Some(e) = around.entry(PointId::Tachi) {
             particle.extend(plural_ending(text, grammar, &e));
@@ -188,6 +189,64 @@ fn any_demo<'a>(
             }
             && !grammar.iter().any(held)
     })
+}
+
+/// The と and も of a とも that no point holds, where it quotes: after a
+/// closing quote mark (「…」とも述べた), or before a verb of saying or seeing
+/// as (前哨戦とも見なされる, 前哨戦とも見られる; not ちらりとも見ない, nor 彼とも話す
+/// "with him too").
+/// Before なる, only the も: the と is なる's (受け皿会社ともなった). Not
+/// "both" (２人とも言った, 両者とも), nor 遅くとも, 行こうとも.
+fn split_tomo(text: &Text<'_>, grammar: &[GrammarMatch]) -> Vec<(usize, PointId)> {
+    const SAID: [&str; 16] = [
+        "言う",
+        "いう",
+        "述べる",
+        "語る",
+        "報告",
+        "供述",
+        "説明",
+        "指摘",
+        "発表",
+        "評す",
+        "評する",
+        "呼ぶ",
+        "見なす",
+        "みなす",
+        "考える",
+        "思う",
+    ];
+    let mut particle = Vec::new();
+    for w in text.words.iter().filter(|w| text.word(w) == "とも") {
+        let held = grammar
+            .iter()
+            .any(|m| m.start < w.end() && w.start < m.end() && !m.has(PointId::ToQuote));
+        // 両者とも, and 両容疑者とも, split as 両|容疑者.
+        let both = amount_before(text, w.start)
+            || text
+                .chars
+                .iter()
+                .take(w.start)
+                .rev()
+                .take_while(|c| !"、。".contains(**c))
+                .any(|&c| c == '両');
+        let quoted = text.before_is(w.start, "」") || text.before_is(w.start, "』");
+        if held || (both && !quoted) {
+            continue;
+        }
+        let next = text.word_starting(w.end());
+        let says = next.is_some_and(|n| {
+            SAID.contains(&n.base.as_str())
+                || (n.base == "見る" && n.reasons.contains(Reason::Passive))
+        });
+        if quoted || says {
+            particle.push((w.start, PointId::ToQuote));
+        }
+        if quoted || says || next.is_some_and(|n| n.base == "なる") {
+            particle.push((w.start + 1, PointId::MoParticle));
+        }
+    }
+    particle
 }
 
 /// Where a に after a noun is held by no point, one having been ruled out

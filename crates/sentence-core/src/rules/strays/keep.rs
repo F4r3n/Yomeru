@@ -170,6 +170,9 @@ impl Around<'_> {
                         .get(end)
                         .is_some_and(|&c| japanese_utils::is_kanji(c))
             }
+            // 両親は２人ともなくなった: とも "both" and 亡くなる, not "without
+            // meaning to" (見るともなく).
+            PointId::ToMoNaku => !amount_before(self.text, start),
             // への, からの… end in の (not 以前からある).
             PointId::ParticlePlusNo => spelled.ends_with('の'),
             PointId::KoSoADo => self.kosoado(spot),
