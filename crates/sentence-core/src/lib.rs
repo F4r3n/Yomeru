@@ -242,9 +242,10 @@ impl<'a> Analyzer<'a> {
         let (words, phrases) = split_phrases(expressions.then_some(self), &chars, learned, hand);
         let text = Text::new(sentence, &words);
         let mut grammar = self.text_matches(&text);
-        self.merge_conjugations(&text, &mut grammar);
+        let hidden = self.merge_conjugations(&text, &mut grammar);
         self.merge_reads(&text, &mut grammar);
         self.apply_rules(&text, &mut grammar);
+        matchers::restore_plain(&text, hidden, &mut grammar);
         grammar.sort_by_key(|m| (m.start, std::cmp::Reverse(m.len)));
         let mut words = words;
         copula_na(&chars, &mut words);

@@ -217,10 +217,45 @@ fn only_inflects(m: &GrammarMatch, of: &[Inflection]) -> bool {
     })
 }
 
+/// Adds to `grammar` the plain pasts and negatives of `hidden` no point
+/// holds any more: the た of 招待に応じた, once に応じて is ruled out. A slot
+/// point reaches over words and hides none.
+pub(crate) fn restore_plain(
+    text: &Text<'_>,
+    hidden: Vec<GrammarMatch>,
+    grammar: &mut Vec<GrammarMatch>,
+) {
+    for h in hidden {
+        // 堂々とした顔つき, 安全を主眼とした法律: how it is, not what was done.
+        if text.starts_at(h.start, "した")
+            && text.before_is(h.start, "と")
+            && !ends_sentence(&text.chars, h.end())
+        {
+            continue;
+        }
+        let held = grammar
+            .iter()
+            .any(|m| m.kind != MatchKind::Slots && h.start < m.end() && m.start < h.end());
+        if !held {
+            grammar.push(h);
+        }
+    }
+}
+
 impl Analyzer<'_> {
     /// Adds the words' conjugation points to `grammar`, the points found in
-    /// the text, less those a point spelled as written already holds.
-    pub(crate) fn merge_conjugations(&self, text: &Text<'_>, grammar: &mut Vec<GrammarMatch>) {
+    /// the text, less those a point spelled as written already holds. The
+    /// plain pasts and negatives left out are returned: one shows after all
+    /// if the rules drop the point that holds it ([`restore_plain`]).
+    pub(crate) fn merge_conjugations(
+        &self,
+        text: &Text<'_>,
+        grammar: &mut Vec<GrammarMatch>,
+    ) -> Vec<GrammarMatch> {
+        let plain = |c: &GrammarMatch| {
+            only_inflects(c, &[Inflection::Past, Inflection::Negative])
+                || c.has(PointId::IAdjectiveForms)
+        };
         // A verb form inside a conjugated word is what the word's
         // conjugation says, not what its text spells: 開催された is
         // passive, though れた also spells potential's ending.
@@ -247,6 +282,8 @@ impl Analyzer<'_> {
         // of てやろう, the いけない of てはいけない, the た of たことがある,
         // the ない of ないでください aren't points of their own. But てくれ
         // is てくれる as a command: its くれ shows (話してくれ).
+        let all_plain: Vec<GrammarMatch> =
+            conjugations.iter().filter(|c| plain(c)).cloned().collect();
         conjugations.retain(|c| {
             const FIXED: [Inflection; 5] = [
                 Inflection::Imperative,
@@ -281,13 +318,17 @@ impl Analyzer<'_> {
         // overlaps, even one starting inside it: the た of 行ったことがある
         // and 降ったら is たことがある's and たら's.
         conjugations.retain(|c| {
-            !(only_inflects(c, &[Inflection::Past, Inflection::Negative])
-                || c.has(PointId::IAdjectiveForms))
+            !plain(c)
                 || !grammar
                     .iter()
                     .any(|m| c.start < m.end() && m.start < c.end())
         });
+        let hidden = all_plain
+            .into_iter()
+            .filter(|p| !conjugations.iter().any(|c| c.start == p.start))
+            .collect();
         grammar.extend(conjugations);
+        hidden
     }
 
     /// The conjugation points of each conjugated word, on its ending. A

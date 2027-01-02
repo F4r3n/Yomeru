@@ -51,6 +51,16 @@ const TAKEN_AS: [(&str, bool); 7] = [
     ("彼の批判を偽善であるとして退けた。", false),
 ];
 
+/// A sentence, and whether its た shows: also where a longer point
+/// (に応じて, 上げる) was ruled out, but not in とした "being".
+const PAST: [(&str, bool); 5] = [
+    ("招待に応じた。", true),
+    ("石を拾い上げた。", true),
+    ("彼がしたことだ。", true),
+    ("堂々とした顔つき。", false),
+    ("行ったことがある。", false),
+];
+
 #[test]
 #[ignore = "needs JMDICT_BIN"]
 fn an_adverbs_to_is_told_from_the_others() {
@@ -83,5 +93,13 @@ fn an_adverbs_to_is_told_from_the_others() {
                 .any(|m| m.entries.iter().any(|e| e.id == PointId::ToSuru)),
             "{sentence}"
         );
+    }
+    for (sentence, expected) in PAST {
+        let shown = analyzer
+            .analyze(sentence)
+            .grammar
+            .iter()
+            .any(|m| m.entries.iter().any(|e| e.id == PointId::TaForm));
+        assert_eq!(shown, expected, "{sentence}");
     }
 }
