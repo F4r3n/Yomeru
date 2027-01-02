@@ -441,7 +441,6 @@
 の no-particle
 寒さ sa-noun
 だ desu
-った ta-form
 とはうって変わった to-wa-utte-kawatte
 
 # 257856
