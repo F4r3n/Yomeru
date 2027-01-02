@@ -81,11 +81,17 @@ happens before working on it. The tools and workflow are in the
   so the breakdown can't name it. The answer check could trust the plain
   search there (one verb word covering the text): not done.
 - まったく shown as the く adverb (debatable).
+- それでした "it was that" shows それで "so" over でした; これですむ shows
+  ですむ "get by without" (2027-01-02).
+- すます as 済ます "to manage" in 漫画なしですますことができない is read as
+  する's polite form and shows ます.
 
 ### Gold sets
 
 Checked against the breakdown mark by mark on 2027-01-02, about 250 marks
-corrected; scores from before don't compare. Many misses are a particle the
+corrected, then 25 more from reading every で and comparing how a phrase is
+marked across the sets (twelve で that mean であり, 見込みで、, were marked as
+the particle); scores from before don't compare. Many misses are a particle the
 breakdown hides under a wrong longer point (を of をもって in 本をもって). What
 the two agree on was only sampled. Known and not fixed:
 
