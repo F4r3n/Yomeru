@@ -67,6 +67,17 @@ pub(crate) fn query_text(search: Signal<String>) -> String {
     search.read().trim().to_lowercase()
 }
 
+/// Whether a word of the English `meaning` starts with `text`: "act" does in
+/// "call to action", "te" doesn't in "polite". Both in lowercase.
+pub(crate) fn starts_a_word(meaning: &str, text: &str) -> bool {
+    meaning.match_indices(text).any(|(i, _)| {
+        meaning
+            .get(..i)
+            .and_then(|before| before.chars().next_back())
+            .is_none_or(|c| !c.is_alphanumeric())
+    })
+}
+
 /// Everything a section's search looks in, `None` until it is loaded.
 pub(crate) type Loaded<T> = Option<Result<T, String>>;
 
@@ -206,6 +217,17 @@ pub(crate) fn SearchBox(
 mod tests {
     use super::*;
     use crate::types::CardDirection;
+
+    #[test]
+    fn a_meaning_is_found_from_the_start_of_a_word() {
+        assert!(starts_a_word("let's (call to action)", "act"));
+        assert!(starts_a_word("let's (call to action)", "call to"));
+        assert!(starts_a_word("-ly, how an action is done", "-ly"));
+        assert!(starts_a_word("is, am, are", "am"));
+        assert!(!starts_a_word("polite", "te"));
+        // Also when an earlier word only holds it.
+        assert!(starts_a_word("weather; to eat", "eat"));
+    }
 
     #[test]
     fn a_point_with_one_card_staged_is_on_both_tabs() {

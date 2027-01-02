@@ -15,7 +15,8 @@ use crate::routes::grammar_coverage::Deck;
 use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::routes::lookup_grammar::GrammarEntryCard;
 use crate::routes::section_search::{
-    DeckItems, ELSEWHERE_MAX, ElsewhereList, Loaded, MatchCounts, query_text, use_search_data,
+    DeckItems, ELSEWHERE_MAX, ElsewhereList, Loaded, MatchCounts, query_text, starts_a_word,
+    use_search_data,
 };
 use crate::types::{CardItem, CardKind, CardStatus};
 
@@ -76,6 +77,17 @@ impl<'a> From<&'a GrammarEntry> for Searched<'a> {
 }
 
 impl<'a> Searched<'a> {
+    /// Whether the meaning holds `text`, English from the start of a word. It
+    /// may quote Japanese too, which has no such starts.
+    fn means(self, text: &str) -> bool {
+        let meaning = self.meaning.to_lowercase();
+        if text.is_ascii() {
+            starts_a_word(&meaning, text)
+        } else {
+            meaning.contains(text)
+        }
+    }
+
     /// What `q` finds the point by; an empty one finds every point.
     pub(crate) fn find(self, q: &PreparedQuery<'_>) -> Option<FoundBy<'a>> {
         let reading = if self.reading.is_empty() {
@@ -85,7 +97,7 @@ impl<'a> Searched<'a> {
         };
         if q.matches(self.pattern, reading) || q.matches(self.name, "") {
             Some(FoundBy::Name)
-        } else if q.matches(&self.meaning.to_lowercase(), "") {
+        } else if self.means(q.text()) {
             Some(FoundBy::Meaning)
         } else {
             q.find_form(self.forms).map(FoundBy::Form)
@@ -348,6 +360,7 @@ mod tests {
         assert_eq!(found(tara, "should"), Some(FoundBy::Meaning));
         assert_eq!(found(tara, "baii"), Some(FoundBy::Form("ばいい")));
         assert_eq!(found(tara, "slowly"), None);
+        assert_eq!(found(tara, "ould"), None);
     }
 
     #[test]

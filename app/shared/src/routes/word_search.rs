@@ -13,7 +13,8 @@ use crate::idb::get_all_cards;
 use crate::romaji::{PreparedQuery, is_romaji, romaji_to_hiragana};
 use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::routes::section_search::{
-    DeckItems, ELSEWHERE_MAX, ElsewhereList, Loaded, MatchCounts, query_text, use_search_data,
+    DeckItems, ELSEWHERE_MAX, ElsewhereList, Loaded, MatchCounts, query_text, starts_a_word,
+    use_search_data,
 };
 use crate::routes::word_coverage::{Deck, Row, WordRow, all_banded_words};
 use crate::types::{CardItem, CardKind};
@@ -81,15 +82,7 @@ impl WordMatch {
         if whole {
             return Some(Self::Meaning);
         }
-        gloss
-            .match_indices(text)
-            .any(|(i, _)| {
-                gloss
-                    .get(..i)
-                    .and_then(|before| before.chars().next_back())
-                    .is_none_or(|c| !c.is_alphanumeric())
-            })
-            .then_some(Self::InMeaning)
+        starts_a_word(&gloss, text).then_some(Self::InMeaning)
     }
 
     /// Whether only the meaning was found, which a row then has to show.
