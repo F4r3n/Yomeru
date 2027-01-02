@@ -46,6 +46,7 @@
 たち tachi
 に ni-particle
 を wo-particle
+て来て te-kuru
 てくれた te-kureru
 
 # 308269
@@ -396,7 +397,7 @@
 このバットを使ってよろしいか。
 この ko-so-a-do
 を wo-particle
-て te-form-sequence
+てよろしい te-mo-ii
 か ka-particle/question-ka
 
 # 264133

@@ -60,6 +60,26 @@ const TAKEN_AS: &[(&str, bool)] = &[
 
 /// A sentence, a point, and whether it shows.
 const SHOWS: &[(&str, PointId, bool)] = &[
+    ("傘を持っていく。", PointId::TeIku, true),
+    ("傘をもっていく。", PointId::WoMotte, false),
+    ("水を持ってきた。", PointId::TeKuru, true),
+    ("夏がやってきた。", PointId::TeKuru, false),
+    ("本を持って来てくれた。", PointId::TeKureru, true),
+    ("戻ってくればうれしい。", PointId::TeKureru, false),
+    ("犬を連れてって。", PointId::TeIku, true),
+    ("犬を連れてって。", PointId::TeIru, false),
+    ("傘を持っていってください。", PointId::TeIru, false),
+    ("泳いでもよい。", PointId::TeMoIi, true),
+    ("利用してもよい。", PointId::TeMoIi, true),
+    ("何と言ってよいかわからない。", PointId::TeMoIi, true),
+    ("外出してよろしい。", PointId::TeMoIi, true),
+    ("読んでいいよ。", PointId::TeMoIi, true),
+    ("行かなくてよい。", PointId::NakuteMoIi, true),
+    ("こじらせなくて良かった。", PointId::NakuteMoIi, false),
+    ("歩いてよく考えた。", PointId::TeMoIi, false),
+    ("安くてよい店だ。", PointId::TeMoIi, false),
+    ("駅でよい人に会った。", PointId::TeMoIi, false),
+    ("とても良い人だ。", PointId::TeMoIi, false),
     // ように: "it seems", "looks like", "just as", or "so that".
     (
         "彼の説明には問題があるように思われる。",

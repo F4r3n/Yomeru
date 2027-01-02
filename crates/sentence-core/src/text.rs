@@ -70,6 +70,22 @@ pub(crate) fn soft_edges(chars: &[char], words: &[Word], n: usize) -> Vec<bool> 
         let Some(text) = chars.get(w.start..w.end()) else {
             continue;
         };
+        // 持っ|ていく, 持っ|てくる, listed whole: 持っ alone is no word. Not
+        // やってくる "arrive".
+        if let Some(rest) = ["持って", "もって"]
+            .iter()
+            .find_map(|h| w.base.strip_prefix(h))
+            && ["いく", "行く", "ゆく", "くる", "来る"].contains(&rest)
+            && let Some(te) = soft.get_mut(w.start + 2)
+        {
+            *te = true;
+        }
+        // し|てもよい, listed whole.
+        if w.base == "してもよい"
+            && let Some(te) = soft.get_mut(w.start + 1)
+        {
+            *te = true;
+        }
         for cut in 1..w.stem.min(w.len) {
             let (Some(head), Some(tail)) = (text.get(..cut), text.get(cut..)) else {
                 continue;

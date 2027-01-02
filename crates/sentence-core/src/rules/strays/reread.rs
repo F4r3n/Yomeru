@@ -67,6 +67,7 @@ impl Around<'_> {
             || self.thats_so(m, spot, added)
             || self.partly_because(m, spot, added)
             || self.was_once(m, spot)
+            || self.te_itte(m, spot)
             || self.it_seems(m, spot)
             || self.just_like(m, spot, added)
             || self.in_the_way(m, spot)
@@ -563,6 +564,18 @@ impl Around<'_> {
             ));
         }
         true
+    }
+
+    /// 持ってって, 持ってった: short for ていって, ていった, not ている, whose て
+    /// form is てて. Within the verb: 待って|って言った quotes.
+    fn te_itte(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        m.has(PointId::TeIru)
+            && ["てっ", "でっ"].iter().any(|t| spot.spelled.starts_with(t))
+            && self
+                .text
+                .word_at(spot.start)
+                .is_some_and(|w| w.start < spot.start && spot.end <= w.end())
+            && m.read_as(self.dict, PointId::TeIku)
     }
 
     /// 理由があるように思われる, 避けたように感じた: "it seems", ようだ's ように, not

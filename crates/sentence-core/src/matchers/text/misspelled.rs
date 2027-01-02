@@ -212,7 +212,24 @@ impl PatternStart<'_> {
                 .is_some_and(|w| w.start + 1 == start),
             PointId::Kiru => start > 0 && dekiru(start - 1),
             _ if HELPED.contains(&e.id) && matched.starts_with('で') && self.de_particle() => true,
-            PointId::TeKuru => matched.ends_with("くれ") || dekiru(start),
+            PointId::TeKuru => {
+                matched.ends_with("くれ")
+                    // て来て|くれた, て来て|ほしい.
+                    || ["てくれ", "てほし", "て欲し"]
+                        .iter()
+                        .any(|t| matched.find(t).is_some_and(|at| at > 0))
+                    || dekiru(start)
+            }
+            // 持っていって, 出ていって: ていく's.
+            PointId::TeIru if matched.starts_with("ていっ") || matched.starts_with("でいっ") => {
+                true
+            }
+            // 傘をもっていく.
+            PointId::WoMotte => text.word_starting(start + 1).is_some_and(|w| {
+                w.base
+                    .strip_prefix("もって")
+                    .is_some_and(|rest| !rest.is_empty())
+            }),
             // てき of 帰ってきます is てくる's, not the casual てく's stem.
             PointId::TeIku if matched.starts_with("てき") || matched.starts_with("でき") => {
                 true
@@ -263,7 +280,21 @@ impl PatternStart<'_> {
                 matched.starts_with('点') && !text.word_start(start) && text.word_end(start + 1)
             }
             // どうでもいい "who cares" is a phrase of its own.
-            PointId::TeMoIi => text.before_is(start, "どう"),
+            PointId::TeMoIi => {
+                let bare = !matched.starts_with("ても") && !matched.starts_with("でも");
+                text.before_is(start, "どう")
+                    // Without も, で is a verb's (読んでいい), not a noun's
+                    // (それでいい, 駅でよい人), and て no adjective's
+                    // (安くてよい店).
+                    || (bare && matched.starts_with('で') && !self.own_ending)
+                    || (bare && text.before_is(start, "く"))
+                    // 歩いてよく考えた: an adverb.
+                    || (bare && (matched.ends_with("よく") || matched.ends_with("良く")))
+            }
+            // こじらせなくて良かった "glad it didn't".
+            PointId::NakuteMoIi => {
+                matched.starts_with("なくてよか") || matched.starts_with("なくて良か")
+            }
             // ぶ of a verb before よう: 飛ぶような, not 〜ぶる's ぶよう.
             PointId::Buru => matched.starts_with("ぶよ"),
             // いら of いらいらさせる isn't 以来 conjugated.

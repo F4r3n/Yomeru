@@ -698,6 +698,7 @@
 なでなでして、ごはんも持って来てほしいワン！
 て te-form-sequence
 も mo-particle
+て来て te-kuru
 てほしい te-hoshii
 
 # 2368403
