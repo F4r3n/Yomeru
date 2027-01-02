@@ -143,8 +143,8 @@ To decide:
 - 化 is marked in some nouns (国交正常化) and not in others (民営化後). Words of
   one kanji and 化 (悪化, 強化) have no mark and show none;
 - につきましては is marked に and まして, not ni-tsuite;
-- nothing is marked for より "from" (2004年より), とも "both" (２人とも),
-  ように思える: no entry covers them.
+- nothing is marked for より "from" (2004年より), とも "both" (２人とも): no
+  entry covers them.
 
 ### Casual text
 

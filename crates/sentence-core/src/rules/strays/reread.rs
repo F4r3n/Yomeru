@@ -67,6 +67,8 @@ impl Around<'_> {
             || self.thats_so(m, spot, added)
             || self.partly_because(m, spot, added)
             || self.was_once(m, spot)
+            || self.it_seems(m, spot)
+            || self.just_like(m, spot, added)
             || self.in_the_way(m, spot)
             || self.so_that(m, spot)
             || self.te_yo(m, spot, added)
@@ -561,6 +563,81 @@ impl Around<'_> {
             ));
         }
         true
+    }
+
+    /// 理由があるように思われる, 避けたように感じた: "it seems", ようだ's ように, not
+    /// "so that" nor "as". Not そのように思う "think so".
+    fn it_seems(&self, m: &mut GrammarMatch, spot: &Spot<'_>) -> bool {
+        /// What takes how things seem. 聞こえる of みんなに聞こえるように comes
+        /// before, and 思い出す, 思う存分 are words of their own.
+        const SEEMS: [&str; 9] = [
+            "思う",
+            "思える",
+            "思われる",
+            "おもう",
+            "おもえる",
+            "おもわれる",
+            "感じる",
+            "感じられる",
+            "聞こえる",
+        ];
+        let after = spot.end
+            + usize::from(
+                ["は", "も"]
+                    .iter()
+                    .any(|p| self.text.starts_at(spot.end, p)),
+            );
+        let seems = m.has(PointId::YouNiPurpose)
+            && spot.spelled.ends_with("ように")
+            && !KOSOADO_NO
+                .iter()
+                .any(|w| self.text.before_is(spot.start, w))
+            && self
+                .text
+                .word_starting(after)
+                .is_some_and(|w| SEEMS.contains(&w.base.as_str()))
+            && m.read_as(self.dict, PointId::YouDa);
+        if seems {
+            // The ない of ないように is the verb's.
+            m.move_to(spot.end - 3, 3);
+        }
+        seems
+    }
+
+    /// 好きなように, 必要なように, 行きたいように, 同じように: "the way, just as",
+    /// after what isn't a verb or its ない; before する too (好きなようにしなさい
+    /// isn't "make sure that").
+    fn just_like(
+        &self,
+        m: &mut GrammarMatch,
+        spot: &Spot<'_>,
+        added: &mut Vec<GrammarMatch>,
+    ) -> bool {
+        // 同じ|よう|な isn't the volitional.
+        if m.has(PointId::Volitional)
+            && spot.spelled == "よう"
+            && self.text.before_is(spot.start, "同じ")
+            && self.char_is(spot.end, 'な')
+        {
+            m.move_to(spot.start, 3);
+            return m.read_as(self.dict, PointId::NoYouNa);
+        }
+        let like = (m.has(PointId::YouNiPurpose) || m.has(PointId::YouNiSuru))
+            && spot.spelled.starts_with("ように")
+            && ["な", "たい", "同じ"]
+                .iter()
+                .any(|w| self.text.before_is(spot.start, w))
+            && m.read_as(self.dict, PointId::NoYouNa);
+        if like {
+            m.move_to(spot.start, 3);
+            // ようにしてください held the request.
+            if self.text.starts_at(spot.end - 5, "てください")
+                && let Some(e) = self.entry(PointId::TeKudasai)
+            {
+                added.push(GrammarMatch::new(spot.end - 5, 5, vec![e], MatchKind::Text));
+            }
+        }
+        like
     }
 
     /// 前に言ったように, そのように考える: "as, in that way", the like of

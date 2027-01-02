@@ -60,6 +60,58 @@ const TAKEN_AS: &[(&str, bool)] = &[
 
 /// A sentence, a point, and whether it shows.
 const SHOWS: &[(&str, PointId, bool)] = &[
+    // ように: "it seems", "looks like", "just as", or "so that".
+    (
+        "彼の説明には問題があるように思われる。",
+        PointId::YouDa,
+        true,
+    ),
+    (
+        "彼の説明には問題があるように思われる。",
+        PointId::YouNiPurpose,
+        false,
+    ),
+    ("避けたように思った。", PointId::YouDa, true),
+    ("良くなるようには思えない。", PointId::YouDa, true),
+    ("恋をしているように聞こえますか。", PointId::YouDa, true),
+    ("そのように思う。", PointId::YouDa, false),
+    (
+        "忘れないように思い出させてください。",
+        PointId::YouNiPurpose,
+        true,
+    ),
+    (
+        "後ろの人にも聞こえるように話す。",
+        PointId::YouNiPurpose,
+        true,
+    ),
+    (
+        "風邪を引かないように気をつけて。",
+        PointId::YouNiPurpose,
+        true,
+    ),
+    ("楽しんでいるようにみえる。", PointId::NiMieru, true),
+    ("喜んで来るようには見えない。", PointId::NiMieru, true),
+    (
+        "魚に水が必要なように、我々には空気が必要だ。",
+        PointId::NoYouNa,
+        true,
+    ),
+    (
+        "魚に水が必要なように、我々には空気が必要だ。",
+        PointId::YouNiPurpose,
+        false,
+    ),
+    ("自分のやりたいようにやる。", PointId::NoYouNa, true),
+    ("同じようにしてください。", PointId::YouNiSuru, false),
+    ("同じようにしてください。", PointId::TeKudasai, true),
+    ("同じように見えます。", PointId::Volitional, false),
+    (
+        "あなたにも同じようなことができますか。",
+        PointId::NoYouNa,
+        true,
+    ),
+    ("遅れないようにしてください。", PointId::YouNiSuru, true),
     // 一杯: "one cup" or "full".
     ("お茶を一杯いかが。", PointId::Ippai, false),
     ("駅前で一杯どう？", PointId::Ippai, false),

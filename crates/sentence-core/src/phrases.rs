@@ -90,6 +90,7 @@ pub(crate) fn split_phrases(
     join_no_way(chars, &mut out, &mut phrases);
     split_adverbs_to(&mut out);
     split_to_shi(chars, &mut out);
+    split_onaji(chars, &mut out);
     (out, phrases)
 }
 
@@ -269,6 +270,45 @@ fn split_to_shi(chars: &[char], words: &mut Vec<Word>) {
                 ..shi
             };
             words.splice(i..=i, [to, shi]);
+        }
+        i += 1;
+    }
+}
+
+/// 同じよう before に or な is 同じ|ように or 同じ|よう|な, not the rare 同じる
+/// "agree" in its volitional.
+fn split_onaji(chars: &[char], words: &mut Vec<Word>) {
+    /// The よう "like" (様).
+    const YOU: u32 = 1_605_840;
+    let word = |start, len, base: &str, entry, class| Word {
+        start,
+        len,
+        entry,
+        base: base.to_owned(),
+        reasons: Reasons::EMPTY,
+        class,
+        stem: len,
+        attach: len,
+        phrase: false,
+    };
+    let mut i = 0;
+    while let (Some(w), Some(next)) = (words.get(i), words.get(i + 1)) {
+        if w.end() == next.start && surface(chars, w) == "同じよう" {
+            let (at, same) = (w.start + 2, entries_spelled("同じ").next());
+            let same = word(w.start, 2, "同じ", same, Class::NaAdjective);
+            match surface(chars, next).as_str() {
+                "に" => {
+                    let entry = entries_spelled("ように").next();
+                    let you = word(at, 3, "ように", entry, Class::Expression);
+                    words.splice(i..=i + 1, [same, you]);
+                }
+                "な" => {
+                    let entry = jmdict_core::lookup_by_sequence(YOU);
+                    let you = word(at, 2, "よう", entry, Class::Noun);
+                    words.splice(i..=i, [same, you]);
+                }
+                _ => {}
+            }
         }
         i += 1;
     }
