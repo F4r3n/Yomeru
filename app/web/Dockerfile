@@ -68,9 +68,12 @@ COPY data/kanji-groups.tsv data/jlpt-words.tsv data/word-particles.tsv \
 
 # Cache the cargo registry + the workspace target dir across builds.
 # Copy the bundle out of the cache mount before it's discarded.
+# The mount keeps the last builds' bundles, whose hashed wasm and js dx
+# never removes: start from an empty one.
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \
-    dx bundle --package yomeru-web --platform web --release \
+    rm -rf target/dx/yomeru-web/release/web/public \
+ && dx bundle --package yomeru-web --platform web --release \
  && cp -r target/dx/yomeru-web/release/web/public /out
 
 # The wasm's size for the loading circle, and `.br` copies for nginx's
