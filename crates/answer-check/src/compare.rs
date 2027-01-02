@@ -85,6 +85,9 @@ pub struct Diff {
     /// same one.
     pub a_optional: Option<Range<usize>>,
     pub b_optional: Option<Range<usize>>,
+    /// Some words differ in politeness alone, and aren't marked for it
+    /// ([`Diff::allow_either_tone`]).
+    pub tone: bool,
 }
 
 impl Diff {
@@ -188,6 +191,7 @@ pub fn sentence_diff(
         b: mb,
         a_optional: ta,
         b_optional: tb,
+        tone: false,
     }
 }
 

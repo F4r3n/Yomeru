@@ -714,7 +714,7 @@ pub(super) fn WordHints(words: Vec<WordHint>) -> Element {
 /// The back of a production card: the user's answer and the reference,
 /// with what one has and the other lacks marked ([`sentence_diff`]), the
 /// point marked in the reference, and the point. `accepted`: the check
-/// found the point in the answer.
+/// found the point in the answer; politeness alone is then not marked.
 #[component]
 pub(super) fn ProductionBack(
     point: GrammarEntry,
@@ -754,7 +754,11 @@ pub(super) fn ProductionBack(
     let optional_topic = topic_is_optional(&example);
     let diff = |a: &str, b: &str| -> Diff {
         let found = |s: &str| words.as_ref().and_then(|w| w.get(s)).map(Vec::as_slice);
-        sentence_diff(a, found(a), b, found(b), optional_topic)
+        let d = sentence_diff(a, found(a), b, found(b), optional_topic);
+        match (found(a), found(b)) {
+            (Some(wa), Some(wb)) if accepted => d.allow_either_tone(a, wa, b, wb),
+            _ => d,
+        }
     };
     // Another correct answer of the example, when the answer is closer to
     // it: the marks are then against it, and the reference is shown plain.
@@ -802,7 +806,9 @@ pub(super) fn ProductionBack(
     // A check-accepted answer says so: the marks alone don't show it's right.
     let accepted_note = if typed && accepted && kept.is_none() && !compact {
         Some(if !has_marks(&d) {
-            if also.is_some() {
+            if d.tone {
+                "✓ Right: only the politeness differs."
+            } else if also.is_some() {
                 "✓ Matches another correct answer."
             } else {
                 "✓ Matches the reference."
@@ -840,7 +846,7 @@ pub(super) fn ProductionBack(
             in_point.get(k).copied().unwrap_or(false),
         )
     });
-    let show_answer = typed && !(compact && !has_marks(&d) && also.is_none());
+    let show_answer = typed && !(compact && !has_marks(&d) && !d.tone && also.is_none());
     rsx! {
         div { class: "grammar-back",
             if let Some(note) = &kept {

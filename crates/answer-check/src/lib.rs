@@ -15,6 +15,7 @@ pub use grammar_core::{
 
 pub mod blank;
 mod compare;
+mod endings;
 mod hints;
 mod politeness;
 mod reading;

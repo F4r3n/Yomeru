@@ -491,10 +491,7 @@ fn Revealed(
                 example,
                 compact: true,
                 answer: t.answer.clone(),
-                accepted: matches!(
-                    t.verdict,
-                    Some(BlankVerdict::Right | BlankVerdict::RightPoint)
-                ),
+                accepted: t.verdict.as_ref().is_some_and(BlankVerdict::has_point),
             }
         } else {
             div { class: "grammar-back",
