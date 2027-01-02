@@ -7,9 +7,11 @@ use dioxus::prelude::*;
 
 use crate::components::{PAGE, ShowMore};
 use crate::dict::{direction_label, grammar_by_seq};
+use crate::grammar::GrammarSummary;
 use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, demote_card, get_all_cards, get_cards_of, reset_card};
 use crate::romaji::PreparedQuery;
+use crate::routes::grammar_search::{ElsewhereResults, FoundBy, SEARCH, Searched};
 use crate::srs::now_ms;
 use crate::studied::studied_words;
 use crate::sync::{schedule_sync, use_reload_on_sync};
@@ -112,27 +114,25 @@ struct Label {
     head: String,
     /// Empty when `head` is already kana.
     reading: String,
-    /// A point's other spellings, which the filter finds it by too.
-    forms: Vec<String>,
+    /// The point itself, for the filter to look in.
+    point: Option<GrammarSummary>,
 }
 
 impl Label {
-    fn matches(&self, query: &PreparedQuery<'_>) -> bool {
-        // A kana label has no reading of its own.
-        let reading = if self.reading.is_empty() {
-            &self.head
-        } else {
-            &self.reading
-        };
-        query.matches(&self.head, reading)
-    }
-
-    /// The other spelling `query` finds, when the label itself doesn't match.
-    fn matched_form(&self, query: &PreparedQuery<'_>) -> Option<&str> {
-        if self.matches(query) {
-            return None;
+    /// What `query` finds the item by.
+    fn find(&self, query: &PreparedQuery<'_>) -> Option<FoundBy<'_>> {
+        match &self.point {
+            Some(p) => Searched::from(p).find(query),
+            None => {
+                // A kana label has no reading of its own.
+                let reading = if self.reading.is_empty() {
+                    &self.head
+                } else {
+                    &self.reading
+                };
+                query.matches(&self.head, reading).then_some(FoundBy::Name)
+            }
         }
-        query.find_form(&self.forms)
     }
 }
 
@@ -142,7 +142,7 @@ async fn labels_of(kind: CardKind, cards: &[SrsCard]) -> Result<HashMap<CardItem
         let label = |head, reading| Label {
             head,
             reading,
-            forms: Vec::new(),
+            point: None,
         };
         return Ok(studied_words(cards)
             .await?
@@ -160,8 +160,8 @@ async fn labels_of(kind: CardKind, cards: &[SrsCard]) -> Result<HashMap<CardItem
         .map(|p| {
             let label = Label {
                 head: p.name().to_owned(),
-                reading: p.reading,
-                forms: p.forms,
+                reading: p.reading.clone(),
+                point: Some(GrammarSummary::from(&p)),
             };
             (CardItem::Grammar(p.seq), label)
         })
@@ -179,10 +179,20 @@ pub fn DeckListTab(kind: CardKind) -> Element {
     // Looked up at load time so filtering and rendering don't need an async
     // dict hop per row.
     let mut labels = use_signal(HashMap::<CardItem, Label>::new);
-    let mut filter = use_signal(String::new);
+    let own_filter = use_signal(String::new);
+    // Grammar's search box is above its tabs, and shared by them.
+    let mut filter = if grammar_tab {
+        SEARCH.resolve()
+    } else {
+        own_filter
+    };
     let mut state_filter = use_signal(|| Filter::All);
     let mut sort = use_signal(|| Sort::Alpha);
     let mut shown_max = use_signal(|| PAGE);
+    use_effect(move || {
+        let _ = filter.read();
+        shown_max.set(PAGE);
+    });
     let mut loading = use_signal(|| true);
     // The item whose Reset/Delete buttons are showing (phone layout only;
     // on wide screens they're always visible).
@@ -232,7 +242,7 @@ pub fn DeckListTab(kind: CardKind) -> Element {
         let now = now_ms();
         let items = items.read();
         let labels = labels.read();
-        let filter_s = filter.read().to_lowercase();
+        let filter_s = filter.read().trim().to_lowercase();
         let query = PreparedQuery::new(&filter_s);
         let state_f = *state_filter.read();
         let mut rows: Vec<usize> = items
@@ -240,10 +250,7 @@ pub fn DeckListTab(kind: CardKind) -> Element {
             .enumerate()
             .filter(|(_, (_, cs))| cs.iter().any(|c| state_f.matches(c, now)))
             .filter(|(_, (item, _))| {
-                query.is_empty()
-                    || labels
-                        .get(item)
-                        .is_some_and(|l| l.matches(&query) || l.matched_form(&query).is_some())
+                query.is_empty() || labels.get(item).is_some_and(|l| l.find(&query).is_some())
             })
             .map(|(i, _)| i)
             .collect();
@@ -351,7 +358,7 @@ pub fn DeckListTab(kind: CardKind) -> Element {
         |cs: &[SrsCard]| cs.iter().all(|c| matches!(c.status, CardStatus::Graduated));
     let graduated_count = items.iter().filter(|(_, cs)| is_graduated(cs)).count();
     let active_count = total - graduated_count;
-    let filter_s = filter.read().to_lowercase();
+    let filter_s = filter.read().trim().to_lowercase();
     let labels_r = labels.read();
     let state_f = *state_filter.read();
     let sort_by = *sort.read();
@@ -381,16 +388,17 @@ pub fn DeckListTab(kind: CardKind) -> Element {
                 }
             }
 
-            div { class: "toolbar",
-                input {
-                    r#type: "search",
-                    placeholder: if grammar_tab { "Filter by pattern, reading, or romaji…" } else { "Filter by word, reading, or romaji…" },
-                    // No `value`: echoing it back breaks Japanese IME composition on
-                    // Android (see the lookup search box). The filter starts empty.
-                    oninput: move |e| {
-                        filter.set(e.value());
-                        shown_max.set(PAGE);
-                    },
+            if !grammar_tab {
+                div { class: "toolbar",
+                    input {
+                        r#type: "search",
+                        placeholder: "Filter by word, reading, or romaji…",
+                        // No `value`: echoing it back breaks Japanese IME composition on
+                        // Android (see the lookup search box). The filter starts empty.
+                        oninput: move |e| {
+                            filter.set(e.value());
+                        },
+                    }
                 }
             }
 
@@ -423,6 +431,10 @@ pub fn DeckListTab(kind: CardKind) -> Element {
 
             if *loading.read() {
                 div { class: "loading", "Loading…" }
+            } else if grammar_tab && visible == 0 && !filter_s.is_empty() {
+                div { class: "muted",
+                    if state_f == Filter::All { "No matches in your list." } else { "No matches under this filter." }
+                }
             } else if total == 0 {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::List, size: 44 } }
@@ -448,10 +460,15 @@ pub fn DeckListTab(kind: CardKind) -> Element {
                                 .map(|l| (l.head.clone(), l.reading.clone()))
                                 .unwrap_or_else(|| (format!("({})", item.key()), String::new()));
                             let show_reading = !reading.is_empty() && reading != label;
-                            let also = labels_r
-                                .get(&item)
-                                .and_then(|l| l.matched_form(&PreparedQuery::new(&filter_s)))
-                                .map(str::to_owned);
+                            // Found by another spelling or the meaning only:
+                            // show it.
+                            let row_label = labels_r.get(&item);
+                            let found_by = row_label.and_then(|l| l.find(&PreparedQuery::new(&filter_s)));
+                            let also = found_by.and_then(FoundBy::form);
+                            let meaning = row_label
+                                .and_then(|l| l.point.as_ref())
+                                .filter(|_| found_by == Some(FoundBy::Meaning))
+                                .map(|p| p.meaning.clone());
                             let row_class = if open_item == Some(item) { "word-item open" } else { "word-item" };
                             rsx! {
                                 div { key: "{item.key()}", class: "{row_class}",
@@ -466,6 +483,9 @@ pub fn DeckListTab(kind: CardKind) -> Element {
                                         }
                                         if let Some(form) = also {
                                             span { class: "wi-reading", "also " span { lang: "ja", "{form}" } }
+                                        }
+                                        if let Some(m) = meaning {
+                                            span { class: "wi-reading", "{m}" }
                                         }
                                     }
                                     div { class: "wi-dirs",
@@ -513,6 +533,12 @@ pub fn DeckListTab(kind: CardKind) -> Element {
                     }
                 }
                 ShowMore { more, onclick: move |_| shown_max += PAGE }
+            }
+            if grammar_tab && visible == 0 && state_f == Filter::All && !filter_s.is_empty() && !*loading.read() {
+                ElsewhereResults {
+                    filter: filter_s.clone(),
+                    on_deck_change: move |()| reload(),
+                }
             }
         }
     }

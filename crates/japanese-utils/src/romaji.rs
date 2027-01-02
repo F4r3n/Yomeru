@@ -66,6 +66,15 @@ impl<'a> PreparedQuery<'a> {
         }
     }
 
+    /// Whether the query is the whole of `text`, also typed in romaji.
+    pub fn spells(&self, text: &str) -> bool {
+        text == self.query
+            || self
+                .kana
+                .as_ref()
+                .is_some_and(|(hira, kata)| text == hira || text == kata)
+    }
+
     /// The one of a grammar point's other spellings the query finds: the one
     /// it spells whole, else the first holding it ("baii" finds ばいい before
     /// ばいいですか). `None` for an empty query.
@@ -73,16 +82,9 @@ impl<'a> PreparedQuery<'a> {
         if self.query.is_empty() {
             return None;
         }
-        let whole = |f: &&String| {
-            f.as_str() == self.query
-                || self
-                    .kana
-                    .as_ref()
-                    .is_some_and(|(hira, kata)| *f == hira || *f == kata)
-        };
         forms
             .iter()
-            .find(whole)
+            .find(|f| self.spells(f))
             .or_else(|| forms.iter().find(|f| self.matches(f, f)))
             .map(String::as_str)
     }

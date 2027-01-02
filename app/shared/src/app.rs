@@ -5,8 +5,9 @@ use dioxus::prelude::*;
 use crate::icons::{Icon, IconName};
 use crate::platform::Platform;
 use crate::routes::{
-    grammar_coverage, grammar_train, kanji_coverage, kanji_finder, kanji_list, lookup, new_kanji,
-    new_words, privacy, review, sentence, settings, stats, word_coverage, word_list,
+    grammar_coverage, grammar_search, grammar_train, kanji_coverage, kanji_finder, kanji_list,
+    lookup, new_kanji, new_words, privacy, review, sentence, settings, stats, word_coverage,
+    word_list,
 };
 use crate::sync::{SyncActivity, SyncGen, SyncHealth};
 use crate::theme::{Mode, Palette, ThemeChoice, global_css};
@@ -105,14 +106,16 @@ mod route {
             KanjiFinder {},
             #[route("/sentence")]
             Sentence {},
-            #[route("/new-grammar")]
-            NewGrammar {},
-            #[route("/grammar")]
-            GrammarList {},
-            #[route("/grammar-coverage")]
-            GrammarCoverage {},
-            #[route("/grammar-train")]
-            GrammarTrain {},
+            #[layout(GrammarLayout)]
+                #[route("/new-grammar")]
+                NewGrammar {},
+                #[route("/grammar")]
+                GrammarList {},
+                #[route("/grammar-coverage")]
+                GrammarCoverage {},
+                #[route("/grammar-train")]
+                GrammarTrain {},
+            #[end_layout]
             #[route("/settings")]
             Settings {},
             #[route("/privacy")]
@@ -658,6 +661,8 @@ fn SectionTabs(
     coverage: Route,
     train: Option<Route>,
     current: Route,
+    /// What a search finds on each tab, shown instead of the staged count.
+    matches: Option<grammar_search::MatchCounts>,
 ) -> Element {
     // A resource, so a newer count cancels one still running.
     use_resource(|| async {
@@ -667,14 +672,25 @@ fn SectionTabs(
             Err(e) => warn!("counting the staged cards failed: {e}"),
         }
     });
-    let staged_label = match STAGED.read().get(&kind) {
-        Some(n) => format!("Staged · {n}"),
-        None => "Staged".to_string(),
+    let (staged_label, list_label, coverage_label) = match matches {
+        Some(m) => (
+            format!("Staged · {}", m.staged),
+            format!("List · {}", m.list),
+            format!("Coverage · {}", m.all),
+        ),
+        None => (
+            match STAGED.read().get(&kind) {
+                Some(n) => format!("Staged · {n}"),
+                None => "Staged".to_string(),
+            },
+            "List".to_string(),
+            "Coverage".to_string(),
+        ),
     };
     let mut tabs = vec![
         (staged, staged_label),
-        (list, "List".to_string()),
-        (coverage, "Coverage".to_string()),
+        (list, list_label),
+        (coverage, coverage_label),
     ];
     tabs.extend(train.map(|to| (to, "Train".to_string())));
     rsx! {
@@ -715,18 +731,28 @@ fn KanjiTabs(current: Route) -> Element {
         }
     }
 }
-/// The tabs of the Grammar entry, laid out like [`WordsTabs`].
+/// The Grammar entry: one search box, then the tabs it searches, laid out like
+/// [`WordsTabs`]. A training session hides both: it has "Stop here" to leave
+/// it.
 #[component]
-fn GrammarTabs(current: Route) -> Element {
+fn GrammarLayout() -> Element {
+    let current = use_route::<Route>();
+    let matches = grammar_search::use_match_counts();
+    let in_session = current == Route::GrammarTrain {} && *grammar_train::IN_SESSION.read();
     rsx! {
-        SectionTabs {
-            kind: CardKind::Grammar,
-            staged: Route::NewGrammar {},
-            list: Route::GrammarList {},
-            coverage: Route::GrammarCoverage {},
-            train: Route::GrammarTrain {},
-            current,
+        if !in_session {
+            grammar_search::GrammarSearchBox {}
+            SectionTabs {
+                kind: CardKind::Grammar,
+                staged: Route::NewGrammar {},
+                list: Route::GrammarList {},
+                coverage: Route::GrammarCoverage {},
+                train: Route::GrammarTrain {},
+                current,
+                matches: matches(),
+            }
         }
+        Outlet::<Route> {}
     }
 }
 #[component]
@@ -798,31 +824,24 @@ fn Sentence() -> Element {
 #[component]
 fn NewGrammar() -> Element {
     rsx! {
-        GrammarTabs { current: Route::NewGrammar {} }
         new_words::StagedTab { kind: CardKind::Grammar }
     }
 }
 #[component]
 fn GrammarList() -> Element {
     rsx! {
-        GrammarTabs { current: Route::GrammarList {} }
         word_list::DeckListTab { kind: CardKind::Grammar }
     }
 }
 #[component]
 fn GrammarCoverage() -> Element {
     rsx! {
-        GrammarTabs { current: Route::GrammarCoverage {} }
         grammar_coverage::GrammarCoverage {}
     }
 }
 #[component]
 fn GrammarTrain() -> Element {
     rsx! {
-        // A session has "Stop here" to leave it.
-        if !*grammar_train::IN_SESSION.read() {
-            GrammarTabs { current: Route::GrammarTrain {} }
-        }
         grammar_train::GrammarTrain {}
     }
 }

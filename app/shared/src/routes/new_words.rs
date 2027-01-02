@@ -9,6 +9,7 @@ use crate::grammar::GrammarEntry;
 use crate::icons::{Icon, IconName};
 use crate::idb::{delete_card, ensure_grammar_production_cards, get_staging_cards, promote_card};
 use crate::romaji::PreparedQuery;
+use crate::routes::grammar_search::{ElsewhereResults, FoundBy, SEARCH, Searched};
 use crate::sync::{deck_changed, schedule_sync, use_reload_on_sync};
 use crate::types::{CardItem, CardKind, SrsCard};
 use dioxus::prelude::*;
@@ -27,8 +28,18 @@ pub fn StagedTab(kind: CardKind) -> Element {
     let mut expanded = use_signal(HashSet::<CardItem>::new);
     let mut loading = use_signal(|| true);
     let mut err = use_signal(|| Option::<String>::None);
-    let mut filter = use_signal(String::new);
+    let own_filter = use_signal(String::new);
+    // Grammar's search box is above its tabs, and shared by them.
+    let mut filter = if grammar_tab {
+        SEARCH.resolve()
+    } else {
+        own_filter
+    };
     let mut shown_max = use_signal(|| PAGE);
+    use_effect(move || {
+        let _ = filter.read();
+        shown_max.set(PAGE);
+    });
     // Generation of the last reload started / last reload whose result was
     // applied. A reload only applies its result if no newer one started in
     // the meantime, so overlapping reloads can't resurrect stale data.
@@ -159,7 +170,7 @@ pub fn StagedTab(kind: CardKind) -> Element {
     let labels_r = labels.read();
     let points_r = points.read();
     let count = cards_r.len();
-    let filter_s = filter.read().to_lowercase();
+    let filter_s = filter.read().trim().to_lowercase();
     let query = PreparedQuery::new(&filter_s);
     let filtered: Vec<&SrsCard> = cards_r
         .iter()
@@ -168,30 +179,23 @@ pub fn StagedTab(kind: CardKind) -> Element {
                 || labels_r
                     .get(&c.item)
                     .is_some_and(|l| query.matches(&l.headword, &l.reading))
-                || points_r.get(&c.item).is_some_and(|p| {
-                    // A kana pattern has no reading of its own.
-                    let reading = if p.reading.is_empty() {
-                        &p.pattern
-                    } else {
-                        &p.reading
-                    };
-                    query.matches(&p.pattern, reading) || query.find_form(&p.forms).is_some()
-                })
+                || points_r
+                    .get(&c.item)
+                    .is_some_and(|p| Searched::from(p).find(&query).is_some())
         })
         .collect();
 
     rsx! {
         div {
-            if count > 0 {
+            if count > 0 && !grammar_tab {
                 div { class: "toolbar",
                     input {
                         r#type: "search",
-                        placeholder: if grammar_tab { "Filter by pattern, reading, or romaji…" } else { "Filter by word, reading, or romaji…" },
+                        placeholder: "Filter by word, reading, or romaji…",
                         // No `value`: echoing it back breaks Japanese IME composition on
                         // Android (see the lookup search box). The filter starts empty.
                         oninput: move |e| {
                             filter.set(e.value());
-                            shown_max.set(PAGE);
                         },
                     }
                 }
@@ -201,6 +205,8 @@ pub fn StagedTab(kind: CardKind) -> Element {
                 div { class: "loading", "Loading…" }
             } else if let Some(e) = err.read().clone() {
                 div { class: "card error", "Failed: {e}" }
+            } else if grammar_tab && filtered.is_empty() && !filter_s.is_empty() {
+                div { class: "muted", "No staged matches." }
             } else if cards_r.is_empty() {
                 div { class: "empty-state",
                     div { class: "glyph", Icon { name: IconName::Sparkles, size: 44 } }
@@ -238,12 +244,14 @@ pub fn StagedTab(kind: CardKind) -> Element {
                                 .or_else(|| point.as_ref().map(|p| p.reading.clone()))
                                 .unwrap_or_default();
                             let show_reading = !reading.is_empty() && reading != label;
-                            // Found by another spelling only: say which.
-                            let also = point
+                            // Found by another spelling or the meaning only:
+                            // show it.
+                            let found_by = point.as_ref().and_then(|p| Searched::from(p).find(&query));
+                            let also = found_by.and_then(FoundBy::form);
+                            let meaning = point
                                 .as_ref()
-                                .filter(|p| !query.matches(&p.pattern, if p.reading.is_empty() { &p.pattern } else { &p.reading }))
-                                .and_then(|p| query.find_form(&p.forms))
-                                .map(str::to_owned);
+                                .filter(|_| found_by == Some(FoundBy::Meaning))
+                                .map(|p| p.meaning.clone());
                             let freq = word
                                 .and_then(WordLabel::frequency_label)
                                 .map(str::to_string)
@@ -264,6 +272,9 @@ pub fn StagedTab(kind: CardKind) -> Element {
                                         }
                                         if let Some(form) = also {
                                             div { class: "reading", "also " span { lang: "ja", "{form}" } }
+                                        }
+                                        if let Some(m) = meaning.filter(|_| !is_open) {
+                                            div { class: "reading", "{m}" }
                                         }
                                         if let Some(f) = freq {
                                             span { class: "freq-badge", "{f}" }
@@ -304,6 +315,12 @@ pub fn StagedTab(kind: CardKind) -> Element {
                 ShowMore {
                     more: filtered.len().saturating_sub(*shown_max.read()),
                     onclick: move |_| shown_max += PAGE,
+                }
+            }
+            if grammar_tab && filtered.is_empty() && !filter_s.is_empty() && !*loading.read() {
+                ElsewhereResults {
+                    filter: filter_s.clone(),
+                    on_deck_change: move |()| reload(),
                 }
             }
         }

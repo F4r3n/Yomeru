@@ -1227,6 +1227,10 @@ button.palette-option.active .palette-name { color: var(--accent); }
 /* As tall as a phone needs to tap, without making the row that tall. */
 .lookup-break-down { margin: calc(-1 * var(--space-2)) 0 calc(-1 * var(--space-2)) auto; }
 .lookup-back { font-size: var(--text-sm); margin-bottom: var(--space-3); }
+/* It has its own clear button, which Firefox's search inputs lack. */
+.grammar-search input::-webkit-search-cancel-button { display: none; }
+.grammar-elsewhere { margin: var(--space-5) 0; }
+.grammar-elsewhere > .link { margin-top: var(--space-3); padding-left: 0; }
 .grammar-back .link { margin-top: var(--space-3); font-size: var(--text-sm); }
 /* Grammar review start: one button per mode, each starts a session. */
 .review-modes {

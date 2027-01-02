@@ -6,13 +6,13 @@
 use std::collections::{HashMap, HashSet};
 
 use dioxus::prelude::*;
-use futures_util::future::join_all;
 
 use crate::app::Route;
-use crate::dict::{grammar_by_seq, grammar_level};
+use crate::dict::grammar_by_seq;
 use crate::grammar::{GrammarEntry, GrammarSummary, Jlpt, Variety};
 use crate::idb::{get_all_cards, put_cards};
 use crate::romaji::PreparedQuery;
+use crate::routes::grammar_search::{PointRow, SEARCH, Searched, all_points};
 use crate::routes::kanji_coverage::{BandBar, BandCell, CoverageSummary, Progress, counts};
 use crate::routes::lookup::{back_on_lookup, search_on_open};
 use crate::routes::lookup_grammar::GrammarEntryCard;
@@ -76,13 +76,13 @@ static OPEN: GlobalSignal<HashSet<u32>> = Signal::global(HashSet::new);
 /// Every grammar point in the deck, by `seq`: its recognition card's
 /// status, which the production card's follows.
 #[derive(Default)]
-struct Deck {
-    status: HashMap<u32, CardStatus>,
+pub(crate) struct Deck {
+    pub(crate) status: HashMap<u32, CardStatus>,
     /// Stage of the points past staging.
     progress: HashMap<u32, Progress>,
 }
 
-async fn deck_states() -> Result<Deck, String> {
+pub(crate) async fn deck_states() -> Result<Deck, String> {
     let mut d = Deck::default();
     for c in get_all_cards().await? {
         let CardItem::Grammar(seq) = c.item else {
@@ -97,26 +97,6 @@ async fn deck_states() -> Result<Deck, String> {
         d.status.insert(seq, c.status);
     }
     Ok(d)
-}
-
-/// Whether `p` matches the filter `q`: its pattern or reading, also typed
-/// in romaji ("desu" finds です), or its English meaning.
-fn matches(p: &GrammarSummary, q: &PreparedQuery<'_>) -> bool {
-    // A kana pattern has no reading of its own: it is its reading.
-    let reading = if p.reading.is_empty() {
-        &p.pattern
-    } else {
-        &p.reading
-    };
-    q.is_empty() || q.matches(&p.pattern, reading) || q.matches(&p.meaning.to_lowercase(), "")
-}
-
-/// The other spelling of `p` that `q` finds, when it finds nothing else of it.
-fn matched_form(p: &GrammarSummary, q: &PreparedQuery<'_>) -> Option<String> {
-    if matches(p, q) {
-        return None;
-    }
-    q.find_form(&p.forms).map(str::to_owned)
 }
 
 /// A row of the list.
@@ -138,7 +118,6 @@ pub fn GrammarCoverage() -> Element {
     let mut deck = use_signal(Deck::default);
     let mut loading = use_signal(|| true);
     let mut err = use_signal(|| Option::<String>::None);
-    let mut filter = use_signal(String::new);
     let mut hide_in_deck = use_signal(|| false);
     let mut adding = use_signal(|| false);
     // The full entries the open rows show, by `seq`.
@@ -156,17 +135,10 @@ pub fn GrammarCoverage() -> Element {
 
     use_hook(move || {
         spawn(async move {
-            let mut all = Vec::new();
-            for points in join_all(Jlpt::ALL.map(grammar_level)).await {
-                match points {
-                    Ok(p) => all.extend(p),
-                    Err(e) => {
-                        err.set(Some(e));
-                        break;
-                    }
-                }
+            match all_points().await {
+                Ok(all) => points.set(all),
+                Err(e) => err.set(Some(e)),
             }
-            points.set(all);
             reload_deck().await;
             // Rows left open by a trip to the lookup show their entries again.
             let seqs: Vec<u32> = OPEN.peek().iter().copied().collect();
@@ -251,7 +223,7 @@ pub fn GrammarCoverage() -> Element {
         spawn(reload_deck());
     });
 
-    let q = filter.read().trim().to_lowercase();
+    let q = SEARCH.read().trim().to_lowercase();
     let query = PreparedQuery::new(&q);
     let hide = *hide_in_deck.read();
     // A search looks in every tab; otherwise the tab picked is listed.
@@ -278,8 +250,8 @@ pub fn GrammarCoverage() -> Element {
                 .map(|(i, p)| (i + 1, p))
         })
         .filter_map(|(n, p)| {
-            let also = matched_form(p, &query);
-            (also.is_some() || matches(p, &query)).then(|| Row {
+            let also = Searched::from(p).find(&query)?.form();
+            Some(Row {
                 n,
                 point: p.clone(),
                 also,
@@ -321,13 +293,6 @@ pub fn GrammarCoverage() -> Element {
                 }
             }
             div { class: "toolbar",
-                input {
-                    r#type: "search",
-                    placeholder: "Filter by pattern, romaji or meaning…",
-                    // No `value`: echoing it back breaks Japanese IME
-                    // composition on Android (see the lookup search box).
-                    oninput: move |e| filter.set(e.value()),
-                }
                 label { class: "grammar-list-hide",
                     input {
                         r#type: "checkbox",
@@ -360,28 +325,13 @@ pub fn GrammarCoverage() -> Element {
                 div { class: "grammar-list",
                     for Row { n, point: p, also, status } in shown {
                         div { key: "{p.seq}", class: "grammar-list-item",
-                            div {
-                                class: "word-row grammar-list-row clickable",
-                                onclick: move |_| toggle(p.seq),
-                                span { class: "n", "{n}" }
-                                if searching {
-                                    span { class: "freq-badge", "{p.badge()}" }
-                                }
-                                span { class: "w", lang: "ja", {p.name()} }
-                                if !p.reading.is_empty() {
-                                    span { class: "r", lang: "ja", "{p.reading}" }
-                                }
-                                if let Some(form) = also {
-                                    span { class: "r", "also " span { lang: "ja", "{form}" } }
-                                }
-                                span { class: "g", "{p.meaning}" }
-                                match status {
-                                    Some(CardStatus::Staging) => rsx! { span { class: "badge staging", "Staged" } },
-                                    Some(CardStatus::Graduated) => rsx! { span { class: "badge active", "Graduated" } },
-                                    Some(CardStatus::Known) => rsx! { span { class: "badge mature", "Known" } },
-                                    Some(_) => rsx! { span { class: "badge active", "In deck" } },
-                                    None => rsx! {},
-                                }
+                            PointRow {
+                                point: p.clone(),
+                                n,
+                                badge: searching,
+                                also,
+                                status,
+                                on_toggle: move |()| toggle(p.seq),
                             }
                             if opened.contains(&p.seq) {
                                 if let Some(entry) = entries.get(&p.seq).cloned() {
