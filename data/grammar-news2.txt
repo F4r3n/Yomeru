@@ -597,6 +597,8 @@
 だとした to-suru
 たうえで ta-ue-de
 ではない desu
+と@3 to-quote
+も mo-particle
 した@2 ta-form
 た ta-form
 
