@@ -683,7 +683,7 @@
 は wa-particle
 的な teki
 を wo-particle
-ことは koto-nominalizer
+ことはできません koto-ga-dekiru
 ません masu
 
 # 503842

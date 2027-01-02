@@ -63,7 +63,7 @@ happens before working on it. The tools and workflow are in the
   apart). Still open: a name whose kanji the model reads as a word
   (御前|崎, 姉歯秀|次元).
 - 副詞＋と (`to-adverb`, 2026-12-31): JMdict's `adv-to` on a word's first
-  sense tells it (`segment::to_adverb`); `tests/to_adverb.rs` holds the
+  sense tells it (`segment::to_adverb`); `tests/shown_points.rs` holds the
   cases. Still open:
   - を〜とする isn't found before とすると (財団を活動の場とすると見られる:
     it is one word), across 、 (責任を、…影響とした), nor with a long B
@@ -102,11 +102,13 @@ tuned sets from 339 missed to 221 but barely show on new text. Its errors:
   place's (駅の間で、) as the て form;
 - と: 自殺と見て, 開示せざるを得ないと判断, と分析し opening a sentence, and the
   と of 「…」と「…」、「…」の read as a quote;
-- 予定だが shows no yotei, 「…」としながら no とする nor ながら, 条例に従えば no
-  に従って, のみとなる no となる, ことは出来ない no ことができる, 後には no に;
+- 「…」としながら shows ながら but no とする;
 - shown wrongly: 世界で初めて (て初めて), 苦しみながらも (み), 十両入りし (し),
   ことなく (く), 自宅より "from" (より〜のほうが), 上げられる (あげる), メダルを
   日本人として (を〜とする), 行うことで合意 (ことで), 夜遅くにも (く).
+
+ところに "just when" and a place can't always be told apart: 働いているところに
+行く shows it, 出かけるところへ友達が来た doesn't.
 
 - でも "in X too" after an event or a place no list holds (調査でも, 学校でも)
   shows でも, not で and も; 日本でも勝てる "even Japan can win" shows で and も;
